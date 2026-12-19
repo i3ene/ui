@@ -35,17 +35,24 @@ def mock_model():
                 decision = {
                     "action": "call_tool",
                     "tool": "article_search",
-                    "arguments": {"query": "DeskProof motor"},
+                    # Master Data's typed tool: a case-insensitive name filter.
+                    "arguments": {"name_contains": "DeskProof"},
                 }
             else:
-                match, = results[0]["data"]["matches"]
+                match, = results[0]["data"]["rows"]
                 assert match["sku"] == "UI-ASSIST-MOTOR"
                 assert match["name"] == "DeskProof motor"
                 assert not {"tenant_id", "organization_id", "created_by"} & match.keys()
+                # The typed search answers a table without record links; the
+                # exact SKU read is the evidence the Workspace links to.
                 decision = {
+                    "action": "call_tool",
+                    "tool": "article_by_sku",
+                    "arguments": {"sku": match["sku"]},
+                } if len(results) == 1 else {
                     "action": "final",
                     "answer": f'{match["sku"]} is {match["name"]}.',
-                    "evidence": [1],
+                    "evidence": [2],
                 }
             reply = json.dumps({"choices": [{
                 "message": {"role": "assistant", "content": json.dumps(decision)},
@@ -94,12 +101,12 @@ def main():
                         "model": "workspace-browser-mock",
                         # Match the pinned Backend assistant fixture. Registry
                         # reserves input and output ceilings for each model call.
-                        "max_input_tokens": 1024,
+                        "max_input_tokens": 8192,
                     },
                     "json_mode": True,
                     "cost": "free",
                 }},
-                "assistant": {},
+                "assistant": {"limits": {"max_request_tokens": 36864}},
                 "budget": {"monthly_limit_micro_eur": 20_000_000, "public_demo": True},
             },
         }), encoding="utf-8")
@@ -117,8 +124,9 @@ def main():
                     "NABS_WORKSPACE_ASSISTANT_E2E": "1",
                 },
             )
-        # The desktop and the phone ask once each; the other company and the denied role never reach it.
-        assert calls == [False, True] * 2, "Only the authorized open questions may reach the local model"
+        # The desktop and the phone ask once each; the other company never reaches the model,
+        # and no tool result reaches it for the role without article reads.
+        assert calls[:6] == [False, True, True] * 2 and not any(calls[6:]), calls
 
 
 if __name__ == "__main__":

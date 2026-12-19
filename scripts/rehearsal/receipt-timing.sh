@@ -4,7 +4,7 @@ set -euo pipefail
 
 ui=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 cd -- "${1:?Pass a fresh disposable checkout of Backend #338}"
-backend_sha=6b364046920b13f52d7942573598829b6bd9b4dc
+backend_sha=219057a371c2756c1d6dd978f0fbe35036d5c780
 test "$(git rev-parse HEAD)" = "$backend_sha"
 test -z "$(git status --porcelain --untracked-files=normal)"
 for path in .env .dev-auth; do
@@ -14,6 +14,8 @@ case "${COMPOSE_PROJECT_NAME:?Set the disposable Compose project}" in
     nabs|nabs-preview) echo 'Use a disposable project' >&2; exit 2 ;;
 esac
 export CI=1 NABS_TEST_RECEIPT_TIMING=1 NABS_PROCUREMENT_RECEIPT_TIMING_PROOF=1
+# Backend #839 also runs the delivery explanation read only behind its proof flag.
+export NABS_PROCUREMENT_DELIVERY_EXPLANATION_PROOF=1
 export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-1}"
 export NABS_HEARTBEAT_SECONDS=2
 export NABS_PROCUREMENT_BUDGET_POLICY_FILE=./contracts/examples/procurement/budget-policy-v1.json
