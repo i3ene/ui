@@ -1560,8 +1560,7 @@ function passage(version: number, page: number | null, snippet: string) {
     file_name: 'sm-48.pdf',
     media_type: 'application/pdf',
     snippet,
-    score: 0.9,
-    download_grant_path: `/v1/documents/${documentId}/versions/${version}/download-grants`,
+    // As the Registry hands it over: no download grant path.
   };
 }
 function documentSource(version: number, page: number) {
@@ -1686,6 +1685,7 @@ test('fixture: a document answer cites title and page, shows the passage and ope
       'Some documents could not be checked and are not included.',
     ),
   ).toBeVisible();
+  await expect(panel.getByText('Search by keywords only')).toBeVisible();
   await current.click();
   await expect(current).toHaveAttribute('aria-expanded', 'true');
   // File text stays plain text.
