@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, onlyMissing, RequiredFields } from './required-fields';
 import { ActionGroup } from './action-group';
 import { WorkspaceRecords } from './workspace-records';
 import {
@@ -104,6 +105,7 @@ function sameProfile(
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     ActionGroup,
     PartnerMail,
@@ -850,7 +852,12 @@ export class PartnerDetail {
     const { name, contact, currency, language, paymentDays } =
       this.form.getRawValue();
     if (this.form.invalid || (partner.profile && paymentDays === null)) {
-      this.writeMessage.set('partnerEditInvalid');
+      // Empty required fields are marked and counted by the form.
+      this.writeMessage.set(
+        onlyMissing(this.form, ...(paymentDays === null ? [null] : []))
+          ? null
+          : 'partnerEditInvalid',
+      );
       return;
     }
     const profile =
@@ -961,6 +968,15 @@ export class PartnerDetail {
 
   protected async saveAddresses(partner: PartnerRecord) {
     const { billing, delivery, same } = this.addressForm.getRawValue();
+    // Empty required fields are marked and counted by the form.
+    if (
+      [billing, ...(same ? [] : [delivery])].some((address) =>
+        Object.values(address).some(blank),
+      )
+    ) {
+      this.writeMessage.set(null);
+      return;
+    }
     const addresses: Addresses = {
       billing: normalAddress(billing),
       delivery: normalAddress(same ? billing : delivery),

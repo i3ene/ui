@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   afterNextRender,
   Component,
@@ -70,6 +71,7 @@ interface PendingCommand {
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     HlmTextareaImports,
     HlmInputImports,
@@ -431,7 +433,12 @@ export class SupplierConfirmation {
     const excerpt = mode === 'direct' ? this.directExcerpt() : pasted;
     if (excerpt === null) return;
     if (!boundedConfirmationExcerpt(excerpt)) {
-      this.notice.set('supplierConfirmationInputInvalid');
+      // An empty required field is marked and counted by the form.
+      this.notice.set(
+        mode === 'paste' && blank(excerpt)
+          ? null
+          : 'supplierConfirmationInputInvalid',
+      );
       if (mode === 'paste') this.excerptInput().nativeElement.focus();
       return;
     }

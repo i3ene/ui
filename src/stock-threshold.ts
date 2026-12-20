@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -38,6 +39,7 @@ const notices = {
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     Feedback,
     PageHeading,
@@ -130,12 +132,13 @@ export class StockThreshold {
     const threshold = this.threshold.value;
     if (!warehouse || !this.api.credentialStillCurrent()) return;
     if (this.warehouse.value !== warehouse) {
-      this.invalid.set('warehouse');
+      // An empty required field is marked and counted by the form.
+      this.invalid.set(blank(this.warehouse.value) ? null : 'warehouse');
       this.warehouseInput()?.nativeElement.focus();
       return;
     }
     if (!stockThresholdValue(threshold)) {
-      this.invalid.set('threshold');
+      this.invalid.set(blank(threshold) ? null : 'threshold');
       this.thresholdInput()?.nativeElement.focus();
       return;
     }

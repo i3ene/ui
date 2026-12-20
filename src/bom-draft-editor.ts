@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   DestroyRef,
@@ -34,6 +35,7 @@ type DraftChange = Parameters<typeof changeDraft>[2];
 @Component({
   selector: 'erp-bom-draft-editor',
   imports: [
+    RequiredFields,
     ActionIcon,
     BomArticlePicker,
     Feedback,
@@ -112,6 +114,11 @@ export class BomDraftEditor {
     const component = this.component();
     const revision = this.revision.value;
     if (!component || !this.canPick()) return;
+    // An empty required field is marked and counted by the form.
+    if (blank(this.pieces.value)) {
+      this.notice.set(null);
+      return;
+    }
     if (
       !validBomPieces(this.pieces.value) ||
       (revision && !validRevision(revision))

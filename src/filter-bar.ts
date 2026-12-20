@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   ElementRef,
@@ -33,7 +34,14 @@ export interface ListFacet {
 @Component({
   selector: 'erp-filter-bar',
   styleUrl: './filter-bar-compact.css',
-  imports: [ActionIcon, HlmButton, HlmInput, LucideListFilter, LucideX],
+  imports: [
+    RequiredFields,
+    ActionIcon,
+    HlmButton,
+    HlmInput,
+    LucideListFilter,
+    LucideX,
+  ],
   // A chip row without chips takes no room (and no grid gap).
   host: {
     '[class.hidden]': 'chipsOnly() && !active().length && !facets().length',
@@ -273,7 +281,8 @@ export class FilterBar {
     trigger: HTMLElement,
   ) {
     if (!facet.range?.valid(min, max)) {
-      this.invalid.set(facet.key);
+      // Empty bounds are marked and counted by the form.
+      this.invalid.set(blank(min) || blank(max) ? null : facet.key);
       return;
     }
     bounds.open = false;

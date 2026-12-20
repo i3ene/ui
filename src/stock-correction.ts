@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -75,6 +76,7 @@ const text = () => new FormControl('', { nonNullable: true });
   selector: 'erp-stock-correction',
   host: { class: 'block' },
   imports: [
+    RequiredFields,
     ActionIcon,
     Feedback,
     HlmButtonImports,
@@ -579,8 +581,9 @@ export class StockCorrectionPage {
     });
   }
 
+  // An empty required field is marked orange and counted by the form.
   protected invalid(field: Field) {
-    return this.errors().has(field);
+    return this.errors().has(field) && !blank(this.form.getRawValue()[field]);
   }
 
   protected hint(field: Field) {

@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { RequiredFields } from './required-fields';
 import {
   Component,
   afterNextRender,
@@ -35,6 +36,7 @@ import { Feedback, StatusLabel } from './ui';
 @Component({
   selector: 'erp-article-substitutions',
   imports: [
+    RequiredFields,
     ActionIcon,
     ArticlePimReview,
     Feedback,
@@ -217,6 +219,11 @@ export class ArticleSubstitutions {
     const { status, preferred, reason, applicability, from, until } =
       this.form.getRawValue();
     const why = reason.trim();
+    // An empty required field is marked and counted by the form.
+    if (!why) {
+      this.notice.set(null);
+      return;
+    }
     const note = applicability.trim();
     if (
       !why ||

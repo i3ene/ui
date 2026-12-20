@@ -110,7 +110,11 @@
                     <label for="assignment-class">{{
                       t()('assignmentChooseClass')
                     }}</label>
-                    <select id="assignment-class" [formControl]="classChoice">
+                    <select
+                      id="assignment-class"
+                      [formControl]="classChoice"
+                      required
+                    >
                       <option value="">
                         {{ t()('assignmentChooseClass') }}
                       </option>
@@ -186,7 +190,11 @@
               <div class="fields">
                 @for (field of proposed.fields; track field.slot.id) {
                   @let id = 'nominal-' + field.slot.id;
-                  @let invalid = field.control.invalid && field.control.touched;
+                  @let invalid =
+                    field.control.invalid &&
+                    field.control.touched &&
+                    (field.kind === 'multi_select' ||
+                      !field.control.hasError('required'));
                   @if (field.kind === 'multi_select') {
                     <fieldset [attr.aria-describedby]="id + '-hint'">
                       <legend>{{ field.name }}</legend>

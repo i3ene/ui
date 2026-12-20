@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import { RecordList, RecordCell } from './record-list';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -29,6 +30,7 @@ import { Values } from './values';
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     RecordList,
     RecordCell,
@@ -334,6 +336,11 @@ export class Manufacturing {
     this.clearPreview();
     if (!selected) {
       this.message.set('planningMissing');
+      return;
+    }
+    // An empty required field is marked and counted by the form.
+    if (blank(pieces)) {
+      this.message.set(null);
       return;
     }
     if (!validOutputPieces(pieces)) {

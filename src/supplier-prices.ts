@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -53,6 +54,7 @@ const notices = {
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     PageHeading,
     Feedback,
@@ -246,13 +248,14 @@ export class SupplierPrices {
       page?.kind !== 'ready' ||
       !page.items.some((item) => item.id === supplier)
     ) {
-      this.invalid.set('supplier');
+      // An empty required field is marked and counted by the form.
+      this.invalid.set(blank(supplier) ? null : 'supplier');
       supplierInput.focus();
       return;
     }
     const request = supplierPriceRequest(supplier, csv);
     if (!request) {
-      this.invalid.set('csv');
+      this.invalid.set(blank(csv) ? null : 'csv');
       csvInput.focus();
       return;
     }

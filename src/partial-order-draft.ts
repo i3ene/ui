@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { onlyMissing, RequiredFields } from './required-fields';
 import { RecordList, RecordCell } from './record-list';
 import {
   Component,
@@ -72,6 +73,7 @@ const newLine = () =>
 @Component({
   selector: 'erp-partial-order-draft',
   imports: [
+    RequiredFields,
     ActionIcon,
     RecordList,
     RecordCell,
@@ -119,6 +121,7 @@ const newLine = () =>
               <select
                 [id]="'partial-line-product-' + i"
                 formControlName="product"
+                required
               >
                 <option [ngValue]="null" disabled>
                   {{ t()('partialOrderChooseProduct') }}
@@ -138,6 +141,7 @@ const newLine = () =>
                 hlmInput
                 [id]="'partial-line-pieces-' + i"
                 formControlName="pieces"
+                required
                 inputmode="numeric"
                 autocomplete="off"
                 maxlength="4"
@@ -352,7 +356,10 @@ export class PartialOrderDraft {
       const chosen = product === null ? undefined : products[product];
       if (!chosen || !partialPieces.test(pieces)) {
         this.form.markAllAsTouched();
-        this.message.set('partialOrderInvalid');
+        // Empty required fields are marked and counted by the form.
+        this.message.set(
+          onlyMissing(this.lines) ? null : 'partialOrderInvalid',
+        );
         return;
       }
       lines.push({

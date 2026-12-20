@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -101,6 +102,7 @@ const lineForm = (line?: QuotationLine): LineForm =>
 @Component({
   selector: 'erp-quotation-offer-form',
   imports: [
+    RequiredFields,
     ActionIcon,
     Feedback,
     HlmButtonImports,
@@ -240,6 +242,7 @@ const lineForm = (line?: QuotationLine): LineForm =>
                 hlmInput
                 [id]="id + '-pieces'"
                 formControlName="pieces"
+                required
                 [attr.inputmode]="unitOf(i) === 'H' ? 'decimal' : 'numeric'"
                 autocomplete="off"
                 [aria-describedby]="headingId() + '-pieces-help'"
@@ -664,7 +667,8 @@ export class QuotationOfferForm {
     for (const [index, value] of this.lines.getRawValue().entries()) {
       const line = this.line(value, this.unitOf(index));
       if (!line) {
-        this.local.set('quotationInvalid');
+        // An empty required field is marked and counted by the form.
+        this.local.set(blank(value.pieces) ? null : 'quotationInvalid');
         return;
       }
       lines.push(line);

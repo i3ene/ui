@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   ElementRef,
@@ -26,7 +27,13 @@ export interface PointReview {
 
 @Component({
   selector: 'erp-kanban-point-editor',
-  imports: [ActionIcon, Feedback, WarehouseBinPicker, ReactiveFormsModule],
+  imports: [
+    RequiredFields,
+    ActionIcon,
+    Feedback,
+    WarehouseBinPicker,
+    ReactiveFormsModule,
+  ],
   template: `
     <form [formGroup]="form" (ngSubmit)="review()">
       <h2>{{ t()(point() ? 'kanbanEdit' : 'kanbanNew') }}</h2>
@@ -165,6 +172,11 @@ export class KanbanPointEditor implements OnInit {
   protected review() {
     const point = this.point();
     const { sku, revision, quantity, active } = this.form.getRawValue();
+    // Empty required fields are marked and counted by the form.
+    if ([sku, revision, quantity].some(blank)) {
+      this.invalid.set(false);
+      return;
+    }
     const source = active ? this.source() : this.initialSource();
     const destination = active ? this.destination() : this.initialDestination();
     const terms =

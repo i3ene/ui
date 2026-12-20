@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import { ActionGroup } from './action-group';
 import { DocumentEvidence } from './document-evidence';
 import {
@@ -95,6 +96,7 @@ const auditOutcomes: Record<string, Message> = {
 @Component({
   selector: 'erp-document-detail',
   imports: [
+    RequiredFields,
     ActionIcon,
     ActionGroup,
     BomArticlePicker,
@@ -540,6 +542,8 @@ export class DocumentDetail {
     if (description.trim() !== (document.description ?? ''))
       change.description = description.trim();
     if (category !== (document.category ?? '')) change.category = category;
+    // An empty required field is marked and counted by the form.
+    if (blank(title)) return;
     if (!validDocumentText(title, documentTitleLimit)) {
       this.notice.set({ message: 'documentsTitleInvalid', tone: 'error' });
       return;

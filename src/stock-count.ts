@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -71,7 +72,14 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
 
 @Component({
   selector: 'erp-stock-count',
-  imports: [ActionIcon, Feedback, ReactiveFormsModule, RecordList, RecordCell],
+  imports: [
+    RequiredFields,
+    ActionIcon,
+    Feedback,
+    ReactiveFormsModule,
+    RecordList,
+    RecordCell,
+  ],
   template: `
     <p>{{ t()('stockCountsIntro') }}</p>
     @if (page(); as result) {
@@ -638,6 +646,11 @@ export class StockCountPanel {
     const { bin, sku, revision } = this.selection.getRawValue();
     const item = sku.trim();
     const version = revision.trim();
+    // Empty required fields are marked and counted by the form.
+    if (blank(bin) || blank(item)) {
+      this.notice.set(null);
+      return;
+    }
     if (
       !this.activeLocations().some(({ id }) => id === bin) ||
       !countSku.test(item) ||
@@ -677,6 +690,11 @@ export class StockCountPanel {
     const { observed, reason } = this.observation.getRawValue();
     const count = observed.trim();
     if (!read || !snapshot || !this.expected(read.value)) return;
+    // Empty required fields are marked and counted by the form.
+    if (blank(count) || blank(reason)) {
+      this.notice.set(null);
+      return;
+    }
     if (!isCountQuantity(count) || !warehouseText(reason)) {
       this.notice.set({ message: 'stockCountInvalid', tone: 'error' });
       return;

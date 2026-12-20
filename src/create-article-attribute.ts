@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { missingField, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -55,7 +56,14 @@ const translationFields = () =>
   new FormGroup({ label: field(), synonyms: field() });
 
 @Component({
-  imports: [ActionIcon, ReactiveFormsModule, RouterLink, Feedback, PageHeading],
+  imports: [
+    RequiredFields,
+    ActionIcon,
+    ReactiveFormsModule,
+    RouterLink,
+    Feedback,
+    PageHeading,
+  ],
   templateUrl: './create-article-attribute.html',
   styles: `
     form,
@@ -198,8 +206,10 @@ export class CreateArticleAttribute {
     const { name, type, unit, choices, maxSelections, min, max, de, en } =
       this.form.getRawValue();
     const reject = (field: string, message: Message) => {
-      this.error.set({ field, message });
-      formElement.querySelector<HTMLElement>(`#${field}`)?.focus();
+      const input = formElement.querySelector<HTMLElement>(`#${field}`);
+      // An empty required field is marked and counted by the form.
+      this.error.set(input && missingField(input) ? null : { field, message });
+      input?.focus();
     };
     if (!validClassificationName(name))
       return reject('attribute-name', 'classificationInvalidName');

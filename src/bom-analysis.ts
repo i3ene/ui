@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   Component,
   computed,
@@ -40,6 +41,7 @@ type AnalysisResult =
 
 @Component({
   imports: [
+    RequiredFields,
     ActionIcon,
     BomTree,
     BomProcess,
@@ -192,6 +194,11 @@ export class BomAnalysis {
   }
 
   protected apply() {
+    // An empty required field is marked and counted by the form.
+    if (!this.usageMode && blank(this.quantity.value)) {
+      this.invalidQuantity.set(false);
+      return;
+    }
     const invalid = !this.usageMode && !validBomPieces(this.quantity.value);
     this.invalidQuantity.set(invalid);
     if (!invalid) {

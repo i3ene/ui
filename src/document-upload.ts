@@ -1,4 +1,5 @@
 import { ActionIcon } from './action-icon';
+import { blank, RequiredFields } from './required-fields';
 import {
   afterNextRender,
   Component,
@@ -56,7 +57,13 @@ function defaultTitle(name: string): string {
 
 @Component({
   selector: 'erp-document-upload',
-  imports: [ActionIcon, DocumentDropZone, Feedback, ReactiveFormsModule],
+  imports: [
+    RequiredFields,
+    ActionIcon,
+    DocumentDropZone,
+    Feedback,
+    ReactiveFormsModule,
+  ],
   templateUrl: './document-upload.html',
   styles: `
     .upload-files {
@@ -263,7 +270,10 @@ export class DocumentUpload {
         (item) => !validDocumentText(item.title.value, documentTitleLimit),
       );
       if (invalid) {
-        this.message.set('documentsTitleInvalid');
+        // An empty required field is marked and counted by the form.
+        this.message.set(
+          blank(invalid.title.value) ? null : 'documentsTitleInvalid',
+        );
         document.getElementById(`upload-title-${invalid.key}`)?.focus();
         return;
       }
