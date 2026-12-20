@@ -362,11 +362,36 @@ test('fixture: changing organization aborts a pending preview and clears a previ
       'x-nabs-organization'
     ];
     const exact = currentOrganization === organization;
-    const { draft_id, command_id } = route.request().postDataJSON();
+    const { draft_id, command_id, input } = route.request().postDataJSON();
     if (exact && requests === 2) {
       await delayed;
       return;
     }
+    if (input.kind === 'free_text')
+      return route.fulfill({
+        json: {
+          ...previewScope(currentOrganization),
+          resolution: {
+            status: 'free_text',
+            proposal: {
+              draft_id,
+              missing_details: ['supplier', 'price'],
+              command: {
+                command_id,
+                expected_revision: 0,
+                line: {
+                  description: input.description,
+                  quantity: '20',
+                  unit: 'EA',
+                  price: null,
+                  supplier_id: null,
+                  source: null,
+                },
+              },
+            },
+          },
+        },
+      });
     await route.fulfill({
       json: {
         ...previewScope(currentOrganization),
@@ -428,8 +453,10 @@ test('fixture: changing organization aborts a pending preview and clears a previ
   await expect(input).toHaveValue('');
   await input.fill('Order 20 new input sockets for the machine');
   await preview.click();
-  await expect(page.getByRole('status')).toContainText('No matching article');
-  await expect(save).toHaveCount(0);
+  // No article in this organization: the text stays as an unverified description.
+  await expect(
+    page.getByText('This description has no verified article match.'),
+  ).toBeVisible();
 });
 
 test('fixture: separates unavailable, denied and ambiguous previews', async ({
@@ -527,9 +554,9 @@ test('fixture: a buyer without article access can explicitly preview an unverifi
   await expect(
     page.getByRole('button', { name: 'Find article NM-1000', exact: true }),
   ).toHaveCount(0);
-  await page.getByLabel('Description', { exact: true }).fill(description);
+  await page.getByLabel('Describe what you need to buy').fill(description);
   const pieces = page.getByLabel('Number of pieces');
-  await expect(pieces).toHaveAccessibleDescription(/individual pieces \(EA\)/);
+  await expect(pieces).toHaveAccessibleDescription(/Empty means 1/);
   await pieces.fill('20');
   const help = page.getByRole('button', { name: 'View help' });
   await help.press('Enter');
@@ -562,4 +589,60 @@ test('fixture: a buyer without article access can explicitly preview an unverifi
   await expect(
     page.getByRole('region', { name: 'Saved purchase draft' }),
   ).toHaveCount(0);
+});
+
+test('fixture: one field, one piece by default, and an unknown article becomes an unverified description', async ({
+  page,
+}) => {
+  const description = 'Calibration gauge set';
+  const inputs: unknown[] = [];
+  await page.route(previewPath, (route) => {
+    const { draft_id, command_id, input } = route.request().postDataJSON();
+    inputs.push(input);
+    if (input.kind === 'exact_name')
+      return route.fulfill({
+        json: {
+          ...previewScope(),
+          quantity: '1',
+          resolution: { status: 'no_match' },
+        },
+      });
+    return route.fulfill({
+      json: {
+        ...previewScope(),
+        quantity: '1',
+        resolution: {
+          status: 'free_text',
+          proposal: {
+            draft_id,
+            missing_details: ['supplier', 'price'],
+            command: {
+              command_id,
+              expected_revision: 0,
+              line: {
+                description,
+                quantity: '1',
+                unit: 'EA',
+                price: null,
+                supplier_id: null,
+                source: null,
+              },
+            },
+          },
+        },
+      },
+    });
+  });
+  await signIn(page);
+  await openWorkspaceSearch(page);
+  await page.getByRole('link', { name: 'Prepare a purchase draft' }).click();
+  await page.getByLabel('Describe what you need to buy').fill(description);
+  await page.getByRole('button', { name: 'Preview request' }).click();
+  await expect(
+    page.getByText('This description has no verified article match.'),
+  ).toBeVisible();
+  expect(inputs).toEqual([
+    { kind: 'exact_name', name: description, quantity: 1 },
+    { kind: 'free_text', description, quantity: 1 },
+  ]);
 });
