@@ -2,6 +2,7 @@
 // (core#657, ui#334).
 export const salesOrderEn = {
   salesStatusCancelled: 'Cancelled',
+  salesOrderLate: 'Late',
   salesOrderLines: 'Order lines',
   salesOrderLineFollowUp: 'Follow-up',
   salesDeliveryDate: 'Requested delivery date',
@@ -44,6 +45,7 @@ export const salesOrderEn = {
 
 export const salesOrderDe: Record<keyof typeof salesOrderEn, string> = {
   salesStatusCancelled: 'Storniert',
+  salesOrderLate: 'Verspätet',
   salesOrderLines: 'Auftragspositionen',
   salesOrderLineFollowUp: 'Weiter',
   salesDeliveryDate: 'Gewünschter Liefertermin',
@@ -80,8 +82,8 @@ export const salesOrderDe: Record<keyof typeof salesOrderEn, string> = {
   salesOrderCommandStale:
     'Der Auftrag wurde inzwischen geändert. Lies ihn neu und prüfe deine Änderung.',
   salesOrderCommandRefused:
-    'Sales hat den Befehl abgelehnt: Der Auftrag ist storniert, etwas ist versendet, das Datum liegt in der Vergangenheit oder eine Menge ist nicht zulässig.',
-  salesOrderCommandInvalid: 'Sales hat den Befehl nicht angenommen.',
+    'Der Befehl wurde abgelehnt: Der Auftrag ist storniert, etwas ist versendet, das Datum liegt in der Vergangenheit oder eine Menge ist nicht zulässig.',
+  salesOrderCommandInvalid: 'Der Befehl wurde nicht angenommen.',
   salesOrderCommandUnknown:
-    'Sales hat das Ergebnis nicht bestätigt. Sende denselben Befehl erneut; er wird nicht doppelt ausgeführt.',
+    'Das Ergebnis ist nicht bestätigt. Sende denselben Befehl erneut; er wird nicht doppelt ausgeführt.',
 };

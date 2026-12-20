@@ -918,9 +918,8 @@ test('a reader opens the exact issued line without supplying confirmation eviden
   await expect(page.getByLabel('How to enter the confirmation')).toHaveValue(
     'direct',
   );
-  // The line's IDs come with the link and stay out of the form.
-  const ids = page.locator('details.record-provenance');
-  for (const id of [plan, poB, poLineB]) await expect(ids).toContainText(id);
+  // The line's IDs come with the link and stay out of sight.
+  await expect(page.getByText(poLineB)).toHaveCount(0);
   await expect(page.getByLabel('Purchase order ID')).toHaveCount(0);
   await expect(page.getByLabel('Supplier code')).toHaveValue('');
   await expect(page.getByLabel('Entered quantity')).toHaveValue('');
@@ -1097,7 +1096,7 @@ test('fixture: the German Workspace saved-offer question guides the buyer from o
   await page.getByRole('option', { name: question }).click();
   await expect(page).toHaveURL(/\/sales\/orders$/);
   await expect(
-    page.getByText('Öffnen Sie für die Angebotssuche', { exact: false }),
+    page.getByText('Öffne für die Angebotssuche', { exact: false }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Reservierung prüfen' }).click();
   await expect(page).toHaveURL(
@@ -1107,7 +1106,7 @@ test('fixture: the German Workspace saved-offer question guides the buyer from o
   await expect(picker).toBeFocused();
   await expect(picker).toHaveValue('');
   await expect(picker).toHaveAccessibleDescription(
-    /passende Artikelnummer und Materialrevision.*Wählen Sie im Einkaufsentwurf/,
+    /passende Artikelnummer und Materialrevision.*Wähle im Einkaufsentwurf/,
   );
   const help = page.getByRole('button', { name: 'Hilfe zum Bereich' });
   await help.press('Enter');
@@ -1115,7 +1114,7 @@ test('fixture: the German Workspace saved-offer question guides the buyer from o
     page.getByRole('complementary', {
       name: 'Hilfe zum geplanten Einkauf und Wareneingang',
     }),
-  ).toContainText(/holen Sie alle erforderlichen Freigaben erneut ein/);
+  ).toContainText(/hole alle erforderlichen Freigaben erneut ein/);
   await page.keyboard.press('Escape');
   await expect(help).toBeFocused();
   await expect(

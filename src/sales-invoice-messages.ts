@@ -90,15 +90,14 @@ export const salesInvoiceEn = {
   taskPayment: 'Payment',
   invoiceCreate: 'Create invoice',
   invoiceCreateHelp:
-    'Choose the delivery notes to bill. The delivered quantities are billed at the order’s prices; delivery notes that are already billed are refused. When everything is billed, the invoice is the final invoice.',
-  invoiceChooseNotes: 'Delivery notes to bill',
+    'The invoice bills every delivery note not billed yet, at the order’s prices and each article’s VAT rate. When everything is billed, it is the final invoice.',
+  invoiceChooseNotes: 'Bill only some delivery notes',
   invoiceShippedOn: 'shipped {date}',
   invoiceVatRates: 'VAT per line',
   invoicePaymentDaysInput: 'Payment terms in days',
   invoicePaymentDaysHint: 'Leave empty to use the customer’s payment terms.',
   invoiceIssueConfirm: 'Issue invoice',
-  invoiceIssueInvalid:
-    'Choose at least one delivery note and enter payment terms from 0 to 365 days.',
+  invoiceIssueInvalid: 'Enter payment terms from 0 to 365 days.',
   invoiceIssueDenied:
     'Your role does not include issuing invoices in this organization.',
   invoiceIssueConflict:
@@ -186,9 +185,9 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   invoicePaymentConflict:
     'Der offene Betrag hat sich inzwischen geändert oder der Betrag ist höher als der offene Betrag. Die Rechnung wurde neu gelesen; prüfe den Betrag.',
   invoicePaymentRefused:
-    'Sales hat die Zahlung nicht angenommen. Prüfe Betrag, ein Datum bis heute und den Verwendungszweck.',
+    'Die Zahlung wurde nicht angenommen. Prüfe Betrag, ein Datum bis heute und den Verwendungszweck.',
   invoicePaymentUnknown:
-    'Sales hat das Ergebnis nicht bestätigt. Erfasse dieselbe Zahlung erneut; sie wird nicht doppelt gebucht.',
+    'Das Ergebnis ist nicht bestätigt. Erfasse dieselbe Zahlung erneut; sie wird nicht doppelt gebucht.',
   invoicePdfUnavailable: 'Das Rechnungs-PDF konnte nicht gelesen werden.',
   invoiceXmlIncomplete:
     'Die E-Rechnung kann nicht erstellt werden: In den mit der Rechnung gespeicherten Firmendaten fehlt eine Pflichtangabe, etwa die USt-IdNr. Ergänze das Firmenprofil vor der nächsten Rechnung.',
@@ -202,22 +201,21 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   taskPayment: 'Zahlungseingang',
   invoiceCreate: 'Rechnung erstellen',
   invoiceCreateHelp:
-    'Wähle die Lieferscheine, die berechnet werden. Die gelieferten Mengen werden zu den Preisen des Auftrags berechnet; bereits berechnete Lieferscheine werden abgelehnt. Ist danach alles berechnet, ist die Rechnung die Schlussrechnung.',
-  invoiceChooseNotes: 'Zu berechnende Lieferscheine',
+    'Die Rechnung berechnet alle noch nicht berechneten Lieferscheine zu den Preisen des Auftrags und dem USt.-Satz des Artikels. Ist danach alles berechnet, ist sie die Schlussrechnung.',
+  invoiceChooseNotes: 'Nur einzelne Lieferscheine berechnen',
   invoiceShippedOn: 'versendet am {date}',
   invoiceVatRates: 'USt. je Position',
   invoicePaymentDaysInput: 'Zahlungsziel in Tagen',
   invoicePaymentDaysHint: 'Leer lassen für das Zahlungsziel des Kunden.',
   invoiceIssueConfirm: 'Rechnung ausstellen',
-  invoiceIssueInvalid:
-    'Wähle mindestens einen Lieferschein und ein Zahlungsziel von 0 bis 365 Tagen.',
+  invoiceIssueInvalid: 'Gib ein Zahlungsziel von 0 bis 365 Tagen an.',
   invoiceIssueDenied:
     'Deine Rolle erlaubt in dieser Organisation nicht, Rechnungen auszustellen.',
   invoiceIssueConflict:
-    'Sales hat die Rechnung nicht ausgestellt: Ein gewählter Lieferschein ist bereits berechnet oder der Auftrag hat sich geändert. Lies den Auftrag neu und prüfe die Lieferscheine.',
+    'Die Rechnung wurde nicht ausgestellt: Ein gewählter Lieferschein ist bereits berechnet oder der Auftrag hat sich geändert. Lies den Auftrag neu und prüfe die Lieferscheine.',
   invoiceIssueRefused:
-    'Sales hat die Rechnung nicht angenommen. Prüfe Lieferscheine und Steuersätze.',
+    'Die Rechnung wurde nicht angenommen. Prüfe Lieferscheine und Steuersätze.',
   invoiceIssueUnknown:
-    'Sales hat das Ergebnis nicht bestätigt. Stelle dieselbe Rechnung erneut aus; sie wird nicht doppelt ausgestellt.',
+    'Das Ergebnis ist nicht bestätigt. Stelle dieselbe Rechnung erneut aus; sie wird nicht doppelt ausgestellt.',
   attentionOverdueInvoices: 'Überfällige Rechnungen',
 };

@@ -56,6 +56,7 @@ import {
   recordScopeStatus,
 } from './record-links';
 import {
+  isOrderNumber,
   readSalesOrderDetail,
   salesAllocationSegment,
   salesArticle,
@@ -280,10 +281,16 @@ type ReadResult =
               mailer?.canSend() ? mail : null,
             ].filter((command) => command !== null);
           @let primary = commands.at(0) ?? null;
+          <!-- One contextual primary, at most two outlined secondaries, the
+               rest behind the three-dot menu. -->
+          @let secondaries = commands.slice(1, 3);
+          @let overflow = commands.slice(3);
           <ng-template #assembleCommand>
             <button
               hlmBtn
-              [variant]="editing ? 'outline' : 'default'"
+              [variant]="
+                primary === assembleCommand && !editing ? 'default' : 'outline'
+              "
               type="button"
               aria-haspopup="dialog"
               (click)="assembly()?.create()"
@@ -295,7 +302,9 @@ type ReadResult =
           <ng-template #invoice>
             <button
               hlmBtn
-              [variant]="editing ? 'outline' : 'default'"
+              [variant]="
+                primary === invoice && !editing ? 'default' : 'outline'
+              "
               type="button"
               aria-controls="sales-order-invoicing"
               (click)="invoicing()?.show()"
@@ -308,7 +317,9 @@ type ReadResult =
             @if (reservationTarget(); as target) {
               <a
                 hlmBtn
-                [variant]="editing ? 'outline' : 'default'"
+                [variant]="
+                  primary === reservation && !editing ? 'default' : 'outline'
+                "
                 [routerLink]="target.route"
                 [queryParams]="target.queryParams"
               >
@@ -322,7 +333,9 @@ type ReadResult =
             } @else {
               <button
                 hlmBtn
-                [variant]="editing ? 'outline' : 'default'"
+                [variant]="
+                  primary === reservation && !editing ? 'default' : 'outline'
+                "
                 type="button"
                 (click)="focusLines()"
               >
@@ -377,7 +390,7 @@ type ReadResult =
           <ng-template #mail>
             <button
               hlmBtn
-              variant="outline"
+              [variant]="primary === mail && !editing ? 'default' : 'outline'"
               type="button"
               aria-haspopup="dialog"
               [disabled]="mailer?.busy()"
@@ -389,27 +402,32 @@ type ReadResult =
           </ng-template>
           <erp-action-group class="mt-3 empty:hidden">
             <ng-container [ngTemplateOutlet]="primary" />
-            @if (commands.length > 1) {
+            @if (secondaries.length) {
               <ng-template #secondary>
-                @for (command of commands.slice(1); track command) {
+                @for (command of secondaries; track command) {
                   <ng-container [ngTemplateOutlet]="command" />
                 }
               </ng-template>
             }
-            @if (editor && editor.canCancel()) {
+            @if (overflow.length || (editor && editor.canCancel())) {
               <ng-template #more>
-                <button
-                  hlmBtn
-                  variant="outline"
-                  type="button"
-                  [attr.aria-expanded]="editor.mode() === 'cancel'"
-                  aria-controls="sales-order-cancel"
-                  [disabled]="editor.busy()"
-                  (click)="editor.open('cancel')"
-                >
-                  <erp-action-icon action="stop" />
-                  {{ t()('salesOrderCancel') }}
-                </button>
+                @for (command of overflow; track command) {
+                  <ng-container [ngTemplateOutlet]="command" />
+                }
+                @if (editor && editor.canCancel()) {
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    type="button"
+                    [attr.aria-expanded]="editor.mode() === 'cancel'"
+                    aria-controls="sales-order-cancel"
+                    [disabled]="editor.busy()"
+                    (click)="editor.open('cancel')"
+                  >
+                    <erp-action-icon action="stop" />
+                    {{ t()('salesOrderCancel') }}
+                  </button>
+                }
               </ng-template>
             }
           </erp-action-group>
@@ -811,6 +829,15 @@ export class SalesOrderDetail {
   );
   private readonly scope = computed(() => {
     const kind = this.orderKind();
+    // A bare order number (a bookmark, core#855) opens in the selected company.
+    const grant = this.api.grant();
+    if (!this.query().keys.length && isOrderNumber(this.path()[2]?.path))
+      return grant
+        ? {
+            tenant_id: grant.tenant_id.toLowerCase(),
+            organization_id: grant.organization_id.toLowerCase(),
+          }
+        : null;
     return kind !== 'invalid' && this.query().keys.length === (kind ? 3 : 2)
       ? recordLinkScope(this.query())
       : 'invalid';
@@ -821,11 +848,14 @@ export class SalesOrderDetail {
   });
   private readonly access = computed(() => {
     const id = this.path()[2]?.path;
+    // A link may name the order number instead of the ID (core#855).
+    const byNumber = isOrderNumber(id);
     const scope = this.scope();
     const kind = this.orderKind();
     if (
       !id ||
-      !isArticleId(id) ||
+      (!isArticleId(id) && !byNumber) ||
+      (byNumber && kind === 'partial-delivery') ||
       !scope ||
       scope === 'invalid' ||
       kind === 'invalid' ||
@@ -841,7 +871,12 @@ export class SalesOrderDetail {
       salesOrderRead,
     );
     if (error) return { error };
-    return { id: id.toLowerCase(), kind, context: this.api.scopedContext() };
+    const reference: string = id;
+    return {
+      id: byNumber ? reference : reference.toLowerCase(),
+      kind: byNumber ? ('legacy' as SalesOrderKind) : kind,
+      context: this.api.scopedContext(),
+    };
   });
   private readonly retry = signal(0);
   private readonly result = linkedSignal<
@@ -1549,7 +1584,7 @@ export class SalesOrderDetail {
       return order
         ? {
             area: 'salesOrders',
-            route: [salesOrdersRoute, order.id],
+            route: [salesOrdersRoute, this.order()?.orderNumber ?? order.id],
             kind: this.partialOrder() ? 'partial-delivery' : 'legacy',
             label: this.orderReference(),
           }
