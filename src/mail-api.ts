@@ -307,7 +307,55 @@ function decodeMail(value: unknown) {
     attachments: attachments as MailAttachment[],
     reason: (value['reason'] as string | undefined) ?? null,
     text: (value['text'] as string | undefined) ?? null,
+    /** Documents read it as a customer's request for a quotation. */
+    customerRequest:
+      object(value['analysis']) &&
+      value['analysis']['type'] === 'customer_request',
   };
+}
+
+/** A received mail whose text or attachments name every word searched. */
+export type MailHit = {
+  id: string;
+  subject: string;
+  from: string;
+  receivedAt: string;
+};
+
+/** Received mail found by the document search, newest first. */
+export async function searchMails(
+  query: string,
+  headers: Record<string, string>,
+  signal: AbortSignal,
+): Promise<MailHit[]> {
+  const response = await ownerRequest(
+    `${root}/search`,
+    { headers, signal, timeout: 8000, method: 'POST' },
+    { query, limit: 5 },
+  );
+  if (!response.ok) {
+    await response.body?.cancel();
+    return [];
+  }
+  const body = await readBoundedJson(response, 256 * 1024);
+  const mails =
+    object(body) && Array.isArray(body['mails']) ? body['mails'] : [];
+  return mails.flatMap((hit: unknown) =>
+    object(hit) &&
+    text(hit['mail_id'], 64) &&
+    text(hit['subject']) &&
+    text(hit['from'], 320) &&
+    instant(hit['received_at'])
+      ? [
+          {
+            id: hit['mail_id'],
+            subject: hit['subject'],
+            from: hit['from'],
+            receivedAt: hit['received_at'],
+          },
+        ]
+      : [],
+  );
 }
 
 export function readMailbox(

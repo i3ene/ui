@@ -71,6 +71,11 @@ test('fixture: repeated directory visits and verified records are suggested once
     ['procurement.purchase-order.read'],
     (route, url) => {
       if (route.request().method() !== 'GET') return undefined;
+      // Not raised for a Sales order or stock: found among the batches.
+      if (url.pathname.startsWith('/v1/procurement/order-purchase-orders'))
+        return url.pathname.includes('/by-number/')
+          ? route.fulfill({ status: 404 })
+          : route.fulfill({ json: { items: [], next_cursor: null } });
       if (
         url.pathname ===
         `/v1/procurement/proposals/by-plan/${purchaseOrder.plan_id}/purchase-orders`
@@ -89,6 +94,9 @@ test('fixture: repeated directory visits and verified records are suggested once
   const frequent = dialog.getByRole('listbox', { name: 'Frequently used' });
   for (let visit = 1; visit <= 2; visit++) {
     await nav.getByRole('link', { name: 'Purchase orders' }).click();
+    await main
+      .getByRole('combobox', { name: 'Show' })
+      .selectOption({ label: 'From material plans' });
     await main.getByRole('link', { name: number }).click();
     await expect(main.getByRole('heading', { name: number })).toBeVisible();
     await nav.getByRole('link', { name: 'Workspace', exact: true }).click();
@@ -171,6 +179,11 @@ test('fixture: searching purchase orders from the header keeps the scoped link; 
     baseURL,
     ['procurement.purchase-order.read'],
     async (route, url) => {
+      // Not raised for a Sales order or stock: found among the batches.
+      if (url.pathname.startsWith('/v1/procurement/order-purchase-orders'))
+        return url.pathname.includes('/by-number/')
+          ? route.fulfill({ status: 404 })
+          : route.fulfill({ json: { items: [], next_cursor: null } });
       if (
         `${route.request().method()} ${url.pathname}` !==
         'GET /v1/procurement/purchase-orders'
@@ -189,6 +202,10 @@ test('fixture: searching purchase orders from the header keeps the scoped link; 
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Purchase orders' })
     .click();
+  await page
+    .getByRole('main')
+    .getByRole('combobox', { name: 'Show' })
+    .selectOption({ label: 'From material plans' });
   await expect(page.getByRole('link', { name: number })).toBeVisible();
 
   await expect(
@@ -267,5 +284,54 @@ test('fixture: searching warehouses by name from the header keeps the scoped lin
   await expect(page.locator('.search-home-input')).toBeVisible();
   await openWorkspaceSearch(page);
   await expect(frequent).toHaveCount(0);
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: a reference finds the received mail that names it', async ({
+  page,
+  baseURL,
+}) => {
+  const mailId = '00000007-0000-4000-8000-000000000001';
+  const queries: unknown[] = [];
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['documents.mail.read', 'documents.version.read'],
+    async (route, url) => {
+      if (
+        `${route.request().method()} ${url.pathname}` !==
+        'POST /v1/documents/search'
+      )
+        return undefined;
+      queries.push(route.request().postDataJSON());
+      return route.fulfill({
+        json: {
+          passages: [],
+          incomplete: false,
+          mails: [
+            {
+              mail_id: mailId,
+              subject: 'Anfrage SIM-663AD5F5',
+              from: 'buyer@example.test',
+              received_at: '2026-12-20T08:20:00Z',
+              file_name: 'request.pdf',
+              snippet: 'SIM-663AD5F5: 2 × MCH-1001',
+            },
+          ],
+        },
+      });
+    },
+  );
+  const goal = await openWorkspaceSearch(page);
+  await goal.fill('SIM-663AD5F5');
+  const mails = workspaceSearchDialog(page).getByRole('listbox', {
+    name: 'Mails',
+  });
+  await expect(mails.getByRole('option')).toHaveCount(1);
+  await expect(mails.getByRole('option')).toContainText('Anfrage SIM-663AD5F5');
+  await expect(mails.getByRole('option')).toContainText('buyer@example.test');
+  await mails.getByRole('option').click();
+  await expect(page).toHaveURL(`/documents/mail/${mailId}?${scopeQuery}`);
+  expect(queries).toEqual([{ query: 'SIM-663AD5F5', limit: 5 }]);
   expect(unexpected).toEqual([]);
 });
