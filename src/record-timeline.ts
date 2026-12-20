@@ -39,7 +39,10 @@ import {
   type TimelineAttachment,
   type TimelineSource,
 } from './record-file-api';
+import { RecordIcon } from './record-icon';
 import { recordTitle, recordVariant } from './record-texts';
+import { StatusLabel } from './ui';
+import type { Tone } from './values';
 
 /** Where a linked record opens in the UI; null when it has no page here. */
 export type RecordRoute = (
@@ -64,6 +67,17 @@ export interface TimelineItem {
   readonly context: readonly string[];
   readonly refs: readonly TimelineRefView[];
   readonly attachments: readonly TimelineAttachment[];
+  /** The record type: its symbol replaces the source's (partner files). */
+  readonly kind?: string;
+  /** The record's state as a word with its tone. */
+  readonly status?: { readonly label: string; readonly tone: Tone };
+  /** Where the entry's own record opens: its title becomes the link. */
+  readonly link?: {
+    readonly route: readonly string[];
+    readonly queryParams?: Params;
+  };
+  /** A fact known by day only: no time of day is shown. */
+  readonly dateOnly?: boolean;
 }
 
 export const sourceNames: Record<TimelineSource, Message> = {
@@ -157,8 +171,10 @@ interface Day {
     HlmBadge,
     HlmTraceImports,
     NgComponentOutlet,
+    RecordIcon,
     RouterLink,
     LucidePaperclip,
+    StatusLabel,
   ],
   template: `
     @if (items().length === 0) {
@@ -181,20 +197,34 @@ interface Day {
                 hlmTraceDescription
                 class="time text-sm"
                 [attr.datetime]="item.at"
-                >{{ time(item.at) }}</time
+                >{{ item.dateOnly ? '' : time(item.at) }}</time
               >
               <span
                 hlmTraceIcon
                 class="icon"
                 [attr.title]="sourceLabel(item.source)"
               >
-                <ng-container *ngComponentOutlet="icon(item)" />
+                @if (item.kind && item.severity === 'info') {
+                  <erp-record-icon [kind]="item.kind" />
+                } @else {
+                  <ng-container *ngComponentOutlet="icon(item)" />
+                }
               </span>
               <div class="body min-w-0">
                 <p class="m-0 font-semibold text-foreground">
-                  <span hlmTraceTitle class="whitespace-normal">{{
-                    item.title
-                  }}</span>
+                  @if (item.link; as link) {
+                    <a
+                      hlmTraceTitle
+                      class="whitespace-normal"
+                      [routerLink]="link.route"
+                      [queryParams]="link.queryParams"
+                      >{{ item.title }}</a
+                    >
+                  } @else {
+                    <span hlmTraceTitle class="whitespace-normal">{{
+                      item.title
+                    }}</span>
+                  }
                   @if (item.severity !== 'info') {
                     <span class="sr-only">
                       ·
@@ -208,6 +238,11 @@ interface Day {
                     >
                   }
                   <span class="sr-only"> · {{ sourceLabel(item.source) }}</span>
+                  @if (item.status; as state) {
+                    <erp-status-label class="ms-2" [tone]="state.tone">{{
+                      state.label
+                    }}</erp-status-label>
+                  }
                 </p>
                 @if (item.context.length || item.refs.length) {
                   <p
@@ -309,6 +344,7 @@ interface Day {
       border-radius: 50%;
       background: var(--accent-soft);
       color: var(--accent);
+      --action-icon-size: 1.15rem;
     }
     .icon :is(svg) {
       inline-size: 1.15rem;
@@ -350,7 +386,10 @@ export class RecordTimeline {
     const long = new Intl.DateTimeFormat(locale, { dateStyle: 'long' });
     const days: { key: string; label: string; items: TimelineItem[] }[] = [];
     for (const item of this.items()) {
-      const date = new Date(item.at);
+      // A day-only fact stays on its day, whatever the reader's zone.
+      const date = item.dateOnly
+        ? new Date(`${item.at.slice(0, 10)}T00:00:00`)
+        : new Date(item.at);
       const day = key(date);
       let group = days.at(-1);
       if (group?.key !== day) {
