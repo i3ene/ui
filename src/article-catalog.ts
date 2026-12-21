@@ -1,3 +1,4 @@
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { ActionIcon } from './action-icon';
 import { RequiredFields } from './required-fields';
 import { NgTemplateOutlet } from '@angular/common';
@@ -75,6 +76,8 @@ import { Feedback, ListPanel, StatusLabel } from './ui';
 import { type CatalogColumn, articleColumns } from './catalog-columns';
 import { CatalogTraits } from './catalog-traits';
 import { TagChips } from './record-tags';
+import { BulkTags } from './bulk-tags';
+import { TagVocabulary } from './tags-api';
 import {
   type ArticleSearchSelection,
   catalogSearchTerm,
@@ -87,6 +90,7 @@ type CatalogResult = Awaited<ReturnType<typeof readArticleCatalog>>;
 @Component({
   selector: 'nabs-article-catalog',
   imports: [
+    HlmCheckbox,
     RequiredFields,
     ActionIcon,
     Term,
@@ -109,6 +113,7 @@ type CatalogResult = Awaited<ReturnType<typeof readArticleCatalog>>;
     RecordCell,
     RecordHeading,
     TagChips,
+    BulkTags,
     ArticlePicture,
   ],
   templateUrl: './article-catalog.html',
@@ -268,6 +273,22 @@ export class ArticleCatalog implements OnInit {
     this.page,
   );
   protected readonly rowKey = (row: CatalogArticle) => row.id;
+  // Rows picked for one tag at once (the same tag API as a single article).
+  private readonly vocabulary = inject(TagVocabulary);
+  protected readonly canTag = computed(() =>
+    this.vocabulary.canAssign('article'),
+  );
+  protected readonly picked = signal<readonly string[]>([]);
+  protected pick(id: string, on: boolean) {
+    this.picked.update((ids) => {
+      const rest = ids.filter((known) => known !== id);
+      return on ? [...rest, id] : rest;
+    });
+  }
+  protected tagged() {
+    this.picked.set([]);
+    this.retry();
+  }
   private readonly baseColumns = computed(() => {
     const choices: { id: CatalogColumn; label: Message }[] = [
       { id: 'status', label: 'catalogStatus' },
@@ -308,6 +329,9 @@ export class ArticleCatalog implements OnInit {
   protected readonly tableColumns = computed(() => {
     const t = this.t();
     const columns: RecordColumn<CatalogArticle>[] = [
+      ...(this.canTag()
+        ? [{ key: 'pick', label: t('bulkTagPick'), hiddenLabel: true }]
+        : []),
       {
         key: 'sku',
         label: t('sku'),

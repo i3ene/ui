@@ -1,3 +1,4 @@
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { ActionIcon } from './action-icon';
 import { RequiredFields } from './required-fields';
 import {
@@ -48,6 +49,8 @@ import {
 } from './record-links';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { TagChips } from './record-tags';
+import { BulkTags } from './bulk-tags';
+import { TagVocabulary } from './tags-api';
 import { Feedback, ListPanel, PageHeading } from './ui';
 import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
 import { bookmarkSearchTerm } from './workspace-search-state';
@@ -60,6 +63,7 @@ type CatalogView = PartnerSelection & {
 @Component({
   selector: 'nabs-partners',
   imports: [
+    HlmCheckbox,
     RequiredFields,
     ActionIcon,
     NgTemplateOutlet,
@@ -72,6 +76,7 @@ type CatalogView = PartnerSelection & {
     RecordList,
     RecordCell,
     TagChips,
+    BulkTags,
     RegisterPartner,
   ],
   template: `
@@ -167,6 +172,14 @@ type CatalogView = PartnerSelection & {
         @if (isLegacy()) {
           <p>{{ t()('partnerLegacySearch') }}</p>
         }
+        @if (canTag()) {
+          <nabs-bulk-tags
+            kind="partner"
+            [selected]="picked()"
+            (changed)="tagged()"
+            (cleared)="picked.set([])"
+          />
+        }
         @if (visibleItems().length) {
           <nabs-record-list
             listId="partners"
@@ -179,6 +192,13 @@ type CatalogView = PartnerSelection & {
           >
             <ng-template nabsCell="tags" [nabsCellOf]="visibleItems()" let-row>
               <nabs-tag-chips [tags]="row.tags ?? []" />
+            </ng-template>
+            <ng-template nabsCell="pick" [nabsCellOf]="visibleItems()" let-row>
+              <hlm-checkbox
+                [checked]="picked().includes(row.id)"
+                [aria-label]="t()('bulkTagPickRow').replace('{code}', row.code)"
+                (checkedChange)="pick(row.id, $event)"
+              />
             </ng-template>
           </nabs-record-list>
         }
@@ -239,8 +259,33 @@ export class Partners implements OnInit {
   protected readonly t = this.preferences.t;
   protected readonly route = partnersRoute;
   protected readonly partnerKey = (row: PartnerReference) => row.id;
+  // Rows picked for one tag at once (the same tag API as a single partner).
+  private readonly vocabulary = inject(TagVocabulary);
+  protected readonly canTag = computed(() =>
+    this.vocabulary.canAssign('partner'),
+  );
+  protected readonly picked = signal<readonly string[]>([]);
+  protected pick(id: string, on: boolean) {
+    this.picked.update((ids) => {
+      const rest = ids.filter((known) => known !== id);
+      return on ? [...rest, id] : rest;
+    });
+  }
+  protected tagged() {
+    this.picked.set([]);
+    this.retry.update((value) => value + 1);
+  }
   protected readonly columns = computed(
     (): RecordColumn<PartnerReference>[] => [
+      ...(this.canTag()
+        ? [
+            {
+              key: 'pick',
+              label: this.t()('bulkTagPick'),
+              hiddenLabel: true,
+            },
+          ]
+        : []),
       {
         key: 'code',
         label: this.t()('partnerCode'),
