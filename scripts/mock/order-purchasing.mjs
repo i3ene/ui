@@ -1,3 +1,4 @@
+import { exact } from './contracted.mjs';
 import { syntheticPdf } from './quotations.mjs';
 // Purchasing for a confirmed Sales order (core#660) in the NovaMotion
 // simulation: availability, the proposal per preferred supplier, drafts,
@@ -12,6 +13,7 @@ export const orderPurchasingPermissions = [
   'procurement.purchase-order.confirmation.write',
   'procurement.purchase-order.draft.write',
   'procurement.purchase-order.issue',
+  'inventory.purchase-receipt.write',
 ];
 
 export function orderPurchasingPermission(method, path) {
@@ -22,6 +24,12 @@ export function orderPurchasingPermission(method, path) {
     path.endsWith('/receipts')
   )
     return ['inventory.reservation.read'];
+  if (
+    method === 'POST' &&
+    path.startsWith('/v1/inventory/purchase-orders/') &&
+    path.endsWith('/receipts')
+  )
+    return ['inventory.purchase-receipt.write'];
   if (
     !path.startsWith(`${root}/sales-orders/`) &&
     !path.startsWith(`${root}/order-purchase-orders`) &&
@@ -318,6 +326,47 @@ export function createOrderPurchasingScenario(
     })),
     receipts: receipts.get(entry.purchase_order_id) ?? [],
   });
+  // Book goods onto the chosen shelf; the command ID is the receipt ID.
+  const receive = (entry, body) => {
+    const known = (receipts.get(entry.purchase_order_id) ?? []).find(
+      (receipt) => receipt.receipt_id === body?.command_id,
+    );
+    if (known) return { status: 200, json: known };
+    const booked = (body?.lines ?? []).flatMap((wanted) => {
+      const entryLine = entry.lines.find(
+        (line) => line.line_id === wanted.line_id,
+      );
+      const pieces = Number(wanted.quantity?.value);
+      if (!entryLine || !(pieces > 0)) return [];
+      const total = Number(entryLine.received.value) + pieces;
+      entryLine.received = ea(total);
+      return [receiptLine(entryLine, pieces, total)];
+    });
+    if (!booked.length)
+      return {
+        status: 422,
+        json: { type: 'about:blank', title: 'Unprocessable', status: 422 },
+      };
+    const receipt = {
+      receipt_id: body.command_id,
+      purchase_order_id: entry.purchase_order_id,
+      purchase_order_number: entry.purchase_order_number,
+      recorded_at: new Date().toISOString(),
+      ...by('recorded_by'),
+      lines: booked,
+      allocations: [],
+    };
+    receipts.set(entry.purchase_order_id, [
+      ...(receipts.get(entry.purchase_order_id) ?? []),
+      receipt,
+    ]);
+    entry.state = entry.lines.every(
+      (line) => Number(line.received.value) >= Number(line.quantity.value),
+    )
+      ? 'received'
+      : 'partly_received';
+    return { status: 201, json: receipt };
+  };
   const otherVersionLines = (sku, versionId) => {
     const items = purchaseOrders
       .filter((entry) =>
@@ -348,13 +397,26 @@ export function createOrderPurchasingScenario(
   };
   const open = (entry) => ['issued', 'partly_received'].includes(entry.state);
   const unconfirmed = (entry) => open(entry) && !entry.confirmation;
+  // One due date for every reader, with where it comes from (core#663).
   const view = (entry) => {
     stamp();
+    const confirmation = entry.confirmation;
+    const due = confirmation?.delivery_date ?? entry.expected_date;
     return {
       ...entry,
-      overdue:
-        open(entry) &&
-        (entry.confirmation?.delivery_date ?? entry.expected_date) < today,
+      due_date: due,
+      due_date_source: confirmation ? 'confirmed' : 'expected',
+      lines: entry.lines.map((item) => ({
+        ...item,
+        unit_price: item.unit_price && {
+          ...item.unit_price,
+          amount: exact(item.unit_price.amount),
+        },
+        due_date:
+          confirmation?.lines.find(({ line_id }) => line_id === item.line_id)
+            ?.delivery_date ?? due,
+      })),
+      overdue: open(entry) && due < today,
     };
   };
   const find = (path) =>
@@ -432,6 +494,7 @@ export function createOrderPurchasingScenario(
         ...(pieces
           ? [
               {
+                article_id: '00000000-0000-4000-8000-000000041801',
                 sku: sensor.sku,
                 product_revision: 'A',
                 name: sensor.name,
@@ -444,6 +507,7 @@ export function createOrderPurchasingScenario(
             ]
           : []),
         {
+          article_id: '00000000-0000-4000-8000-000000041802',
           sku: 'NM-FERRULE',
           product_revision: null,
           name: 'Cable ferrule',
@@ -536,6 +600,7 @@ export function createOrderPurchasingScenario(
           item.state !== 'draft' &&
           item.lines.every((entryLine) => entryLine.sku),
       );
+      if (entry && method === 'POST') return receive(entry, body);
       return entry
         ? { status: 200, json: receiptView(entry) }
         : {
