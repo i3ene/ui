@@ -31,6 +31,18 @@ export class AssemblySetting {
     const settings = this.settings();
     return !!settings?.assembly && settings.releasedBoms;
   });
+  /** Somebody switched own assembly off and no bill of materials is released:
+   * nothing of manufacturing concerns the company. One that never chose
+   * (revision 0) keeps the module, or it could not release its first BOM. */
+  readonly tradesOnly = computed(() => {
+    const settings = this.settings();
+    return (
+      !!settings &&
+      settings.revision > 0 &&
+      !settings.assembly &&
+      !settings.releasedBoms
+    );
+  });
   private readonly permissions = computed(
     () => this.api.grant()?.permissions ?? [],
   );

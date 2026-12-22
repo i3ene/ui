@@ -281,6 +281,8 @@ const registration: ShellRegistration = {
       id: 'manufacturing',
       section: 'operations',
       label: 'manufacturing',
+      // Hidden only for a company that switched own assembly off.
+      feature: 'manufacturing',
       icon: LucideFactory,
       route: bomExplorerRoute,
       groups: [
