@@ -248,7 +248,7 @@ test('fixture: the order board shows the owner columns and opens the order file'
   const timeline = main.getByRole('tabpanel');
   await expect(timeline).toContainText('Delivery date confirmed');
   await expect(timeline).toContainText(
-    'Synthetic Parts · 12/18/2026 → 12/21/2026',
+    'Synthetic Parts · Dec 18, 2026 → Dec 21, 2026',
   );
   // Unknown keys and sources show the owner's text, never a guess.
   await expect(timeline).toContainText('Imported fact');
@@ -257,7 +257,7 @@ test('fixture: the order board shows the owner columns and opens the order file'
     'Some parts could not be read (Documents)',
   );
   await expect(main).toContainText(
-    'Purchase order PO-00000007 arrives on 01/10/2027, after the delivery date 01/05/2027.',
+    'Purchase order PO-00000007 arrives on Jan 10, 2027, after the delivery date Jan 5, 2027.',
   );
   await expect(main).toContainText('1 part is neither in stock nor ordered.');
   await expect(
@@ -422,7 +422,7 @@ test('texts: reasons and next steps read in whole sentences, singular and plural
     text: 'Assembly order AO-00000012 is ready on 2027-01-06',
   });
   expect(recordTitle('en', late({ supply_date: '2027-01-04' }))).toBe(
-    'Assembly order AO-00000012 is ready on 01/06/2027, after the delivery date 01/05/2027: SPR-2005 from PO-00000007 arrives on 01/04/2027, plus 2 days of assembly.',
+    'Assembly order AO-00000012 is ready on Jan 6, 2027, after the delivery date Jan 5, 2027: SPR-2005 from PO-00000007 arrives on Jan 4, 2027, plus 2 days of assembly.',
   );
   expect(recordTitle('de', late({ was_due: '2026-12-20' }))).toBe(
     'Montageauftrag AO-00000012 ist erst am 06.01. fertig, nach dem Liefertermin 05.01.: SPR-2005 aus PO-00000007 ist seit 20.12. überfällig, dazu 2 Tage Montage.',
