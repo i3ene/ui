@@ -1545,10 +1545,15 @@ export class ProductRegistration {
         add: tags,
       });
       if (changed.kind !== 'changed') missing.push(t('articleNewPartTags'));
-      else if (this.vocabulary.canDefine())
-        for (const tag of tags)
-          if (!this.vocabulary.items().some((item) => sameTag(item.name, tag)))
-            await this.vocabulary.define(tag);
+      else {
+        article = { ...article, tags: changed.tags.get(id) ?? tags };
+        if (this.vocabulary.canDefine())
+          for (const tag of tags)
+            if (
+              !this.vocabulary.items().some((item) => sameTag(item.name, tag))
+            )
+              await this.vocabulary.define(tag);
+      }
     }
     const pictures = this.pictures();
     if (pictures.length) {

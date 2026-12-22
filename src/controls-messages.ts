@@ -5,7 +5,8 @@ export const controlsEn = {
   datePlaceholder: 'YYYY-MM-DD',
   datePreviousMonth: 'Previous month',
   dateNextMonth: 'Next month',
-  dateInvalid: 'Enter the date as YYYY-MM-DD or pick it in the calendar.',
+  dateInvalid:
+    'Write the date as 2027-01-31 (year-month-day) or pick it in the calendar.',
   searchTriggerAsk: 'or ask',
   searchSuggestions: 'Suggestions',
   searchCtrl: 'Ctrl',
@@ -21,7 +22,7 @@ export const controlsDe: Record<keyof typeof controlsEn, string> = {
   datePlaceholder: 'TT.MM.JJJJ',
   datePreviousMonth: 'Vorheriger Monat',
   dateNextMonth: 'Nächster Monat',
-  dateInvalid: 'Gib das Datum als TT.MM.JJJJ ein oder wähle es im Kalender.',
+  dateInvalid: 'Schreib das Datum wie 31.01.2027 oder wähle es im Kalender.',
   searchTriggerAsk: 'oder fragen',
   searchSuggestions: 'Vorschläge',
   searchCtrl: 'Strg',

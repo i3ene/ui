@@ -44,25 +44,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 
-// Sales stores an exclusive cutoff. A cutoff at local midnight reads as
-// "through" the previous day, which is how the actor chose it.
-export function quotationValidity(
-  value: string,
-  locale: string,
-  through: string,
-) {
-  const cutoff = new Date(value);
-  const midnight =
-    cutoff.getHours() === 0 &&
-    cutoff.getMinutes() === 0 &&
-    cutoff.getSeconds() === 0 &&
-    cutoff.getMilliseconds() === 0;
-  return midnight
-    ? `${through} ${new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(cutoff.getTime() - 1))}`
-    : // A validity is a day; its time of day would only distract.
-      new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(cutoff);
-}
-
 /** Articles and quantities a customer's mail asks for: Documents' reading
  * of it, else "2 x MCH-1001" or "2 Stück MCH-1001" in its text. */
 export function mailLines(mail: WorkMail): QuotationPrefill['lines'] {
@@ -201,8 +182,8 @@ type Loaded =
             >
               <ng-template [nabsCellOf]="items" nabsCell="valid" let-item>
                 @if (item.issuance) {
-                  <time [attr.datetime]="item.issuance.validUntil">{{
-                    validity(item.issuance.validUntil)
+                  <time [attr.datetime]="item.issuance.validThrough">{{
+                    format().date(item.issuance.validThrough)
                   }}</time>
                 } @else {
                   {{ t()('quotationValidityOnIssue') }}
@@ -457,7 +438,7 @@ export class SalesQuotations {
       {
         key: 'valid',
         label: t('quotationValidUntil'),
-        sort: (item) => item.issuance?.validUntil,
+        sort: (item) => item.issuance?.validThrough,
       },
       {
         key: 'status',
@@ -530,14 +511,6 @@ export class SalesQuotations {
         if (!controller.signal.aborted) this.loaded.set(page);
       });
     });
-  }
-
-  protected validity(value: string) {
-    return quotationValidity(
-      value,
-      this.preferences.locale(),
-      this.t()('quotationThrough'),
-    );
   }
 
   protected reload() {

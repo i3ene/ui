@@ -542,7 +542,8 @@ export class SalesOrderActions {
   }
 
   protected async saveChange() {
-    if (this.busy()) return;
+    // The field says itself what it cannot read.
+    if (this.busy() || this.deliveryDate.invalid) return;
     const order = this.order();
     const date = this.deliveryDate.value;
     const removed = this.removed.getRawValue();

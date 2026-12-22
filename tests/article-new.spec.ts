@@ -32,6 +32,8 @@ test('a new article is created with its stock unit and a purchase unit with conv
               'master-data.unit.read',
               'master-data.article-unit-roles.write',
               'master-data.article-pack-rule.write',
+              'master-data.tag.read',
+              'master-data.tag.assign',
             ],
           },
         ],
@@ -71,6 +73,12 @@ test('a new article is created with its stock unit and a purchase unit with conv
       },
     });
   });
+  await page.route('**/v1/tags', (route) =>
+    route.fulfill({ json: { items: [{ name: 'Ersatzteil', color: null }] } }),
+  );
+  await page.route('**/v1/articles:tag', (route) =>
+    route.fulfill({ json: { items: [{ id, tags: ['Ersatzteil'] }] } }),
+  );
   const texts: unknown[] = [];
   await page.route('**/v1/articles/*/sales-text', (route) => {
     if (route.request().method() !== 'GET')
@@ -134,6 +142,10 @@ test('a new article is created with its stock unit and a purchase unit with conv
   await page.getByLabel('Article no.').fill('CABLE-TIE');
   await expect(vat).toHaveValue('0');
   await vat.selectOption('7');
+  await page.getByRole('button', { name: 'Add tag' }).click();
+  await page.keyboard.type('Ersatzteil');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Create article' }).click();
   await expect.poll(() => sent).toHaveLength(1);
   expect(sent[0]).toEqual({
@@ -152,4 +164,7 @@ test('a new article is created with its stock unit and a purchase unit with conv
   ]);
   // The saved article opens at once: nothing counts as unsaved.
   await expect(page).toHaveURL(new RegExp(`/products/${id}`));
+  await expect(page.getByTestId('record-tags').first()).toContainText(
+    'Ersatzteil',
+  );
 });

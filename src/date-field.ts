@@ -12,7 +12,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import {
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  type ControlValueAccessor,
+  type ValidationErrors,
+  type Validator,
+} from '@angular/forms';
 import { BrnCalendarI18nService } from '@spartan-ng/brain/calendar';
 import {
   HlmDatePickerImports,
@@ -26,16 +32,28 @@ export function isoDay(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** A calendar day from `YYYY-MM-DD` or `TT.MM.JJJJ`, or null. */
+/** A calendar day from `2027-01-31`, `31.01.2027`, `31.1.27` or `01/31/2027`,
+ * or null. `03/04/2027` is March to some and April to others, so it is not
+ * read but asked for again. */
 export function parseDay(text: string): Date | null {
   const value = text.trim();
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
-  const german = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
-  const [year, month, day] = iso
-    ? [+iso[1], +iso[2], +iso[3]]
-    : german
-      ? [+german[3], +german[2], +german[1]]
-      : [NaN, NaN, NaN];
+  const dotted = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/.exec(value);
+  const slashed = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
+  let [year, month, day] = [NaN, NaN, NaN];
+  if (iso) [year, month, day] = [+iso[1], +iso[2], +iso[3]];
+  else if (dotted)
+    [year, month, day] = [
+      +dotted[3] + (dotted[3].length === 2 ? 2000 : 0),
+      +dotted[2],
+      +dotted[1],
+    ];
+  else if (slashed) {
+    const [first, second] = [+slashed[1], +slashed[2]];
+    if (first === second || second > 12)
+      [year, month, day] = [+slashed[3], first, second];
+    else if (first > 12) [year, month, day] = [+slashed[3], second, first];
+  }
   const date = new Date(year, month - 1, day);
   return date.getFullYear() === year &&
     date.getMonth() === month - 1 &&
@@ -49,7 +67,8 @@ const germanDay = (date: Date) =>
 
 /**
  * A date as the forms keep it (`YYYY-MM-DD`), entered with the spartan Date
- * Picker: type it in (German `TT.MM.JJJJ` or ISO) or pick it in the calendar.
+ * Picker: type it in or pick it in the calendar. What cannot be read is said
+ * and makes the control invalid, never dropped in silence.
  */
 @Component({
   selector: 'nabs-date-field',
@@ -61,6 +80,11 @@ const germanDay = (date: Date) =>
       useExisting: forwardRef(() => DateField),
       multi: true,
     },
+    {
+      provide: NG_VALIDATORS,
+      useExisting: forwardRef(() => DateField),
+      multi: true,
+    },
     provideHlmDatePickerConfig<Date>({
       autoCloseOnSelect: true,
       formatDate: (date) => format(date),
@@ -68,7 +92,12 @@ const germanDay = (date: Date) =>
       parseDate: parseDay,
     }),
   ],
-  host: { class: 'block', '(input)': 'typed($event)' },
+  host: {
+    class: 'block',
+    '(input)': 'typed($event)',
+    '(focusout)': 'checked()',
+    '(keydown.enter)': 'checked()',
+  },
   template: `
     <hlm-date-picker
       [date]="date()"
@@ -81,15 +110,24 @@ const germanDay = (date: Date) =>
         [inputId]="inputId()"
         [placeholder]="t()('datePlaceholder')"
         [aria-label]="ariaLabel()"
-        [aria-describedby]="ariaDescribedby()"
-        [forceInvalid]="invalid()"
+        [aria-describedby]="describedby()"
+        [forceInvalid]="invalid() || unreadable()"
         [calendarAriaLabel]="t()('dateOpenCalendar')"
         [clearAriaLabel]="t()('dateClear')"
       />
     </hlm-date-picker>
+    @if (unreadable()) {
+      <p
+        class="text-destructive m-0 mt-1 text-sm"
+        role="alert"
+        [id]="inputId() + '-unreadable'"
+      >
+        {{ t()('dateInvalid') }}
+      </p>
+    }
   `,
 })
-export class DateField implements ControlValueAccessor {
+export class DateField implements ControlValueAccessor, Validator {
   protected readonly t = inject(Preferences).t;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private static next = 0;
@@ -104,6 +142,17 @@ export class DateField implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
 
+  /** Something is typed that is no day. */
+  protected readonly unreadable = signal(false);
+  protected readonly describedby = computed(
+    () =>
+      [
+        this.unreadable() ? `${this.inputId()}-unreadable` : '',
+        this.ariaDescribedby(),
+      ]
+        .filter(Boolean)
+        .join(' ') || null,
+  );
   private readonly value = signal('');
   private readonly disabledByForm = signal(false);
   protected readonly disabledState = computed(
@@ -114,6 +163,7 @@ export class DateField implements ControlValueAccessor {
   protected readonly maxDate = computed(() => day(this.max()));
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
+  private onValidity: () => void = () => undefined;
 
   constructor() {
     const preferences = inject(Preferences);
@@ -153,13 +203,29 @@ export class DateField implements ControlValueAccessor {
 
   // A completely typed day counts at once, not only on blur or Enter.
   protected typed(event: Event) {
+    this.unreadable.set(false);
+    this.onValidity();
     const text = (event.target as HTMLInputElement).value.trim();
-    if (!/^(\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})$/.test(text)) return;
+    if (!/^(\d{4}-\d{2}-\d{2}|\d{1,2}([./])\d{1,2}\2\d{4})$/.test(text)) return;
     const date = parseDay(text);
     if (!date) return;
     // Like a native date input, typing reports even an unchanged day.
     this.value.set(isoDay(date));
     this.onChange(isoDay(date));
+  }
+
+  protected checked() {
+    const field = this.host.nativeElement.querySelector('input');
+    const text = field?.value.trim() ?? '';
+    this.unreadable.set(!!text && !parseDay(text));
+    this.onValidity();
+  }
+
+  validate(): ValidationErrors | null {
+    return this.unreadable() ? { dateInvalid: true } : null;
+  }
+  registerOnValidatorChange(fn: () => void): void {
+    this.onValidity = fn;
   }
 
   protected choose(date: Date | null) {
@@ -172,6 +238,7 @@ export class DateField implements ControlValueAccessor {
 
   writeValue(value: string | null): void {
     this.value.set(value ?? '');
+    this.unreadable.set(false);
   }
   registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;

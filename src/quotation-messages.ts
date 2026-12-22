@@ -4,7 +4,6 @@ export const quotationEn = {
   salesOrderList: 'Orders',
   salesQuotationList: 'Quotations',
   quotationWorkspaceGoal: 'Find quotations',
-  quotationThrough: 'through',
   salesQuotations: 'Sales quotations',
   salesQuotationGuide: 'Sales quotations',
   salesQuotationsIntro:
@@ -113,8 +112,7 @@ export const quotationEn = {
     'Issuing freezes this offer and assigns its number. It does not send anything to the customer.',
   quotationIssueConfirm: 'Issue with this validity',
   quotationValidThrough: 'Valid through',
-  quotationValidThroughHelp:
-    'The offer stays open until the end of this day in your time zone.',
+  quotationValidThroughHelp: 'The offer stays open until the end of this day.',
   quotationValidityInvalid: 'Choose a validity date that is today or later.',
   quotationAccept: 'Record acceptance',
   quotationAcceptNote:
@@ -175,7 +173,6 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   salesOrderList: 'Aufträge',
   salesQuotationList: 'Angebote',
   quotationWorkspaceGoal: 'Angebote finden',
-  quotationThrough: 'bis einschließlich',
   salesQuotations: 'Angebote',
   salesQuotationGuide: 'Angebote',
   salesQuotationsIntro:
@@ -288,7 +285,7 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   quotationIssueConfirm: 'Mit dieser Gültigkeit ausgeben',
   quotationValidThrough: 'Gültig bis einschließlich',
   quotationValidThroughHelp:
-    'Das Angebot bleibt bis zum Ende dieses Tages in deiner Zeitzone offen.',
+    'Das Angebot bleibt bis zum Ende dieses Tages offen.',
   quotationValidityInvalid: 'Ein Gültigkeitsdatum ab heute wählen.',
   quotationAccept: 'Annahme festhalten',
   quotationAcceptNote:

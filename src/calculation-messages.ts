@@ -213,6 +213,7 @@ export const calculationEn = {
     'You are writing version {next}. Version {version} stays valid until you issue it.',
   versionDraftOver:
     'If the customer accepts now, version {version} counts and the draft is dropped.',
+  versionAcceptOverDraft: 'Accept version {version} – draft {next} is dropped',
   versionDiscard: 'Discard draft',
   versionDiscardConfirm: 'Discard version {version}?',
   versionDiscardHelp:
@@ -482,6 +483,8 @@ export const calculationDe: typeof calculationEn = {
     'Du schreibst Version {next}. Version {version} gilt weiter, bis du sie ausgibst.',
   versionDraftOver:
     'Nimmt der Kunde jetzt an, gilt Version {version} und der Entwurf entfällt.',
+  versionAcceptOverDraft:
+    'Version {version} annehmen – Entwurf {next} entfällt',
   versionDiscard: 'Entwurf verwerfen',
   versionDiscardConfirm: 'Version {version} verwerfen?',
   versionDiscardHelp:

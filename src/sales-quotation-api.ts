@@ -1,3 +1,4 @@
+import { calendarDate } from './calendar-date';
 import { decodeTags } from './tag-values';
 import { priceBreakFrom } from './price-breaks';
 import { ownerRead, ownerWrite } from './owner-client';
@@ -115,6 +116,8 @@ export type Quotation = {
     issuedAt: string;
     issuedBy: string;
     issuedByName: string | null;
+    /** The last day the offer is valid, as its document prints it. */
+    validThrough: string;
     validUntil: string;
     revision: number;
     replaces: ReplacedVersion | null;
@@ -438,6 +441,7 @@ export function decodeQuotation(value: unknown): Quotation | null {
       !instant(value.issued_at) ||
       !isDirectoryId(value.issued_by) ||
       !instant(value.valid_until) ||
+      !calendarDate(value.valid_through) ||
       !revision(value.issued_revision))
   )
     return null;
@@ -523,6 +527,7 @@ export function decodeQuotation(value: unknown): Quotation | null {
           issuedAt: value.issued_at as string,
           issuedBy: value.issued_by as string,
           issuedByName: actorName(value.issued_by_name),
+          validThrough: value.valid_through as string,
           validUntil: value.valid_until as string,
           revision: value.issued_revision as number,
           replaces,
@@ -686,7 +691,7 @@ export function setQuotationHeading(
 
 export function issueQuotation(
   quotation: Quotation,
-  validUntil: string,
+  validThrough: string,
   headers: Record<string, string>,
   signal: AbortSignal,
 ) {
@@ -694,7 +699,7 @@ export function issueQuotation(
   return command(
     `${quotationsPath}/${id}/issue`,
     'POST',
-    { expected_revision, valid_until: validUntil },
+    { expected_revision, valid_until: validThrough },
     id,
     headers,
     signal,

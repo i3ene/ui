@@ -448,6 +448,7 @@ export class AbsenceDialog {
   }
 
   async save(absent: boolean, ctx: { close: () => void }) {
+    if (absent && this.until.invalid) return;
     const until = this.until.value;
     if (absent && until && until < today()) {
       this.notice.set('absenceInvalid');
