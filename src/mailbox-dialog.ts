@@ -434,7 +434,9 @@ export class MailboxDialog {
         key: 'mbRefused',
         tone: 'error',
         values: {
-          detail: detail.length ? detail.join(' ') : (result.detail ?? ''),
+          detail: detail.length
+            ? detail.join(' ')
+            : mailErrorText(result.detail ?? '', this.t()),
         },
       });
       return;
@@ -444,7 +446,7 @@ export class MailboxDialog {
         ? {
             key: 'mbConflict',
             tone: 'error',
-            values: { detail: result.detail ?? '' },
+            values: { detail: mailErrorText(result.detail ?? '', this.t()) },
           }
         : {
             key: result.kind === 'denied' ? 'mwDenied' : 'mbUnavailable',

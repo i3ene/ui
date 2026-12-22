@@ -502,7 +502,7 @@ export class MailSettings {
           ? {
               key: 'mbConflict',
               tone: 'error',
-              values: { detail: result.detail ?? '' },
+              values: { detail: mailErrorText(result.detail ?? '', this.t()) },
             }
           : {
               key: result.kind === 'denied' ? 'mwDenied' : 'mwActionFailed',

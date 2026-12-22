@@ -165,6 +165,21 @@ export const mailWorkEn = {
   mbErrorFolder: 'The folder does not exist on the server.',
   mbErrorRefused: 'The server refused the mail or a recipient.',
   mbErrorProtocol: 'The server answered in an unexpected way.',
+  mbErrorOperator:
+    'On this installation the operator sets the mailbox in the mail file on the server.',
+  mbErrorSetInFile:
+    'This mailbox is set in the mail file on the server. Change it there or remove it from the file.',
+  mbErrorTooMany: 'A company can have at most 20 mailboxes.',
+  mbErrorImapHost:
+    'Enter the IMAP server as a host name such as imap.example.com.',
+  mbErrorSmtpHost:
+    'Enter the SMTP server as a host name such as smtp.example.com.',
+  mbErrorPort: 'Enter a port between 1 and 65535.',
+  mbErrorTrash:
+    'Enter a trash folder other than the inbox folder, for example Trash.',
+  mbErrorSender:
+    'Enter the sender as an email address such as office@example.com.',
+  mbErrorName: 'Enter a name of at most 80 characters.',
   mbErrorStorage:
     'The document storage is not available. The mail stays unread and is tried again.',
   mbErrorInterrupted:
@@ -424,6 +439,21 @@ export const mailWorkDe: Record<keyof typeof mailWorkEn, string> = {
   mbErrorFolder: 'Den Ordner gibt es auf dem Server nicht.',
   mbErrorRefused: 'Der Server hat die Mail oder einen Empfänger abgelehnt.',
   mbErrorProtocol: 'Der Server hat unerwartet geantwortet.',
+  mbErrorOperator:
+    'In dieser Installation legt der Betreiber das Postfach in der Mail-Datei auf dem Server fest.',
+  mbErrorSetInFile:
+    'Dieses Postfach steht in der Mail-Datei auf dem Server. Ändere es dort oder entferne es aus der Datei.',
+  mbErrorTooMany: 'Ein Unternehmen kann höchstens 20 Postfächer haben.',
+  mbErrorImapHost:
+    'Gib den IMAP-Server als Hostnamen ein, zum Beispiel imap.example.com.',
+  mbErrorSmtpHost:
+    'Gib den SMTP-Server als Hostnamen ein, zum Beispiel smtp.example.com.',
+  mbErrorPort: 'Gib einen Port zwischen 1 und 65535 ein.',
+  mbErrorTrash:
+    'Gib für den Papierkorb einen anderen Ordner als den Eingang an, zum Beispiel Trash.',
+  mbErrorSender:
+    'Gib den Absender als E-Mail-Adresse ein, zum Beispiel buero@example.com.',
+  mbErrorName: 'Gib einen Namen mit höchstens 80 Zeichen ein.',
   mbErrorStorage:
     'Der Dokumentenspeicher ist nicht erreichbar. Die Mail bleibt ungelesen und wird erneut abgeholt.',
   mbErrorInterrupted:

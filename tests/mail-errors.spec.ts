@@ -16,6 +16,9 @@ test('Mail problems reported by Documents are said in German', () => {
   expect(german('The server refused the message or a recipient')).toBe(
     'Der Server hat die Mail oder einen Empfänger abgelehnt.',
   );
+  expect(german('Enter a port between 1 and 65535')).toBe(
+    'Gib einen Port zwischen 1 und 65535 ein.',
+  );
   // A reason this version does not know stays readable.
   expect(german('something new')).toBe('something new');
 });

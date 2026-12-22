@@ -1,7 +1,7 @@
 import type { Message } from './messages';
 
 // Documents reports in English why a mailbox could not be read, a mail could
-// not be sent or an attachment was not taken.
+// not be sent, an attachment was not taken or a mailbox was not saved.
 const errors: Record<string, Message> = {
   'The server could not be reached; check the host name and port':
     'mbErrorUnreachable',
@@ -37,6 +37,21 @@ const errors: Record<string, Message> = {
   'the file is empty': 'mailSkipEmpty',
   'the file is larger than the 10 MB attachment limit': 'mailSkipTooLarge',
   'a mail is processed with at most 20 attachments': 'mailSkipTooMany',
+  'Mailbox settings in Administration are not available on this installation; the operator sets the mailbox in the mail file on the server':
+    'mbErrorOperator',
+  'This mailbox is set on the server in the mail file; change it there or remove it from the file':
+    'mbErrorSetInFile',
+  'A company can have at most 20 mailboxes': 'mbErrorTooMany',
+  'Enter the IMAP server as a host name such as imap.example.com':
+    'mbErrorImapHost',
+  'Enter the SMTP server as a host name such as smtp.example.com':
+    'mbErrorSmtpHost',
+  'Enter a port between 1 and 65535': 'mbErrorPort',
+  'Enter a trash folder other than the inbox folder, for example Trash':
+    'mbErrorTrash',
+  'Enter the sender as an email address such as office@example.com':
+    'mbErrorSender',
+  'Enter a name of at most 80 characters on one line': 'mbErrorName',
 };
 
 /** The reason in the reader's language; an unknown one as it came. */
