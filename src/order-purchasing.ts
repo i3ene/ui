@@ -946,6 +946,7 @@ export class OrderPurchasing {
       untracked(() => {
         this.lifetime.abort();
         this.lifetime = new AbortController();
+        this.busy.set(false);
         this.retry = null;
         this.proposalOpen.set(false);
         this.proposal.set(null);

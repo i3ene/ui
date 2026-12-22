@@ -921,6 +921,7 @@ export class CompanyProfilePage {
       const canRead = this.permissions().includes(companyProfileRead);
       untracked(() => {
         this.controller?.abort();
+        this.busy.set(false);
         this.message.set(null);
         this.errors.set(new Set());
         this.revokeLogos();

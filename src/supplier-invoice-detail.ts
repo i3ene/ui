@@ -838,6 +838,7 @@ export class SupplierInvoiceDetail {
       if (!access.id || !this.api.credentialStillCurrent()) return;
       this.lifetime.abort();
       this.lifetime = new AbortController();
+      this.busy.set(false);
       const controller = new AbortController();
       onCleanup(() => controller.abort());
       void this.read(access.id, controller.signal, true);

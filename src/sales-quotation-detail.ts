@@ -1254,6 +1254,7 @@ export class SalesQuotationDetail {
       const access = this.access();
       this.retry();
       this.editing.set(false);
+      this.busy.set(false);
       this.pending.set(null);
       this.actionMessage.set(null);
       if (!access.id || !this.api.credentialStillCurrent()) return;

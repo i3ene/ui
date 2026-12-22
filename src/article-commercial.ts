@@ -842,6 +842,7 @@ export class ArticleCommercialFacts {
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
+    this.busy.set(false);
     this.editing.set(false);
     this.supplier.set(null);
     this.read.set('loading');

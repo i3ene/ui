@@ -369,6 +369,7 @@ export class RecordMail {
       untracked(() => {
         this.lifetime.abort();
         this.lifetime = new AbortController();
+        this.busy.set(false);
         this.dialog()?.close();
         this.draft.set(null);
         this.notice.set(null);
