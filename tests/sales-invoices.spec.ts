@@ -196,10 +196,17 @@ async function serve(
           .map(item)
           .filter(
             (row) =>
-              url.searchParams.get('overdue') !== 'true' ||
-              row.status === 'overdue',
+              (url.searchParams.get('overdue') !== 'true' ||
+                row.status === 'overdue') &&
+              (url.searchParams.get('paid') !== 'true' ||
+                row.status === 'paid'),
           );
-        return route.fulfill({ json: { items: rows, next_after: null } });
+        return route.fulfill({
+          json:
+            url.searchParams.get('count_only') === 'true'
+              ? { items: [], next_after: null, count: rows.length }
+              : { items: rows, next_after: null },
+        });
       }
       const read = /^\/v1\/sales\/invoices\/([^/]+)(\/payments)?$/.exec(path);
       const saved = invoices.find(({ id }) => id === read?.[1]);
@@ -269,6 +276,10 @@ test('fixture: Today opens overdue invoices and a partial payment keeps the rest
       },
     },
   ]);
+  // Sales answers which invoices are paid; this one still has a rest.
+  await visit(page, `/sales/invoices?${query}&view=paid`);
+  await expect(main).toContainText('No loaded invoice matches');
+  await visit(page, `/sales/invoices/${overdue.id}?${query}`);
   const paid = main.getByRole('table', { name: 'Payments' });
   await expect(paid.getByRole('row', { name: /Transfer 0001/ })).toContainText(
     'EUR 137.50',
