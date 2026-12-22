@@ -1,10 +1,5 @@
 <div class="kanban-board">
   <div class="actions">
-    @if (view().kind !== 'list') {
-      <a [routerLink]="route" [queryParams]="scopeQuery">
-        {{ t()('kanbanRequests') }}
-      </a>
-    }
     <strong>{{ scopeLabel }}</strong>
     @if (!review() && view().kind !== 'create') {
       <button
@@ -15,7 +10,7 @@
         (click)="refresh()"
       >
         <nabs-action-icon action="retry" />
-        {{ t()('kanbanReadAgain') }}
+        {{ t()('warehouseRefresh') }}
       </button>
     }
   </div>

@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ArticleApi } from './article-api';
-import { kanbanGrants } from './kanban-api';
+import { kanbanGrants, kanbanRoute } from './kanban-api';
 import { KanbanBoard, type KanbanView } from './kanban-board';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
@@ -12,14 +12,21 @@ import {
   recordScopeQuery,
   recordScopeStatus,
 } from './record-links';
-import { Feedback, PageHeading } from './ui';
+import { Feedback, PageHeading, type Crumb } from './ui';
 import { warehouseRoute } from './warehouse-api';
+
+const titles = {
+  list: 'kanbanTitle',
+  create: 'kanbanNew',
+  point: 'kanbanPoint',
+  request: 'kanbanRequest',
+} as const satisfies Record<KanbanView['kind'], Message>;
 
 @Component({
   imports: [Feedback, PageHeading, KanbanBoard],
   template: `
     <nabs-page-heading
-      [title]="t()('kanbanTitle')"
+      [title]="t()(title())"
       [description]="t()('kanbanIntro')"
       [crumbs]="crumbs()"
     />
@@ -51,13 +58,14 @@ export class KanbanWorkspace {
     const linked = this.linked();
     return linked && linked !== 'invalid' ? this.api.scopeLabel(linked) : '';
   });
-  protected readonly crumbs = computed(() => [
-    {
-      label: 'warehouseWorkspace' as const,
-      route: warehouseRoute,
-      queryParams: recordScopeQuery(this.api.grant()),
-    },
-  ]);
+  protected readonly title = computed(() => titles[this.view().kind]);
+  protected readonly crumbs = computed<readonly Crumb[]>(() => {
+    const queryParams = recordScopeQuery(this.api.grant());
+    return [
+      { label: 'warehouseWorkspace', route: warehouseRoute, queryParams },
+      { label: 'kanbanTitle', route: kanbanRoute, queryParams },
+    ];
+  });
 
   protected readonly access = computed<Message | null>(() => {
     const view = this.view();
