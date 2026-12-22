@@ -53,6 +53,8 @@ export const importTemplates = {
     'price_per',
     'supplier_code',
     'lead_time_days',
+    'supplier_article_number',
+    'minimum_stock',
   ],
   stock: ['sku', 'quantity', 'product_revision', 'reason'],
 } as const;
@@ -81,8 +83,14 @@ export const changeFields = [
   'sales_price',
   'purchase_price',
   'preferred_supplier',
+  'minimum_stock',
 ] as const;
 export type ChangeField = (typeof changeFields)[number];
+/** A changed field, or one the row clears (`sales_price: cleared`). */
+export interface ImportChange {
+  field: ChangeField;
+  cleared: boolean;
+}
 
 /** A Sales order that gives reserved pieces back, with the whole pieces. */
 export interface Withdrawal {
@@ -93,7 +101,7 @@ export interface ImportRow {
   row: number;
   key: string;
   status: RowStatus;
-  changes: ChangeField[];
+  changes: ImportChange[];
   errors: string[];
   // Stock rows: the revision and whole pieces expected and counted.
   revision?: string;
@@ -150,6 +158,14 @@ function decodeWithdrawals(value: unknown): Withdrawal[] | null {
   return decoded.every(Boolean) ? (decoded as Withdrawal[]) : null;
 }
 
+function decodeChange(value: string): ImportChange | null {
+  const [name, suffix, ...rest] = value.split(': ');
+  const field = changeFields.find((known) => known === name);
+  return field && (suffix === undefined || suffix === 'cleared') && !rest.length
+    ? { field, cleared: suffix === 'cleared' }
+    : null;
+}
+
 function decodeRow(
   value: unknown,
   statuses: readonly RowStatus[],
@@ -157,12 +173,12 @@ function decodeRow(
   if (!record(value)) return null;
   const { row, key, status, changes = [], errors = [] } = value;
   const { product_revision: revision, expected, counted } = value;
+  const changed = strings(changes) ? changes.map(decodeChange) : [null];
   if (
     !count(row) ||
     typeof key !== 'string' ||
     !statuses.includes(status as RowStatus) ||
-    !strings(changes) ||
-    !changes.every((change) => changeFields.includes(change as ChangeField)) ||
+    !changed.every((change) => change !== null) ||
     !strings(errors) ||
     (revision !== undefined &&
       revision !== null &&
@@ -175,7 +191,7 @@ function decodeRow(
     row,
     key,
     status: status as RowStatus,
-    changes: changes as ChangeField[],
+    changes: changed,
     errors,
     ...(typeof revision === 'string' && revision ? { revision } : {}),
     ...(count(expected) ? { expected } : {}),
