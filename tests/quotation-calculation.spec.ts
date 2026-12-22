@@ -576,3 +576,31 @@ test('The calculation fits a phone', async ({ page }) => {
   ).toBeVisible();
   await expectFits(page);
 });
+
+test('A calculation created late does not leave the next page', async ({
+  page,
+}) => {
+  await open(page, calculator, `/sales/calculations?${scope}`);
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  let answered = false;
+  await page.route('**/v1/sales/calculations', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    await held;
+    await route.fallback();
+    answered = true;
+  });
+  const asked = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      request.url().endsWith('/v1/sales/calculations'),
+  );
+  await page.getByRole('button', { name: 'New calculation' }).click();
+  await asked;
+  await visit(page, `/sales/quotations?${scope}`);
+  await expect(page.getByRole('heading', { name: 'Quotations' })).toBeVisible();
+  answer();
+  await expect.poll(() => answered).toBe(true);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(`/sales/quotations?${scope}`);
+});

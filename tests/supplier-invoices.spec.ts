@@ -355,3 +355,48 @@ test('fixture: a refused approval lists the deviations, and inbound mail shows s
     body: { mail_id: id(7002), attachment_index: 0 },
   });
 });
+
+test('fixture: an invoice uploaded late does not leave the next page', async ({
+  page,
+  baseURL,
+}) => {
+  const { invoices } = await serve(page, baseURL, [
+    'procurement.supplier-invoice.read',
+    'procurement.supplier-invoice.receive',
+  ]);
+  const visit = (path: string) =>
+    page.evaluate((target) => {
+      history.pushState(null, '', target);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, `${path}?${query}`);
+  await visit('/purchasing/supplier-invoices');
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  let answered = false;
+  await page.route(
+    '**/v1/procurement/supplier-invoices?file_name=*',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await held;
+      await route.fulfill({ status: 201, json: invoices[0] });
+      answered = true;
+    },
+  );
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Upload invoice' }).click();
+  const asked = page.waitForRequest((request) => request.method() === 'POST');
+  await (
+    await chooser
+  ).setFiles({
+    name: 'SUP-1.xml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from('<Invoice/>'),
+  });
+  await asked;
+  await visit('/');
+  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  answer();
+  await expect.poll(() => answered).toBe(true);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(`/?${query}`);
+});
