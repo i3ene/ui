@@ -38,10 +38,7 @@ import {
   recordReturnTarget,
   recordScopeQuery,
 } from './record-links';
-import {
-  stockThresholdPermission,
-  stockThresholdRoute,
-} from './stock-threshold-api';
+import { stockThresholdRoute } from './stock-threshold-api';
 import { PageStepper, type PageSize } from './page-stepper';
 import { type Crumb, Feedback, ListPanel, PageHeading } from './ui';
 import {
@@ -80,6 +77,7 @@ import {
 import { movementLabel, referenceLabels } from './warehouse-messages';
 import { WarehouseReservation } from './warehouse-reservation';
 import { WarehouseVersions } from './warehouse-versions';
+import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -213,6 +211,7 @@ export class WarehouseWorkspace {
   protected readonly t = inject(Preferences).t;
   protected readonly warehouseRoute = warehouseRoute;
   protected readonly stockThresholdRoute = stockThresholdRoute;
+  protected readonly goalNavigation = inject(WorkspaceGoalNavigation);
   protected readonly stockCorrectionRoute = stockCorrectionRoute;
   protected readonly canCorrect = computed(
     () =>
@@ -596,10 +595,6 @@ export class WarehouseWorkspace {
     return (
       this.scope()?.permissions.includes(warehouseGrants[permission]) ?? false
     );
-  }
-
-  protected legacyThreshold() {
-    return this.scope()?.permissions.includes(stockThresholdPermission);
   }
 
   protected readonly showLocatedStock = computed(
