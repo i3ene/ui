@@ -542,7 +542,7 @@ test('fixture: several dropped files upload one by one; oversized Outlook mail a
   expect(unexpected).toEqual([]);
 });
 
-test('fixture: an issued purchase order lists its supplier mail; the mail is a download and never shown as HTML', async ({
+test('fixture: an issued purchase order lists its supplier mail; the mail is never shown as HTML', async ({
   page,
   baseURL,
 }) => {
@@ -687,9 +687,12 @@ test('fixture: an issued purchase order lists its supplier mail; the mail is a d
     .analyze();
   expect(previewAudit.violations).toEqual([]);
   await preview.getByRole('link', { name: 'Open document' }).click();
-  await expect(
-    page.getByText('E-mail file: download it to open it in your mail program.'),
-  ).toBeVisible();
+  // The document's own page offers the same preview.
+  await page.getByRole('button', { name: 'Show preview' }).click();
+  await expect(preview.getByText('orders@fix-sup.example')).toBeVisible();
+  await expect(preview.getByRole('link')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(preview).toBeHidden();
   await expect(page.locator('main iframe, main script')).toHaveCount(0);
   await expect(page.getByText('alert(1)')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Partner' })).toBeVisible();
