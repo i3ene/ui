@@ -18,7 +18,7 @@ import { recordScopeQuery } from './record-links';
 import { salesOrdersRoute } from './sales-api';
 import { readSalesDirectory } from './sales-directory-api';
 import { Feedback, StatusLabel } from './ui';
-import { formatMoney, statuses } from './values';
+import { formatMoney, status, statuses } from './values';
 
 const limit = 5;
 
@@ -195,11 +195,7 @@ export class PartnerRelated {
                 order.currency,
               ),
               route: [salesOrdersRoute, order.id],
-              status: t(
-                order.status === 'confirmed'
-                  ? 'salesStatusConfirmed'
-                  : 'salesStatusDraft',
-              ),
+              status: t(status('salesOrder', order.status).label),
             };
           });
           this.sales.set({
