@@ -173,7 +173,7 @@ export class WorkspaceNotifications {
           duration: TOAST_MS,
           closeButton: true,
           action: {
-            label: t('inboxShow'),
+            label: t('inboxShowNotifications'),
             onClick: () => this.inboxRequests.update((count) => count + 1),
           },
         });

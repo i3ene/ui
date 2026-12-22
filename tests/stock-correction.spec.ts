@@ -195,6 +195,9 @@ test('A count is checked against the expected stock and booked on request', asyn
   await expect(earlier.getByRole('row')).toHaveCount(2);
   await expect(earlier).toContainText('10 → 7 EA');
   await expect(earlier).toContainText('Broken in transport');
+  await expect(
+    earlier.getByRole('columnheader', { name: 'Orders', exact: true }),
+  ).toBeVisible();
 });
 
 test('Stock in several versions is counted one version at a time', async ({

@@ -494,7 +494,7 @@ const text = () => new FormControl('', { nonNullable: true });
                     [nabsCellOf]="past.items"
                     [sortValue]="(item) => lines(item).length"
                     nabsCell="stockOrders"
-                    [label]="t()('stockOrders')"
+                    [label]="t()('stockCorrectionOrders')"
                     let-item
                   >
                     <ng-container

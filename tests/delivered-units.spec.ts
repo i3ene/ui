@@ -22,6 +22,19 @@ const unit = {
   shipment_id: id(9301),
   shipped_at: '2026-12-04T10:30:00Z',
 };
+// Two articles that shipped with the same number.
+const twins = [
+  { ...unit, serial_number: 'PS-9' },
+  {
+    ...unit,
+    serial_number: 'PS-9',
+    instance_id: id(9002),
+    sku: 'NM-DRIVE',
+    article_id: id(9103),
+    version_id: id(9113),
+    version: 'v1.0',
+  },
+];
 const part = (article: number, version: number, value: string) => ({
   article_id: id(article),
   version_id: id(version),
@@ -79,7 +92,9 @@ test('fixture: a serial number opens what was delivered, what is installed now a
         const serial = url.searchParams.get('serial_number') ?? '';
         lookups.push(serial);
         return route.fulfill({
-          json: { items: serial === unit.serial_number ? [unit] : [] },
+          json: {
+            items: serial === 'PS-7' ? [unit] : serial === 'PS-9' ? twins : [],
+          },
         });
       }
       if (path === `/v1/inventory/instances/${unit.instance_id}/changes`)
@@ -188,7 +203,13 @@ test('fixture: a serial number opens what was delivered, what is installed now a
       'No delivered product has this serial number in this company.',
     ),
   ).toBeVisible();
-  expect(lookups).toEqual(['PS-7', 'PS-8']);
+  await open('PS-9');
+  await expect(
+    page.getByRole('region', {
+      name: 'Several articles shipped with this serial number',
+    }),
+  ).toContainText('NM-DRIVE');
+  expect(lookups).toEqual(['PS-7', 'PS-8', 'PS-9']);
   expect(unexpected.filter((call) => !call.includes('/partners/'))).toEqual([]);
 });
 

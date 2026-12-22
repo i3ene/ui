@@ -161,10 +161,10 @@ const localDay = (at: string) => {
         nabsListPanel
         headingId="unit-choice"
         aria-labelledby="unit-choice"
-        [title]="t()('unitChoose')"
+        [title]="t()('unitSeveral')"
       >
         <nabs-record-list
-          [caption]="t()('unitChoose')"
+          [caption]="t()('unitSeveral')"
           [hideCaption]="true"
           [rows]="state.units"
           [columns]="choiceColumns()"
