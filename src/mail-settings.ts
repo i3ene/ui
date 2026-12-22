@@ -248,7 +248,7 @@ type Row = {
             [tone]="notice()?.tone === 'error' ? 'error' : 'neutral'"
             [message]="noticeText()"
           />
-          @if (fallback().length) {
+          @if (rows().length && fallback().length) {
             <div hlmAlert>
               <svg lucideTriangleAlert aria-hidden="true"></svg>
               <p hlmAlertDescription>
