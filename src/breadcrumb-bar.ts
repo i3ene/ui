@@ -37,6 +37,7 @@ export interface PageCrumbSource {
   readonly description: Signal<string | undefined>;
   readonly settings: Signal<TemplateRef<unknown> | undefined>;
   readonly settingsLabel: Signal<Message>;
+  readonly figures: Signal<TemplateRef<unknown> | undefined>;
 }
 
 /** The page headers on screen; the newest one feeds the breadcrumb bar. */

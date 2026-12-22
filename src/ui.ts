@@ -97,6 +97,8 @@ export class PageHeading implements OnInit {
   readonly description = input<string>();
   readonly settings = input<TemplateRef<unknown>>();
   readonly settingsLabel = input<Message>('pageSettings');
+  /** Key figures about this page; read only once the side panel opens. */
+  readonly figures = input<TemplateRef<unknown>>();
   readonly crumbs = input<readonly Crumb[]>([]);
   readonly t = inject(Preferences).t;
 
@@ -121,6 +123,7 @@ export class PageHeading implements OnInit {
         description: this.description,
         settings: this.settings,
         settingsLabel: this.settingsLabel,
+        figures: this.figures,
       },
       this.destroyRef,
     );

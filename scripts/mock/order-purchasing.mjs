@@ -1,4 +1,5 @@
 import { exact } from './contracted.mjs';
+import { priceHistory, priceHistoryPath } from './price-history.mjs';
 import { syntheticPdf } from './quotations.mjs';
 // Purchasing for a confirmed Sales order (core#660) in the NovaMotion
 // simulation: availability, the proposal per preferred supplier, drafts,
@@ -30,6 +31,11 @@ export function orderPurchasingPermission(method, path) {
     path.endsWith('/receipts')
   )
     return ['inventory.purchase-receipt.write'];
+  if (method === 'GET' && path === priceHistoryPath)
+    return [
+      'procurement.purchase-order.read',
+      'master-data.purchase-price.read',
+    ];
   if (
     !path.startsWith(`${root}/sales-orders/`) &&
     !path.startsWith(`${root}/order-purchase-orders`) &&
@@ -250,6 +256,46 @@ export function createOrderPurchasingScenario(
       issued_at: `${addDays(days - lead)}T09:10:00Z`,
       ...by('issued_by'),
       confirmation: null,
+      cancellation: null,
+    });
+  }
+  // Fully received orders of the past year: the price of the motor over time.
+  for (const [number, days, amount, pieces] of [
+    [795, 320, '109', 10],
+    [796, 165, '104.5', 10],
+    [797, 121, '106', 5],
+    [798, 78, '99', 20],
+    [799, 47, '102', 10],
+  ]) {
+    const net = eur((pieces * Number(amount)).toFixed(2));
+    purchaseOrders.push({
+      purchase_order_id: id(number),
+      purchase_order_number: `PO-${String(number).padStart(8, '0')}`,
+      sales_order_id: null,
+      revision: 3,
+      state: 'received',
+      supplier,
+      currency: 'EUR',
+      total: net,
+      expected_date: addDays(lead - days),
+      lines: [
+        {
+          ...line(pieces),
+          unit_price: { ...eur(amount), per: ea(1) },
+          net,
+          line_id: id(number * 10 + 1),
+          received: ea(pieces),
+        },
+      ],
+      created_at: `${addDays(-days)}T08:30:00Z`,
+      issued_at: `${addDays(-days)}T09:10:00Z`,
+      ...by('issued_by'),
+      confirmation: {
+        delivery_date: addDays(lead - days),
+        supplier_reference: null,
+        confirmed_at: `${addDays(1 - days)}T13:00:00Z`,
+        lines: [],
+      },
       cancellation: null,
     });
   }
@@ -598,6 +644,8 @@ export function createOrderPurchasingScenario(
 
   return (method, path, query, body) => {
     stamp();
+    if (method === 'GET' && path === priceHistoryPath)
+      return priceHistory(purchaseOrders, query, today);
     if (
       method === 'GET' &&
       path === `${root}/order-purchase-orders/attention-today`

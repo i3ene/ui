@@ -17,6 +17,7 @@ const permissions = [
   'master-data.article-pack-rule.write',
   'master-data.article.rename',
   'master-data.article-commercial.write',
+  'master-data.purchase-price.read',
   'master-data.article-image.read',
   'master-data.classification.read',
   'master-data.classification.assign',

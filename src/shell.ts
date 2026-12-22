@@ -25,6 +25,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import {
+  LucideChartLine,
   LucideFileCheck,
   LucideCircleHelp,
   LucideColumns3Cog,
@@ -97,6 +98,7 @@ const narrowScreen = '(max-width: 760px)';
     RouterOutlet,
     NgComponentOutlet,
     NgTemplateOutlet,
+    LucideChartLine,
     LucideFileCheck,
     LucideCircleHelp,
     LucideColumns3Cog,
@@ -184,6 +186,8 @@ export class Shell {
     viewChild<ElementRef<HTMLButtonElement>>('panelButton');
   readonly settingsButton =
     viewChild<ElementRef<HTMLButtonElement>>('settingsButton');
+  readonly figuresButton =
+    viewChild<ElementRef<HTMLButtonElement>>('figuresButton');
   readonly panelTitle = viewChild<ElementRef<HTMLElement>>('panelTitle');
   readonly current = computed(() =>
     this.visible().find((module) => module.id === this.routeData()['module']),
@@ -256,8 +260,12 @@ export class Shell {
   );
   protected readonly hasTools = computed(
     () =>
-      !!this.contextPanel() || this.hasSettings() || !!this.exports.source(),
+      !!this.contextPanel() ||
+      !!this.pageFigures() ||
+      this.hasSettings() ||
+      !!this.exports.source(),
   );
+  protected readonly pageFigures = computed(() => this.page()?.figures());
   protected readonly toolsVisible = computed(
     () => this.prefs.tools() === 'open',
   );
@@ -265,11 +273,18 @@ export class Shell {
     source: () => this.pageSettings() ?? this.directorySettings()[0],
     computation: () => false,
   });
+  // Another record has its own figures: they open on request.
+  protected readonly figuresOpen = linkedSignal({
+    source: this.pageFigures,
+    computation: () => false,
+  });
   protected readonly helpOpen = computed(
     () => !!this.contextPanel() && this.prefs.panel() === 'open',
   );
   readonly panelOpen = computed(
-    () => this.toolsVisible() && (this.settingsOpen() || this.helpOpen()),
+    () =>
+      this.toolsVisible() &&
+      (this.settingsOpen() || this.figuresOpen() || this.helpOpen()),
   );
   private readonly router = inject(Router);
   private readonly focus = inject(FocusMonitor);
@@ -377,8 +392,11 @@ export class Shell {
   closePanel(returnFocus = true) {
     const trigger = this.settingsOpen()
       ? this.settingsButton()
-      : this.panelButton();
+      : this.figuresOpen()
+        ? this.figuresButton()
+        : this.panelButton();
     this.settingsOpen.set(false);
+    this.figuresOpen.set(false);
     this.prefs.panel.set('closed');
     if (returnFocus) trigger?.nativeElement.focus({ preventScroll: true });
     const top = this.panelReturnTop;
@@ -389,15 +407,20 @@ export class Shell {
     }
   }
 
-  togglePanel(tool: 'settings' | 'help') {
-    if (tool === 'settings' ? this.settingsOpen() : this.helpOpen())
-      this.closePanel();
+  togglePanel(tool: 'settings' | 'figures' | 'help') {
+    const open = {
+      settings: this.settingsOpen,
+      figures: this.figuresOpen,
+      help: this.helpOpen,
+    }[tool];
+    if (open()) this.closePanel();
     else {
       // On phones the panel is above the record. Focusing its title scrolls
       // the shared viewport away from the row that the reader was comparing.
       if (this.narrow() && !this.panelOpen())
         this.panelReturnTop = this.scroller().nativeElement.scrollTop;
       this.settingsOpen.set(tool === 'settings');
+      this.figuresOpen.set(tool === 'figures');
       this.prefs.panel.set(tool === 'help' ? 'open' : 'closed');
       requestAnimationFrame(() => this.panelTitle()?.nativeElement.focus());
     }

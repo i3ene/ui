@@ -42,6 +42,7 @@ import {
   type Article,
   isArticleId,
   isLoopback,
+  purchaseOrderRead,
   type Result,
 } from './article-api';
 import { AssemblySetting } from './assembly-setting';
@@ -74,6 +75,7 @@ import { ArticleShelfStock } from './article-shelves';
 import { ArticleGallery } from './article-gallery';
 import { ArticlePicture } from './article-picture';
 import { ArticleFacts } from './article-facts';
+import { PriceDevelopment } from './price-development';
 import { ArticleHistory } from './article-history';
 import { PageTabs } from './page-tabs';
 import {
@@ -217,6 +219,7 @@ export class Products {
     BusinessDocuments,
     ArticleBom,
     ArticleFacts,
+    PriceDevelopment,
     ArticleHistory,
     PageTabs,
     ArticleVersions,
@@ -227,7 +230,13 @@ export class Products {
       [title]="resultArticle()?.name ?? t()('details')"
       [subtitle]="headingSku()"
       [crumbs]="crumbs"
+      [figures]="showPrices() ? figures : undefined"
     >
+      <ng-template #figures>
+        @if (resultArticle(); as record) {
+          <nabs-price-development [sku]="record.sku" />
+        }
+      </ng-template>
       @if (resultArticle(); as record) {
         <nabs-action-group>
           @if (canRename() && !editing()) {
@@ -621,6 +630,13 @@ export class ProductDetail {
       ? recordScopeQuery(this.api.grant())
       : undefined;
   }
+  protected readonly showPrices = computed(
+    () =>
+      !!this.resultArticle() &&
+      !this.accessError() &&
+      this.api.canSeePurchasePrices() &&
+      !!this.api.grant()?.permissions.includes(purchaseOrderRead),
+  );
   protected readonly canRename = this.api.canRenameArticles;
   protected readonly editing = signal(false);
   protected readonly name = new FormControl('', { nonNullable: true });

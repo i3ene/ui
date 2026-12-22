@@ -68,6 +68,9 @@ signal. Then select both current bin snapshots and post the reviewed refill. Sel
 to count `RAW-BAR` at `CELL-01`: the count records no stock, and a discrepancy
 is posted only as a separate, reviewed adjustment.
 
+Open `NM-MOTOR-24` from **Articles** and choose **Key figures** at the right edge
+to see how its purchase price developed over the past year.
+
 Open **Finance → Open items** for receivables and payables with their
 aging, and **Export for the tax advisor** to export last month: that period
 was exported before, so choose whether only new invoices or all of them are

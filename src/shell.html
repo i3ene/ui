@@ -159,7 +159,9 @@
                       t()(
                         settingsOpen()
                           ? settingsLabel()
-                          : (contextPanel()?.title ?? 'help')
+                          : figuresOpen()
+                            ? 'keyFigures'
+                            : (contextPanel()?.title ?? 'help')
                       )
                     }}
                   </h2>
@@ -173,6 +175,10 @@
                       @for (chooser of directorySettings(); track chooser) {
                         <ng-container [ngTemplateOutlet]="chooser" />
                       }
+                    }
+                  } @else if (figuresOpen()) {
+                    @if (pageFigures(); as figures) {
+                      <ng-container [ngTemplateOutlet]="figures" />
                     }
                   } @else if (contextPanel(); as panel) {
                     @if (page()?.description(); as description) {
@@ -223,6 +229,23 @@
           } @else {
             <svg lucideSettings aria-hidden="true"></svg>
           }
+        </button>
+      }
+      @if (pageFigures()) {
+        <button
+          #figuresButton
+          hlmBtn
+          variant="outline"
+          size="icon"
+          type="button"
+          aria-controls="context-panel"
+          [attr.aria-expanded]="figuresOpen()"
+          [attr.aria-label]="t()('keyFigures')"
+          [hlmTooltip]="t()('keyFigures')"
+          position="left"
+          (click)="togglePanel('figures')"
+        >
+          <svg lucideChartLine aria-hidden="true"></svg>
         </button>
       }
       <nabs-table-export />
