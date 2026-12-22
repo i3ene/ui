@@ -108,7 +108,7 @@ test('fixture: working alone, everything open is simply My tasks', async ({
           others: [],
           shared: false,
           me: away,
-          incomplete: ['mail'],
+          incomplete: ['mail', 'mailboxes', 'article-duplicates'],
         },
       });
     if (url.pathname === '/v1/workspace/today')
@@ -147,7 +147,7 @@ test('fixture: working alone, everything open is simply My tasks', async ({
   await expect(mine.getByRole('link', { name: /RE-1001/ })).toHaveCount(0);
   await expect(mine.getByRole('link', { name: /Call back/ })).toBeVisible();
   await expect(main).toContainText(
-    'Not everything could be read (mail); those tasks are missing here.',
+    'Not everything could be read (mail, mailboxes, duplicate articles); those tasks are missing here.',
   );
   // Alone in the area: nothing to take over, no absence.
   await expect(main.getByText('Open in my area')).toHaveCount(0);

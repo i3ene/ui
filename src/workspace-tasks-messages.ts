@@ -21,11 +21,14 @@ export const workspaceTasksEn = {
   tasksIncomplete:
     'Not everything could be read ({sources}); those tasks are missing here.',
   tasksSource_mail: 'mail',
+  tasksSource_mailboxes: 'mailboxes',
   tasksSource_quotations: 'quotations',
   tasksSource_orders: 'orders',
   'tasksSource_purchase-orders': 'purchase orders',
   'tasksSource_supplier-invoices': 'supplier invoices',
   'tasksSource_sales-invoices': 'customer invoices',
+  'tasksSource_article-duplicates': 'duplicate articles',
+  'tasksSource_partner-duplicates': 'duplicate partners',
   tasksFailed: 'Your tasks could not be read. Try again in a moment.',
   tasksRetry: 'Read tasks again',
   tasksChanged:
@@ -80,11 +83,14 @@ export const workspaceTasksDe: typeof workspaceTasksEn = {
   tasksIncomplete:
     'Nicht alles konnte gelesen werden ({sources}); diese Aufgaben fehlen hier.',
   tasksSource_mail: 'Mail',
+  tasksSource_mailboxes: 'Postfächer',
   tasksSource_quotations: 'Angebote',
   tasksSource_orders: 'Aufträge',
   'tasksSource_purchase-orders': 'Bestellungen',
   'tasksSource_supplier-invoices': 'Eingangsrechnungen',
   'tasksSource_sales-invoices': 'Ausgangsrechnungen',
+  'tasksSource_article-duplicates': 'Artikel-Dubletten',
+  'tasksSource_partner-duplicates': 'Partner-Dubletten',
   tasksFailed:
     'Deine Aufgaben konnten nicht gelesen werden. Versuche es gleich noch einmal.',
   tasksRetry: 'Aufgaben erneut lesen',
