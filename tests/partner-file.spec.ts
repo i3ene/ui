@@ -339,6 +339,25 @@ test('fixture: the customer page lists orders with their total and real status',
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a file that cannot be read keeps its heading', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL);
+  await page.route('**/v1/workspace/partners/*/file*', (route) =>
+    route.fulfill({ status: 503, json: { status: 503 } }),
+  );
+  await page.evaluate((target) => {
+    history.pushState(null, '', target);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/partners/${customerId}/file?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
+  const main = page.getByRole('main');
+  await expect(
+    main.getByRole('button', { name: 'Read the file again' }),
+  ).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('File');
+});
+
 test('fixture: a merged partner says where its work goes on', async ({
   page,
   baseURL,

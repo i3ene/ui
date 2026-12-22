@@ -460,7 +460,7 @@ type ClassChoice = { id: string; revision: number; name: string };
                   <div class="supplier wide">
                     <nabs-sales-customer-search
                       fieldId="new-article-supplier"
-                      role="supplier"
+                      [role]="'supplier'"
                       [label]="t()('articlePreferredSupplier')"
                       [disabled]="busy()"
                       [initial]="draftSupplier"
