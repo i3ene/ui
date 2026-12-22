@@ -1,6 +1,6 @@
 import { isArticleId } from './article-api';
 import { bomExplorerRoute } from './bom-explorer-api';
-import { validRevision, validSku } from './bom-pin';
+import { buildPieces, validRevision, validSku } from './bom-pin';
 import { documentCriteria, documentsRoute } from './documents-api';
 import { workspaceModelsRoute } from './workspace-models-api';
 import {
@@ -22,11 +22,9 @@ import {
 import { receiptId } from './purchase-receipt-api';
 import {
   isOrderNumber,
-  salesAllocationSegment,
   salesOrderKindParam,
   salesOrdersRoute,
 } from './sales-api';
-import { fulfillmentJournalRef } from './partial-fulfillment-api';
 import { salesInvoicesRoute } from './sales-invoice-api';
 import { supplierInvoicesRoute } from './supplier-invoice-api';
 import { supplierQuoteId, supplierQuoteRoute } from './supplier-quote-api';
@@ -240,12 +238,6 @@ export function recordReturnTarget(value: unknown): string | null {
     segments.length === 4 &&
     path.startsWith(`${salesOrdersRoute}/`) &&
     (isArticleId(segments[3]) || isOrderNumber(segments[3]));
-  const salesAllocation =
-    segments.length === 6 &&
-    path.startsWith(`${salesOrdersRoute}/`) &&
-    receiptId(segments[3]) &&
-    segments[4] === salesAllocationSegment &&
-    receiptId(segments[5]);
   const partnerCatalog = path === partnersRoute;
   const bomDirectory = path === bomExplorerRoute;
   const bomDetail =
@@ -296,11 +288,9 @@ export function recordReturnTarget(value: unknown): string | null {
     masterRecord &&
     segments[1] === 'products' &&
     articleDocumentFragment(fragment ?? null);
-  const salesJournal = salesOrder && fulfillmentJournalRef(fragment ?? null);
   if (
     fragment !== undefined &&
     !articleDocument &&
-    !salesJournal &&
     (!warehouseRecord ||
       !['warehouse-layout', 'warehouse-stock', 'warehouse-journal'].includes(
         fragment,
@@ -342,12 +332,11 @@ export function recordReturnTarget(value: unknown): string | null {
     segments[1] === purchaseDirectoryRoute.slice(1) &&
     segments[0] === '' &&
     purchaseOrderReference(segments[2]);
-  if (value.length > 240 && !salesJournal) return null;
+  if (value.length > 240) return null;
   if (
     !masterRecord &&
     !reservation &&
     !salesOrder &&
-    !salesAllocation &&
     !partnerCatalog &&
     !bomDirectory &&
     !bomDetail &&
@@ -374,7 +363,6 @@ export function recordReturnTarget(value: unknown): string | null {
       supplierQuote ||
       purchaseOrder ||
       salesOrder ||
-      salesAllocation ||
       classificationRecord ||
       classSuccessor ||
       bomDetail ||
@@ -396,6 +384,17 @@ export function recordReturnTarget(value: unknown): string | null {
       bomSearch &&
       /^[^\p{Cc}]{1,64}$/u.test(bomSearch)) ||
       (bomSearch === undefined && validSku(bomSku)));
+  // The status of the BOM list and the question of the build page.
+  const kept = [...params].filter(
+    ([key, value]) =>
+      (bomDirectory &&
+        key === 'status' &&
+        /^(?:draft|released)$/.test(value)) ||
+      (path === stockRunsRoute &&
+        ((key === 'sku' && validSku(value)) ||
+          (key === 'revision' && validRevision(value)) ||
+          (key === 'quantity' && buildPieces.test(value)))),
+  );
   const role =
     partnerCatalog || (masterRecord && segments[1] === 'partners')
       ? partnerRoleParam(params)
@@ -427,7 +426,8 @@ export function recordReturnTarget(value: unknown): string | null {
       orderKind ||
       warehousePrefix
         ? 3
-        : 2)
+        : 2) +
+        new Set(kept.map(([key]) => key)).size
   )
     return null;
   const verified = new URLSearchParams(partnerCatalogQuery(scope, role));
@@ -436,6 +436,7 @@ export function recordReturnTarget(value: unknown): string | null {
   if (purchaseView) verified.set('view', purchaseView);
   if (orderKind) verified.set('kind', orderKind);
   if (warehousePrefix) verified.set('prefix', warehousePrefix);
+  for (const [key, value] of kept) verified.set(key, value);
   if (scopedBomSearch) {
     if (bomSearch) verified.set('q', bomSearch);
     if (bomSku) verified.set('sku', bomSku);

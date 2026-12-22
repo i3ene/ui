@@ -586,6 +586,7 @@ const OUTCOMES: Record<OperationOutcome, Message> = {
   state_changed: 'svcOutcomeStateChanged',
   preview_gone: 'svcOutcomePreviewGone',
   no_change: 'svcOutcomeNoChange',
+  not_alone: 'svcOutcomeNotAlone',
   insufficient_space: 'relOutcomeSpace',
   denied: 'svcOutcomeDenied',
   failed: 'svcOutcomeFailed',
