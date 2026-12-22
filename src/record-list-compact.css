@@ -93,6 +93,12 @@
     padding-block-end: var(--table-cell-block);
   }
 
+  .compact-rows tbody tr:has(> [data-summary='select']) {
+    grid-template:
+      'select reference status' auto
+      'select title figure' auto / auto minmax(0, 1fr) fit-content(45%);
+  }
+
   /* Keep the actual controls from the cell template, including links
      that only appear after a related read (e.g. pieces on order). */
   .compact-rows tbody > tr > :not([data-summary]) {
@@ -110,7 +116,7 @@
       [data-slot='collapsible-trigger'],
       [tabindex]
     ) {
-    grid-column: 1 / -1;
+    grid-column: reference-start / -1;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -122,6 +128,20 @@
   .compact-rows tbody .numeric:not([data-summary])::before {
     content: attr(data-label);
     color: var(--muted);
+  }
+  .compact-rows [data-summary='select'] {
+    grid-area: select;
+    align-self: center;
+    padding-inline: var(--space-2);
+  }
+  /* The box keeps its size; the area around it takes the tap. */
+  .compact-rows [data-summary='select'] ::ng-deep [role='checkbox'] {
+    position: relative;
+  }
+  .compact-rows [data-summary='select'] ::ng-deep [role='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
   }
   .compact-rows [data-summary='reference'] {
     grid-area: reference;
@@ -135,7 +155,7 @@
   .compact-rows
     tr:not(:has([data-summary='status']))
     [data-summary='reference'] {
-    grid-column: 1 / -1;
+    grid-column: reference-start / -1;
   }
   .compact-rows [data-summary='status'] {
     grid-area: status;
@@ -157,7 +177,7 @@
   }
 
   th > .sort,
-  tbody tr .value ::ng-deep :is(a[href], button) {
+  tbody tr .value ::ng-deep :is(a[href], button:not([role='checkbox'])) {
     display: inline-flex;
     align-items: center;
     min-inline-size: 44px;

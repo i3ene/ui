@@ -48,7 +48,7 @@ export interface RecordColumn<T> {
   /** Figures align at the end. */
   readonly numeric?: boolean;
   /** Position in a phone summary. Other cells with controls follow below. */
-  readonly summary?: 'reference' | 'title' | 'status' | 'figure';
+  readonly summary?: 'select' | 'reference' | 'title' | 'status' | 'figure';
   /** Only shown to screen readers in the header (e.g. an actions column). */
   readonly hiddenLabel?: boolean;
 }
