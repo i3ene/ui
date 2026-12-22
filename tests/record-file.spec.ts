@@ -407,6 +407,26 @@ test('texts: reasons and next steps read in whole sentences, singular and plural
   ).toBe(
     'Bei dem Lieferanten nachfragen, wann PO-00000007 kommt; sie war am 10.01. fällig.',
   );
+  // A part on its way has a day; an overdue one only the day it was due.
+  const late = (params: Record<string, string>) => ({
+    key: 'sales-order.reason.assembly-after-due',
+    params: {
+      assembly_order: 'AO-00000012',
+      ready_date: '2027-01-06',
+      due_date: '2027-01-05',
+      part: 'SPR-2005',
+      purchase_order: 'PO-00000007',
+      lead_time_days: '2',
+      ...params,
+    },
+    text: 'Assembly order AO-00000012 is ready on 2027-01-06',
+  });
+  expect(recordTitle('en', late({ supply_date: '2027-01-04' }))).toBe(
+    'Assembly order AO-00000012 is ready on 01/06/2027, after the delivery date 01/05/2027: SPR-2005 from PO-00000007 arrives on 01/04/2027, plus 2 days of assembly.',
+  );
+  expect(recordTitle('de', late({ was_due: '2026-12-20' }))).toBe(
+    'Montageauftrag AO-00000012 ist erst am 06.01. fertig, nach dem Liefertermin 05.01.: SPR-2005 aus PO-00000007 ist seit 20.12. überfällig, dazu 2 Tage Montage.',
+  );
   const receipt = {
     key: 'goods-receipt.received',
     params: {
