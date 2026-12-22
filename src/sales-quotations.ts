@@ -330,6 +330,13 @@ export class SalesQuotations {
     }
   }
   private readonly tag = computed(() => tagQuery(this.query()));
+  private readonly filter = computed(() => {
+    const tag = this.tag();
+    return {
+      ...(tag ? { tag } : {}),
+      ...(this.expiring() ? { pending: 'answer' as const } : {}),
+    };
+  });
   protected readonly filtered = computed(
     () => !!this.query() || !!this.status() || this.expiring(),
   );
@@ -492,7 +499,7 @@ export class SalesQuotations {
         if (q && bookmarkSearchTerm(q) && q !== this.query()) this.search(q);
       });
     });
-    // The expiring view needs every loaded offer; Sales lists by ID only.
+    // Sales lists the offers without an answer; the page finds the expiring ones.
     effect(() => {
       const loaded = this.loaded();
       if (
@@ -507,7 +514,7 @@ export class SalesQuotations {
     effect((onCleanup) => {
       this.api.scopedContext();
       this.reloads();
-      const tag = this.tag();
+      const filter = this.filter();
       if (!this.canRead() || !this.api.credentialStillCurrent()) return;
       const controller = new AbortController();
       this.load = controller;
@@ -518,7 +525,7 @@ export class SalesQuotations {
         this.api.requestHeaders(),
         controller.signal,
         undefined,
-        tag ? { tag } : undefined,
+        filter,
       ).then((page) => {
         if (!controller.signal.aborted) this.loaded.set(page);
       });
@@ -534,12 +541,11 @@ export class SalesQuotations {
     const controller = this.load;
     if (loaded.kind !== 'ready' || !controller || this.loadingMore()) return;
     this.loadingMore.set(true);
-    const tag = this.tag();
     const page = await listQuotations(
       this.api.requestHeaders(),
       controller.signal,
       cursor,
-      tag ? { tag } : undefined,
+      this.filter(),
     );
     if (controller.signal.aborted) return;
     this.loadingMore.set(false);

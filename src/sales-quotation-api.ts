@@ -554,8 +554,11 @@ export async function listQuotations(
   signal: AbortSignal,
   after?: string,
   // Issued quotations only: one number exactly, or the numbers it starts.
+  // `pending: answer`: issued, and the customer has not decided yet.
   filter?:
-    { quotation_number: string } | { number_prefix: string } | { tag: string },
+    | { quotation_number: string }
+    | { number_prefix: string }
+    | { tag?: string; pending?: 'answer' },
 ): Promise<QuotationPage> {
   const query = new URLSearchParams({ limit: String(quotationPageSize) });
   if (after) query.set('after', after);

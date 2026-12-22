@@ -892,7 +892,12 @@ export function createQuotationScenario(
         ? []
         : [...records.values()]
             .filter(
-              (row) => !row.calculation_only && row.id > after && numbered(row),
+              (row) =>
+                !row.calculation_only &&
+                row.id > after &&
+                numbered(row) &&
+                (query.get('pending') !== 'answer' ||
+                  view(row).status === 'issued'),
             )
             .sort((a, b) => a.id.localeCompare(b.id));
       const page = rows.slice(0, limit);

@@ -88,7 +88,7 @@ type Source =
 type Read = OwnerRead<TodayItem[]>;
 
 const views = ['overdue', 'unconfirmed'] as const;
-// Sales lists quotations by ID only: a count needs every page.
+// Sales does not count what expires: read the offers without an answer.
 const quotationPages = 8;
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -543,7 +543,9 @@ export class WorkspaceAttentionFeed {
     let count = 0;
     let after: string | undefined;
     for (let page = 0; page < quotationPages; page++) {
-      const read = await listQuotations(headers, signal, after);
+      const read = await listQuotations(headers, signal, after, {
+        pending: 'answer',
+      });
       if (read.kind !== 'ready')
         return { kind: read.kind === 'denied' ? 'denied' : 'unavailable' };
       const now = Date.now();
