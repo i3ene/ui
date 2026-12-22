@@ -31,8 +31,6 @@ import { StatusLabel } from './ui';
 import { formatDate, formatPercent, formatUnitPrice } from './values';
 
 const day = 86_400_000;
-/** Beyond this many purchases only the line and the chosen one show. */
-const maxDots = 40;
 const levels = {
   low: { label: 'priceLow', tone: 'success' },
   normal: { label: 'priceNormal', tone: 'neutral' },
@@ -118,6 +116,29 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
             </hlm-native-select>
           </div>
         }
+        @if (found.periods.length) {
+          <div
+            hlmToggleGroup
+            type="single"
+            variant="outline"
+            role="group"
+            [attr.aria-label]="t()('pricePeriod')"
+            [value]="found.period"
+            (valueChange)="choose($event)"
+          >
+            @for (item of found.periods; track item) {
+              <button
+                hlmToggleGroupItem
+                type="button"
+                [value]="item"
+                [aria-label]="periodName(item)"
+                class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+              >
+                {{ t()(periodLabel(item)) }}
+              </button>
+            }
+          </div>
+        }
         @if (found.trend; as trend) {
           @let level = levels[trend.level];
           <p class="m-0 flex flex-wrap items-center gap-2 text-sm">
@@ -138,29 +159,6 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
             <strong>{{ amount(trend.low) }}</strong>
             <strong>{{ amount(trend.high) }}</strong>
           </div>
-          @if (periods().length > 1) {
-            <div
-              hlmToggleGroup
-              type="single"
-              variant="outline"
-              role="group"
-              [attr.aria-label]="t()('pricePeriod')"
-              [value]="found.period"
-              (valueChange)="choose($event)"
-            >
-              @for (item of periods(); track item) {
-                <button
-                  hlmToggleGroupItem
-                  type="button"
-                  [value]="item"
-                  [aria-label]="periodName(item)"
-                  class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
-                >
-                  {{ t()(periodLabel(item)) }}
-                </button>
-              }
-            </div>
-          }
           <figure class="m-0 grid gap-1">
             <div
               class="plot"
@@ -174,13 +172,6 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
-                <line
-                  class="median"
-                  x1="0"
-                  x2="100"
-                  [attr.y1]="medianAt()"
-                  [attr.y2]="medianAt()"
-                />
                 <path class="step" [attr.d]="line()" />
               </svg>
               @for (mark of versions(); track mark.x) {
@@ -191,18 +182,9 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
                   >{{ mark.label }}</span
                 >
               }
-              @if (dots().length <= maxDots) {
-                @for (dot of dots(); track $index) {
-                  <span
-                    class="dot"
-                    [style.inset-inline-start.%]="dot.x"
-                    [style.inset-block-start.%]="dot.y"
-                  ></span>
-                }
-              }
               @if (dots()[selected()]; as dot) {
                 <span
-                  class="dot chosen"
+                  class="dot"
                   [style.inset-inline-start.%]="dot.x"
                   [style.inset-block-start.%]="dot.y"
                 ></span>
@@ -212,9 +194,6 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
               <span>{{ date(found.from) }}</span>
               <span>{{ date(found.today) }}</span>
             </div>
-            <span class="key">
-              {{ t()('priceMedian') }} {{ amount(trend.median) }}
-            </span>
             @if (found.points[selected()]; as point) {
               <figcaption class="readout" data-testid="price-point">
                 <strong>{{ money(point) }}</strong>
@@ -342,7 +321,7 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
     .plot {
       position: relative;
       block-size: 9rem;
-      /* The first and last purchase keep their whole dot. */
+      /* The dot stays whole at both ends. */
       margin-inline: 0.4rem;
       border-block-end: 1px solid var(--edge);
       cursor: crosshair;
@@ -355,21 +334,13 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
       block-size: 100%;
       overflow: visible;
     }
-    .plot path,
-    .plot line {
+    .step {
       fill: none;
       vector-effect: non-scaling-stroke;
-    }
-    .step {
       stroke: var(--accent);
       stroke-width: 2px;
       stroke-linejoin: round;
       stroke-linecap: round;
-    }
-    .median {
-      stroke: var(--muted);
-      stroke-width: 1.5px;
-      stroke-dasharray: 6 4;
     }
     .dot {
       position: absolute;
@@ -380,11 +351,6 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
       border-radius: 999px;
       background: var(--accent);
       pointer-events: none;
-    }
-    .dot.chosen {
-      inline-size: 1rem;
-      block-size: 1rem;
-      background: var(--ink);
     }
     .version {
       position: absolute;
@@ -404,20 +370,9 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
       display: flex;
       justify-content: space-between;
       gap: var(--space-2);
-    }
-    .axis,
-    .key {
       color: var(--muted);
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
-    }
-    .key::before {
-      content: '';
-      display: inline-block;
-      inline-size: 1rem;
-      margin-inline-end: var(--space-1);
-      border-block-start: 1.5px dashed var(--muted);
-      vertical-align: middle;
     }
     .readout {
       display: flex;
@@ -434,7 +389,6 @@ export class PriceDevelopment {
   private readonly locale = inject(Preferences).locale;
   private readonly api = inject(ArticleApi);
   protected readonly levels = levels;
-  protected readonly maxDots = maxDots;
   protected readonly orderRoute = purchaseDirectoryRoute;
   protected readonly scope = computed(() => recordScopeQuery(this.api.grant()));
   private readonly period = signal<PricePeriod>('6m');
@@ -449,22 +403,20 @@ export class PriceDevelopment {
     () => (this.history()?.points.length ?? 0) - 1,
   );
 
-  /** A period with a single purchase shows no trend, so it is not offered. */
-  protected readonly periods = computed(() => {
-    const purchases = this.history()?.purchases;
-    return pricePeriods.filter((period) => (purchases?.get(period) ?? 0) > 1);
-  });
   protected readonly newest = computed(() =>
     [...(this.history()?.points ?? [])].reverse(),
   );
   protected readonly deviation = computed(() => {
-    const deviation = this.history()?.trend?.deviation ?? '0';
-    if (Number(deviation) === 0) return this.t()('priceAtMedian');
-    const below = deviation.startsWith('-');
-    return this.t()(below ? 'priceBelowMedian' : 'priceAboveMedian').replace(
-      '{percent}',
-      formatPercent(this.locale(), deviation.replace('-', '')),
-    );
+    const trend = this.history()?.trend;
+    if (!trend) return '';
+    if (Number(trend.deviation) === 0) return this.t()('priceAtMedian');
+    const below = trend.deviation.startsWith('-');
+    return this.t()(below ? 'priceBelowMedian' : 'priceAboveMedian')
+      .replace(
+        '{percent}',
+        formatPercent(this.locale(), trend.deviation.replace('-', '')),
+      )
+      .replace('{median}', this.amount(trend.median));
   });
   /** Where the current price stands between low and high, in percent. */
   protected readonly position = computed(() => {
@@ -491,9 +443,6 @@ export class PriceDevelopment {
     return (price: string) =>
       span ? 90 - ((Number(price) - low) / span) * 75 : 50;
   });
-  protected readonly medianAt = computed(() =>
-    this.height()(this.history()?.trend?.median ?? '0'),
-  );
   protected readonly dots = computed(() => {
     const found = this.history();
     if (!found) return [];
@@ -551,10 +500,6 @@ export class PriceDevelopment {
         this.loading.set(false);
         if (read.kind !== 'ok') return this.failed.set(true);
         this.history.set(read.value);
-        // Too few purchases in this period: show one that has a trend.
-        const [shown] = this.periods().slice(-1);
-        if (shown && !this.periods().includes(asked.period))
-          this.period.set(shown);
       });
     });
   }

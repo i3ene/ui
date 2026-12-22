@@ -29,7 +29,6 @@ const bought = (
   purchase_order_id: id(100 + n),
   purchase_order_number: `PO-0000000${n}`,
   supplier,
-  quantity: { value: '10', unit: 'EA' },
   unit_price: price(amount),
   article_version: { article_id: article.id, version_id: id(200 + n), label },
 });
@@ -50,13 +49,7 @@ const history = (over: object = {}) => ({
     high: price('5.25'),
   },
   points: [first, second, latest],
-  periods: [
-    { period: '1w', purchases: 0 },
-    { period: '1m', purchases: 1 },
-    { period: '3m', purchases: 2 },
-    { period: '6m', purchases: 3 },
-    { period: '1y', purchases: 3 },
-  ],
+  periods: ['3m', '6m', '1y'],
   suppliers: [plates, steel],
   other_currencies: [],
   truncated: false,
@@ -102,10 +95,7 @@ test('fixture: the key figures show whether the purchase price is good', async (
           current: second,
           trend: null,
           points: [second],
-          periods: history().periods.map((item) => ({
-            ...item,
-            purchases: item.purchases ? 1 : 0,
-          })),
+          periods: [],
         })
       : history({ period: query.get('period') }),
   );
@@ -117,8 +107,7 @@ test('fixture: the key figures show whether the purchase price is good', async (
   const panel = page.getByRole('dialog', { name: 'Key figures' });
   await expect(panel.getByTestId('current-price')).toHaveText('EUR 4.40');
   await expect(panel).toContainText('Last bought from Reference plates');
-  await expect(panel).toContainText('12% below the median');
-  await expect(panel).toContainText('Median EUR 5.00');
+  await expect(panel).toContainText('12% below the median of EUR 5.00');
   expect(asked).toEqual([`sku=${article.sku}&period=6m`]);
 
   // A new main version is marked, a small change is not.
@@ -157,22 +146,22 @@ test('fixture: the key figures show whether the purchase price is good', async (
   await expect(panel).toBeHidden();
 });
 
-test('fixture: a rarely bought article opens on the period that has a trend', async ({
+test('fixture: a rarely bought article offers the period that has a trend', async ({
   page,
   baseURL,
 }) => {
-  const periods = history().periods.map((item) => ({
-    ...item,
-    purchases: item.period === '1y' ? 2 : 0,
-  }));
-  const asked = await openArticle(page, baseURL, (query) =>
+  const periods = ['1y'];
+  await openArticle(page, baseURL, (query) =>
     query.get('period') === '1y'
       ? history({ period: '1y', from: '2025-12-22', periods })
       : history({ trend: null, points: [], periods }),
   );
   await page.getByRole('button', { name: 'Key figures' }).click();
+  await expect(
+    page.getByText('Not enough purchases yet for a price trend.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '1 year' }).click();
   await expect(page.getByText('12% below the median')).toBeVisible();
-  expect(asked.map((query) => query.slice(-2))).toEqual(['6m', '1y']);
 });
 
 test('fixture: a failed read can be repeated', async ({ page, baseURL }) => {

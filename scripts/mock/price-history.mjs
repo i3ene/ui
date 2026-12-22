@@ -39,7 +39,6 @@ export function priceHistory(purchaseOrders, query, today) {
           purchase_order_id: entry.purchase_order_id,
           purchase_order_number: entry.purchase_order_number,
           supplier: entry.supplier,
-          quantity: line.quantity,
           unit_price: {
             ...line.unit_price,
             amount: String(Number(line.unit_price.amount)),
@@ -95,10 +94,7 @@ export function priceHistory(purchaseOrders, query, today) {
             }
           : null,
       points,
-      periods: periods.map((key) => ({
-        period: key,
-        purchases: within(key).length,
-      })),
+      periods: periods.filter((key) => within(key).length > 1),
       suppliers,
       other_currencies: [],
       truncated: false,

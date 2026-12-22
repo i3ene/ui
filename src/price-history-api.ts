@@ -16,7 +16,6 @@ export interface PricedPurchase {
   orderId: string;
   orderNumber: string;
   supplier: PriceSupplier;
-  quantity: string;
   /** Per piece. */
   price: string;
   currency: string;
@@ -38,7 +37,8 @@ export interface PriceHistory {
   current: PricedPurchase | null;
   trend: PriceTrend | null;
   points: PricedPurchase[];
-  purchases: ReadonlyMap<PricePeriod, number>;
+  /** The periods with enough purchases for a trend. */
+  periods: PricePeriod[];
   suppliers: PriceSupplier[];
   otherCurrencies: string[];
   truncated: boolean;
@@ -85,16 +85,12 @@ function decodePurchase(value: unknown): PricedPurchase | null {
   const currency = object(value['unit_price'])
     ? value['unit_price']['currency']
     : null;
-  const quantity = object(value['quantity'])
-    ? value['quantity']['value']
-    : null;
   const version = value['article_version'];
   const label = object(version) ? version['label'] : null;
   if (
     !supplier ||
     price === null ||
     !text(currency) ||
-    !decimal(quantity) ||
     !text(value['issued_at']) ||
     Number.isNaN(Date.parse(value['issued_at'])) ||
     !text(value['purchase_order_id']) ||
@@ -106,7 +102,6 @@ function decodePurchase(value: unknown): PricedPurchase | null {
     orderId: value['purchase_order_id'],
     orderNumber: value['purchase_order_number'],
     supplier,
-    quantity,
     price,
     currency,
     version: text(label) ? label : null,
@@ -139,11 +134,7 @@ export function decodePriceHistory(body: unknown): PriceHistory | null {
     text(item) ? item : null,
   );
   const periods = decodeAll(body['periods'], (item) =>
-    object(item) &&
-    isPeriod(item['period']) &&
-    typeof item['purchases'] === 'number'
-      ? ([item['period'], item['purchases']] as const)
-      : null,
+    isPeriod(item) ? item : null,
   );
   if (
     !isPeriod(body['period']) ||
@@ -165,7 +156,7 @@ export function decodePriceHistory(body: unknown): PriceHistory | null {
     current,
     trend,
     points,
-    purchases: new Map(periods),
+    periods,
     suppliers,
     otherCurrencies,
     truncated: body['truncated'],
