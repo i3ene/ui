@@ -1,4 +1,11 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -280,9 +287,12 @@ export class AssemblyOrders {
     clear: () => this.clear(),
   };
   private controller?: AbortController;
+  // A newer search or leaving the page ends the one before.
+  private lookup = new AbortController();
 
   constructor() {
     inject(PageSearch).register(this.pageSearchContext);
+    inject(DestroyRef).onDestroy(() => this.lookup.abort());
     effect((onCleanup) => {
       this.api.scopedContext();
       this.reloads();
@@ -367,13 +377,17 @@ export class AssemblyOrders {
 
   private async search(text: string) {
     const term = text.trim().slice(0, 100);
+    this.lookup.abort();
+    this.lookup = new AbortController();
+    const { signal } = this.lookup;
     // A number opens the assembly order; Manufacturing finds it.
     if (assemblyNumberQuery.test(term)) {
       const found = await listAssemblyOrders(
         this.api.requestHeaders(),
-        new AbortController().signal,
+        signal,
         { number: term.toUpperCase() },
       );
+      if (signal.aborted) return;
       const [order] = found.kind === 'ok' ? found.value.items : [];
       if (order) {
         this.query.set('');

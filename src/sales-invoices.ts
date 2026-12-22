@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   linkedSignal,
@@ -182,6 +183,8 @@ export class SalesInvoices {
   protected readonly loaded = signal<Loaded>({ kind: 'loading' });
   protected readonly loadingMore = signal(false);
   private load?: AbortController;
+  // A newer search or leaving the page ends the one before.
+  private lookup = new AbortController();
   protected readonly size = signal<PageSize>(25);
   private readonly pageContext = computed(() => [
     this.view(),
@@ -321,6 +324,7 @@ export class SalesInvoices {
 
   constructor() {
     inject(PageSearch).register(this.pageSearchContext);
+    inject(DestroyRef).onDestroy(() => this.lookup.abort());
     effect(() => {
       const q = this.link().get('q');
       untracked(() => {
@@ -412,6 +416,9 @@ export class SalesInvoices {
 
   private async search(text: string) {
     const term = text.trim();
+    this.lookup.abort();
+    this.lookup = new AbortController();
+    const { signal } = this.lookup;
     // An exact number or ID opens the invoice; Sales checks the scope.
     const number = term.toUpperCase();
     if (isArticleId(term) || isInvoiceNumber(number)) {
@@ -420,8 +427,9 @@ export class SalesInvoices {
         const found = await findInvoice(
           number,
           this.api.requestHeaders(),
-          new AbortController().signal,
+          signal,
         );
+        if (signal.aborted) return;
         if (found.kind !== 'ok') {
           this.query.set(term.slice(0, 100));
           return;
