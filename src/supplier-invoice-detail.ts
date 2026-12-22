@@ -53,6 +53,7 @@ import {
   type SupplierInvoice,
   type SupplierInvoiceWrite,
 } from './supplier-invoice-api';
+import { deviationText } from './supplier-invoice-deviations';
 import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
 import { status, Values } from './values';
 import { WorkspaceRecords } from './workspace-records';
@@ -292,7 +293,7 @@ const marks: Record<string, readonly string[]> = {
                 <dd>
                   <ul class="m-0 ps-4">
                     @for (entry of decision.acceptedDeviations; track $index) {
-                      <li>{{ entry }}</li>
+                      <li>{{ sentence(entry) }}</li>
                     }
                   </ul>
                 </dd>
@@ -448,7 +449,7 @@ const marks: Record<string, readonly string[]> = {
                   @for (deviation of row.deviations; track $index) {
                     <span
                       class="inline-flex items-center gap-1 whitespace-nowrap"
-                      [title]="deviation.message"
+                      [title]="sentence(deviation.message)"
                       ><nabs-action-icon action="warning" />{{
                         codeLabel(deviation)
                       }}</span
@@ -629,6 +630,7 @@ export class SupplierInvoiceDetail {
   private readonly api = inject(ArticleApi);
   private readonly route = inject(ActivatedRoute);
   protected readonly t = inject(Preferences).t;
+  private readonly locale = inject(Preferences).locale;
   protected readonly format = inject(Values).format;
   protected readonly purchaseOrders = purchaseDirectoryRoute;
   protected readonly inboundMail = inboundMailRoute;
@@ -771,12 +773,16 @@ export class SupplierInvoiceDetail {
     const key = `siCode_${deviation.code}`;
     return key in codeLabels
       ? this.t()(key as keyof typeof codeLabels)
-      : deviation.message;
+      : this.sentence(deviation.message);
   };
-  protected readonly deviationText = (deviation: Deviation) =>
-    deviation.line
-      ? `${this.t()('siLineRef').replace('{line}', deviation.line)}: ${deviation.message}`
-      : deviation.message;
+  protected readonly sentence = (message: string) =>
+    deviationText(message, this.locale(), this.t());
+  /** The sentence with its line, unless it names the line itself. */
+  protected readonly deviationText = ({ line, message }: Deviation) => {
+    const text = this.sentence(message);
+    const ref = line && this.t()('siLineRef').replace('{line}', line);
+    return ref && !text.startsWith(ref) ? `${ref}: ${text}` : text;
+  };
 
   // The decision dialog: approve (with accepted deviations), dispute, pay.
   private readonly dialog = viewChild<HlmDialog>('decisionDialog');
@@ -951,7 +957,7 @@ export class SupplierInvoiceDetail {
         ? deviationsOf(result.detail)
         : null;
     if (found?.length) {
-      this.deviations.set(found);
+      this.deviations.set(found.map(this.sentence));
       this.dialogNotice.set(null);
       return;
     }

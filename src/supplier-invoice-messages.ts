@@ -82,6 +82,49 @@ export const supplierInvoiceEn = {
   siCheckOk: 'Matches the purchase order and the received quantities.',
   siCheckDeviations: 'The check found these deviations:',
   siLineRef: 'Line {line}',
+  siDeviationPer: 'per',
+  siDeviationLineAmount:
+    'Line {line}: {quantity} × {price} is {expected}, but the line says {stated}',
+  siDeviationLineTotal:
+    'The lines add up to {expected}, but the invoice says {stated}',
+  siDeviationNetTotal:
+    'Lines, allowances and charges give a net amount of {expected}, but the invoice says {stated}',
+  siDeviationVatAmount:
+    'VAT {percent}% of {basis} is {expected}, but the invoice says {stated}',
+  siDeviationVatRate:
+    'VAT rate {percent}% is neither the standard 19% nor the reduced 7%',
+  siDeviationVatBasis:
+    'The lines with VAT {percent}% add up to {expected}, but the VAT basis says {stated}',
+  siDeviationVatMissing: 'The invoice states VAT without a VAT breakdown',
+  siDeviationVatTotal:
+    'The VAT breakdown adds up to {expected}, but the invoice says {stated}',
+  siDeviationGrossTotal:
+    'Net plus VAT is {expected}, but the invoice says {stated}',
+  siDeviationAmountDue:
+    'Gross less prepaid is {expected}, but the amount due says {stated}',
+  siDeviationCreditNote:
+    'This is a credit note; compare it with the invoice it corrects',
+  siDeviationNoOrder: 'The invoice names no purchase order',
+  siDeviationOrderNotFound: 'Purchase order {number} was not found',
+  siDeviationOrderNotSent: 'Purchase order {number} was never sent',
+  siDeviationOrderCancelled: 'Purchase order {number} is cancelled',
+  siDeviationSupplier:
+    'The invoice is from {seller}, but purchase order {number} is with {supplier}',
+  siDeviationCurrency:
+    'The invoice is in {currency}, the order in {orderCurrency}',
+  siDeviationNotOrdered:
+    'Line {line} ({name}) is not on purchase order {number}',
+  siDeviationUnit: '{name}: invoiced in unit {unit}, ordered in pieces',
+  siDeviationPrice:
+    'Price for {name} {price} instead of {orderPrice} as ordered',
+  siDeviationOverOrder:
+    '{name}: {quantity} invoiced here, but {ordered} ordered',
+  siDeviationOverOrderBefore:
+    '{name}: {quantity} invoiced here and {before} on earlier invoices, but {ordered} ordered',
+  siDeviationNotReceived:
+    '{name}: {quantity} invoiced here, but only {received} received',
+  siDeviationNotReceivedBefore:
+    '{name}: {quantity} invoiced here and {before} on earlier invoices, but only {received} received',
   siLines: 'Invoice lines',
   siLineNo: 'Line',
   siArticle: 'Article',
@@ -275,6 +318,50 @@ export const supplierInvoiceDe: Record<keyof typeof supplierInvoiceEn, string> =
     siCheckOk: 'Passt zur Bestellung und zu den eingegangenen Mengen.',
     siCheckDeviations: 'Die Prüfung hat diese Abweichungen gefunden:',
     siLineRef: 'Position {line}',
+    siDeviationPer: 'je',
+    siDeviationLineAmount:
+      'Position {line}: {quantity} × {price} ergibt {expected}, in der Position steht {stated}',
+    siDeviationLineTotal:
+      'Die Positionen ergeben {expected}, auf der Rechnung steht {stated}',
+    siDeviationNetTotal:
+      'Positionen, Abschläge und Zuschläge ergeben netto {expected}, auf der Rechnung steht {stated}',
+    siDeviationVatAmount:
+      '{percent} % USt. auf {basis} ergeben {expected}, auf der Rechnung steht {stated}',
+    siDeviationVatRate:
+      'Der USt.-Satz {percent} % ist weder der Regelsatz 19 % noch der ermäßigte Satz 7 %',
+    siDeviationVatBasis:
+      'Die Positionen mit {percent} % USt. ergeben {expected}, als Bemessungsgrundlage steht {stated}',
+    siDeviationVatMissing:
+      'Die Rechnung weist USt. aus, schlüsselt sie aber nicht auf',
+    siDeviationVatTotal:
+      'Die aufgeschlüsselte USt. ergibt {expected}, auf der Rechnung steht {stated}',
+    siDeviationGrossTotal:
+      'Netto plus USt. ergibt {expected}, auf der Rechnung steht {stated}',
+    siDeviationAmountDue:
+      'Brutto abzüglich Anzahlung ergibt {expected}, als Zahlbetrag steht {stated}',
+    siDeviationCreditNote:
+      'Das ist eine Gutschrift; vergleiche sie mit der Rechnung, die sie korrigiert',
+    siDeviationNoOrder: 'Die Rechnung nennt keine Bestellung',
+    siDeviationOrderNotFound: 'Die Bestellung {number} wurde nicht gefunden',
+    siDeviationOrderNotSent: 'Die Bestellung {number} wurde nie versendet',
+    siDeviationOrderCancelled: 'Die Bestellung {number} ist storniert',
+    siDeviationSupplier:
+      'Die Rechnung ist von {seller}, die Bestellung {number} ging an {supplier}',
+    siDeviationCurrency:
+      'Die Rechnung ist in {currency}, die Bestellung in {orderCurrency}',
+    siDeviationNotOrdered:
+      'Position {line} ({name}) steht nicht in der Bestellung {number}',
+    siDeviationUnit: '{name}: in Einheit {unit} berechnet, in Stück bestellt',
+    siDeviationPrice:
+      'Preis für {name} {price} statt {orderPrice} wie bestellt',
+    siDeviationOverOrder:
+      '{name}: {quantity} hier berechnet, aber {ordered} bestellt',
+    siDeviationOverOrderBefore:
+      '{name}: {quantity} hier und {before} auf früheren Rechnungen berechnet, aber {ordered} bestellt',
+    siDeviationNotReceived:
+      '{name}: {quantity} hier berechnet, aber nur {received} eingegangen',
+    siDeviationNotReceivedBefore:
+      '{name}: {quantity} hier und {before} auf früheren Rechnungen berechnet, aber nur {received} eingegangen',
     siLines: 'Rechnungspositionen',
     siLineNo: 'Pos.',
     siArticle: 'Artikel',
