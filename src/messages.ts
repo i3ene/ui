@@ -576,7 +576,8 @@ const en = {
     'The payment period recorded on the partner profile, in days.',
   paymentDaysExample:
     'Example: A value of 30 means a 30-day payment period. Check the invoice for its actual due date.',
-  partnerProfileMissing: 'No additional profile information is recorded.',
+  partnerProfileMissing:
+    'No contact or payment terms are recorded. “Edit partner details” adds them once an address is recorded.',
   partnerAddressesMissing: 'No billing or delivery address is recorded.',
   partnerNotFound:
     'No partner with this ID was found in the selected organization.',
@@ -1629,7 +1630,8 @@ const de: typeof en = {
     'Die im Geschäftspartnerprofil hinterlegte Zahlungsfrist in Tagen.',
   paymentDaysExample:
     'Beispiel: Der Wert 30 steht für eine Zahlungsfrist von 30 Tagen. Prüfe das konkrete Fälligkeitsdatum auf der Rechnung.',
-  partnerProfileMissing: 'Es sind keine weiteren Profilangaben hinterlegt.',
+  partnerProfileMissing:
+    'Es sind kein Kontakt und keine Zahlungsbedingungen hinterlegt. Sobald eine Anschrift hinterlegt ist, ergänzt du sie über „Geschäftspartnerdaten bearbeiten“.',
   partnerAddressesMissing:
     'Es ist keine Rechnungs- oder Lieferanschrift hinterlegt.',
   partnerNotFound:
