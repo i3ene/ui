@@ -1,3 +1,8 @@
+import {
+  assemblyOrdersRoute,
+  isAssemblyNumber,
+  listAssemblyOrders,
+} from './assembly-order-api';
 import type { Message } from './messages';
 import {
   isPurchaseOrderNumber,
@@ -14,6 +19,11 @@ import {
   readSalesDirectory,
 } from './sales-directory-api';
 import {
+  findInvoice,
+  isInvoiceNumber,
+  salesInvoicesRoute,
+} from './sales-invoice-api';
+import {
   isQuotationNumber,
   listQuotations,
   salesQuotationsRoute,
@@ -21,7 +31,12 @@ import {
 } from './sales-quotation-api';
 
 type NumberKind =
-  'quotation' | 'sales-order' | 'purchase-order' | 'delivery-note';
+  | 'quotation'
+  | 'sales-order'
+  | 'purchase-order'
+  | 'delivery-note'
+  | 'sales-invoice'
+  | 'assembly-order';
 /** Hits by business number, and delivered units by exact serial number. */
 export type RecordNumberKind = NumberKind | 'delivered-unit';
 
@@ -49,6 +64,8 @@ const kinds = {
   PO: { kind: 'purchase-order', valid: isPurchaseOrderNumber },
   // A delivery note opens the order it was shipped for.
   DN: { kind: 'delivery-note', valid: isDeliveryNoteNumber },
+  INV: { kind: 'sales-invoice', valid: isInvoiceNumber },
+  AO: { kind: 'assembly-order', valid: isAssemblyNumber },
 } as const;
 
 export const recordNumberTitles: Record<RecordNumberKind, Message> = {
@@ -56,14 +73,18 @@ export const recordNumberTitles: Record<RecordNumberKind, Message> = {
   'sales-order': 'salesOrders',
   'purchase-order': 'purchaseDirectory',
   'delivery-note': 'searchDeliveryNotes',
+  'sales-invoice': 'salesInvoiceList',
+  'assembly-order': 'assemblyOrders',
   'delivered-unit': 'deliveredUnits',
 };
 
-// Business numbers typed into the Workspace search: SQ-, SO-, PO- or DN- with
-// none or some digits (a bare "so" stays a word). Digits with a non-zero one are padded to the owners'
+// Business numbers typed into the Workspace search: SQ-, SO-, PO-, DN-, INV- or
+// AO- with none or some digits (a bare "so" stays a word). Digits with a non-zero one are padded to the owners'
 // eight places, so `so-7` names SO-00000007.
 export function recordNumberQuery(text: string): RecordNumberQuery | null {
-  const match = /^(SQ|SO|PO|DN)(?=[-0-9])-?([0-9]{0,19})$/iu.exec(text.trim());
+  const match = /^(SQ|SO|PO|DN|INV|AO)(?=[-0-9])-?([0-9]{0,19})$/iu.exec(
+    text.trim(),
+  );
   if (!match) return null;
   const code = match[1].toUpperCase() as keyof typeof kinds;
   const { kind, valid } = kinds[code];
@@ -80,10 +101,11 @@ const shown = 4;
 
 // Sales quotations filter by number prefix. Orders list numbers only exactly,
 // so a prefix narrows their first page and the padded number is read exactly.
+// Delivery notes, invoices and assembly orders are only found exactly.
 // Hits never claim a complete search.
 export async function readRecordHits(
   query: RecordNumberQuery,
-  can: Record<NumberKind, boolean>,
+  can: Partial<Record<NumberKind, boolean>>,
   scope: Record<string, string>,
   headers: Record<string, string>,
   signal: AbortSignal,
@@ -133,6 +155,32 @@ export async function readRecordHits(
         id: order.id,
         detail: [order.number, order.customer].filter(Boolean).join(' · '),
         route: [salesOrdersRoute, order.number ?? order.id],
+        query: scope,
+      });
+  } else if (query.kind === 'sales-invoice') {
+    const read = query.exact
+      ? await findInvoice(query.exact, headers, signal)
+      : null;
+    if (read?.kind === 'ok')
+      add({
+        kind: query.kind,
+        number: read.value.number,
+        id: read.value.id,
+        detail: read.value.customer.name,
+        route: [salesInvoicesRoute, read.value.id],
+        query: scope,
+      });
+  } else if (query.kind === 'assembly-order') {
+    const read = query.exact
+      ? await listAssemblyOrders(headers, signal, { number: query.exact })
+      : null;
+    for (const order of read?.kind === 'ok' ? read.value.items : [])
+      add({
+        kind: query.kind,
+        number: order.number,
+        id: order.id,
+        detail: order.articleName ?? order.sku,
+        route: [assemblyOrdersRoute, order.id],
         query: scope,
       });
   } else if (query.kind === 'sales-order') {

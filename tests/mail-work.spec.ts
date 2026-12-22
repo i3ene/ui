@@ -221,6 +221,72 @@ test('fixture: unassigned mail is filtered in the inbox and assigned from the li
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a mail is assigned to a customer invoice by its number', async ({
+  page,
+  baseURL,
+}) => {
+  const { unexpected, writes } = await openMailWorkspace(page, baseURL);
+  const eur = (amount: string) => ({ amount, currency: 'EUR' });
+  const ea = (value: string) => ({ value, unit: 'EA' });
+  await page.route('**/v1/sales/invoices/by-number/INV-00000041', (route) =>
+    route.fulfill({
+      json: {
+        id: id(501),
+        invoice_number: 'INV-00000041',
+        order_id: id(111),
+        order_number: 'SO-00000111',
+        issued_at: '2026-11-01T09:00:00Z',
+        issued_by: id(901),
+        letterhead_revision: 1,
+        customer: { id: id(10), code: 'ATLAS', name: 'Atlas Handling' },
+        payment_days: 14,
+        due_date: '2026-11-15',
+        final_invoice: true,
+        delivery_notes: [],
+        lines: [
+          {
+            line_id: id(311),
+            sku: 'NM-1000',
+            name: 'Drive module',
+            quantity: ea('1'),
+            unit_price: { ...eur('100.00'), per: ea('1') },
+            discount_percent: null,
+            order_discount: eur('0.00'),
+            net: eur('100.00'),
+            vat_percent: '19',
+          },
+        ],
+        taxes: [
+          { percent: '19', taxable: eur('100.00'), amount: eur('19.00') },
+        ],
+        net: eur('100.00'),
+        vat: eur('19.00'),
+        total: eur('119.00'),
+      },
+    }),
+  );
+  await visit(page, `/purchasing/supplier-invoices?${query}`);
+  const block = page.getByRole('region', { name: /New by mail/ }).first();
+  await block
+    .getByRole('row', { name: /Invoice VD-RE-24903/ })
+    .getByRole('button', { name: 'Assign' })
+    .click();
+  const assign = page.getByRole('dialog', { name: 'Assign mail' });
+  await assign.getByRole('combobox', { name: 'Record number' }).fill('inv-41');
+  await page.getByRole('option', { name: /Invoice INV-00000041/ }).click();
+  await assign.getByRole('button', { name: 'Link only this mail' }).click();
+  await expect(block).toContainText('Assigned to');
+  expect(writes.at(-1)).toMatchObject({
+    path: `/v1/documents/mail/${id(7003)}/assign`,
+    body: {
+      references: [
+        { kind: 'sales-invoice', id: id(501), number: 'INV-00000041' },
+      ],
+    },
+  });
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: a changed partner text drops the earlier hit, also when it answers late', async ({
   page,
   baseURL,

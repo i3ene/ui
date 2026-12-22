@@ -6,6 +6,10 @@ import {
   createAssemblyScenario,
 } from '../scripts/mock/assembly.mjs';
 import { openFixtureWorkspace, scope } from './support/fixture';
+import {
+  openWorkspaceSearch,
+  workspaceSearchDialog,
+} from './support/workspace-search';
 
 // Own assembly to order (core#854): an order line with a released BOM gets
 // an assembly order, its pieces are reported finished and ship with the
@@ -369,4 +373,20 @@ test('fixture: Administration → Companies switches own assembly on with one cl
   await expect(
     page.getByRole('navigation', { name: 'Sales order navigation' }),
   ).toContainText('Assembly');
+});
+
+test('fixture: an assembly order number opens the order from the search', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL);
+  await createAssembly(page);
+  await (await openWorkspaceSearch(page)).fill('ao-1');
+  const hit = workspaceSearchDialog(page)
+    .getByRole('group', { name: 'Assembly orders' })
+    .getByRole('option');
+  await expect(hit).toContainText('AO-00000001');
+  await hit.click();
+  await expect(page).toHaveURL(/\/manufacturing\/assembly-orders\//);
+  await expect(page.getByRole('main')).toContainText('0 of 2 finished');
 });
