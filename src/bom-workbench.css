@@ -80,16 +80,17 @@ svg.filled {
 
 /* Figures */
 .figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2, 0.5rem);
   margin: 0;
 }
-.figures.compact {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+.figures.compact .figure {
+  flex-basis: 12rem;
 }
 .figure {
   display: grid;
+  flex: 1 1 8rem;
   gap: 0.15rem;
   padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
   border: var(--border-width) solid var(--edge);
@@ -111,6 +112,10 @@ svg.filled {
 }
 .figure.cost dd {
   font-size: 1.4rem;
+}
+/* An amount stays on one line; its tile grows instead. */
+.figure strong {
+  white-space: nowrap;
 }
 .figure.alert {
   border-color: color-mix(in srgb, var(--warning) 60%, var(--edge));
