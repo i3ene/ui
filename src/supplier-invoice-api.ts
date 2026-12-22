@@ -741,15 +741,3 @@ export async function readFile(
 
 export const supplierInvoiceOriginalPath = (id: string) =>
   `${root}/${encodeURIComponent(id)}/original`;
-
-/** Exact difference of two decimal texts, e.g. invoiced minus ordered price. */
-export function compareDecimal(a: string, b: string): number {
-  const scale = (value: string) => value.split('.')[1]?.length ?? 0;
-  const digits = Math.max(scale(a), scale(b));
-  const big = (value: string) => {
-    const [whole, fraction = ''] = value.split('.');
-    return BigInt(whole + fraction.padEnd(digits, '0'));
-  };
-  const difference = big(a) - big(b);
-  return difference === 0n ? 0 : difference > 0n ? 1 : -1;
-}

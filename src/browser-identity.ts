@@ -1,11 +1,4 @@
-import {
-  Injectable,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { ArticleApi, isLoopback } from './article-api';
 import { readBoundedJson } from './bounded-json';
 import { browserFixtureAccess } from './browser-fixture-profile';

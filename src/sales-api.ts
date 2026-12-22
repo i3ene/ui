@@ -200,10 +200,6 @@ export function salesArticle(
 export const isPriceBasis = (value: unknown): value is string =>
   typeof value === 'string' && /^[1-9]\d{0,17}$/.test(value);
 
-/** " / 100 EA" after a unit price per a basis other than 1 EA, else "". */
-export const priceBasis = (per: string, unit = 'EA') =>
-  per === '1' ? '' : ` / ${per} ${unit}`;
-
 const exactPrice = (value: unknown): value is string =>
   typeof value === 'string' && /^(?:0|[1-9]\d{0,9})(?:\.\d{1,6})?$/.test(value);
 

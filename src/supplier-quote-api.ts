@@ -53,11 +53,6 @@ export interface SupplierQuoteCommand {
   rule_id: string;
   rule_revision: number;
 }
-export interface ConfiguredQuoteSummary extends SupplierQuoteTerms {
-  draft_id: string;
-  stock_quantity: Quantity;
-  rounded_net: Money;
-}
 export interface ReviewedHalfUpSupplierQuote<
   Evidence extends SupplierQuoteEvidence =
     SupplierQuoteCalculation<HalfUpRounding>,
@@ -208,28 +203,6 @@ function roundedNet(data: unknown, currency: Currency): Money | null {
   return matches(amount, /^(?:0|[1-9][0-9]{0,17})\.[0-9]{2}(?![\s\S])/) &&
     data['currency'] === currency
     ? { amount, currency }
-    : null;
-}
-
-export function decodeConfiguredQuoteSummary(
-  data: unknown,
-): ConfiguredQuoteSummary | null {
-  if (!record(data)) return null;
-  const terms = decodeSupplierQuoteTerms(data);
-  const { draft_id, stock_quantity, rounded_net } = data;
-  if (!terms || !supplierQuoteId(draft_id) || !quantity(stock_quantity))
-    return null;
-  const net = roundedNet(rounded_net, terms.unit_price.currency);
-  return net
-    ? {
-        ...terms,
-        draft_id,
-        stock_quantity: {
-          value: stock_quantity.value,
-          unit: stock_quantity.unit,
-        },
-        rounded_net: net,
-      }
     : null;
 }
 

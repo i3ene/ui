@@ -7,7 +7,6 @@ export const bomExplorerEn = {
   bomDirectory: 'BOM directory',
   bomFindGoal: 'Find BOMs',
   bomSearchApplied: 'BOM search',
-  bomSearchLabel: 'Article no., name or revision',
   bomOwnerUnavailable: 'Manufacturing could not provide BOM Explorer evidence.',
   bomNoRevisions: 'No BOM revisions match these criteria.',
   bomStatusFilter: 'Revision status',
@@ -262,7 +261,6 @@ export const bomExplorerDe: typeof bomExplorerEn = {
   bomDirectory: 'Stücklistenverzeichnis',
   bomFindGoal: 'Stücklisten finden',
   bomSearchApplied: 'Stücklistensuche',
-  bomSearchLabel: 'Artikelnummer, Name oder Revision',
   bomOwnerUnavailable:
     'Die Fertigung konnte keine Stücklistendaten bereitstellen.',
   bomNoRevisions: 'Keine Stücklistenrevision entspricht diesen Kriterien.',

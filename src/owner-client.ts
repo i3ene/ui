@@ -1,5 +1,4 @@
 import { readBoundedJson } from './bounded-json';
-import type { Message } from './messages';
 import { refusalOf, type Refusal } from './refusal';
 
 /** A read from an owner API. `denied` covers 401 and 403; `unavailable` covers
@@ -21,12 +20,6 @@ export type OwnerWrite<T> =
     };
 
 export type OwnerFailure<R extends { kind: string }> = Exclude<R['kind'], 'ok'>;
-
-/** The page's own words for each failure of an owner call. */
-export type FailureMessages<R extends { kind: string }> = Record<
-  OwnerFailure<R>,
-  Message
->;
 
 export interface OwnerCall {
   headers: Record<string, string>;

@@ -21,7 +21,6 @@ import {
 } from '@angular/forms';
 import { ArticleApi } from './article-api';
 import {
-  kgValue,
   measuredReadGrant,
   measuredReleaseGrant,
   plannedYield,

@@ -1,12 +1,11 @@
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { AssistantPanel } from './assistant-panel';
 import { RecordTags } from './record-tags';
 import { readWhereUsed } from './bom-analysis-api';
 import { ActionIcon } from './action-icon';
-import { blank, onlyMissing, RequiredFields } from './required-fields';
+import { blank, RequiredFields } from './required-fields';
 import { ActionGroup } from './action-group';
 import { WorkspaceRecords } from './workspace-records';
 import { NgTemplateOutlet } from '@angular/common';
@@ -22,22 +21,10 @@ import {
   signal,
   untracked,
   viewChild,
-  HostListener,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import {
-  ActivatedRoute,
-  type CanDeactivateFn,
-  Router,
-  RouterLink,
-} from '@angular/router';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   ArticleApi,
   type Article,
@@ -49,16 +36,7 @@ import {
 import { AssemblySetting } from './assembly-setting';
 import { ArticleCommercialFacts } from './article-commercial';
 import { ArticleSalesText } from './article-sales-text';
-import {
-  articleCommercialWrite,
-  articleKinds,
-  eurPerEach,
-  setArticleCommercial,
-  type ArticleKind,
-  type CommercialInput,
-} from './article-commercial-api';
-import { SalesCustomerSearch } from './sales-customer-search';
-import type { PartnerReference } from './partner-api';
+import { type ArticleKind } from './article-commercial-api';
 import { ArticleCatalog } from './article-catalog';
 import { ArticleBom } from './article-bom';
 import {

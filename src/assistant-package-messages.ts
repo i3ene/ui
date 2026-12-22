@@ -3,7 +3,6 @@
 export const assistantPackageEn = {
   assistantProposalArticle: 'Prepared: new article',
   assistantProposalPartner: 'Prepared: new customer or supplier',
-  assistantProposalCreate: 'Create',
   assistantProposalOpenArticle: 'Open article',
   assistantProposalServiceCase: 'Prepared: service case',
   assistantProposalOpenUnit: 'Open product',
@@ -38,7 +37,6 @@ export const assistantPackageEn = {
   assistantDetailCode: 'Number',
   assistantDetailAddress: 'Address',
   assistantDetailContact: 'Contact',
-  assistantFromDocument: 'Prepare from this file',
   assistantFromDocumentArticle: 'Article from this file',
   assistantFromDocumentSupplier: 'Supplier from this file',
   assistantFromDocumentAsk: 'Prepare the next step from this file',
@@ -147,7 +145,6 @@ export const assistantPackageDe: Record<
 > = {
   assistantProposalArticle: 'Vorbereitet: neuer Artikel',
   assistantProposalPartner: 'Vorbereitet: neuer Kunde oder Lieferant',
-  assistantProposalCreate: 'Anlegen',
   assistantProposalOpenArticle: 'Artikel öffnen',
   assistantProposalServiceCase: 'Vorbereitet: Servicefall',
   assistantProposalOpenUnit: 'Produkt öffnen',
@@ -182,7 +179,6 @@ export const assistantPackageDe: Record<
   assistantDetailCode: 'Nummer',
   assistantDetailAddress: 'Anschrift',
   assistantDetailContact: 'Kontakt',
-  assistantFromDocument: 'Aus dieser Datei vorbereiten',
   assistantFromDocumentArticle: 'Artikel aus dieser Datei',
   assistantFromDocumentSupplier: 'Lieferant aus dieser Datei',
   assistantFromDocumentAsk: 'Bereite aus dieser Datei den nächsten Schritt vor',

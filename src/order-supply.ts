@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArticleApi } from './article-api';
-import type { Message } from './messages';
 import { readLineReservation, type LineReservation } from './order-supply-api';
 import { Preferences } from './preferences';
 import { recordScopeQuery } from './record-links';

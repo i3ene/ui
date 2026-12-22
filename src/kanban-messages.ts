@@ -15,7 +15,6 @@ export const kanbanEn = {
   kanbanNext:
     'Check the settings first. Nothing is saved until you confirm them on the next step.',
   kanbanPointLink: 'Open replenishment point',
-  kanbanLookup: 'Open a point by reference',
   kanbanPointId: 'Point ID',
   kanbanPointRevision: 'Point revision',
   kanbanRequestId: 'Request ID',
@@ -102,7 +101,6 @@ export const kanbanDe: Record<keyof typeof kanbanEn, string> = {
   kanbanNext:
     'Prüfe zuerst die Einstellungen. Gespeichert wird erst, wenn du sie im nächsten Schritt bestätigst.',
   kanbanPointLink: 'Nachschubpunkt öffnen',
-  kanbanLookup: 'Punkt über Referenz öffnen',
   kanbanPointId: 'Punkt-ID',
   kanbanPointRevision: 'Punktrevision',
   kanbanRequestId: 'Anforderungs-ID',

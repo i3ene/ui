@@ -275,11 +275,8 @@ const en = {
   manualPurchaseNew: 'Prepare another draft',
   articleSearch: 'Article search',
   articleNameSearch: 'Find articles by name',
-  articleNameSearchHint: 'Enter the stored article name exactly as written.',
   articleSearchSubmit: 'Search',
   articleSearchResults: 'Search results',
-  articleSearchReady:
-    'Try an article no. like NM-1000 or “Find article named Gearbox”.',
   articleSearchUseWorkspace: 'Enter your search in the Workspace input above.',
   articleSearchPending: 'Searching …',
   articleSearchFound: 'Matching articles',
@@ -323,7 +320,6 @@ const en = {
   platformContext: 'Platform operations',
   healthIntro:
     'Observe the actual readiness of configured applications. These readings are not container states or logs.',
-  platformGrantRequired: 'A platform diagnostics permission is required.',
   applicationHealth: 'Application health',
   modelCapabilities: 'Optional model capabilities',
   modelCapabilitiesIntro:
@@ -377,22 +373,17 @@ const en = {
   relayHeartbeatInterval: 'Reports every (seconds)',
   relayHeartbeatInstance: 'Reporting instance',
   relayHeartbeatAge: 'Seconds since the last report',
-  serviceNotObserved: 'Unknown — no observation for this service',
   runtimeObservedAt: 'Runtime scan observed at',
   runtimeExpiresAt: 'Runtime scan expires at',
   diagnosticsMasterData: 'Master data',
   diagnosticsArticleRelay: 'Article change delivery',
-  diagnosticLogs: 'Diagnostic logs (preview)',
   logsIntro:
     'Only reviewed diagnostic events from the optional log source are shown, not raw logs.',
-  logsRestricted: 'Logs: ask an administrator for access',
-  logsNoSource: 'No log source for this service',
   salesOrders: 'Sales orders',
   salesIntro: 'Find, save and confirm customer orders.',
   salesReadRequired: 'This organization does not grant access to sales orders.',
   salesListSignIn: 'Sign in through Workspace access to find sales orders.',
   salesSaveDraft: 'Save draft',
-  salesSaved: 'Draft saved',
   salesSavedOrders: 'Saved orders',
   salesOpenOrder: 'Open saved order',
   salesOpenConfirmedOrder: 'Open confirmed order',
@@ -408,10 +399,6 @@ const en = {
   salesUnnumberedLegacy: 'Legacy order · no order number',
   salesNumberUnavailable: 'Order number unavailable',
   salesSearchField: 'Search orders by',
-  salesExactHelp:
-    'Choose one exact reference. Order numbers, customer codes and article nos. are case-sensitive. To use a customer name, find the customer first.',
-  salesExactValue: 'Exact reference',
-  salesFindOrders: 'Find orders',
   salesBrowseOrders: 'Browse all orders',
   salesRetryList: 'Retry order list',
   salesInvalidSearch:
@@ -427,7 +414,6 @@ const en = {
   salesSearchUnavailable:
     'This Sales owner does not support exact search. Browse all orders to use its existing list.',
   salesCustomerDiscovery: 'Customer name or code',
-  salesFindCustomer: 'Find customer',
   chooseSupplier: 'Choose supplier',
   chooseCustomer: 'Choose customer',
   salesCustomerRefine:
@@ -479,24 +465,13 @@ const en = {
   reservationTrace: 'Inventory trace',
   reservationMissing: 'No reservation has been recorded for this line yet.',
   reservationRefresh: 'Refresh reservation',
-  recordedByYou: 'You',
-  recordedByOther: 'Another user',
   stepByName: 'by {name}',
   stepByYou: 'by you',
   stepByOther: 'by another user',
   purchaseOrderId: 'Purchase order ID',
   purchaseDenied: 'Purchase order access was denied or your session expired.',
   technicalIds: 'Technical IDs',
-  receiptReview: 'Review receipt',
-  receiptConfirmTitle: 'Confirm physical receipt',
-  receiptConfirmHelp:
-    'Confirm this line and quantity only if this lot is physically present and has not already been recorded. Do not re-enter an uncertain lot after reload or sign-out; ask an operator to reconcile it.',
-  receiptCancel: 'Cancel receipt review',
-  receiptPendingHelp:
-    'Inventory has not confirmed the outcome of this lot. A current allocation may include other receipts. Retry the same receipt only; do not enter the lot again. Keep this tab signed in, or ask an operator to reconcile it.',
   receiptId: 'Receipt ID',
-  receiptChanged:
-    'This receipt ID does not match the original line or quantity. Do not post the lot again; ask an operator to reconcile it.',
   salesInvalid:
     'Choose an eligible customer and article and enter 1–1,000 whole pieces.',
   partners: 'Business partners',
@@ -517,11 +492,6 @@ const en = {
   noPartners: 'No partners match this filter.',
   partnerCatalog: 'Partner catalog',
   partnerSearch: 'Partner code or name',
-  partnerSearchHint:
-    'Search by business code or name. Choose a role to narrow the results.',
-  partnerSearchAction: 'Search partners',
-  partnerBrowseAction: 'Back to browsing',
-  partnerSearchedFor: 'Results for:',
   partnerSearchInvalid: 'Enter a partner code or name (1–120 characters).',
   partnerSearchEmpty:
     'No matching partners for this filter in the selected organization.',
@@ -540,8 +510,6 @@ const en = {
   partnerEdit: 'Edit partner details',
   partnerSave: 'Save partner',
   partnerReload: 'Reload partner',
-  partnerCreatedOpening:
-    'Registration acknowledged. Opening the saved partner.',
   partnerCreateInvalid:
     'Enter a valid partner code and name and select at least one role.',
   partnerCodeConflict:
@@ -561,7 +529,6 @@ const en = {
   partnerEditSaved: 'Partner details saved and read back.',
   partnerGoal: 'Browse business partners',
   partnerDetail: 'Business partner',
-  partnerProfile: 'Partner profile',
   partnerContactName: 'Contact',
   partnerContactNone: 'No contact person',
   partnerTermsDefaults:
@@ -622,7 +589,6 @@ const en = {
   articleSections: 'Article sections',
   articleOverview: 'Overview',
   articleVersionsHistoryTab: 'Versions and history',
-  articleDocumentsTab: 'Documents',
   articleHistory: 'History',
   articleHistoryIntro:
     'Every lifecycle and policy change keeps its before and after state, time and reason. Name changes raise the revision.',
@@ -637,7 +603,6 @@ const en = {
   columnsLocal: 'Could not sync these columns. Reopen the list to try again.',
   columnsConflict:
     'Your columns changed on another device. The latest view is loaded. Please repeat your change.',
-  catalogTraits: 'Characteristics',
   catalogStatus: 'Status',
   catalogCategory: 'Category',
   stockAges: 'Stock age',
@@ -693,15 +658,12 @@ const en = {
   catalogCategoriesUnavailable:
     'Could not load all categories. Reload the page to try again.',
   catalogImages: 'Images',
-  catalogSituation: 'Stock and orders',
-  catalogHasImages: 'Has images',
   insightOrdered: 'Still to come',
   articleDeliveryTime: 'Delivery takes',
   articleDeliveryRange: '{from} to {to}',
   daysOne: '1 day',
   daysMany: '{days} days',
   insightLastPrice: 'Last purchase price',
-  insightWarehouses: 'Warehouses with stock',
   insightOrder: 'open purchase order',
   insightOrders: 'open purchase orders',
   termBom: 'BOM (bill of materials)',
@@ -840,11 +802,9 @@ const en = {
   close: 'Close panel',
   breadcrumbs: 'Breadcrumbs',
   catalog: 'Catalog',
-  workspaceLabel: 'YOUR WORKSPACE',
   workspace: 'Workspace',
   workspaceGoalLabel: 'What do you want to do?',
   workspaceGoalPlaceholder: 'Search or enter a goal',
-  pageSearchIn: 'Search',
   searchBack: 'Back',
   searchLeaveScope: 'Search everywhere instead',
   searchFollowUp: 'Ask the assistant…',
@@ -897,14 +857,9 @@ const en = {
   workspaceConversation: 'Workspace conversation',
   workspaceHistoryOpened: 'Opened in Workspace.',
   workspaceHistoryAssistAnswered: 'Assistance returned a result.',
-  workspaceHistoryAssistIncomplete: 'Assistance did not return a result.',
   articleIdentityMismatch: 'The service returned a different article.',
   workspaceAiUnavailable:
     'AI assistance is unavailable in this scope. Search and direct navigation are still available.',
-  workspaceAiUnverified:
-    'Assistance is enabled for this profile. Model availability is checked when you send a supported question.',
-  assistantSessionConsent:
-    'Allow model assistance until I switch scope or sign out',
   assistantCancel: 'Cancel question',
   assistantCancelled: 'Question cancelled.',
   assistantClear: 'Clear conversation',
@@ -955,7 +910,6 @@ const en = {
   assistantEvidenceRejected: 'Master data refused this lookup.',
   assistantEvidenceLimited: 'Only part of the results is shown.',
   assistantNoMatch: 'No matching entries found.',
-  assistantClassic: 'Browse articles without AI',
   articleCatalog: 'Article catalog',
   articleEdit: 'Edit name',
   articleRenamed: 'Article name saved and read back.',
@@ -992,7 +946,6 @@ const en = {
     'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
   searchPartial:
     'Results may be partial. Check each result type for its availability and limits.',
-  catalogResults: 'Article catalog results',
   catalogInvalid:
     'Master Data did not accept this search or filter combination.',
   catalogTruncated:
@@ -1022,7 +975,6 @@ const en = {
   catalogPage: 'Page',
   pageOf: 'of',
   perPage: 'Per page',
-  workspaceGoalOpen: 'Continue',
   workspaceWorkflowLinks: 'Workspace workflows',
   workspaceGoalEmpty: 'Enter a goal.',
   workspaceGoalMissingSku: 'Add the exact article no.',
@@ -1030,14 +982,6 @@ const en = {
   workspaceGoalMissingThreshold:
     'Specify the threshold in whole pieces or open the stock form to set the threshold and choose a warehouse.',
   workspaceGoalStockForm: 'Open stock threshold form',
-  pilotTitle: 'Optional model assistance — isolated pilot',
-  pilotFixtureTitle: 'Optional model assistance — browser fixture only',
-  pilotDisclosure:
-    'Use synthetic text only. Sending this question lets the gateway use model assistance for an exact article or stock read. Continue uses the classic path.',
-  pilotSend: 'Send this question for assistance',
-  pilotLoading: 'Waiting for the workspace pilot…',
-  pilotUnsupported: 'This question needs clarification. Edit it and try again.',
-  pilotReorder: 'A stock observation cannot tell you what to reorder.',
   pilotArticleFilter: 'Specify an exact article no. in the Workspace input.',
   pilotDenied: 'The workspace pilot denied access in the selected scope.',
   pilotFixtureRouteUnavailable: 'The workspace fixture route is unavailable.',
@@ -1049,13 +993,7 @@ const en = {
   pilotModelDisabled: 'Model assistance is disabled in this scope.',
   pilotModelUnavailable: 'Model assistance is unavailable.',
   pilotModelTimeout: 'Model assistance timed out.',
-  pilotModelBudget: 'The model assistance budget is exhausted.',
-  pilotModelInvalid: 'Model assistance did not return a usable interpretation.',
   pilotInvalidEvidence: 'The pilot returned invalid or mismatched evidence.',
-  pilotModelSource: 'Interpretation: model-assisted',
-  pilotDeterministicSource: 'Interpretation: deterministic',
-  pilotArticleEvidence: 'Master Data evidence:',
-  pilotStockEvidence: 'Inventory evidence:',
   stockThresholdTitle: 'Check stock below a threshold',
   stockThresholdIntro:
     'See recorded available stock for a selected warehouse. Items without a recorded balance are not counted as zero.',
@@ -1103,7 +1041,6 @@ const en = {
   workspaceGoalNotOpened: 'The workspace could not open this goal. Try again.',
   masterData: 'Master data',
   products: 'Articles',
-  openProducts: 'Open articles',
   productIntro:
     'Browse articles here, or use Workspace search above to find an article no. or name.',
   favorites: 'Favorites',
@@ -1144,7 +1081,6 @@ const en = {
   credentialCleared: 'Session credential cleared.',
   register: 'Register article',
   lookup: 'Find by article ID',
-  retrieve: 'Retrieve article',
   sku: 'Article no.',
   name: 'Name',
   id: 'Article ID',
@@ -1152,7 +1088,6 @@ const en = {
   skuNoSpaces: 'No spaces – use hyphens.',
   listUnavailable:
     'This article catalog operation is unavailable on the current service.',
-  registerIntro: 'Create an article with an article no. and name.',
   articleNameHint:
     'Use a recognizable name (up to 120 characters), such as M8 bolt.',
   general: 'General information',
@@ -1380,12 +1315,8 @@ const de: typeof en = {
   manualPurchaseNew: 'Weiteren Entwurf vorbereiten',
   articleSearch: 'Artikelsuche',
   articleNameSearch: 'Artikel nach Bezeichnung suchen',
-  articleNameSearchHint:
-    'Gib die Artikelbezeichnung exakt wie gespeichert ein.',
   articleSearchSubmit: 'Suchen',
   articleSearchResults: 'Suchergebnisse',
-  articleSearchReady:
-    'Versuche eine Artikelnummer wie NM-1000 oder „Finde Artikel mit Bezeichnung Getriebe“.',
   articleSearchUseWorkspace: 'Gib deine Suche oben im Arbeitsbereich ein.',
   articleSearchPending: 'Suche läuft …',
   articleSearchFound: 'Passende Artikel',
@@ -1431,8 +1362,6 @@ const de: typeof en = {
   platformContext: 'Plattformbetrieb',
   healthIntro:
     'Prüfe die Bereitschaft der konfigurierten Dienste. Das sind keine Containerzustände oder Logs.',
-  platformGrantRequired:
-    'Hierfür ist die Plattformberechtigung für die Diagnose erforderlich.',
   applicationHealth: 'Anwendungsdiagnose',
   modelCapabilities: 'Optionale Modellfunktionen',
   modelCapabilitiesIntro:
@@ -1489,16 +1418,12 @@ const de: typeof en = {
   relayHeartbeatInterval: 'Meldet alle (Sekunden)',
   relayHeartbeatInstance: 'Meldende Instanz',
   relayHeartbeatAge: 'Sekunden seit der letzten Meldung',
-  serviceNotObserved: 'Unbekannt — keine Beobachtung für diesen Dienst',
   runtimeObservedAt: 'Containerzustände beobachtet um',
   runtimeExpiresAt: 'Containerbeobachtung gültig bis',
   diagnosticsMasterData: 'Stammdaten',
   diagnosticsArticleRelay: 'Weitergabe von Artikeländerungen',
-  diagnosticLogs: 'Diagnoseprotokoll (Vorschau)',
   logsIntro:
     'Aus der optionalen Protokollquelle werden nur geprüfte Diagnoseereignisse angezeigt, keine Rohprotokolle.',
-  logsRestricted: 'Protokoll: Zugriff bei der Administration erfragen',
-  logsNoSource: 'Keine Protokollquelle für diesen Dienst',
   salesOrders: 'Kundenaufträge',
   salesIntro: 'Finde, speichere und bestätige Kundenaufträge.',
   salesReadRequired:
@@ -1506,7 +1431,6 @@ const de: typeof en = {
   salesListSignIn:
     'Melde dich über den Arbeitsbereichszugang an, um Kundenaufträge zu finden.',
   salesSaveDraft: 'Entwurf speichern',
-  salesSaved: 'Entwurf gespeichert',
   salesSavedOrders: 'Gespeicherte Aufträge',
   salesOpenOrder: 'Gespeicherten Auftrag öffnen',
   salesOpenConfirmedOrder: 'Bestätigten Auftrag öffnen',
@@ -1522,10 +1446,6 @@ const de: typeof en = {
   salesUnnumberedLegacy: 'Altauftrag · ohne Auftragsnummer',
   salesNumberUnavailable: 'Auftragsnummer nicht verfügbar',
   salesSearchField: 'Aufträge suchen nach',
-  salesExactHelp:
-    'Wähle genau eine Referenz. Bei Auftragsnummer, Kundencode und Artikelnummer zählt die Groß- und Kleinschreibung. Suche bei einem Kundennamen zuerst den Kunden.',
-  salesExactValue: 'Exakte Referenz',
-  salesFindOrders: 'Aufträge suchen',
   salesBrowseOrders: 'Alle Aufträge durchsuchen',
   salesRetryList: 'Auftragsliste erneut laden',
   salesInvalidSearch:
@@ -1541,7 +1461,6 @@ const de: typeof en = {
   salesSearchUnavailable:
     'Dieser Vertriebsdienst unterstützt keine exakte Suche. Unter „Alle Aufträge durchsuchen“ ist die bisherige Liste verfügbar.',
   salesCustomerDiscovery: 'Kundenname oder Kundencode',
-  salesFindCustomer: 'Kunde suchen',
   chooseSupplier: 'Lieferant auswählen',
   chooseCustomer: 'Kunde auswählen',
   salesCustomerRefine:
@@ -1596,8 +1515,6 @@ const de: typeof en = {
   reservationMissing:
     'Für diese Position wurde noch keine Reservierung erfasst.',
   reservationRefresh: 'Reservierung aktualisieren',
-  recordedByYou: 'dir',
-  recordedByOther: 'einer anderen Person',
   stepByName: 'von {name}',
   stepByYou: 'von dir',
   stepByOther: 'von einer anderen Person',
@@ -1605,16 +1522,7 @@ const de: typeof en = {
   purchaseDenied:
     'Der Zugriff auf Bestellungen wurde verweigert oder deine Sitzung ist abgelaufen.',
   technicalIds: 'Technische IDs',
-  receiptReview: 'Wareneingang prüfen',
-  receiptConfirmTitle: 'Physischen Wareneingang bestätigen',
-  receiptConfirmHelp:
-    'Bestätige Position und Menge nur, wenn diese Lieferung tatsächlich vorliegt und noch nicht erfasst wurde. Ungeklärte Lieferungen nach Neuladen oder Abmelden nicht erneut erfassen; bitte den Betrieb um Klärung.',
-  receiptCancel: 'Wareneingangsprüfung abbrechen',
-  receiptPendingHelp:
-    'Das Ergebnis dieser Lieferung wurde nicht bestätigt. Die aktuelle Zuordnung kann andere Wareneingänge enthalten. Nur denselben Wareneingang erneut versuchen, die Lieferung nicht neu erfassen. Bleibe in diesem Tab angemeldet oder bitte den Betrieb um Klärung.',
   receiptId: 'Wareneingangs-ID',
-  receiptChanged:
-    'Diese Wareneingangs-ID passt nicht zur ursprünglichen Position oder Menge. Buche diese Lieferung nicht erneut; bitte den Betrieb um Klärung.',
   salesInvalid:
     'Wähle einen berechtigten Kunden und einen Artikel und gib 1–1.000 ganze Stück ein.',
   partners: 'Geschäftspartner',
@@ -1635,11 +1543,6 @@ const de: typeof en = {
   noPartners: 'Keine Geschäftspartner für diesen Filter.',
   partnerCatalog: 'Geschäftspartnerkatalog',
   partnerSearch: 'Partnernummer oder Name',
-  partnerSearchHint:
-    'Suche nach Partnernummer oder Name. Wähle eine Rolle, um die Ergebnisse einzugrenzen.',
-  partnerSearchAction: 'Geschäftspartner suchen',
-  partnerBrowseAction: 'Zurück zum Blättern',
-  partnerSearchedFor: 'Ergebnisse für:',
   partnerSearchInvalid:
     'Gib eine Partnernummer oder einen Namen ein (1–120 Zeichen).',
   partnerSearchEmpty:
@@ -1659,8 +1562,6 @@ const de: typeof en = {
   partnerEdit: 'Geschäftspartnerdaten bearbeiten',
   partnerSave: 'Geschäftspartner speichern',
   partnerReload: 'Geschäftspartner erneut laden',
-  partnerCreatedOpening:
-    'Registrierung bestätigt. Der gespeicherte Geschäftspartner wird geöffnet.',
   partnerCreateInvalid:
     'Gib eine gültige Partnernummer und einen Namen ein und wähle mindestens eine Rolle.',
   partnerCodeConflict:
@@ -1680,7 +1581,6 @@ const de: typeof en = {
   partnerEditSaved: 'Geschäftspartnerdaten gespeichert und erneut abgerufen.',
   partnerGoal: 'Geschäftspartner durchsuchen',
   partnerDetail: 'Geschäftspartner',
-  partnerProfile: 'Geschäftspartnerprofil',
   partnerContactName: 'Kontakt',
   partnerContactNone: 'Keine Kontaktperson',
   partnerTermsDefaults:
@@ -1743,7 +1643,6 @@ const de: typeof en = {
   articleSections: 'Artikelbereiche',
   articleOverview: 'Übersicht',
   articleVersionsHistoryTab: 'Versionen und Verlauf',
-  articleDocumentsTab: 'Dokumente',
   articleHistory: 'Verlauf',
   articleHistoryIntro:
     'Jede Änderung von Lebenszyklus und Richtlinie behält Vorher- und Nachher-Stand, Zeitpunkt und Grund. Namensänderungen erhöhen die Revision.',
@@ -1760,7 +1659,6 @@ const de: typeof en = {
     'Spalten konnten nicht synchronisiert werden. Öffne die Liste erneut, um es noch einmal zu versuchen.',
   columnsConflict:
     'Die Spalten wurden auf einem anderen Gerät geändert. Die aktuelle Ansicht ist geladen. Bitte wiederhole deine Änderung.',
-  catalogTraits: 'Merkmale',
   catalogStatus: 'Status',
   catalogCategory: 'Kategorie',
   stockAges: 'Lagerdauer',
@@ -1817,15 +1715,12 @@ const de: typeof en = {
   catalogCategoriesUnavailable:
     'Die Kategorien konnten nicht vollständig geladen werden. Lade die Seite erneut.',
   catalogImages: 'Bilder',
-  catalogSituation: 'Bestand und Bestellungen',
-  catalogHasImages: 'Hat Bilder',
   insightOrdered: 'Noch unterwegs',
   articleDeliveryTime: 'Lieferung dauert',
   articleDeliveryRange: '{from} bis {to}',
   daysOne: '1 Tag',
   daysMany: '{days} Tage',
   insightLastPrice: 'Letzter Einkaufspreis',
-  insightWarehouses: 'Lager mit Bestand',
   insightOrder: 'offene Bestellung',
   insightOrders: 'offene Bestellungen',
   termBom: 'Stückliste (BOM)',
@@ -1967,11 +1862,9 @@ const de: typeof en = {
   close: 'Bereich schließen',
   breadcrumbs: 'Brotkrumennavigation',
   catalog: 'Katalog',
-  workspaceLabel: 'DEIN ARBEITSBEREICH',
   workspace: 'Arbeitsbereich',
   workspaceGoalLabel: 'Was möchtest du tun?',
   workspaceGoalPlaceholder: 'Suchen oder Ziel eingeben',
-  pageSearchIn: 'Suchen in',
   searchBack: 'Zurück',
   searchLeaveScope: 'Stattdessen überall suchen',
   searchFollowUp: 'Frag den Assistenten …',
@@ -2025,15 +1918,9 @@ const de: typeof en = {
   workspaceConversation: 'Arbeitsbereich-Konversation',
   workspaceHistoryOpened: 'Im Arbeitsbereich geöffnet.',
   workspaceHistoryAssistAnswered: 'Die Assistenz hat ein Ergebnis geliefert.',
-  workspaceHistoryAssistIncomplete:
-    'Die Assistenz hat kein Ergebnis geliefert.',
   articleIdentityMismatch: 'Es kam ein anderer Artikel zurück.',
   workspaceAiUnavailable:
     'In diesem Bereich ist keine KI-Assistenz verfügbar. Suche und direkte Navigation bleiben verfügbar.',
-  workspaceAiUnverified:
-    'Assistenz ist für dieses Profil aktiviert. Die Modellverfügbarkeit wird beim Senden einer unterstützten Frage geprüft.',
-  assistantSessionConsent:
-    'Modellassistenz bis zur Abmeldung oder zum Bereichswechsel erlauben',
   assistantCancel: 'Frage abbrechen',
   assistantCancelled: 'Frage abgebrochen.',
   assistantClear: 'Konversation leeren',
@@ -2087,7 +1974,6 @@ const de: typeof en = {
   assistantEvidenceRejected: 'Diese Abfrage wurde abgelehnt.',
   assistantEvidenceLimited: 'Die Ergebnisse werden nur teilweise angezeigt.',
   assistantNoMatch: 'Keine passenden Einträge gefunden.',
-  assistantClassic: 'Artikel ohne KI durchsuchen',
   articleCatalog: 'Artikelkatalog',
   articleEdit: 'Bezeichnung bearbeiten',
   articleRenamed: 'Artikelbezeichnung gespeichert und erneut abgerufen.',
@@ -2125,7 +2011,6 @@ const de: typeof en = {
     'Wähle Kunde oder Lieferant, um diesen Suchtext mit der begrenzten Partnersuche zu suchen.',
   searchPartial:
     'Die Ergebnisse können unvollständig sein. Prüfe Verfügbarkeit und Einschränkungen je Objekttyp.',
-  catalogResults: 'Ergebnisse im Artikelkatalog',
   catalogInvalid: 'Diese Suche oder Filterkombination wurde nicht akzeptiert.',
   catalogTruncated:
     'Das Ergebnis ist begrenzt. Die Suche verfeinern, um weitere Treffer zu sehen.',
@@ -2157,7 +2042,6 @@ const de: typeof en = {
   catalogPage: 'Seite',
   pageOf: 'von',
   perPage: 'Pro Seite',
-  workspaceGoalOpen: 'Weiter',
   workspaceWorkflowLinks: 'Abläufe im Arbeitsbereich',
   workspaceGoalEmpty: 'Gib ein Ziel ein.',
   workspaceGoalMissingSku: 'Ergänze die genaue Artikelnummer.',
@@ -2165,16 +2049,6 @@ const de: typeof en = {
   workspaceGoalMissingThreshold:
     'Gib die Grenze in ganzen Stückzahlen an oder öffne das Bestandsformular, um die Grenze festzulegen und ein Lager auszuwählen.',
   workspaceGoalStockForm: 'Formular zur Bestandsprüfung öffnen',
-  pilotTitle: 'Optionale Modellassistenz — isolierter Pilot',
-  pilotFixtureTitle: 'Optionale Modellassistenz — nur Browser-Testdaten',
-  pilotDisclosure:
-    'Verwende nur synthetischen Text. Beim Senden darf das Gateway Modellassistenz für eine genaue Artikel- oder Bestandsabfrage nutzen. Weiter nutzt den klassischen Weg.',
-  pilotSend: 'Diese Frage für Modellassistenz senden',
-  pilotLoading: 'Warte auf den Workspace-Piloten…',
-  pilotUnsupported:
-    'Diese Frage muss präzisiert werden. Passe sie an und versuche es erneut.',
-  pilotReorder:
-    'Eine Bestandsabfrage sagt nicht, was nachbestellt werden sollte.',
   pilotArticleFilter: 'Gib eine genaue Artikelnummer im Arbeitsbereich ein.',
   pilotDenied:
     'Der Workspace-Pilot hat den Zugriff im gewählten Bereich verweigert.',
@@ -2188,15 +2062,8 @@ const de: typeof en = {
   pilotModelDisabled: 'Die Modellassistenz ist in diesem Bereich deaktiviert.',
   pilotModelUnavailable: 'Die Modellassistenz ist nicht verfügbar.',
   pilotModelTimeout: 'Die Modellassistenz hat zu lange gedauert.',
-  pilotModelBudget: 'Das Budget für die Modellassistenz ist ausgeschöpft.',
-  pilotModelInvalid:
-    'Die Modellassistenz hat keine verwendbare Interpretation geliefert.',
   pilotInvalidEvidence:
     'Der Pilot hat ungültige oder unpassende Quelldaten geliefert.',
-  pilotModelSource: 'Interpretation: modellgestützt',
-  pilotDeterministicSource: 'Interpretation: deterministisch',
-  pilotArticleEvidence: 'Nachweis aus den Stammdaten:',
-  pilotStockEvidence: 'Nachweis aus der Bestandsführung:',
   stockThresholdTitle: 'Bestand unter einer Grenze prüfen',
   stockThresholdIntro:
     'Zeigt den erfassten verfügbaren Bestand für ein ausgewähltes Lager. Artikel ohne erfassten Bestand zählen nicht als null.',
@@ -2246,7 +2113,6 @@ const de: typeof en = {
     'Der Arbeitsbereich konnte dieses Ziel nicht öffnen. Versuche es erneut.',
   masterData: 'Stammdaten',
   products: 'Artikel',
-  openProducts: 'Artikel öffnen',
   productIntro:
     'Durchstöbere hier die Artikel oder suche oben im Arbeitsbereich nach Artikelnummer oder Bezeichnung.',
   favorites: 'Favoriten',
@@ -2287,7 +2153,6 @@ const de: typeof en = {
   credentialCleared: 'Sitzungszugang gelöscht.',
   register: 'Artikel anlegen',
   lookup: 'Über Artikel-ID finden',
-  retrieve: 'Artikel abrufen',
   sku: 'Artikelnr.',
   name: 'Bezeichnung',
   id: 'Artikel-ID',
@@ -2295,7 +2160,6 @@ const de: typeof en = {
   skuNoSpaces: 'Keine Leerzeichen – nutze Bindestriche.',
   listUnavailable:
     'Dieser Vorgang im Artikelkatalog ist beim aktuellen Dienst nicht verfügbar.',
-  registerIntro: 'Lege einen Artikel mit Artikelnummer und Bezeichnung an.',
   articleNameHint:
     'Gib eine verständliche Bezeichnung mit bis zu 120 Zeichen ein, zum Beispiel Schraube M8.',
   general: 'Allgemeine Informationen',

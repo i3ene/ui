@@ -104,7 +104,6 @@ export const articleCommercialEn = {
   purchaseCheaperBreak:
     'Buying {from} instead of {quantity} costs {cheaper} instead of {net}.',
   supplierDiscovery: 'Supplier name or code',
-  supplierFind: 'Find supplier',
   supplierRefine: 'More suppliers match. Narrow the name or code if needed.',
   supplierNone: 'No matching suppliers.',
   supplierDenied: 'Supplier lookup is denied in this organization.',
@@ -223,7 +222,6 @@ export const articleCommercialDe: Record<
   purchaseCheaperBreak:
     '{from} statt {quantity} zu kaufen kostet {cheaper} statt {net}.',
   supplierDiscovery: 'Lieferantenname oder -code',
-  supplierFind: 'Lieferant suchen',
   supplierRefine:
     'Weitere Lieferanten passen. Namen oder Code bei Bedarf eingrenzen.',
   supplierNone: 'Keine passenden Lieferanten.',

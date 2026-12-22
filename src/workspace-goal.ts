@@ -7,7 +7,6 @@ import {
   boundedManualPurchaseText,
   shortPurchaseInput,
 } from './manual-purchase-input';
-import { receiptId } from './purchase-receipt-api';
 import { partnerSearchQuery, type PartnerRole } from './partner-api';
 import { isPurchaseOrderNumber } from './purchase-directory-api';
 import { validSalesFilter } from './sales-api';

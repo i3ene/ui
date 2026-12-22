@@ -5,8 +5,6 @@ export const notificationsEn = {
   notificationsUnavailable: 'Notifications unavailable',
   notificationsUnreadCount: '{count} unread',
   notificationsLimitedCount: '{count} unread (latest 1,000)',
-  notificationsPersonalState:
-    'Reading or acknowledging an alert updates your notifications only. The shortage itself is unchanged.',
   notificationsRefresh: 'Refresh notifications',
   notificationsLoadingPage: 'Loading notifications',
   notificationsEmpty: 'No retained notifications in this scope.',
@@ -35,8 +33,6 @@ export const notificationsDe: typeof notificationsEn = {
   notificationsUnavailable: 'Benachrichtigungen nicht verfügbar',
   notificationsUnreadCount: '{count} ungelesen',
   notificationsLimitedCount: '{count} ungelesen (letzte 1.000)',
-  notificationsPersonalState:
-    'Lesen oder Quittieren ändert nur deine Benachrichtigungen. Der Materialengpass bleibt unverändert.',
   notificationsRefresh: 'Benachrichtigungen aktualisieren',
   notificationsLoadingPage: 'Benachrichtigungen werden geladen',
   notificationsEmpty:

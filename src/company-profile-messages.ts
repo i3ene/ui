@@ -1,5 +1,4 @@
 export const companyProfileEn = {
-  companyProfile: 'Company letterhead',
   companyProfileIntro:
     'The sender on quotations, order confirmations and delivery notes.',
   companyProfileLoading: 'Reading the letterhead…',
@@ -70,7 +69,6 @@ export const companyProfileEn = {
 };
 
 export const companyProfileDe: typeof companyProfileEn = {
-  companyProfile: 'Briefkopf',
   companyProfileIntro:
     'Der Absender auf Angeboten, Auftragsbestätigungen und Lieferscheinen.',
   companyProfileLoading: 'Briefkopf wird gelesen…',

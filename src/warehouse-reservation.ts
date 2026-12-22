@@ -18,7 +18,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ArticleApi, type Article } from './article-api';
@@ -31,7 +30,6 @@ import {
   decodeSettlement,
   decodeStock,
   warehouseGrants,
-  warehouseItemRevision,
   warehousePieces,
   warehouseRequest,
   warehouseRoute,

@@ -28,7 +28,6 @@ import {
   listDocuments,
   readDocumentVersion,
   validDocumentQuery,
-  type DocumentFilters,
   type DocumentPage,
   type DocumentRecord,
   type DocumentSort,

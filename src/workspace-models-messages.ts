@@ -28,11 +28,8 @@ export const aiModelsEn = {
   aiStatusSearchDenied: 'You may not see the document search status.',
   aiStatusSearchUnavailable:
     'The document search status is unavailable. Try again later.',
-  aiModels: 'AI & models',
   aiModelsIntro:
     'Review assistant routing, model status and the shared budget for the selected company and organization.',
-  aiModelsOperatorEntry:
-    'Review assistant routing, model status and budget in AI & Models.',
   aiModelsSignIn: 'Sign in through Workspace access to review AI & Models.',
   aiModelsConfiguration: 'Configuration',
   aiModelsHostManaged:
@@ -94,9 +91,7 @@ export const aiModelsEn = {
   aiModelsReserved: 'Reserved',
   aiModelsRemaining: 'Remaining',
   aiModelsUnknown: 'Unknown',
-  aiModelsProfiles: 'Effective model profiles',
   aiModelsNoEffectiveModel: 'No effective model configuration.',
-  aiModelsAvailabilityIntro: 'Models set up for this installation.',
   aiModelsLoopback: 'Test setup without an outside provider',
   aiModelsTrustedHttps: 'Connected to an approved provider',
   aiModelsFast: 'Fast',
@@ -160,11 +155,8 @@ export const aiModelsDe: typeof aiModelsEn = {
   aiStatusSearchDenied: 'Du darfst den Status der Dokumentensuche nicht sehen.',
   aiStatusSearchUnavailable:
     'Der Status der Dokumentensuche ist gerade nicht verfügbar. Versuch es später noch einmal.',
-  aiModels: 'KI & Modelle',
   aiModelsIntro:
     'Assistentenrouten, Modellstatus und gemeinsames Budget für das ausgewählte Unternehmen und die Organisation prüfen.',
-  aiModelsOperatorEntry:
-    'Assistentenrouten, Modellstatus und Budget unter „KI & Modelle“ prüfen.',
   aiModelsSignIn:
     'Melde dich über den Arbeitsbereichszugang an, um „KI & Modelle“ zu öffnen.',
   aiModelsConfiguration: 'Konfiguration',
@@ -228,9 +220,7 @@ export const aiModelsDe: typeof aiModelsEn = {
   aiModelsReserved: 'Reserviert',
   aiModelsRemaining: 'Verbleibend',
   aiModelsUnknown: 'Unbekannt',
-  aiModelsProfiles: 'Wirksame Modellprofile',
   aiModelsNoEffectiveModel: 'Keine wirksame Modellkonfiguration.',
-  aiModelsAvailabilityIntro: 'Für diese Installation eingerichtete Modelle.',
   aiModelsLoopback: 'Testaufbau ohne externen Anbieter',
   aiModelsTrustedHttps: 'Mit einem freigegebenen Anbieter verbunden',
   aiModelsFast: 'Schnell',

@@ -36,9 +36,6 @@ export const documentGrants = {
 } as const;
 // Kept for the existing Article integration.
 export const documentReadGrant = documentGrants.read;
-export const documentDownloadGrant = documentGrants.download;
-export const documentUploadGrant = documentGrants.upload;
-
 type Headers = Record<string, string>;
 export type DocumentsResult<T> =
   { ok: true; value: T } | { ok: false; status: number };

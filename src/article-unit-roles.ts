@@ -23,7 +23,6 @@ import {
   ArticleUnitRolesApi,
   isPositiveUnitDecimal,
   matchesUnitRoleChange,
-  type ArticlePackRule,
   type ArticleUnitRoles,
   type ReviseArticleUnitRoles,
 } from './article-unit-roles-api';

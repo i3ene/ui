@@ -69,7 +69,6 @@ import {
   salesOrderPdfPath,
   type SalesLine,
   type SalesOrder,
-  type SalesOrderKind,
 } from './sales-api';
 import { openPdfBlob } from './owner-pdf';
 import { SalesOrderConfirm } from './sales-order-confirm';

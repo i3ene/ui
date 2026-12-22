@@ -11,8 +11,6 @@ import {
   inject,
   linkedSignal,
   signal,
-  type TemplateRef,
-  viewChild,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { toSignal } from '@angular/core/rxjs-interop';
