@@ -66,7 +66,6 @@ import {
   type QuotationOfferInput,
   type QuotationRead,
 } from './sales-quotation-api';
-import { quotationValidity } from './sales-quotations';
 import { openPdfBlob } from './owner-pdf';
 import { RecordMail } from './record-mail';
 import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
@@ -422,7 +421,7 @@ type Pending = 'issue' | 'accept' | 'decline' | 'convert' | null;
               <dd>
                 @if (saved.issuance) {
                   <time [attr.datetime]="saved.issuance.validThrough">{{
-                    validity(saved.issuance.validThrough)
+                    format().date(saved.issuance.validThrough)
                   }}</time>
                 } @else {
                   {{ t()('quotationValidityOnIssue') }}
@@ -1290,14 +1289,6 @@ export class SalesQuotationDetail {
           .replace('{version}', `${version}`)
           .replace('{next}', `${draft.version}`)
       : this.t()(label);
-  }
-
-  protected validity(value: string) {
-    return quotationValidity(
-      value,
-      this.preferences.locale(),
-      this.t()('quotationThrough'),
-    );
   }
 
   protected today() {

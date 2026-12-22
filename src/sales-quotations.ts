@@ -22,7 +22,7 @@ import { MasterDataGlossary } from './master-data-glossary';
 import { PageSearch, type PageSearchContext } from './page-search';
 import { PageStepper, type PageSize } from './page-stepper';
 import { Preferences } from './preferences';
-import { formatDate, status, statuses, Values } from './values';
+import { status, statuses, Values } from './values';
 import type { QuotationPrefill } from './quotation-offer-form';
 import type { WorkMail } from './mail-work-api';
 import { recordScopeQuery } from './record-links';
@@ -43,15 +43,6 @@ import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
-
-/** The last day an offer is valid, as its document prints it. */
-export function quotationValidity(
-  day: string,
-  locale: string,
-  through: string,
-) {
-  return `${through} ${formatDate(locale, day)}`;
-}
 
 /** Articles and quantities a customer's mail asks for: Documents' reading
  * of it, else "2 x MCH-1001" or "2 Stück MCH-1001" in its text. */
@@ -192,7 +183,7 @@ type Loaded =
               <ng-template [nabsCellOf]="items" nabsCell="valid" let-item>
                 @if (item.issuance) {
                   <time [attr.datetime]="item.issuance.validThrough">{{
-                    validity(item.issuance.validThrough)
+                    format().date(item.issuance.validThrough)
                   }}</time>
                 } @else {
                   {{ t()('quotationValidityOnIssue') }}
@@ -520,14 +511,6 @@ export class SalesQuotations {
         if (!controller.signal.aborted) this.loaded.set(page);
       });
     });
-  }
-
-  protected validity(value: string) {
-    return quotationValidity(
-      value,
-      this.preferences.locale(),
-      this.t()('quotationThrough'),
-    );
   }
 
   protected reload() {

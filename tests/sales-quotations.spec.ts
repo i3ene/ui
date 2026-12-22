@@ -661,7 +661,7 @@ test('Quotation lifecycle sends reviewed revisions and keeps stale decisions exp
     expected_revision: 1,
     valid_until: '2098-12-31',
   });
-  await expect(main.getByText('through Dec 31, 2098')).toBeVisible();
+  await expect(main.getByText('Dec 31, 2098')).toBeVisible();
 
   // One step records the acceptance and creates the confirmed order.
   await expect(
