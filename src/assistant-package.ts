@@ -608,6 +608,7 @@ type SenderRow = { address: string; person: LookupHit<string> | null };
   styles: `
     :host {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--section-gap, var(--space-4));
     }
     .sender {

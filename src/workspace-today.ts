@@ -80,6 +80,7 @@ const day = () => new Date().toISOString().slice(0, 10);
           @if (today && today.views.length > 1) {
             <div
               hlmToggleGroup
+              class="flex-wrap"
               type="single"
               variant="outline"
               size="sm"
