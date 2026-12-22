@@ -23,8 +23,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { RecordList, RecordCell } from './record-list';
 import { ArticleApi } from './article-api';
+import { readArticleStock } from './article-stock-api';
 import {
   stockCorrectionGrants,
   stockImportRoute,
@@ -54,7 +56,13 @@ import { UnitPipe } from './unit-pipe';
 type Field = 'sku' | 'revision' | 'counted' | 'reason';
 type Preview =
   | { kind: 'idle' | 'checking' | 'denied' | 'refused' | 'unavailable' }
-  | { kind: 'ok'; value: CorrectionOutcome; command: string; reason: string };
+  | {
+      kind: 'ok';
+      value: CorrectionOutcome;
+      version: string | null;
+      command: string;
+      reason: string;
+    };
 type History =
   | { kind: 'idle' | 'loading' | 'failed' }
   | { kind: 'ok'; sku: string; items: StockCorrection[] };
@@ -83,6 +91,7 @@ const text = () => new FormControl('', { nonNullable: true });
     HlmCardImports,
     HlmInputImports,
     HlmLabelImports,
+    HlmNativeSelectImports,
     RecordList,
     RecordCell,
     NgTemplateOutlet,
@@ -188,6 +197,33 @@ const text = () => new FormControl('', { nonNullable: true });
                   }
                 </p>
               </div>
+              @if (versions().length) {
+                <p class="${fieldClass}">
+                  <label hlmLabel for="correction-version">{{
+                    t()('stockVersion')
+                  }}</label>
+                  <hlm-native-select
+                    selectId="correction-version"
+                    formControlName="version"
+                    required
+                    aria-describedby="correction-version-hint"
+                  >
+                    <option hlmNativeSelectOption value="">
+                      {{ t()('stockVersionChoose') }}
+                    </option>
+                    @for (version of versions(); track version.id) {
+                      <option hlmNativeSelectOption [value]="version.id">
+                        {{ version.label }}
+                      </option>
+                    }
+                  </hlm-native-select>
+                  <small
+                    id="correction-version-hint"
+                    class="text-muted-foreground"
+                    >{{ t()('stockVersionHint') }}</small
+                  >
+                </p>
+              }
               <p class="${fieldClass}">
                 <label hlmLabel for="correction-reason">{{
                   t()('stockReason')
@@ -281,6 +317,9 @@ const text = () => new FormControl('', { nonNullable: true });
                   <bdi>{{ outcome.sku }}</bdi>
                   @if (outcome.revision) {
                     · <bdi>{{ outcome.revision }}</bdi>
+                  }
+                  @if (outcome.version) {
+                    · {{ outcome.version }}
                   }
                 </h2>
               </div>
@@ -436,9 +475,9 @@ const text = () => new FormControl('', { nonNullable: true });
                       [class.text-destructive]="item.difference.startsWith('-')"
                       >({{ signed(item.difference) }})</span
                     >
-                    @if (item.revision) {
+                    @if (item.revision || item.version) {
                       <div class="text-sm text-muted-foreground">
-                        {{ item.revision }}
+                        {{ item.revision }} {{ item.version }}
                       </div>
                     }
                   </ng-template>
@@ -513,11 +552,14 @@ export class StockCorrectionPage {
   protected readonly form = new FormGroup({
     sku: text(),
     revision: text(),
+    version: text(),
     counted: text(),
     reason: text(),
   });
   protected readonly preview = signal<Preview>({ kind: 'idle' });
   protected readonly booked = signal<StockCorrection | null>(null);
+  /** The versions to choose from, once Inventory asks for one. */
+  protected readonly versions = signal<{ id: string; label: string }[]>([]);
   protected readonly bookError = signal<Message | null>(null);
   protected readonly busy = signal(false);
   protected readonly history = signal<History>({ kind: 'idle' });
@@ -583,16 +625,22 @@ export class StockCorrectionPage {
     });
     inject(DestroyRef).onDestroy(() => this.controller.abort());
     // A changed count needs a new check; the reason does not.
-    for (const name of ['sku', 'revision', 'counted'] as const)
+    for (const name of ['sku', 'revision', 'version', 'counted'] as const)
       this.form.controls[name].valueChanges.subscribe(() => {
         if (this.preview().kind !== 'idle' && !this.booked()) this.clear();
       });
+    // The versions belong to the article they were read for.
+    for (const name of ['sku', 'revision'] as const)
+      this.form.controls[name].valueChanges.subscribe(() =>
+        this.offerVersions([]),
+      );
     // Another company, organization or session starts over.
     effect(() => {
       this.api.scopedContext();
       const canRead = this.canRead();
       untracked(() => {
         this.restart();
+        this.offerVersions([]);
         this.orderLabels.set(new Map());
         this.history.set({ kind: 'idle' });
         const sku = this.form.controls.sku.value;
@@ -611,7 +659,13 @@ export class StockCorrectionPage {
   }
 
   protected async check() {
-    const { sku: typed, revision, counted, reason } = this.form.getRawValue();
+    const {
+      sku: typed,
+      revision,
+      version,
+      counted,
+      reason,
+    } = this.form.getRawValue();
     const sku = typed.trim().toUpperCase();
     const errors = new Set<Field>();
     if (!stockSku.test(sku)) errors.add('sku');
@@ -620,8 +674,10 @@ export class StockCorrectionPage {
     if (!countedPieces.test(counted.trim())) errors.add('counted');
     if (!reason.trim() || reason.trim().length > 200) errors.add('reason');
     this.errors.set(errors);
-    if (errors.size) {
-      document.getElementById(`correction-${[...errors][0]}`)?.focus();
+    const missing = this.versions().length && !version ? ['version'] : [];
+    const [first] = [...errors, ...missing];
+    if (first) {
+      document.getElementById(`correction-${first}`)?.focus();
       return;
     }
     this.restart();
@@ -630,11 +686,17 @@ export class StockCorrectionPage {
     const result = await previewStockCorrection(
       sku,
       revision.trim() || null,
+      version || null,
       counted.trim(),
       this.api.requestHeaders(),
       controller.signal,
     );
     if (controller.signal.aborted) return;
+    if (
+      result.kind === 'refused' &&
+      (await this.askVersion(sku, revision.trim() || null, controller.signal))
+    )
+      return;
     if (result.kind !== 'ok') {
       this.preview.set({
         kind:
@@ -647,6 +709,7 @@ export class StockCorrectionPage {
     this.preview.set({
       kind: 'ok',
       value: result.value,
+      version: version || null,
       command: crypto.randomUUID(),
       reason: reason.trim(),
     });
@@ -666,6 +729,7 @@ export class StockCorrectionPage {
         command_id: state.command,
         sku: value.sku,
         product_revision: value.revision,
+        version_id: state.version,
         counted: value.counted,
         expected: value.expected,
         // The reason as typed now; the count stays as checked.
@@ -695,7 +759,7 @@ export class StockCorrectionPage {
 
   protected another() {
     this.restart();
-    this.form.reset({ sku: '', revision: '', counted: '', reason: '' });
+    this.form.reset();
     this.history.set({ kind: 'idle' });
     document.getElementById('correction-sku')?.focus();
   }
@@ -726,6 +790,37 @@ export class StockCorrectionPage {
 
   protected lines(item: StockCorrection) {
     return [...item.allocations, ...item.withdrawals];
+  }
+
+  /** True when the check waits for a version, or is no longer wanted. */
+  private async askVersion(
+    sku: string,
+    revision: string | null,
+    signal: AbortSignal,
+  ) {
+    const stock = await readArticleStock(sku, revision, {
+      headers: this.api.requestHeaders(),
+      signal,
+    });
+    if (signal.aborted) return true;
+    const found = new Map(
+      stock.kind === 'ok'
+        ? [...stock.value.values()].flatMap(({ rows }) =>
+            rows.map(({ id, label }) => [id, { id, label }] as const),
+          )
+        : [],
+    );
+    if (found.size < 2 || found.has(this.form.controls.version.value))
+      return false;
+    this.offerVersions([...found.values()]);
+    this.preview.set({ kind: 'idle' });
+    setTimeout(() => document.getElementById('correction-version')?.focus());
+    return true;
+  }
+
+  private offerVersions(versions: { id: string; label: string }[]) {
+    this.versions.set(versions);
+    this.form.controls.version.setValue('');
   }
 
   private clear() {

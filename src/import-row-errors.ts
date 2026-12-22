@@ -107,6 +107,7 @@ const rules: Rule[] = [
   ],
   [/^The reason is longer than/, say('stockErrorReason')],
   [/^Reserved pieces held by warehouse work/, say('stockErrorHeld')],
+  [/^Count each article version separately/, say('stockErrorVersions')],
   [/^The stock changed since the check/, say('stockErrorChanged')],
 ];
 
