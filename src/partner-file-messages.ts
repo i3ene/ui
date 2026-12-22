@@ -6,6 +6,7 @@ export const partnerFileEn = {
   partnerMergedHint:
     'Merged on {date}. Earlier records stay here; use the other record for new ones.',
   partnerMergedOpen: 'Go to {name}',
+  partnerMergedRecords: 'Earlier records of merged partners:',
   partnerFileCustomerTitle: 'Customer file {code}',
   partnerFileSupplierTitle: 'Supplier file {code}',
   partnerFileTitle: 'File {code}',
@@ -58,6 +59,7 @@ export const partnerFileDe: Record<keyof typeof partnerFileEn, string> = {
   partnerMergedHint:
     'Zusammengeführt am {date}. Frühere Vorgänge bleiben hier stehen; neue legst du beim anderen Eintrag an.',
   partnerMergedOpen: 'Zu {name}',
+  partnerMergedRecords: 'Frühere Vorgänge zusammengeführter Partner:',
   partnerFileCustomerTitle: 'Kundenakte {code}',
   partnerFileSupplierTitle: 'Lieferantenakte {code}',
   partnerFileTitle: 'Akte {code}',

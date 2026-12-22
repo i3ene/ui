@@ -241,22 +241,32 @@ export interface MergedInto {
   at: string;
 }
 
-function decodeMerged(value: unknown): MergedInto | null {
+/** A duplicate that was merged into this partner. */
+export type MergedPartner = Omit<MergedInto, 'at'>;
+
+function decodeMergedPartner(value: unknown): MergedPartner | null {
   if (!record(value)) return null;
-  const { id, code, name, at } = value;
+  const { id, code, name } = value;
   return typeof id === 'string' &&
     isArticleId(id) &&
     typeof code === 'string' &&
     partnerCode.test(code) &&
-    label(name) &&
-    typeof at === 'string' &&
-    !Number.isNaN(Date.parse(at))
-    ? { id: id.toLowerCase(), code, name, at }
+    label(name)
+    ? { id: id.toLowerCase(), code, name }
+    : null;
+}
+
+function decodeMerged(value: unknown): MergedInto | null {
+  const partner = decodeMergedPartner(value);
+  const at = record(value) ? value['at'] : null;
+  return partner && typeof at === 'string' && !Number.isNaN(Date.parse(at))
+    ? { ...partner, at }
     : null;
 }
 
 export interface PartnerRecord extends PartnerReference {
   mergedInto?: MergedInto;
+  merged: MergedPartner[];
   revision: number;
   profile: PartnerProfile | null;
   addresses: Addresses | null;
@@ -332,7 +342,7 @@ export async function readPartner(
     );
     if (response.status === 404) return { kind: 'missing' };
     if (response.status !== 200) return readFailure(response);
-    const value = await readBoundedJson(response, 8 * 1024);
+    const value = await readBoundedJson(response, 64 * 1024);
     const partner = decodePartner(value, headers);
     return partner?.id === id.toLowerCase()
       ? { kind: 'ready', partner }
@@ -364,9 +374,11 @@ function decodePartner(
     : null;
   if (rawAddresses !== undefined && !addresses) return null;
   const mergedInto = decodeMerged(value['merged_into']);
+  const merged = Array.isArray(value['merged']) ? value['merged'] : [];
   return {
     ...reference,
     ...(mergedInto ? { mergedInto } : {}),
+    merged: merged.map(decodeMergedPartner).filter((found) => found !== null),
     revision: value['revision'],
     profile,
     addresses: addresses ?? profile?.addresses ?? null,

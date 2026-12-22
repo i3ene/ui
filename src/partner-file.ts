@@ -33,7 +33,7 @@ import {
   partnerRead,
   partnersRoute,
   readPartner,
-  type MergedInto,
+  type PartnerRecord,
 } from './partner-api';
 import { PartnerTabs, partnerFileTitle } from './partner-tabs';
 import { PartnerMerged } from './partner-merged';
@@ -174,8 +174,21 @@ type Read = 'busy' | 'denied' | 'missing' | 'failed' | File;
           current="file"
           [queryParams]="catalogQuery()"
         />
-        @if (mergedInto(); as into) {
+        @if (partner()?.mergedInto; as into) {
           <nabs-partner-merged notice [into]="into" />
+        }
+        @if (partner()?.merged?.length) {
+          <p notice class="mt-0 mb-(--section-gap) text-sm">
+            {{ t()('partnerMergedRecords') }}
+            @for (merged of partner()?.merged; track merged.id) {
+              <a
+                class="me-3"
+                [routerLink]="[partners, merged.id, 'file']"
+                queryParamsHandling="preserve"
+                >{{ merged.name }} ({{ merged.code }})</a
+              >
+            }
+          </p>
         }
         <nabs-figure-tiles
           notice
@@ -327,8 +340,9 @@ export class PartnerFile {
   private readonly attempt = signal(0);
   protected readonly read = signal<Read>('busy');
   protected readonly more = signal<'idle' | 'busy' | 'failed'>('idle');
-  /** Set on the page of a duplicate that was merged into another partner. */
-  protected readonly mergedInto = signal<MergedInto | null>(null);
+  /** Says what the partner was merged into or which duplicates it took over. */
+  protected readonly partner = signal<PartnerRecord | null>(null);
+  protected readonly partners = partnersRoute;
   private controller = new AbortController();
 
   constructor() {
@@ -341,11 +355,11 @@ export class PartnerFile {
       onCleanup(() => controller.abort());
       this.read.set('busy');
       this.more.set('idle');
-      this.mergedInto.set(null);
+      this.partner.set(null);
       const { headers, signal } = this.call(controller);
       void readPartner(headers, signal, access.id).then((result) => {
         if (!signal.aborted && result.kind === 'ready')
-          this.mergedInto.set(result.partner.mergedInto ?? null);
+          this.partner.set(result.partner);
       });
       void readPartnerFile(access.id, null, this.call(controller)).then(
         (result) => {

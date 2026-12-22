@@ -95,7 +95,7 @@ export const assistantPackageEn = {
   duplicatesMergeArticleEffect:
     'The other article becomes obsolete with the kept one as its successor. Its tags and pictures move over; orders and documents keep their reference.',
   duplicatesMergePartnerEffect:
-    'The other partner is marked as merged and no longer offered. Its tags move over; its history stays visible on the kept partner.',
+    'The other partner is marked as merged and no longer offered. Its tags move over; its earlier records stay with it, and the file of the kept partner links to them.',
   duplicatesMergeKeep: 'Keep {code}',
   duplicatesMergeCancel: 'Cancel',
   duplicatesMerged: 'Merged: {merged} now points to {kept}.',
@@ -233,7 +233,7 @@ export const assistantPackageDe: Record<
   duplicatesMergeArticleEffect:
     'Der andere Artikel wird obsolet und verweist auf den behaltenen als Nachfolger. Seine Tags und Bilder wandern mit; Aufträge und Belege behalten ihren Bezug.',
   duplicatesMergePartnerEffect:
-    'Der andere Partner wird als zusammengeführt markiert und nicht mehr angeboten. Seine Tags wandern mit; seine Historie bleibt beim behaltenen Partner sichtbar.',
+    'Der andere Partner wird als zusammengeführt markiert und nicht mehr angeboten. Seine Tags wandern mit; seine früheren Vorgänge bleiben bei ihm und sind in der Akte des behaltenen Partners verlinkt.',
   duplicatesMergeKeep: '{code} behalten',
   duplicatesMergeCancel: 'Abbrechen',
   duplicatesMerged: 'Zusammengeführt: {merged} verweist jetzt auf {kept}.',
