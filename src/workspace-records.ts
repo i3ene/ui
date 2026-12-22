@@ -9,14 +9,12 @@ import {
 import { ArticleApi } from './article-api';
 import type { Message } from './messages';
 import { recordScopeQuery } from './record-links';
-import type { SalesOrderKind } from './sales-api';
 import { SearchHabits } from './search-habits';
 
 interface OpenedRecord {
   area: Message;
   route: [string, string];
   label: string;
-  kind?: SalesOrderKind;
 }
 
 /** Only owner reads register a record. Never replay a URL or query from
@@ -37,7 +35,7 @@ export class WorkspaceRecords {
     if (!scope || !this.api.freshCredential()) return [];
     return this.entries().map((entry) => ({
       ...entry,
-      query: entry.kind ? { ...scope, kind: entry.kind } : scope,
+      query: scope,
     }));
   });
   readonly groups = computed(
@@ -84,7 +82,7 @@ export class WorkspaceRecords {
       if (!item) return;
       untracked(() => {
         if (!this.api.grant() || !this.api.credentialStillCurrent()) return;
-        const key = `${item.route.join('/')}:${item.kind ?? ''}`;
+        const key = item.route.join('/');
         if (previous !== key) this.habits.opened(key);
         previous = key;
         this.entries.update((entries) => {

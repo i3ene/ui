@@ -30,11 +30,11 @@ export const salesFilters = {
   tag: 'tags',
 } as const;
 export type SalesFilter = { field: keyof typeof salesFilters; value: string };
-export type SalesOrderKind = 'legacy' | 'partial-delivery';
 
+// Links and bookmarks named the kind of an order while there were two; it is still read.
 export function salesOrderKindParam(params: {
   getAll(name: string): string[];
-}): SalesOrderKind | 'invalid' | null {
+}): 'legacy' | 'partial-delivery' | 'invalid' | null {
   const [kind, ...extra] = params.getAll('kind');
   if (kind === undefined) return null;
   return !extra.length && (kind === 'legacy' || kind === 'partial-delivery')
@@ -216,7 +216,7 @@ const exactPrice = (value: unknown): value is string =>
  * larger basis, e.g. EUR 23.78 per 100 EA (core#673). A Master Data
  * service is sold in hours (H) with up to two decimals or as whole flat
  * rates (LS), priced per that unit (core#684). */
-export function salesLineValues(
+function salesLineValues(
   line: Record<string, unknown>,
   // Order lines converted from a quotation hold up to ten digits (core#657).
   wide = false,

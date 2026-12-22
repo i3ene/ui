@@ -156,10 +156,7 @@ export async function readRecordHits(
               id: row.order.id,
               detail: row.order.customer.name,
               route: [salesOrdersRoute, number],
-              query:
-                read.source === 'combined' || row.kind === 'partial-delivery'
-                  ? { ...scope, kind: row.kind }
-                  : scope,
+              query: scope,
             });
         }
   } else {

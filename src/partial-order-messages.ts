@@ -7,7 +7,6 @@ export const partialOrderEn = {
     'Confirming requires the Sales order confirmation permission.',
   partialOrderConflict:
     'The order changed meanwhile. Open it to see its current state.',
-  partialDelivery: 'Partial delivery',
 };
 
 export const partialOrderDe = {
@@ -19,5 +18,4 @@ export const partialOrderDe = {
     'Zum Bestätigen brauchst du die Berechtigung zur Auftragsbestätigung.',
   partialOrderConflict:
     'Der Auftrag wurde inzwischen geändert. Öffne ihn, um den aktuellen Stand zu sehen.',
-  partialDelivery: 'Teillieferung',
 } satisfies Record<keyof typeof partialOrderEn, string>;

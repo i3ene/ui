@@ -252,8 +252,7 @@ function localToday() {
               let-row
             >
               @let order = row.order;
-              @let scope = directoryOrderScope(row);
-              @if (scope) {
+              @if (orderScope(); as scope) {
                 <a
                   [routerLink]="[
                     salesOrdersRoute,
@@ -265,9 +264,6 @@ function localToday() {
                 >
               } @else {
                 {{ orderReference(order) }}
-              }
-              @if (row.kind === 'partial-delivery') {
-                <small>{{ t()('partialDelivery') }}</small>
               }
               <nabs-tag-chips class="ms-1" [tags]="order.tags" />
             </ng-template>
@@ -299,39 +295,37 @@ function localToday() {
               nabsCell="actions"
               let-row
             >
-              @if (row.kind === 'legacy') {
-                @let order = row.order;
-                @if (order.status === 'draft' && api.canConfirmSales()) {
-                  <button
-                    hlmBtn
-                    variant="outline"
-                    type="button"
-                    #reviewButton
-                    (focus)="revealReviewStatus(reviewButton)"
-                    (click)="review(order)"
-                    [disabled]="confirmationPending()"
-                  >
-                    <nabs-action-icon action="review" />
-                    {{ t()('salesReviewConfirmation') }}
-                  </button>
-                }
-                @if (
-                  order.status === 'confirmed' &&
-                  order.line &&
-                  api.canReadReservation()
-                ) {
-                  <a
-                    nabsRowAction="reservation"
-                    [label]="t()('reservationLink')"
-                    [routerLink]="[
-                      salesOrdersRoute,
-                      order.id,
-                      'reservations',
-                      order.line.id,
-                    ]"
-                    [queryParams]="orderScope()"
-                  ></a>
-                }
+              @let order = row.order;
+              @if (order.status === 'draft' && api.canConfirmSales()) {
+                <button
+                  hlmBtn
+                  variant="outline"
+                  type="button"
+                  #reviewButton
+                  (focus)="revealReviewStatus(reviewButton)"
+                  (click)="review(order)"
+                  [disabled]="confirmationPending()"
+                >
+                  <nabs-action-icon action="review" />
+                  {{ t()('salesReviewConfirmation') }}
+                </button>
+              }
+              @if (
+                order.status === 'confirmed' &&
+                order.line &&
+                api.canReadReservation()
+              ) {
+                <a
+                  nabsRowAction="reservation"
+                  [label]="t()('reservationLink')"
+                  [routerLink]="[
+                    salesOrdersRoute,
+                    order.id,
+                    'reservations',
+                    order.line.id,
+                  ]"
+                  [queryParams]="orderScope()"
+                ></a>
               }
             </ng-template>
           </nabs-record-list>
@@ -472,8 +466,7 @@ export class SalesOrders {
   private readonly preferences = inject(Preferences);
   readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
-  protected readonly rowKey = (row: SalesDirectoryRow) =>
-    `${row.kind}:${row.order.id}`;
+  protected readonly rowKey = (row: SalesDirectoryRow) => row.order.id;
   protected readonly columns = computed(
     (): RecordColumn<SalesDirectoryRow>[] => {
       const t = this.t();
@@ -513,19 +506,9 @@ export class SalesOrders {
           key: 'total',
           summary: 'figure',
           label: t('salesOrderTotal'),
-          sort: (row) =>
-            row.kind === 'legacy'
-              ? Number(row.order.total)
-              : row.total == null
-                ? null
-                : Number(row.total),
+          sort: (row) => Number(row.order.total),
           numeric: true,
-          value: (row) =>
-            row.kind === 'legacy'
-              ? format.money(row.order.total, row.order.currency)
-              : row.total
-                ? format.money(row.total)
-                : t('salesTotalUnavailable'),
+          value: (row) => format.money(row.order.total, row.order.currency),
         },
         {
           key: 'status',
@@ -565,13 +548,12 @@ export class SalesOrders {
   });
   /** How far a confirmed order is delivered, shown next to "Confirmed". */
   protected delivery(row: SalesDirectoryRow) {
-    return row.kind === 'legacy' && row.order.status === 'confirmed'
+    return row.order.status === 'confirmed'
       ? (row.order.fulfillment?.status ?? null)
       : null;
   }
 
   protected late(row: SalesDirectoryRow) {
-    if (row.kind !== 'legacy') return false;
     if (row.late !== undefined) return row.late;
     const { status, deliveryDate, fulfillment } = row.order;
     return (
@@ -666,12 +648,11 @@ export class SalesOrders {
   // The actions column only appears when a listed order offers one.
   readonly showActions = computed(() =>
     this.orders().items.some(
-      ({ kind, order }) =>
-        kind === 'legacy' &&
-        ((order.status === 'draft' && this.api.canConfirmSales()) ||
-          (order.status === 'confirmed' &&
-            !!order.line &&
-            this.api.canReadReservation())),
+      ({ order }) =>
+        (order.status === 'draft' && this.api.canConfirmSales()) ||
+        (order.status === 'confirmed' &&
+          !!order.line &&
+          this.api.canReadReservation()),
     ),
   );
   private access?: {
@@ -754,14 +735,6 @@ export class SalesOrders {
       this.api.credentialStillCurrent()
       ? access
       : undefined;
-  }
-
-  protected directoryOrderScope(row: SalesDirectoryRow) {
-    const scope = this.orderScope();
-    return scope &&
-      (this.directorySource() === 'combined' || row.kind === 'partial-delivery')
-      ? { ...scope, kind: row.kind }
-      : scope;
   }
 
   protected rememberDirectory() {
@@ -867,7 +840,6 @@ export class SalesOrders {
         unsupported: 'salesSearchUnavailable',
         denied: 'salesReadRequired',
         unavailable: 'unavailable',
-        ambiguous: 'salesAmbiguousNumber',
       } as const;
       this.listMessage.set(messages[result.kind]);
       return;
@@ -945,7 +917,7 @@ export class SalesOrders {
         this.orders.update((page) => ({
           ...page,
           items: page.items.map((item) =>
-            item.kind === 'legacy' && item.order.id === confirmed.id
+            item.order.id === confirmed.id
               ? { ...item, order: confirmed }
               : item,
           ),

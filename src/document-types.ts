@@ -187,7 +187,6 @@ export const documentSubjectTypes: readonly DocumentSubjectType[] = [
     route: (id) => ['/sales/quotations', id],
   },
   {
-    // Single-line orders only; partial orders have no Documents mapping.
     area: 'sales-order',
     label: 'documentSubjectSalesOrder',
     kind: 'sales-order',
