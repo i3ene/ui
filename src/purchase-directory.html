@@ -84,6 +84,7 @@
     @for (raisedOrder of ordered; track raisedOrder.id) {
       <nabs-business-documents
         id="purchase-order-documents"
+        class="mt-(--section-gap) block"
         kind="order-purchase-order"
         [entityId]="raisedOrder.id"
         [scope]="documentScope()"
