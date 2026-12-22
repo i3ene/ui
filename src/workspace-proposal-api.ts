@@ -32,7 +32,8 @@ export type ProposalCommand =
   | 'assembly_completion'
   | 'article_registration'
   | 'partner_registration'
-  | 'record_tagging';
+  | 'record_tagging'
+  | 'company_profile';
 export type ProposalStatus =
   'pending' | 'expired' | 'confirming' | 'confirmed' | 'rejected' | 'cancelled';
 export type ProposalFact =
@@ -172,6 +173,7 @@ const commands: readonly ProposalCommand[] = [
   'article_registration',
   'partner_registration',
   'record_tagging',
+  'company_profile',
 ];
 const statuses: readonly ProposalStatus[] = [
   'pending',
