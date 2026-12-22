@@ -387,6 +387,8 @@ test('fixture: a subassembly opens its own tree, Back shows the first as it was 
   });
   await page.getByLabel('Pieces to build').fill('2');
   await page.getByRole('button', { name: 'Calculate' }).click();
+  // The tree is drawn anew; a row focused before that is gone.
+  await expect(page.getByText('Total for 2')).toBeVisible();
   await station.getByRole('treeitem', { name: 'REF-GEAR' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(station.getByText('REF-BEARING')).toBeVisible();
