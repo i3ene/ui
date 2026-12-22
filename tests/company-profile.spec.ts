@@ -304,7 +304,9 @@ test('A new logo is uploaded to Documents for the profile and kept by reference 
     logo: { document_id: documentId, version: 1 },
   });
   await main.getByRole('button', { name: 'Try again' }).click();
-  await expect(main.getByText('Saved.', { exact: false })).toHaveCount(0);
+  await expect(
+    main.getByText('Someone else changed the letterhead', { exact: false }),
+  ).toHaveCount(0);
 
   // An SVG is offered too; the owner refuses one with live text on saving.
   const svg = Buffer.from(
