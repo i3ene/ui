@@ -76,6 +76,11 @@ const commandTitles: Readonly<Record<Proposal['command'], Message>> = {
   stock_import: 'assistantProposalStockImport',
   order_remainder_cancellation: 'assistantProposalRemainder',
   order_delivery_date: 'assistantProposalDeliveryDate',
+  reorder_purchase_orders: 'assistantProposalPurchase',
+  stock_purchase_order: 'assistantProposalPurchase',
+  quotation_mail: 'assistantProposalMail',
+  invoice_mail: 'assistantProposalMail',
+  purchase_order_mail: 'assistantProposalMail',
   assembly_order: 'assistantProposalAssembly',
   assembly_completion: 'assistantProposalAssemblyCompletion',
   article_registration: 'assistantProposalArticle',
@@ -96,6 +101,9 @@ const details: Readonly<Record<ProposalDetail, Message>> = {
   tags: 'assistantDetailTags',
   tag: 'assistantDetailTag',
   newTag: 'assistantDetailNewTag',
+  to: 'mailTo',
+  subject: 'mailSubject',
+  message: 'mailText',
 };
 // What a registration could not take over; the person adds it on the record.
 const missingParts: Readonly<
@@ -117,6 +125,10 @@ const sourceRoutes: Readonly<Record<ProposalSource['kind'], string>> = {
   'sales-quotation': '/sales/quotations',
   'assistant-request': '/assistant/requests',
 };
+const sendMail = {
+  confirm: 'mailSendConfirm',
+  cancel: 'assistantProposalCancel',
+} as const;
 // Commands whose decision reads better in business words than Confirm/Cancel.
 const decisionLabels: Partial<
   Record<Proposal['command'], { confirm: Message; cancel: Message }>
@@ -129,6 +141,9 @@ const decisionLabels: Partial<
     confirm: 'assistantDeliverySet',
     cancel: 'remainderKeep',
   },
+  quotation_mail: sendMail,
+  invoice_mail: sendMail,
+  purchase_order_mail: sendMail,
   assembly_order: {
     confirm: 'assemblyCreate',
     cancel: 'assistantProposalCancel',
@@ -151,6 +166,8 @@ const outcomeLinks: Readonly<Record<string, Message>> = {
   [assemblyOrdersRoute]: 'assistantProposalOpenAssembly',
   '/products': 'assistantProposalOpenArticle',
   '/partners': 'assistantProposalOpenPartner',
+  '/purchase-orders': 'orderRiskOpenPurchase',
+  '/sales/invoices': 'assistantProposalOpenInvoice',
 };
 /** One prepared command: what it does, its facts and the person's decision.
  * Nothing is written until Confirm; the owner then checks its own grants. */
@@ -281,18 +298,29 @@ const outcomeLinks: Readonly<Record<string, Message>> = {
       }
       @switch (current.kind) {
         @case ('confirmed') {
-          <p class="result" role="status">
-            {{
-              t()(
-                current.replayed
-                  ? 'assistantProposalReplayed'
-                  : 'assistantProposalConfirmed'
-              )
-            }}
-            @if (current.outcome.text; as reference) {
-              <bdi>{{ reference }}</bdi>
-            }
-          </p>
+          @if (current.outcome.mailError !== undefined) {
+            <p class="result" role="alert">
+              {{
+                t()('mailSendFailed').replace(
+                  '{error}',
+                  current.outcome.mailError
+                )
+              }}
+            </p>
+          } @else {
+            <p class="result" role="status">
+              {{
+                t()(
+                  current.replayed
+                    ? 'assistantProposalReplayed'
+                    : 'assistantProposalConfirmed'
+                )
+              }}
+              @if (current.outcome.text; as reference) {
+                <bdi>{{ reference }}</bdi>
+              }
+            </p>
+          }
           @if (current.outcome.incomplete; as missing) {
             <p class="result" role="alert">
               {{ t()('assistantProposalIncomplete') }}
@@ -418,6 +446,11 @@ const outcomeLinks: Readonly<Record<string, Message>> = {
     dd {
       margin: 0;
       overflow-wrap: anywhere;
+    }
+
+    /* A prepared mail keeps its lines. */
+    dd bdi {
+      white-space: pre-line;
     }
 
     .lines {
@@ -553,6 +586,8 @@ export class WorkspaceProposal {
       case 'assembly_completion':
         return sales('assembly');
       case 'purchase_order_drafts':
+      case 'reorder_purchase_orders':
+      case 'stock_purchase_order':
         return purchase('purchase-order');
       case 'supplier_confirmation':
         return purchase('confirmation');
