@@ -267,6 +267,23 @@ const one = (params: { getAll(name: string): string[] }, name: string) => {
                   }}</span>
                 }
               </ng-template>
+              <ng-template [nabsCellOf]="rows()" nabsCell="due" let-item>
+                {{
+                  item.dueDate
+                    ? format().date(item.dueDate)
+                    : t()('openItemsNoDue')
+                }}
+                @if (item.discountUntil && item.discountUntil >= value.asOf) {
+                  <div class="text-sm text-muted-foreground">
+                    {{
+                      t()('openItemsDiscount').replace(
+                        '{date}',
+                        format().date(item.discountUntil)
+                      )
+                    }}
+                  </div>
+                }
+              </ng-template>
               <ng-template [nabsCellOf]="rows()" nabsCell="overdue" let-item>
                 @if (item.overdueDays > 0) {
                   <nabs-status-label
@@ -487,8 +504,6 @@ export class OpenItems {
       {
         key: 'due',
         label: t('openItemsDue'),
-        value: (item) =>
-          item.dueDate ? format.date(item.dueDate) : t('openItemsNoDue'),
         sort: (item) => item.dueDate ?? '9999-12-31',
       },
       {

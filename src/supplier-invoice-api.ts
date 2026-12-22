@@ -136,6 +136,8 @@ export type SupplierInvoice = {
     orderReference?: string;
     seller: { name: string; vatId?: string };
     paymentTerms?: string;
+    /** Skonto: less to pay until this day. */
+    cashDiscount?: { percent: string; until: string };
     lines: InvoiceLine[];
     vat: {
       category: string;
@@ -289,6 +291,7 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
         }
       : null,
   );
+  const discount = invoice['cash_discount'];
   const received = decodeStep(value['received']);
   const rawDecision = value['decision'];
   const decisionStep = rawDecision === null ? null : decodeStep(rawDecision);
@@ -369,6 +372,12 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
       orderReference: maybe(invoice['order_reference'], text),
       seller: { name: seller['name'], vatId: maybe(seller['vat_id'], text) },
       paymentTerms: maybe(invoice['payment_terms'], text),
+      cashDiscount:
+        object(discount) &&
+        decimal(discount['percent']) &&
+        date(discount['until'])
+          ? { percent: discount['percent'], until: discount['until'] }
+          : undefined,
       lines,
       vat,
       totals: {

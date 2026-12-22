@@ -93,6 +93,8 @@ export type OpenItem = {
   partner: string;
   invoiceDate: string;
   dueDate: string | null;
+  /** Payables: paid until this day, the supplier's discount applies. */
+  discountUntil: string | null;
   overdueDays: number;
   total: Amount;
   open: Amount;
@@ -119,6 +121,7 @@ function decodeItem(value: unknown, side: Direction): OpenItem | null {
   const open = amount(value['open_amount']);
   const status = value['status'];
   const due = value['due_date'];
+  const discount = value['cash_discount_until'];
   return value['direction'] === side &&
     isDirectoryId(value['invoice_id']) &&
     text(value['document_number'], 80) &&
@@ -137,6 +140,7 @@ function decodeItem(value: unknown, side: Direction): OpenItem | null {
         partner: value['partner_name'],
         invoiceDate: value['invoice_date'],
         dueDate: date(due) ? due : null,
+        discountUntil: date(discount) ? discount : null,
         overdueDays: value['overdue_days'],
         total,
         open,
