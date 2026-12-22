@@ -44,6 +44,7 @@ import {
 } from './mail-work-links';
 import { mailAddress } from './mail-api';
 import { MailPrepare } from './mail-prepare';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { readPartner } from './partner-api';
 import { Preferences } from './preferences';
@@ -634,7 +635,7 @@ export class MailConversation {
     if (file.status === 'skipped')
       return this.t()('mwAttachmentSkipped')
         .replace('{name}', file.fileName)
-        .replace('{reason}', file.reason ?? '–');
+        .replace('{reason}', mailErrorText(file.reason ?? '–', this.t()));
     if (file.removed)
       return this.t()('mwAttachmentRemoved').replace('{name}', file.fileName);
     return file.fileName;
@@ -712,7 +713,7 @@ export class MailConversation {
         ? {
             key: 'mwReplyFailed',
             tone: 'error',
-            values: { error: mail.error ?? '' },
+            values: { error: mailErrorText(mail.error ?? '', this.t()) },
           }
         : {
             key: 'mwReplySent',

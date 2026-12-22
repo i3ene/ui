@@ -165,6 +165,31 @@ export const mailWorkEn = {
   mbErrorFolder: 'The folder does not exist on the server.',
   mbErrorRefused: 'The server refused the mail or a recipient.',
   mbErrorProtocol: 'The server answered in an unexpected way.',
+  mbErrorStorage:
+    'The document storage is not available. The mail stays unread and is tried again.',
+  mbErrorInterrupted:
+    'The send was interrupted. The mail may have been delivered; send it again only if it did not arrive.',
+  mailSkipMailTooLarge:
+    'the mail is larger than {limit} MB and stays in the mailbox',
+  mailSkipArchive: 'archives are not processed',
+  mailSkipProgram: 'programs and scripts are not processed',
+  mailSkipMacro: 'Office files with macros are not processed',
+  mailSkipOffice: 'Office documents are not processed; ask for a PDF',
+  mailSkipOldOffice:
+    'files in the old Office or installer format are not processed',
+  mailSkipEncrypted: 'encrypted or password-protected files are not processed',
+  mailSkipActivePdf:
+    'PDF files with scripts or launch actions are not processed',
+  mailSkipDamaged: 'the file is damaged or not what its content claims to be',
+  mailSkipMarkup: 'HTML and other web files are not processed',
+  mailSkipDoctype: 'XML with a document type declaration is not processed',
+  mailSkipNotInvoice: 'only XML e-invoices (XRechnung, ZUGFeRD) are processed',
+  mailSkipTextName: 'only .txt and .csv text files are processed',
+  mailSkipEncoding: 'the text file has an unknown character encoding',
+  mailSkipUnknown: 'this file type is not processed',
+  mailSkipEmpty: 'the file is empty',
+  mailSkipTooLarge: 'the file is larger than the 10 MB attachment limit',
+  mailSkipTooMany: 'a mail is processed with at most 20 attachments',
   mbTrashFailures: 'Trash failures',
   mbTrashFailuresHelp: 'Deleted mails whose move to the trash folder failed',
   mbNone: 'No mailbox is set up for this company yet.',
@@ -399,6 +424,35 @@ export const mailWorkDe: Record<keyof typeof mailWorkEn, string> = {
   mbErrorFolder: 'Den Ordner gibt es auf dem Server nicht.',
   mbErrorRefused: 'Der Server hat die Mail oder einen Empfänger abgelehnt.',
   mbErrorProtocol: 'Der Server hat unerwartet geantwortet.',
+  mbErrorStorage:
+    'Der Dokumentenspeicher ist nicht erreichbar. Die Mail bleibt ungelesen und wird erneut abgeholt.',
+  mbErrorInterrupted:
+    'Der Versand wurde unterbrochen. Vielleicht ist die Mail schon angekommen; sende sie nur erneut, wenn nicht.',
+  mailSkipMailTooLarge:
+    'die Mail ist größer als {limit} MB und bleibt im Postfach',
+  mailSkipArchive: 'Archive werden nicht verarbeitet',
+  mailSkipProgram: 'Programme und Skripte werden nicht verarbeitet',
+  mailSkipMacro: 'Office-Dateien mit Makros werden nicht verarbeitet',
+  mailSkipOffice: 'Office-Dokumente werden nicht verarbeitet; bitte um ein PDF',
+  mailSkipOldOffice:
+    'Dateien im alten Office- oder Installer-Format werden nicht verarbeitet',
+  mailSkipEncrypted:
+    'verschlüsselte oder passwortgeschützte Dateien werden nicht verarbeitet',
+  mailSkipActivePdf:
+    'PDF-Dateien mit Skripten oder Startaktionen werden nicht verarbeitet',
+  mailSkipDamaged:
+    'die Datei ist beschädigt oder nicht das, was sie vorgibt zu sein',
+  mailSkipMarkup: 'HTML- und andere Webdateien werden nicht verarbeitet',
+  mailSkipDoctype:
+    'XML mit einer Dokumenttyp-Deklaration wird nicht verarbeitet',
+  mailSkipNotInvoice:
+    'von XML-Dateien werden nur E-Rechnungen (XRechnung, ZUGFeRD) verarbeitet',
+  mailSkipTextName: 'von Textdateien werden nur .txt und .csv verarbeitet',
+  mailSkipEncoding: 'die Textdatei hat eine unbekannte Zeichenkodierung',
+  mailSkipUnknown: 'dieser Dateityp wird nicht verarbeitet',
+  mailSkipEmpty: 'die Datei ist leer',
+  mailSkipTooLarge: 'die Datei ist größer als 10 MB',
+  mailSkipTooMany: 'von einer Mail werden höchstens 20 Anhänge verarbeitet',
   mbTrashFailures: 'Papierkorb-Fehler',
   mbTrashFailuresHelp:
     'Gelöschte Mails, deren Verschieben in den Papierkorb fehlschlug',

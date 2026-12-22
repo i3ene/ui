@@ -587,7 +587,10 @@ export class MailSettings {
     const side = (check: { ok: boolean; error: string | null }) =>
       check.ok
         ? t('mbTestOk')
-        : t('mbTestFailed').replace('{error}', check.error ?? '');
+        : t('mbTestFailed').replace(
+            '{error}',
+            mailErrorText(check.error ?? '', t),
+          );
     const failed = !result.value.imap.ok || !result.value.smtp.ok;
     this.notice.set({
       key: 'mbTestResult',

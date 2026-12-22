@@ -22,6 +22,7 @@ import {
   type Mail,
   type MailAttachment,
 } from './mail-api';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import {
@@ -86,7 +87,7 @@ function attachmentText(
   if (attachment.status === 'skipped')
     return t('inboxAttachmentSkipped')
       .replace('{name}', attachment.fileName)
-      .replace('{reason}', attachment.reason ?? '–');
+      .replace('{reason}', mailErrorText(attachment.reason ?? '–', t));
   return `${attachment.fileName} · ${t(kinds[attachment.kind ?? ''] ?? 'inboxKindOther')}`;
 }
 
@@ -207,7 +208,7 @@ function attachmentText(
                     }}</nabs-status-label>
                     @if (mail.reason) {
                       <span class="text-sm text-muted-foreground">{{
-                        sentence(mail.reason)
+                        sentence(mailErrorText(mail.reason, t()))
                       }}</span>
                     }
                   </span>
@@ -245,6 +246,7 @@ export class InboundMail {
   private readonly format = inject(Values).format;
   protected readonly attachmentText = attachmentText;
   protected readonly sentence = sentence;
+  protected readonly mailErrorText = mailErrorText;
   private readonly router = inject(Router);
   private readonly link = toSignal(inject(ActivatedRoute).queryParamMap, {
     requireSync: true,
@@ -539,7 +541,7 @@ type Row = MailAttachment & { index: number };
               [message]="
                 t()('inboxMailSkipped').replace(
                   '{reason}',
-                  current.reason ?? '–'
+                  mailErrorText(current.reason ?? '–', t())
                 )
               "
             />
@@ -593,7 +595,7 @@ type Row = MailAttachment & { index: number };
                     t()('mailSkipped')
                   }}</nabs-status-label>
                   <span class="text-sm text-muted-foreground">{{
-                    sentence(row.reason ?? '')
+                    sentence(mailErrorText(row.reason ?? '', t()))
                   }}</span>
                 </span>
               } @else {
@@ -772,6 +774,7 @@ export class InboundMailDetail {
   protected readonly size = (bytes: number) =>
     formatBytes(this.preferences.locale(), bytes).split(' (')[0];
   protected readonly sentence = sentence;
+  protected readonly mailErrorText = mailErrorText;
   protected readonly busy = signal(false);
   protected readonly notice = signal<ReceiveNotice | null>(null);
   private lifetime = new AbortController();

@@ -32,6 +32,7 @@ import {
   type MailRecord,
   type MailReference,
 } from './mail-api';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { openPdfBlob, readOwnerPdf, type OwnerPdf } from './owner-pdf';
 import { readPartner } from './partner-api';
@@ -549,7 +550,7 @@ export class RecordMail {
       this.notice.set({
         key: 'mailSendFailed',
         tone: 'error',
-        values: { error: mail.error ?? '' },
+        values: { error: mailErrorText(mail.error ?? '', this.t()) },
       });
     } else {
       this.retry = null;
