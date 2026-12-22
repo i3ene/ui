@@ -81,6 +81,7 @@ const commandTitles: Readonly<Record<Proposal['command'], Message>> = {
   article_registration: 'assistantProposalArticle',
   partner_registration: 'assistantProposalPartner',
   record_tagging: 'assistantProposalTagging',
+  company_profile: 'assistantProposalCompany',
 };
 const details: Readonly<Record<ProposalDetail, Message>> = {
   supplierNumber: 'assistantDetailSupplierNumber',

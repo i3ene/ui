@@ -2148,6 +2148,66 @@ test('fixture: an article from a file shows price, supplier, lead time and tags,
   );
 });
 
+test('fixture: a new company address is prepared, then saved on Apply', async ({
+  page,
+}) => {
+  const summary =
+    'Change the company address from Example Road 12, 70173 Stuttgart to Example Road 5, 01067 Dresden.';
+  const change = (status = 'pending') => ({
+    id: proposalId,
+    command: 'company_profile',
+    status,
+    summary,
+    details: {
+      address: {
+        street: 'Example Road 5',
+        postal_code: '01067',
+        city: 'Dresden',
+        country: 'DE',
+      },
+      previous_address: {
+        street: 'Example Road 12',
+        postal_code: '70173',
+        city: 'Stuttgart',
+        country: 'DE',
+      },
+    },
+    permission: 'master-data.company-profile.write',
+    expires_at: new Date(Date.now() + 24 * 3_600_000).toISOString(),
+    confirm: confirmation,
+  });
+  await intercept(page, (route) =>
+    route.fulfill({
+      json: proposalAnswer({ answer: summary, proposal: change() }),
+    }),
+  );
+  const calls = await routeProposal(page, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        proposal: change('confirmed'),
+        replayed: false,
+        result: { service: 'master-data', status: 200, body: { revision: 4 } },
+      },
+    }),
+  );
+  const { prompt, panel } = await open(page, [
+    'master-data.company-profile.write',
+  ]);
+  await prompt.fill('Our address changed to Example Road 5, 01067 Dresden');
+  await prompt.press('Control+Enter');
+  await expect(panel).toContainText(summary);
+  const proposal = panel.getByRole('region', {
+    name: 'Prepared: change the company profile',
+  });
+  expect(calls).toEqual([]);
+  await proposal.getByRole('button', { name: 'Apply' }).click();
+  await expect(proposal.getByRole('status')).toContainText(
+    'Applied and saved.',
+  );
+  expect(calls).toEqual([`POST ${confirmation}`]);
+});
+
 test('fixture: tagging records by words is prepared, then tagged on Tag', async ({
   page,
 }) => {
