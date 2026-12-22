@@ -415,6 +415,7 @@ export class Calculations {
           summary: 'reference',
           label: t('quotationSubjectShort'),
           header: true,
+          wrap: true,
           value: (item) => this.name(item),
           link: (item) => ({
             route: [calculationsRoute, item.quotationId],

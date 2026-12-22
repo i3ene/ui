@@ -118,6 +118,7 @@ export class DocumentTable {
         key: 'title',
         label: t('documentsTitle'),
         header: true,
+        wrap: true,
         summary: 'reference',
         sort: (item) => item.title,
       },

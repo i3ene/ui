@@ -207,6 +207,7 @@ export class Reorder {
         key: 'article',
         label: t('reorderArticle'),
         header: true,
+        wrap: true,
         link: (article) => {
           const id = this.articleIds()[article.sku];
           return id

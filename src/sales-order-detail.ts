@@ -861,6 +861,7 @@ export class SalesOrderDetail {
         key: 'product',
         label: t('salesArticleVersion'),
         header: true,
+        wrap: true,
         sort: (line) => line.name ?? line.sku,
       },
       {

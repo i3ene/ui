@@ -456,6 +456,7 @@ export class BuildHome {
         key: 'article',
         label: t('goodsReceiptArticle'),
         header: true,
+        wrap: true,
         summary: 'title',
         value: (build) => `${build.name} · ${build.sku} / ${build.revision}`,
       },
@@ -492,6 +493,7 @@ export class BuildHome {
           key: 'article',
           label: t('goodsReceiptArticle'),
           header: true,
+          wrap: true,
           summary: 'title',
           sort: (part) => part.name,
           value: (part) =>
@@ -513,6 +515,7 @@ export class BuildHome {
           key: 'article',
           label: t('goodsReceiptArticle'),
           header: true,
+          wrap: true,
           summary: 'reference',
           value: (run) => `${run.sku} / ${run.revision}`,
           link: (run) => ({

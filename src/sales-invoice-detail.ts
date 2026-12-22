@@ -674,6 +674,7 @@ export class SalesInvoiceDetail {
         key: 'article',
         label: t('invoiceArticle'),
         header: true,
+        wrap: true,
         value: (line) => [line.name, line.sku].filter(Boolean).join(' · '),
         sort: (line) => line.name,
       },

@@ -310,6 +310,7 @@ export class MailNewBlock {
         key: 'subject',
         label: t('mwSubject'),
         header: true,
+        wrap: true,
         summary: 'title',
         value: (mail) => mail.subject,
         link: (mail) =>
