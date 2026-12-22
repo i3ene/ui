@@ -144,6 +144,11 @@ function received(
               [icon]="purchaseStatus[order.state].icon"
               >{{ t()(purchaseStatus[order.state].label) }}</nabs-status-label
             >
+            @if (order.overdue) {
+              <nabs-status-label tone="error">{{
+                t()('orderPurchasingOverdue')
+              }}</nabs-status-label>
+            }
           </h2>
           @if (order.state === 'cancelled') {
             <p>{{ t()('goodsReceiptCancelled') }}</p>
@@ -379,6 +384,11 @@ function received(
             <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
               t()(state.label)
             }}</nabs-status-label>
+            @if (order.overdue) {
+              <nabs-status-label tone="error">{{
+                t()('orderPurchasingOverdue')
+              }}</nabs-status-label>
+            }
           </ng-template>
         </nabs-record-list>
       </section>

@@ -70,6 +70,11 @@ import { statuses, Values } from './values';
               [icon]="purchaseStatus[order.state].icon"
               >{{ t()(purchaseStatus[order.state].label) }}</nabs-status-label
             >
+            @if (order.overdue) {
+              <nabs-status-label tone="error">{{
+                t()('orderPurchasingOverdue')
+              }}</nabs-status-label>
+            }
           </dd>
           <dt>{{ t()('orderPurchasingExpected') }}</dt>
           <dd>
