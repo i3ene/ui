@@ -205,10 +205,13 @@ test('fixture: page the warehouse catalog and read a scoped journal and unknown 
   let stockReadCount = 0;
   const journalAfter: (string | null)[] = [];
   const cursor = 'abcdef012345';
-  await page.route('**/v1/inventory/stock?*', (route) => {
+  let answerSlow = () => {};
+  const slow = new Promise<void>((done) => (answerSlow = done));
+  await page.route('**/v1/inventory/stock?*', async (route) => {
     const url = new URL(route.request().url());
     expect(url.searchParams.get('warehouse_id')).toBe(warehouse);
     const prefix = url.searchParams.get('sku_prefix') ?? '';
+    if (prefix === 'SLOW') await slow;
     return route.fulfill({
       json: {
         rows: 'BOOK-1'.startsWith(prefix)
@@ -439,6 +442,14 @@ test('fixture: page the warehouse catalog and read a scoped journal and unknown 
   await expect(
     stock.getByText('No stock in this warehouse matches the search.'),
   ).toBeVisible();
+  // A second search counts although the first is not answered yet.
+  await searchPage(page, 'slow');
+  await searchPage(page, 'book');
+  await expect(stock.getByRole('button', { name: 'Show' })).toBeVisible();
+  const late = page.waitForResponse(/sku_prefix=SLOW/);
+  answerSlow();
+  await late;
+  await expect(stock.getByRole('button', { name: 'Show' })).toBeVisible();
   await expect(
     main.getByRole('button', { name: 'Edit warehouse' }),
   ).toHaveCount(0);
