@@ -227,6 +227,8 @@ export class ArticleSubstitutions {
     const evidence = this.editor.value();
     const target = this.target();
     if (!evidence || !target || !this.editor.canWrite()) return;
+    const { from: start, until: end } = this.form.controls;
+    if (start.invalid || end.invalid) return;
     const current = evidence.outgoing.find(
       ({ article }) => article.id === target.id,
     );

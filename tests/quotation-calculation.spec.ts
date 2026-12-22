@@ -238,6 +238,13 @@ test('Version 2 is issued under the same number and version 1 stays readable', a
   );
   const main = page.getByRole('main');
   await expect(main.getByText(/You are writing version 2/)).toBeVisible();
+  await main.getByRole('button', { name: 'Record acceptance' }).click();
+  await expect(
+    main.getByRole('button', {
+      name: 'Accept version 1 – draft 2 is dropped',
+    }),
+  ).toBeVisible();
+  await main.getByRole('button', { name: 'Cancel' }).click();
   // The customer could still take version 1.
   await expect(
     main.getByRole('button', { name: 'Record acceptance' }),

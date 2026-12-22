@@ -206,6 +206,14 @@ const catalogLine = (sku, pieces, extra = {}) => ({
 });
 const iso = (time) => new Date(time).toISOString().replace('.000Z', 'Z');
 
+/** An offer is valid through a whole day; the simulated company uses UTC. */
+function validity(day) {
+  const end = Date.parse(`${day}T00:00:00Z`) + 86_400_000;
+  return Number.isNaN(end)
+    ? null
+    : { valid_through: day, valid_until: iso(end) };
+}
+
 // Sales records the actor's name from the token with each step (core#699);
 // the seeded conversion has none, like a step recorded before names.
 export function createQuotationScenario(
@@ -227,7 +235,7 @@ export function createQuotationScenario(
     issued_by: actor,
     ...named('issued_by_name'),
     issued_revision: revision,
-    valid_until: iso(validUntil),
+    ...validity(iso(validUntil).slice(0, 10)),
   });
   const decision = (outcome, revision) => ({
     outcome,
@@ -651,6 +659,7 @@ export function createQuotationScenario(
       issued_by,
       ...(issued_by_name ? { issued_by_name } : {}),
       issued_revision: current.issued_revision,
+      valid_through: current.valid_through,
       valid_until: current.valid_until,
       ...(current.replaces ? { replaces: current.replaces } : {}),
     };
@@ -1026,8 +1035,8 @@ export function createQuotationScenario(
         return refused({ problem: 'sales-quotation-customer-missing' });
       if (!offerOf(row, working(row)).lines.length)
         return fail(422, 'empty_offer');
-      const cutoff = Date.parse(body.valid_until ?? '');
-      if (Number.isNaN(cutoff) || cutoff <= Date.now())
+      const valid = validity(String(body.valid_until ?? '').slice(0, 10));
+      if (!valid || Date.parse(valid.valid_until) <= Date.now())
         return fail(422, 'invalid_validity');
       calculations.freeze(row.id, working(row));
       const replaced = row.draft && {
@@ -1057,7 +1066,7 @@ export function createQuotationScenario(
         issued_by: actor,
         ...named('issued_by_name'),
         issued_revision: row.revision + 1,
-        valid_until: iso(cutoff),
+        ...valid,
       });
       return ok(view(row));
     }
@@ -1119,7 +1128,7 @@ function quotationPdf(row) {
   return syntheticPdf([
     `Quotation ${row.quotation_number} (synthetic)`,
     `${row.offer.customer.code} - ${row.offer.customer.name}`,
-    `Valid until ${row.valid_until}`,
+    `Valid until ${row.valid_through}`,
     '',
     ...row.offer.lines.map(
       (line) =>

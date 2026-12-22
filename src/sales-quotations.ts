@@ -22,7 +22,7 @@ import { MasterDataGlossary } from './master-data-glossary';
 import { PageSearch, type PageSearchContext } from './page-search';
 import { PageStepper, type PageSize } from './page-stepper';
 import { Preferences } from './preferences';
-import { status, statuses, Values } from './values';
+import { formatDate, status, statuses, Values } from './values';
 import type { QuotationPrefill } from './quotation-offer-form';
 import type { WorkMail } from './mail-work-api';
 import { recordScopeQuery } from './record-links';
@@ -44,23 +44,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 
-// Sales stores an exclusive cutoff. A cutoff at local midnight reads as
-// "through" the previous day, which is how the actor chose it.
+/** The last day an offer is valid, as its document prints it. */
 export function quotationValidity(
-  value: string,
+  day: string,
   locale: string,
   through: string,
 ) {
-  const cutoff = new Date(value);
-  const midnight =
-    cutoff.getHours() === 0 &&
-    cutoff.getMinutes() === 0 &&
-    cutoff.getSeconds() === 0 &&
-    cutoff.getMilliseconds() === 0;
-  return midnight
-    ? `${through} ${new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(cutoff.getTime() - 1))}`
-    : // A validity is a day; its time of day would only distract.
-      new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(cutoff);
+  return `${through} ${formatDate(locale, day)}`;
 }
 
 /** Articles and quantities a customer's mail asks for: Documents' reading
@@ -201,8 +191,8 @@ type Loaded =
             >
               <ng-template [nabsCellOf]="items" nabsCell="valid" let-item>
                 @if (item.issuance) {
-                  <time [attr.datetime]="item.issuance.validUntil">{{
-                    validity(item.issuance.validUntil)
+                  <time [attr.datetime]="item.issuance.validThrough">{{
+                    validity(item.issuance.validThrough)
                   }}</time>
                 } @else {
                   {{ t()('quotationValidityOnIssue') }}
@@ -457,7 +447,7 @@ export class SalesQuotations {
       {
         key: 'valid',
         label: t('quotationValidUntil'),
-        sort: (item) => item.issuance?.validUntil,
+        sort: (item) => item.issuance?.validThrough,
       },
       {
         key: 'status',

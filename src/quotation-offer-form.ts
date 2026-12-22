@@ -1054,6 +1054,8 @@ export class QuotationOfferForm {
       this.local.set('quotationChooseCustomer');
       return;
     }
+    // The field says itself what it cannot read.
+    if (this.form.controls.deliveryDate.invalid) return;
     const lines: QuotationLineInput[] = [];
     for (const [index, value] of this.lines.getRawValue().entries()) {
       if (value.product === free && blank(value.title)) {

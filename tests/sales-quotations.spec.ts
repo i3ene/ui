@@ -141,7 +141,8 @@ const issuance = (number: string, revision: number, validUntil = future) => ({
   issued_at: '2026-12-01T09:00:00Z',
   issued_by: actor,
   issued_revision: revision,
-  valid_until: validUntil,
+  valid_through: validUntil.slice(0, 10),
+  valid_until: new Date(Date.parse(validUntil) + 86_400_000).toISOString(),
 });
 
 function seed() {
@@ -644,7 +645,13 @@ test('Quotation lifecycle sends reviewed revisions and keeps stale decisions exp
     main.getByText('Choose a validity date that is today or later.'),
   ).toBeVisible();
   expect(calls.filter(({ method }) => method === 'POST')).toEqual([]);
-  await main.getByLabel('Valid through').fill('2098-12-31');
+  // 03/04 is March to some and April to others: the field asks, never guesses.
+  await main.getByLabel('Valid through').fill('03/04/2098');
+  await main.getByRole('button', { name: 'Issue with this validity' }).click();
+  await expect(main.getByRole('alert')).toContainText('2027-01-31');
+  expect(calls.filter(({ method }) => method === 'POST')).toEqual([]);
+  await main.getByLabel('Valid through').fill('12/31/2098');
+  await expect(main.getByText('Write the date as')).toHaveCount(0);
   await main.getByRole('button', { name: 'Issue with this validity' }).click();
   await expect(
     page.getByRole('heading', { name: 'SQ-00000009', level: 1 }),
@@ -652,7 +659,7 @@ test('Quotation lifecycle sends reviewed revisions and keeps stale decisions exp
   const issue = calls.find(({ path }) => path.endsWith('/issue'));
   expect(issue?.body).toEqual({
     expected_revision: 1,
-    valid_until: new Date(2099, 0, 1).toISOString(),
+    valid_until: '2098-12-31',
   });
   await expect(main.getByText('through Dec 31, 2098')).toBeVisible();
 

@@ -285,7 +285,7 @@ type Pending = 'issue' | 'accept' | 'decline' | 'convert' | null;
                     [disabled]="busy()"
                   >
                     <nabs-action-icon action="confirm" />
-                    {{ t()('quotationAcceptConfirm') }}
+                    {{ acceptLabel(saved, 'quotationAcceptConfirm') }}
                   </button>
                   <button
                     hlmBtn
@@ -348,7 +348,7 @@ type Pending = 'issue' | 'accept' | 'decline' | 'convert' | null;
                     [disabled]="busy()"
                   >
                     <nabs-action-icon action="confirm" />
-                    {{ t()('quotationConvertConfirm') }}
+                    {{ acceptLabel(saved, 'quotationConvertConfirm') }}
                   </button>
                   <button
                     hlmBtn
@@ -421,8 +421,8 @@ type Pending = 'issue' | 'accept' | 'decline' | 'convert' | null;
               <dt>{{ t()('quotationValidUntil') }}</dt>
               <dd>
                 @if (saved.issuance) {
-                  <time [attr.datetime]="saved.issuance.validUntil">{{
-                    validity(saved.issuance.validUntil)
+                  <time [attr.datetime]="saved.issuance.validThrough">{{
+                    validity(saved.issuance.validThrough)
                   }}</time>
                 } @else {
                   {{ t()('quotationValidityOnIssue') }}
@@ -1280,6 +1280,18 @@ export class SalesQuotationDetail {
       : this.t()('quotationIssueNote');
   }
 
+  /** The last button says when accepting drops the version being written. */
+  protected acceptLabel(
+    { version, draft, status }: Quotation,
+    label: 'quotationAcceptConfirm' | 'quotationConvertConfirm',
+  ) {
+    return draft && status === 'issued'
+      ? this.t()('versionAcceptOverDraft')
+          .replace('{version}', `${version}`)
+          .replace('{next}', `${draft.version}`)
+      : this.t()(label);
+  }
+
   protected validity(value: string) {
     return quotationValidity(
       value,
@@ -1366,26 +1378,16 @@ export class SalesQuotationDetail {
   }
 
   protected issue(saved: Quotation) {
-    const day = this.issueForm.controls.validThrough.value;
-    const [year, month, date] = day.split('-').map(Number);
-    // Valid through the chosen local day: Sales stores the exclusive cutoff.
-    const cutoff = year ? new Date(year, month - 1, date + 1) : null;
-    if (
-      !cutoff ||
-      Number.isNaN(cutoff.getTime()) ||
-      cutoff.getTime() <= Date.now()
-    ) {
+    // Sales ends the day where the company is.
+    const field = this.issueForm.controls.validThrough;
+    const day = field.value;
+    if (field.invalid) return;
+    if (!day || day < this.today()) {
       this.actionMessage.set('quotationValidityInvalid');
       return;
     }
     void this.run(
-      (signal) =>
-        issueQuotation(
-          saved,
-          cutoff.toISOString(),
-          this.api.requestHeaders(),
-          signal,
-        ),
+      (signal) => issueQuotation(saved, day, this.api.requestHeaders(), signal),
       'action',
     ).then(() => {
       // Sales says what else is missing, such as the customer's address.
@@ -1404,7 +1406,7 @@ export class SalesQuotationDetail {
 
   protected async convert(quotation: Quotation) {
     const controller = this.controller;
-    if (!controller || this.busy()) return;
+    if (!controller || this.busy() || this.deliveryDate.invalid) return;
     const date = this.deliveryDate.value;
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       this.actionMessage.set('quotationConvertRefused');
