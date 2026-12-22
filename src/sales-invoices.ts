@@ -13,6 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { ActionIcon } from './action-icon';
 import { ArticleApi, isArticleId } from './article-api';
 import { FilterBar, type ActiveFilter } from './filter-bar';
+import { MailNewBlock } from './mail-new-block';
 import type { Message } from './messages';
 import type { OwnerRead } from './owner-client';
 import { PageSearch, type PageSearchContext } from './page-search';
@@ -50,6 +51,7 @@ const viewLabels = {
 @Component({
   imports: [
     ActionIcon,
+    MailNewBlock,
     Feedback,
     FilterBar,
     HlmButtonImports,
@@ -71,6 +73,7 @@ const viewLabels = {
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
+      <nabs-mail-new class="mb-(--section-gap) block" step="sales-invoices" />
       <section
         nabsListPanel
         headingId="sales-invoice-results"

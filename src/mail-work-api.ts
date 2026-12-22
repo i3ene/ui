@@ -855,6 +855,7 @@ export function testOneMailbox(
 export type MailStep =
   | 'quotations'
   | 'sales-orders'
+  | 'sales-invoices'
   | 'purchase-orders'
   | 'supplier-invoices'
   | 'goods-receipts';
@@ -882,6 +883,7 @@ export const mailRecords = (mail: WorkMail) =>
 const mailSteps: readonly MailStep[] = [
   'quotations',
   'sales-orders',
+  'sales-invoices',
   'purchase-orders',
   'supplier-invoices',
   'goods-receipts',
@@ -894,6 +896,7 @@ export function mailStep(mail: WorkMail): MailStep | null {
   const purpose = mail.work?.purpose;
   const analysed = oneOf(mail.analysis?.step, mailSteps);
   if (analysed && stepPurpose[analysed] === purpose) return analysed;
+  if (purpose === 'invoices_out') return 'sales-invoices';
   const kinds = new Set(mailRecords(mail).map((ref) => ref.kind));
   if (purpose === 'invoices_in' || kinds.has('supplier-invoice'))
     return 'supplier-invoices';
@@ -912,6 +915,7 @@ export function mailStep(mail: WorkMail): MailStep | null {
 export const stepPurpose: Record<MailStep, MailPurpose> = {
   quotations: 'sales',
   'sales-orders': 'sales',
+  'sales-invoices': 'invoices_out',
   'purchase-orders': 'purchasing',
   'goods-receipts': 'purchasing',
   'supplier-invoices': 'invoices_in',
