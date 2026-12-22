@@ -698,7 +698,7 @@ const countryCodes: readonly string[] = [
               [attr.aria-label]="previewLabel()"
             >
               <div
-                class="relative size-full text-[2cqw] leading-snug text-neutral-900"
+                class="relative size-full text-[2cqw] leading-snug text-neutral-900 [&_p]:text-inherit"
               >
                 @if (logoUrl(); as url) {
                   <img
