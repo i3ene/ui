@@ -46,6 +46,7 @@ import {
   type KanbanStatus,
   type KanbanTerms,
 } from './kanban-api';
+import { Values } from './values';
 import type { WarehouseBinChoice } from './warehouse-bin-picker';
 import { kanbanReadNotice } from './kanban-messages';
 import { KanbanPointEditor, type PointReview } from './kanban-point-editor';
@@ -68,7 +69,6 @@ import {
   type Page,
   type WarehouseResult,
 } from './warehouse-api';
-import { UnitPipe } from './unit-pipe';
 
 export type KanbanView =
   { kind: 'list' | 'create' } | { kind: 'point' | 'request'; id: string };
@@ -88,7 +88,6 @@ const field = () => new FormControl('', { nonNullable: true });
   imports: [
     HlmLabel,
     HlmButton,
-    UnitPipe,
     LucideChevronRight,
     HlmCollapsibleImports,
     HlmNativeSelectImports,
@@ -133,6 +132,7 @@ export class KanbanBoard implements OnInit {
     ? this.api.scopeLabel(this.grant)
     : '';
   protected readonly t = this.prefs.t;
+  protected readonly format = inject(Values).format;
   protected readonly route = kanbanRoute;
   protected readonly warehouseRoute = warehouseRoute;
   protected readonly notices = kanbanReadNotice;

@@ -39,10 +39,10 @@ export async function reviewKanbanSetup(
 
 export async function selectKanbanSnapshots(main: Locator) {
   const source = main.getByRole('checkbox', {
-    name: /Select this snapshot.*Source bin/,
+    name: /Use this stock for the refill.*Source bin/,
   });
   const destination = main.getByRole('checkbox', {
-    name: /Select this snapshot.*Destination bin/,
+    name: /Use this stock for the refill.*Destination bin/,
   });
   const review = main.getByRole('button', {
     name: 'Review refill',
