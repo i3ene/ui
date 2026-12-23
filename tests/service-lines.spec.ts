@@ -123,6 +123,10 @@ async function serve(
         return route.fulfill({
           json: { items: [{ ...customer, ...scope }], next_after: null },
         });
+      if (url.pathname.endsWith('/working-time'))
+        return route.fulfill({
+          json: { total: { value: '0', unit: 'H' }, lines: [], items: [] },
+        });
       if (url.pathname === '/v1/manufacturing/products')
         return route.fulfill({ json: [] });
       return undefined;

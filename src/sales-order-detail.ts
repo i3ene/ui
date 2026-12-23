@@ -38,6 +38,7 @@ import { BusinessDocuments } from './business-documents';
 import { documentReadGrant } from './documents-api';
 import type { Message } from './messages';
 import { OrderSupply } from './order-supply';
+import { OrderWorkingTime } from './order-working-time';
 import {
   assemblySummary,
   OrderAssembly,
@@ -123,6 +124,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
     RecordLayout,
     TaskNavigator,
     OrderSupply,
+    OrderWorkingTime,
     OrderAssembly,
     OrderRemainder,
     DeliveryDateProposal,
@@ -838,6 +840,13 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             id="sales-order-services"
             [order]="saved"
             (changed)="serviceDone($event)"
+          />
+        }
+        @if (takesWork(saved)) {
+          <nabs-order-working-time
+            [orderId]="saved.id"
+            [orderNumber]="saved.orderNumber ?? ''"
+            [lines]="saved.lines"
           />
         }
         @if (saved.status !== 'draft' && canReadPurchasing()) {
@@ -1744,6 +1753,18 @@ export class SalesOrderDetail {
   protected readonly hasGoods = computed(
     () => this.order()?.lines.some((line) => line.unit === 'EA') ?? true,
   );
+  /** Someone works on this order: a service, a position of its own or a
+   * product built here. Traded goods alone take no time to record. */
+  protected takesWork(order: {
+    status: SalesOrder['status'];
+    lines: readonly { unit: string; sku: string }[];
+  }) {
+    return (
+      order.status === 'confirmed' &&
+      (this.assemblyLines().length > 0 ||
+        order.lines.some((line) => line.unit !== 'EA' || !line.sku))
+    );
+  }
   protected serviceDone(order: SalesOrder) {
     this.result.set({ kind: 'found', order });
   }
