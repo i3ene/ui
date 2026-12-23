@@ -1181,7 +1181,6 @@ test('fixture: the goods receipt shows expected, each booking by name and ordere
   const purchase = {
     ...issued,
     state: 'partly_received',
-    overdue: false,
     lines: [{ ...purchaseLine, line_id: lineId, received: ea('1') }],
     confirmation: null,
   };
@@ -1258,10 +1257,14 @@ test('fixture: the goods receipt shows expected, each booking by name and ordere
     `/goods-receipts?tenant=${scope.tenant_id}&organization=${scope.organization_id}`,
   );
   const main = page.getByRole('main');
+  await expect(main.getByRole('row', { name: /PO-00000042/ })).toContainText(
+    'Overdue',
+  );
   await main.getByRole('link', { name: 'PO-00000042' }).click();
   await expect(
     main.getByRole('heading', { name: 'Goods receipt PO-00000042' }),
   ).toBeVisible();
+  await expect(main.locator('#goods-receipt-status')).toContainText('Overdue');
   const steps = main.getByRole('navigation', { name: 'Tasks' });
   await expect(steps).toContainText('Goods expected');
   await expect(steps).toContainText('by Alex Example');
