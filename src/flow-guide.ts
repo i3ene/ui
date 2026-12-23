@@ -131,7 +131,7 @@ const margin = 8;
         <section
           #card
           hlmCard
-          class="fixed z-901 w-[min(24rem,calc(100vw-1rem))] gap-3 shadow-xl"
+          class="fixed z-901 m-0 w-[min(24rem,calc(100vw-1rem))] gap-3 shadow-xl"
           aria-labelledby="flow-title"
           aria-describedby="flow-text"
           [style.top.px]="place()?.top"
@@ -396,6 +396,7 @@ export class FlowGuide {
     if (this.away()) this.away.set(false);
     if (target !== this.marked) {
       this.marked = target;
+      this.lift(target);
       target.scrollIntoView({ block: 'center' });
     }
     const rect = target.getBoundingClientRect();
@@ -416,6 +417,15 @@ export class FlowGuide {
     )
       this.box.set(box);
     this.arrange(box, card);
+  }
+
+  /** A dialog lies in the browser's top layer: the card joins it there. */
+  private lift(target: HTMLElement) {
+    const card = this.card()?.nativeElement;
+    card?.removeAttribute('popover');
+    if (!card || !target.closest('[popover]')) return;
+    card.popover = 'manual';
+    card.showPopover();
   }
 
   /** Below the place, else above, else beside it, else in the corner. */
