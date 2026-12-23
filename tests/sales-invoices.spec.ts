@@ -574,6 +574,49 @@ test('fixture: a service done is invoiced without a delivery note', async ({
   await expect(main).not.toContainText('Delivery notes');
 });
 
+test('fixture: the invoice step is done once nothing is left to deliver', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, [
+    'sales.order.read',
+    'sales.invoice.read',
+    'sales.invoice.issue',
+    'master-data.company-profile.read',
+  ]);
+  let status = 'partly_shipped';
+  await page.route('**/v1/sales/order-directory**', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            order_number: 'SO-00000111',
+            order: {
+              ...order,
+              billed_shipment_ids: shipments.map(([id]) => id),
+              fulfillment: { ...order.fulfillment, status },
+            },
+          },
+        ],
+        next_after: null,
+      },
+    }),
+  );
+  const main = page.getByRole('main');
+  const step = main
+    .getByRole('navigation', { name: 'Sales order navigation' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Invoice' });
+  await visit(page, `/sales/orders/${orderId}?${query}`);
+  await expect(main.getByText('Partly delivered')).toBeVisible();
+  await expect(step).toHaveText('Invoice');
+  status = 'shipped';
+  await visit(page, `/sales/invoices?${query}`);
+  await expect(step).toHaveCount(0);
+  await visit(page, `/sales/orders/${orderId}?${query}`);
+  await expect(step).toContainText('recorded as done');
+});
+
 test('fixture: an invoice bills every unbilled delivery note without a choice', async ({
   page,
   baseURL,
