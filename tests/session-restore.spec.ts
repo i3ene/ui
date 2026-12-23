@@ -81,6 +81,43 @@ test('a reload restores the signed-in session through the provider without stori
   expect(prompts).toEqual([null, 'none']);
 });
 
+test('a second reload during the round trip restores the session all the same', async ({
+  page,
+}) => {
+  const prompts: (string | null)[] = [];
+  await signIn(page, prompts);
+  // The provider has not answered yet when the person reloads again.
+  await page.route(authorize, () => undefined, { times: 1 });
+  await page.goto(destination, { waitUntil: 'commit' });
+  await expect.poll(() => prompts.length).toBe(2);
+  await page.goto(destination);
+  await expect(personalSettings(page)).toHaveAccessibleName(
+    'Personal settings · Robin Example',
+  );
+  await expect(page).toHaveURL(destination);
+  expect(prompts).toEqual([null, 'none', 'none']);
+
+  // The same while the answer of the provider is being checked.
+  await page.route(`${issuer}/protocol/openid-connect/token`, () => undefined, {
+    times: 1,
+  });
+  await page.reload({ waitUntil: 'commit' });
+  await expect.poll(() => prompts.length).toBe(4);
+  await expect(page).toHaveURL(destination);
+  await page.reload();
+  await expect(personalSettings(page)).toHaveAccessibleName(
+    'Personal settings · Robin Example',
+  );
+  await expect(page).toHaveURL(destination);
+
+  // An answer that was used already is not a failed sign-in.
+  await page.goto('/auth/callback?code=synthetic-used&state=synthetic-used');
+  await expect(personalSettings(page)).toHaveAccessibleName(
+    'Personal settings · Robin Example',
+  );
+  await expect(page).toHaveURL('/');
+});
+
 test('an ended provider session goes straight to the login form and back to the page', async ({
   page,
 }) => {
