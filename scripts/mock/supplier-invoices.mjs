@@ -124,6 +124,7 @@ export function createSupplierInvoiceScenario(
     decision = null,
     payment = null,
     credit = false,
+    discount,
   }) => {
     const rows = lines(entries);
     const net = rows.reduce((sum, row) => sum + cents(row.invoice.net), 0);
@@ -154,7 +155,17 @@ export function createSupplierInvoiceScenario(
         seller,
         buyer_name:
           'NovaMotion International Drive Systems & Industrial Automation GmbH',
-        payment_terms: 'Payable within 30 days without deduction',
+        payment_terms: discount
+          ? `#SKONTO#TAGE=${discount.days}#PROZENT=${discount.percent}#`
+          : 'Payable within 30 days without deduction',
+        ...(discount
+          ? {
+              cash_discount: {
+                ...discount,
+                until: day(issued + discount.days),
+              },
+            }
+          : {}),
         lines: rows.map((row) => row.invoice),
         vat: [
           {
@@ -325,6 +336,7 @@ export function createSupplierInvoiceScenario(
       status: 'approved',
       issued: -12,
       due: 18,
+      discount: { days: 14, percent: '2.00' },
       order: order801,
       entries: [{ ...drive, quantity: 4, price: '92.00' }],
       file: 'VD-RE-24640.xml',
@@ -453,6 +465,9 @@ export function createSupplierInvoiceScenario(
       open_amount: amount,
       status: late > 0 ? 'overdue' : 'open',
       credit_note: entry.invoice.kind === 'credit_note',
+      ...(entry.invoice.cash_discount
+        ? { cash_discount_until: entry.invoice.cash_discount.until }
+        : {}),
       ...(entry.check.purchase_order
         ? {
             purchase_order_number:

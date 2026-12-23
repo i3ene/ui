@@ -84,12 +84,40 @@ const payables = {
       status: 'open',
       credit_note: true,
     },
+    {
+      invoice_id: uuid(22),
+      direction: 'payable',
+      document_number: 'LF-2026-81',
+      partner_name: 'Gamma Zulieferer GmbH',
+      invoice_date: '2026-12-08',
+      due_date: '2027-01-07',
+      overdue_days: 0,
+      total: eur('100.00'),
+      open_amount: eur('100.00'),
+      status: 'open',
+      credit_note: false,
+      cash_discount_until: '2026-12-22',
+    },
+    {
+      invoice_id: uuid(23),
+      direction: 'payable',
+      document_number: 'LF-2026-80',
+      partner_name: 'Gamma Zulieferer GmbH',
+      invoice_date: '2026-12-08',
+      due_date: '2027-01-07',
+      overdue_days: 0,
+      total: eur('100.00'),
+      open_amount: eur('100.00'),
+      status: 'open',
+      credit_note: false,
+      cash_discount_until: '2026-12-15',
+    },
   ],
   totals: [
     {
       currency: 'EUR',
-      count: 1,
-      open: eur('-50.00'),
+      count: 3,
+      open: eur('150.00'),
       overdue_count: 0,
       overdue: eur('0.00'),
     },
@@ -260,6 +288,13 @@ test('fixture: open items show totals and aging, filter by bucket and partner, a
   await expect(payable.getByRole('row', { name: /LF-2026-77/ })).toContainText(
     'EUR -50.00',
   );
+  // A discount shows while it can still be taken.
+  await expect(payable.getByRole('row', { name: /LF-2026-81/ })).toContainText(
+    'Cash discount until Dec 22, 2026',
+  );
+  await expect(
+    payable.getByRole('row', { name: /LF-2026-80/ }),
+  ).not.toContainText('Cash discount');
 });
 
 test('fixture: only the readable side shows, and the export needs its permission', async ({

@@ -210,6 +210,16 @@ const marks: Record<string, readonly string[]> = {
               <dt>{{ t()('siDueDate') }}</dt>
               <dd>{{ format().date(bill.dueDate) }}</dd>
             }
+            @if (bill.cashDiscount; as discount) {
+              <dt>{{ t()('siCashDiscount') }}</dt>
+              <dd>
+                {{
+                  t()('siCashDiscountUntil')
+                    .replace('{percent}', format().percent(discount.percent))
+                    .replace('{date}', format().date(discount.until))
+                }}
+              </dd>
+            }
             @if (bill.deliveryDate) {
               <dt>{{ t()('siDeliveryDate') }}</dt>
               <dd>{{ format().date(bill.deliveryDate) }}</dd>
