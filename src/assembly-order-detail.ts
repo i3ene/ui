@@ -47,7 +47,7 @@ import {
   recordScopeQuery,
   recordScopeStatus,
 } from './record-links';
-import { RecordList, type RecordColumn } from './record-list';
+import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { readSalesOrderDetail, salesOrdersRoute } from './sales-api';
 import {
   Feedback,
@@ -92,6 +92,7 @@ type Notice = { text: string; tone: 'neutral' | 'success' | 'error' };
     PageHeading,
     ProcessStrip,
     ReactiveFormsModule,
+    RecordCell,
     RecordList,
     RouterLink,
     Section,
@@ -234,6 +235,17 @@ type Notice = { text: string; tone: 'neutral' | 'success' | 'error' };
                 <nabs-action-icon action="finish" />
                 {{ t()('assemblyFinish') }}
               </button>
+            } @else if (canShip()) {
+              <a
+                hlmBtn
+                class="no-underline"
+                [routerLink]="[salesOrdersRoute, saved.salesOrderId]"
+                [queryParams]="scopeQuery()"
+                fragment="sales-order-shipping"
+              >
+                <nabs-action-icon action="dispatch" />
+                {{ t()('orderShippingStart') }}
+              </a>
             }
             @if (missingLink()) {
               <ng-template #secondary>
@@ -275,7 +287,21 @@ type Notice = { text: string; tone: 'neutral' | 'success' | 'error' };
             [columns]="componentColumns()"
             [rows]="components()"
             [key]="componentKey"
-          />
+          >
+            <ng-template
+              [nabsCellOf]="components()"
+              nabsCell="component"
+              let-row
+            >
+              {{ row.name }}
+              <span class="block font-mono text-xs text-muted-foreground"
+                ><nabs-record-link kind="article" [ref]="row.sku">{{
+                  row.sku
+                }}</nabs-record-link
+                >{{ row.revision ? ' / ' + row.revision : '' }}</span
+              >
+            </ng-template>
+          </nabs-record-list>
           @if (stockMessage(); as text) {
             <nabs-feedback tone="error" [message]="t()(text)" />
           }
@@ -610,6 +636,15 @@ export class AssemblyOrderDetail {
       !!this.salesOrder() &&
       (this.stockOf()?.components.some((c) => c.outstanding > 0) ?? false),
   );
+  /** Everything is built and the order still waits for its delivery. */
+  protected readonly canShip = computed(() => {
+    const sales = this.salesOrder();
+    return (
+      this.order()?.state === 'completed' &&
+      sales?.status === 'confirmed' &&
+      sales.fulfillment?.status !== 'shipped'
+    );
+  });
   protected readonly canFinish = computed(() => {
     const permissions = this.api.grant()?.permissions ?? [];
     return (
