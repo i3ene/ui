@@ -478,6 +478,7 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
   await expect(
     page.getByRole('main').getByRole('link', { name: 'K-1', exact: true }),
   ).toBeVisible();
+  await expect(page.locator('#partner-sort')).toHaveValue('code');
   // Live lookups while typing go to the combined catalog first.
   expect(
     businessRequests.filter(

@@ -121,6 +121,7 @@ type CatalogView = PartnerSelection & {
           }}</label>
           <hlm-native-select
             selectId="partner-sort"
+            [value]="isLegacy() ? 'legacy' : view().sort"
             [disabled]="isLegacy()"
             (change)="changeSort($any($event.target).value)"
           >
@@ -129,18 +130,10 @@ type CatalogView = PartnerSelection & {
                 {{ t()('catalogLegacyOrder') }}
               </option>
             } @else {
-              <option
-                hlmNativeSelectOption
-                value="code"
-                [selected]="view().sort === 'code'"
-              >
+              <option hlmNativeSelectOption value="code">
                 {{ t()('partnerCode') }}
               </option>
-              <option
-                hlmNativeSelectOption
-                value="name"
-                [selected]="view().sort === 'name'"
-              >
+              <option hlmNativeSelectOption value="name">
                 {{ t()('name') }}
               </option>
             }
