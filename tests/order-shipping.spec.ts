@@ -676,10 +676,11 @@ test('fixture: the open rest of a partly shipped order is cancelled with a reaso
   await visit(page, detail);
   const tasks = page.locator('#sales-order-tasks');
   await expect(tasks.getByRole('link', { name: /Cancel rest/ })).toBeVisible();
-  await page
+  const more = page
     .locator('#sales-order-facts')
-    .getByRole('button', { name: 'Cancel the rest' })
-    .click();
+    .getByRole('button', { name: 'More actions' });
+  await more.click();
+  await page.getByRole('button', { name: 'Cancel the rest' }).click();
   const form = page.locator('#sales-order-remainder');
   await expect(form.getByRole('row', { name: /Linear module/ })).toContainText(
     /4\sEA\s*1\sEA\s*3\sEA/,
@@ -707,10 +708,8 @@ test('fixture: the open rest of a partly shipped order is cancelled with a reaso
   // Shipped now: the step names who shipped, as Inventory recorded it.
   await expect(tasks).toContainText('by Sam Example');
   await expect(page.getByRole('button', { name: 'Deliver…' })).toHaveCount(0);
-  // Nothing is open any more: the button goes and the flow reads reduced.
-  await expect(
-    page.getByRole('button', { name: 'Cancel the rest' }),
-  ).toHaveCount(0);
+  // Nothing is open any more: the menu goes and the flow reads reduced.
+  await expect(more).toHaveCount(0);
   await expect(
     page
       .getByRole('link', { name: /Order · Reduced/ })

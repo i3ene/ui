@@ -314,6 +314,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             </dl>
           }
           @let editor = orderEditor();
+          @let rest = remainder();
           @let mailer = orderMail();
           @let propose = dateOpen();
           @let reserve =
@@ -498,7 +499,11 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
                 }
               </ng-template>
             }
-            @if (overflow.length || (editor && editor.canCancel())) {
+            @if (
+              overflow.length ||
+              (editor && editor.canCancel()) ||
+              (rest && rest.canCancel())
+            ) {
               <ng-template #more>
                 @for (command of overflow; track command) {
                   <ng-container [ngTemplateOutlet]="command" />
@@ -515,6 +520,20 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
                   >
                     <nabs-action-icon action="stop" />
                     {{ t()('salesOrderCancel') }}
+                  </button>
+                }
+                @if (rest && rest.canCancel()) {
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    type="button"
+                    [attr.aria-expanded]="rest.opened()"
+                    aria-controls="sales-order-remainder"
+                    [disabled]="rest.busy()"
+                    (click)="rest.opened.set(!rest.opened())"
+                  >
+                    <nabs-action-icon action="stop" />
+                    {{ t()('remainderCancel') }}
                   </button>
                 }
               </ng-template>
@@ -1270,6 +1289,7 @@ export class SalesOrderDetail {
     );
   });
   protected readonly orderEditor = viewChild(SalesOrderActions);
+  protected readonly remainder = viewChild(OrderRemainder);
   protected readonly invoicing = viewChild(OrderInvoicing);
   protected readonly orderMail = viewChild(RecordMail);
   protected readonly orderPdfPath = salesOrderPdfPath;
