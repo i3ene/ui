@@ -662,6 +662,55 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a received purchase order no longer waits for a confirmation', async ({
+  page,
+  baseURL,
+}) => {
+  const received = {
+    ...issued,
+    overdue: false,
+    state: 'received',
+    lines: issued.lines.map((line) => ({ ...line, received: line.quantity })),
+    confirmation: null,
+  };
+  await openFixtureWorkspace(page, baseURL, all, (route, url) => {
+    if (url.pathname === '/v1/sales/order-directory')
+      return route.fulfill({
+        json: {
+          items: [{ order_number: 'SO-00000501', order }],
+          next_after: null,
+        },
+      });
+    if (url.pathname === `/v1/procurement/sales-orders/${orderId}/availability`)
+      return route.fulfill({
+        json: {
+          sales_order_id: orderId,
+          order_state: 'active',
+          sales_revision: 2,
+          blocked: false,
+          parts: [],
+        },
+      });
+    if (url.pathname === '/v1/procurement/order-purchase-orders')
+      return route.fulfill({ json: { items: [received], next_cursor: null } });
+    return undefined;
+  });
+  await visit(page, detail);
+  const list = page.getByRole('list', {
+    name: 'Purchase orders for this order',
+  });
+  await expect(list).toContainText('Received');
+  await expect(list).toContainText('Expected');
+  // Alex Example issued the order; who received it is not known here.
+  await expect(list).not.toContainText('Alex Example');
+  await expect(list).not.toContainText('not confirmed yet');
+  const steps = page.getByRole('listitem').filter({ hasText: 'Goods receipt' });
+  await expect(steps.filter({ hasText: 'recorded as done' })).toHaveCount(1);
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Confirmation' }).last(),
+  ).not.toContainText('in progress');
+});
+
 test('fixture: a proposal in whole purchase units shows both quantities and what is needed', async ({
   page,
   baseURL,

@@ -349,7 +349,7 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                 [icon]="purchaseStatus[order.state].icon"
                 >{{ t()(purchaseStatus[order.state].label) }}</nabs-status-label
               >
-              @if (order.state !== 'cancelled' && by(order); as issuer) {
+              @if (order.state === 'issued' && by(order); as issuer) {
                 {{ issuer }}
               }
               @if (order.overdue) {
@@ -877,7 +877,11 @@ export class OrderPurchasing {
           ? undefined
           : live.every((order) => order.confirmation)
             ? 'done'
-            : 'current',
+            : live.every(
+                  (order) => order.confirmation || order.state === 'received',
+                )
+              ? undefined
+              : 'current',
       },
       receipt: {
         state: !live.length
