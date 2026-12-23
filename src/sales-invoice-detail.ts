@@ -546,8 +546,9 @@ const today = () => new Date().toISOString().slice(0, 10);
               {{ format().money(line.gross ?? line.net) }}
               @if (line.orderDiscount !== '0.00') {
                 <span class="block text-xs text-muted-foreground"
-                  >{{ t()('invoiceOrderDiscount') }}<br />−
-                  {{ format().money(line.orderDiscount) }}</span
+                  >{{ t()('invoiceOrderDiscount') }}<br />{{
+                    format().money(line.orderDiscount)
+                  }}</span
                 >
               }
             </ng-template>

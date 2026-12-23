@@ -853,8 +853,9 @@ test('fixture: prices incl. VAT show on the order, before issuing and on the inv
           {
             ...book,
             line_id: line.id,
+            unit_price: { ...money('15.90'), per: ea('1') },
             discount_percent: null,
-            order_discount: money('0.00'),
+            order_discount: money('1.00'),
             net: money('13.93'),
             gross: money('14.90'),
             vat_percent: '7',
@@ -883,7 +884,10 @@ test('fixture: prices incl. VAT show on the order, before issuing and on the inv
 
   await visit(page, `/sales/invoices/${overdue.id}?${query}`);
   const row = main.getByRole('row', { name: /Synthetic novel/ });
-  await expect(row).toContainText(/EUR\s14\.90.*7%.*EUR\s14\.90/);
+  // The line amount is what is left after the order discount.
+  await expect(row).toContainText(
+    /EUR\s15\.90.*7%.*EUR\s14\.90\s*Order discount deducted\s*EUR\s1\.00/,
+  );
   await expect(
     main.getByRole('columnheader', { name: 'Amount incl. VAT' }),
   ).toBeVisible();
