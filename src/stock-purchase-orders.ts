@@ -134,7 +134,10 @@ import { statuses, Values } from './values';
                     <bdi>{{ line.supplierArticleNumber ?? '' }}</bdi>
                   </td>
                   @if (line.unitPrice !== null && line.net !== null) {
-                    <td hlmTd class="whitespace-normal tabular-nums">
+                    <td
+                      hlmTd
+                      class="[overflow-wrap:normal] whitespace-normal tabular-nums"
+                    >
                       {{
                         format().unitPrice(
                           line.unitPrice,

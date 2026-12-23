@@ -173,6 +173,7 @@ const field = (value = '') => new FormControl(value, { nonNullable: true });
     }
     .card-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-2);
