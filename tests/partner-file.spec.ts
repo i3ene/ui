@@ -158,7 +158,7 @@ const older = {
 async function serve(
   page: Page,
   baseURL: string | undefined,
-  mergedInto?: object,
+  merges: object = {},
 ) {
   const reads: string[] = [];
   const unexpected = await openFixtureWorkspace(
@@ -174,7 +174,7 @@ async function serve(
             ...scope,
             schema_version: 1,
             revision: 2,
-            ...(mergedInto ? { merged_into: mergedInto } : {}),
+            ...merges,
           },
         });
       if (url.pathname !== `/v1/workspace/partners/${customerId}/file`)
@@ -345,11 +345,13 @@ test('fixture: a merged partner says where its work goes on', async ({
 }) => {
   const successor = '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e99';
   await serve(page, baseURL, {
-    id: successor,
-    code: 'K-10001',
-    name: 'Kept Bakery',
-    at: '2026-12-20T09:00:00Z',
-    by: successor,
+    merged_into: {
+      id: successor,
+      code: 'K-10001',
+      name: 'Kept Bakery',
+      at: '2026-12-20T09:00:00Z',
+      by: successor,
+    },
   });
   await page.evaluate((target) => {
     history.pushState(null, '', target);
@@ -361,4 +363,27 @@ test('fixture: a merged partner says where its work goes on', async ({
   await expect(
     page.getByRole('link', { name: 'Go to Kept Bakery' }),
   ).toHaveAttribute('href', new RegExp(`/partners/${successor}/file`));
+});
+
+test('fixture: the kept partner links to the records of its duplicates', async ({
+  page,
+  baseURL,
+}) => {
+  // As many as Master Data gives, with long names.
+  const merged = Array.from({ length: 50 }, (_, index) => ({
+    id: `7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e${index + 10}`,
+    code: `K-200${index + 10}`,
+    name: `Synthetic Bakery ${'and Sons '.repeat(10)}${index + 10}`,
+  }));
+  await serve(page, baseURL, { merged });
+  await page.evaluate((target) => {
+    history.pushState(null, '', target);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/partners/${customerId}/file?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
+  const links = page.getByRole('link', { name: /\(K-200\d\d\)$/ });
+  await expect(links).toHaveCount(50);
+  await expect(links.first()).toHaveAttribute(
+    'href',
+    new RegExp(`^/partners/${merged[0].id}/file\\?tenant=`),
+  );
 });
