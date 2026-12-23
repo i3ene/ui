@@ -1,4 +1,3 @@
-import { sameTag } from './tag-values';
 import { readBoundedJson } from './bounded-json';
 import {
   decodeSalesRow,

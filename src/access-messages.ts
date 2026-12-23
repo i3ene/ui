@@ -20,7 +20,6 @@ export const accessEn = {
   accessEnable: 'Enable',
   accessResetPassword: 'Reset password',
   accessRemove: 'Remove',
-  accessCancel: 'Cancel',
   accessConfirmDisable:
     'Disable this account? The person is signed out at once and can no longer sign in.',
   accessConfirmEnable:
@@ -150,7 +149,6 @@ export const accessDe: typeof accessEn = {
   accessEnable: 'Entsperren',
   accessResetPassword: 'Passwort zurücksetzen',
   accessRemove: 'Entfernen',
-  accessCancel: 'Abbrechen',
   accessConfirmDisable:
     'Dieses Konto sperren? Die Person wird sofort abgemeldet und kann sich nicht mehr anmelden.',
   accessConfirmEnable:

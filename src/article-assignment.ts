@@ -14,7 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ArticleApi } from './article-api';
@@ -23,7 +23,6 @@ import {
   classificationRoute,
   listClassification,
   maxAssignmentBytes,
-  nominalFromInput,
   readAssignment,
   readClassificationRevision,
   sameAssignment,
@@ -32,12 +31,10 @@ import {
   type ClassificationPage,
   type ClassificationRead,
   type ClassificationReference,
-  type Constraint,
-  type Nominal,
   type ResolvedClass,
   type SavedAssignment,
 } from './article-classification-api';
-import { localDecimal, nominalLabel } from './article-classification-messages';
+import { nominalLabel } from './article-classification-messages';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { recordLinkScope, recordScopeQuery } from './record-links';

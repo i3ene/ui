@@ -1,22 +1,9 @@
 import { readEventStream } from './event-stream';
 import type { ArticleQuery } from './article-query';
-import {
-  articleSearchEvidence,
-  decodeArticleMatches,
-} from './article-search-api';
 import { readBoundedJson } from './bounded-json';
 import type { Message } from './messages';
-import {
-  decodeStockAnswer,
-  stockThresholdEvidence,
-  stockThresholdValue,
-  type StockResult,
-} from './stock-threshold-api';
+import { stockThresholdValue } from './stock-threshold-api';
 import { missingWorkspaceField, parseWorkspaceGoal } from './workspace-goal';
-import {
-  decodeWorkspaceQuoteProposal,
-  type WorkspaceQuoteProposal,
-} from './workspace-quote-proposal';
 
 const path = '/v1/workspace/goals';
 // Registry answers an assistant question within 60 s (core#819).
@@ -26,28 +13,10 @@ type Source = 'deterministic' | 'model';
 type ArticleRead = { kind: 'article'; filter: ArticleQuery };
 type StockRead = { kind: 'stock'; threshold: string };
 export type PilotRead = (ArticleRead | StockRead) & { source: Source };
-type SelectedIntent =
-  | ((ArticleRead | (StockRead & { warehouse: string })) & {
-      source: Source;
-    })
-  | { kind: 'quote'; source: 'model' };
 export type WorkspaceIntentScope = {
   tenant_id: string;
   organization_id: string;
 };
-type Evidence = { source: Source; evidence: string };
-type ArticleMatches = NonNullable<ReturnType<typeof decodeArticleMatches>>;
-
-export type PilotResult =
-  | (ArticleRead & Evidence & ArticleMatches)
-  | (StockRead &
-      Evidence & {
-        warehouse: string;
-        answer: Extract<StockResult, { kind: 'answer' }> | null;
-      })
-  | { kind: 'quote'; proposal: WorkspaceQuoteProposal }
-  | { kind: 'notice'; message: Message };
-
 function boundedQuestion(text: string): boolean {
   return (
     Boolean(text.trim()) &&
@@ -110,38 +79,6 @@ function usableSku(value: string): boolean {
   return /[a-z0-9]/i.test(value) && !/^(?:sku|please|bitte)$/i.test(value);
 }
 
-const clarifications = {
-  unsupported: 'pilotUnsupported',
-  reorder: 'pilotReorder',
-  article_filter: 'pilotArticleFilter',
-  threshold: 'workspaceGoalMissingThreshold',
-  warehouse: 'stockChooseWarehouse',
-  model_disabled: 'pilotModelDisabled',
-  model_unavailable: 'pilotModelUnavailable',
-  model_timed_out: 'pilotModelTimeout',
-  model_budget: 'pilotModelBudget',
-  model_busy: 'assistantBusy',
-  model_invalid: 'pilotModelInvalid',
-  quote_terms: 'supplierQuoteAssistAmbiguous',
-  quote_unavailable: 'supplierQuoteAssistUnavailable',
-} as const satisfies Record<string, Message>;
-
-const httpNotices: Readonly<Record<number, Message | undefined>> = {
-  400: 'pilotUnsupported',
-  401: 'pilotDenied',
-  403: 'pilotDenied',
-  408: 'pilotTimeout',
-  413: 'pilotUnsupported',
-  415: 'pilotInvalidEvidence',
-  422: 'stockOversize',
-  429: 'pilotBusy',
-  504: 'pilotTimeout',
-};
-
-function notice(message: Message): PilotResult {
-  return { kind: 'notice', message };
-}
-
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -161,92 +98,6 @@ export function matchesScope(
     (value['organization_id'] === scope.organization_id ||
       (!required && !('organization_id' in value)))
   );
-}
-
-function decodeResult(
-  value: unknown,
-  read: SelectedIntent,
-  scope: WorkspaceIntentScope,
-): PilotResult {
-  const invalid = notice('pilotInvalidEvidence');
-  if (!record(value)) return invalid;
-  const { kind, source, evidence, data, reason } = value;
-  const fieldCount = Object.keys(value).length;
-  if (kind === 'clarification')
-    return fieldCount === 2 &&
-      typeof reason === 'string' &&
-      Object.hasOwn(clarifications, reason)
-      ? notice(clarifications[reason as keyof typeof clarifications])
-      : invalid;
-  if (read.kind === 'quote') {
-    const proposal = decodeWorkspaceQuoteProposal(value);
-    return proposal ? { kind: 'quote', proposal } : invalid;
-  }
-  if (source !== read.source) return invalid;
-  if (fieldCount !== (kind === 'answer' ? 4 : 3)) return invalid;
-
-  if (read.kind === 'article') {
-    if (evidence !== articleSearchEvidence(read.filter)) return invalid;
-    if (kind === 'no_match' && read.filter.kind === 'sku')
-      return { ...read, evidence, matches: [], hasMore: false };
-    if (kind !== 'answer' || !record(data)) return invalid;
-    if (!matchesScope(data, scope, read.filter.kind === 'sku')) return invalid;
-    if (
-      read.filter.kind === 'name' &&
-      Array.isArray(data['matches']) &&
-      !data['matches'].every((item: unknown) => matchesScope(item, scope))
-    )
-      return invalid;
-    const matches = decodeArticleMatches(data, read.filter);
-    return matches ? { ...read, evidence, ...matches } : invalid;
-  }
-
-  if (evidence !== stockThresholdEvidence(read.warehouse, read.threshold))
-    return invalid;
-  if (kind === 'no_stock_evidence') return { ...read, evidence, answer: null };
-  if (
-    kind !== 'answer' ||
-    !record(data) ||
-    !matchesScope(data, scope) ||
-    (Array.isArray(data['rows']) &&
-      !data['rows'].every((row: unknown) => matchesScope(row, scope)))
-  )
-    return invalid;
-  const answer = decodeStockAnswer(data, read.warehouse, read.threshold);
-  if (answer.kind === 'stale') return notice('stockStale');
-  return answer.kind === 'answer' ? { ...read, evidence, answer } : invalid;
-}
-
-export async function evaluateWorkspaceIntent(
-  mode: PilotMode,
-  text: string,
-  read: SelectedIntent,
-  scope: WorkspaceIntentScope,
-  headers: Record<string, string>,
-  abort: AbortSignal,
-  isCurrent: () => boolean,
-): Promise<PilotResult> {
-  const result = await requestWorkspaceGoal(
-    mode,
-    {
-      text,
-      allow_model: read.source === 'model',
-      ...(read.kind === 'stock' ? { warehouse_id: read.warehouse } : {}),
-    },
-    headers,
-    abort,
-    isCurrent,
-  );
-  if ('value' in result) return decodeResult(result.value, read, scope);
-  if ('message' in result) return notice(result.message);
-  const { status } = result;
-  if (status === 404 || status === 405)
-    return notice(
-      mode === 'fixture'
-        ? 'pilotFixtureRouteUnavailable'
-        : 'pilotRouteUnavailable',
-    );
-  return notice(httpNotices[status] ?? 'pilotUnavailable');
 }
 
 export async function requestWorkspaceGoal(

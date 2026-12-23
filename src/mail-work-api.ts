@@ -554,8 +554,6 @@ function decodeEndpoint(value: unknown) {
     passwordSet: value['password_set'] === true,
   };
 }
-export type MailboxEndpoint = NonNullable<ReturnType<typeof decodeEndpoint>>;
-
 const purposeList = (value: unknown) =>
   Array.isArray(value)
     ? value

@@ -32,21 +32,6 @@ import type { StatusIcon, Tone } from './values';
 
 export type { Crumb } from './breadcrumb-bar';
 
-// The service owns filtering, ordering and page boundaries. Do not fetch a full collection to paginate it.
-export interface ListQuery<Column extends string, Filters> {
-  readonly limit: number;
-  readonly cursor?: string;
-  readonly order?: {
-    readonly column: Column;
-    readonly direction: 'asc' | 'desc';
-  };
-  readonly filters: Filters;
-}
-export interface ListPage<Row> {
-  readonly rows: readonly Row[];
-  readonly nextCursor?: string;
-}
-
 @Component({
   selector: 'nabs-page-heading',
   template: `

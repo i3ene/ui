@@ -48,7 +48,6 @@ export const assemblyEn = {
   assemblyBomRevision: 'BOM revision',
   assemblyQuantity: 'Pieces',
   assemblyDone: 'Finished',
-  assemblyOpen: 'Still to build',
   assemblyOrderOpen: 'Open assembly order',
   assemblyComponents: 'Components',
   assemblyComponent: 'Component',
@@ -85,7 +84,6 @@ export const assemblyEn = {
   assemblyWriteUnknown:
     'The answer was lost. Try again; nothing is booked twice.',
   assemblyCompletions: 'Finished pieces',
-  assemblyCompletedAt: 'Reported',
   assemblyNothingOpen:
     'Everything is finished; the pieces are reserved for the order and ready to ship.',
   assemblyCreate: 'Create assembly',
@@ -163,7 +161,6 @@ export const assemblyDe: Record<keyof typeof assemblyEn, string> = {
   assemblyBomRevision: 'Stücklisten-Revision',
   assemblyQuantity: 'Stück',
   assemblyDone: 'Fertig',
-  assemblyOpen: 'Noch zu bauen',
   assemblyOrderOpen: 'Montageauftrag öffnen',
   assemblyComponents: 'Komponenten',
   assemblyComponent: 'Komponente',
@@ -202,7 +199,6 @@ export const assemblyDe: Record<keyof typeof assemblyEn, string> = {
   assemblyWriteUnknown:
     'Die Antwort ging verloren. Versuche es erneut; nichts wird doppelt gebucht.',
   assemblyCompletions: 'Fertigmeldungen',
-  assemblyCompletedAt: 'Gemeldet',
   assemblyNothingOpen:
     'Alles fertig; die Stücke sind für den Auftrag reserviert und versandbereit.',
   assemblyCreate: 'Montage anlegen',

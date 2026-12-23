@@ -7,7 +7,6 @@ import {
   type OwnerRead,
   type OwnerWrite,
 } from './owner-client';
-import type { Message } from './messages';
 
 // Purchasing for a confirmed Sales order (core#660, procurement 1.14.0):
 // what is missing, the proposal per preferred supplier, drafts, and the

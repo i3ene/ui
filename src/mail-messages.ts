@@ -1,35 +1,12 @@
 // The company mailbox and mail of printable records (core#727/#728/#734).
 export const mailEn = {
   mailSettings: 'Mail',
-  mailSettingsIntro:
-    'The company mailbox: received mail arrives by IMAP, sent mail leaves by SMTP.',
-  mailboxStatus: 'Mailbox',
-  mailboxNotConfigured:
-    'No mailbox is set up for this company. An administrator sets up the IMAP inbox and SMTP account.',
-  mailInbox: 'Inbox (IMAP)',
-  mailOutbox: 'Sending (SMTP)',
-  mailServer: 'Server',
-  mailSecurity: 'Connection security',
   mailSecurity_tls: 'TLS',
   mailSecurity_starttls: 'STARTTLS',
   mailSecurity_none: 'Unencrypted',
-  mailUser: 'User',
-  mailFolder: 'Folder',
-  mailFrom: 'Sender address',
-  mailNotSet: 'Not set',
-  mailLastPoll: 'Last inbox check',
-  mailLastSuccess: 'Last successful check',
-  mailLastError: 'Last problem',
   mailNever: 'Not yet',
-  mailTest: 'Test connection',
-  mailTestHelp:
-    'Logs in to the inbox and authenticates at the sending server. No mail is sent.',
-  mailTestOk: 'Works',
-  mailTestFailed: 'Does not work',
-  mailTestUnconfigured: 'No mailbox is set up, so there is nothing to test.',
   mailTestUnavailable: 'The connection test could not be run. Try again.',
   mailDenied: 'Your role cannot see the company mailbox.',
-  mailUnavailable: 'The mailbox status could not be read. Try again.',
   mailRetry: 'Try again',
   mailAddress: 'E-mail',
   mailAddressNone: 'No mail address in the contact',
@@ -79,71 +56,17 @@ export const mailEn = {
   mailSendDeliveryNote: 'Send delivery note {number}',
   mailOpenPdf: 'Open PDF',
   mailPdfUnavailable: 'The PDF could not be opened. Try again.',
-  mailSetup: 'Settings',
-  mailSetupHelp:
-    'Save and test logs in to both servers first. The settings are saved only if both work.',
-  mailSetupFromFile: 'Set on the server (mail file). Change it there.',
-  mailSetupNotHere:
-    'The mailbox cannot be set up here on this installation. The operator sets it on the server in the mail file.',
-  mailSetupUnavailable: 'The mailbox settings could not be read. Try again.',
-  mailHost: 'Server',
-  mailPort: 'Port',
-  mailPassword: 'Password',
-  mailPasswordSet: 'Set',
-  mailPasswordNotSet: 'Not set',
-  mailPasswordChange: 'Change password',
-  mailPasswordKeep: 'Keep the saved password',
-  mailSetupSave: 'Save and test',
-  mailSetupSaving: 'Testing the connection…',
-  mailSetupSaved: 'Saved. Both connections work.',
-  mailSetupNotSaved:
-    'Not saved: a connection does not work. See the result above.',
-  mailSetupFix: 'Fill in every field. The port is a number from 1 to 65535.',
-  mailSetupInvalid: 'Not saved:',
-  mailSetupConflict: 'Not saved:',
-  mailSetupDenied: 'Your role cannot set up the company mailbox.',
-  mailSetupSaveUnavailable: 'The settings could not be saved. Try again.',
-  mailSetupOff: 'Switch off',
-  mailSetupOffAsk:
-    'Switch the mailbox off? No mail is received or sent until it is set up again. Stored mail stays.',
-  mailSetupCancel: 'Cancel',
-  mailSetupSwitchedOff: 'The mailbox is switched off.',
 };
 
 export const mailDe: Record<keyof typeof mailEn, string> = {
   mailSettings: 'E-Mail',
-  mailSettingsIntro:
-    'Das Firmenpostfach: Eingehende Mail kommt per IMAP, ausgehende geht per SMTP.',
-  mailboxStatus: 'Postfach',
-  mailboxNotConfigured:
-    'Für diese Firma ist kein Postfach eingerichtet. Ein Administrator richtet IMAP-Posteingang und SMTP-Konto ein.',
-  mailInbox: 'Posteingang (IMAP)',
-  mailOutbox: 'Versand (SMTP)',
-  mailServer: 'Server',
-  mailSecurity: 'Verbindungssicherheit',
   mailSecurity_tls: 'TLS',
   mailSecurity_starttls: 'STARTTLS',
   mailSecurity_none: 'Unverschlüsselt',
-  mailUser: 'Benutzer',
-  mailFolder: 'Ordner',
-  mailFrom: 'Absenderadresse',
-  mailNotSet: 'Nicht gesetzt',
-  mailLastPoll: 'Letzte Abfrage',
-  mailLastSuccess: 'Letzte erfolgreiche Abfrage',
-  mailLastError: 'Letztes Problem',
   mailNever: 'Noch nicht',
-  mailTest: 'Verbindung testen',
-  mailTestHelp:
-    'Meldet sich am Posteingang an und authentifiziert sich am Versandserver. Es wird keine Mail gesendet.',
-  mailTestOk: 'Funktioniert',
-  mailTestFailed: 'Funktioniert nicht',
-  mailTestUnconfigured:
-    'Es ist kein Postfach eingerichtet, daher gibt es nichts zu testen.',
   mailTestUnavailable:
     'Der Verbindungstest konnte nicht ausgeführt werden. Versuch es erneut.',
   mailDenied: 'Deine Rolle darf das Firmenpostfach nicht sehen.',
-  mailUnavailable:
-    'Der Postfachstatus konnte nicht gelesen werden. Versuch es erneut.',
   mailRetry: 'Neu lesen',
   mailAddress: 'E-Mail',
   mailAddressNone: 'Keine Mailadresse im Kontakt',
@@ -195,36 +118,4 @@ export const mailDe: Record<keyof typeof mailEn, string> = {
   mailOpenPdf: 'PDF öffnen',
   mailPdfUnavailable:
     'Das PDF konnte nicht geöffnet werden. Versuch es erneut.',
-  mailSetup: 'Einstellungen',
-  mailSetupHelp:
-    'Speichern und testen meldet sich zuerst an beiden Servern an. Gespeichert wird nur, wenn beide funktionieren.',
-  mailSetupFromFile:
-    'Auf dem Server festgelegt (Mail-Datei). Änderungen dort vornehmen.',
-  mailSetupNotHere:
-    'Das Postfach lässt sich auf dieser Installation nicht hier einrichten. Der Betrieb legt es auf dem Server in der Mail-Datei fest.',
-  mailSetupUnavailable:
-    'Die Postfach-Einstellungen konnten nicht gelesen werden. Versuch es erneut.',
-  mailHost: 'Server',
-  mailPort: 'Port',
-  mailPassword: 'Passwort',
-  mailPasswordSet: 'Gesetzt',
-  mailPasswordNotSet: 'Nicht gesetzt',
-  mailPasswordChange: 'Passwort ändern',
-  mailPasswordKeep: 'Gespeichertes Passwort behalten',
-  mailSetupSave: 'Speichern und testen',
-  mailSetupSaving: 'Die Verbindung wird getestet…',
-  mailSetupSaved: 'Gespeichert. Beide Verbindungen funktionieren.',
-  mailSetupNotSaved:
-    'Nicht gespeichert: Eine Verbindung funktioniert nicht. Siehe Ergebnis oben.',
-  mailSetupFix: 'Fülle jedes Feld aus. Der Port ist eine Zahl von 1 bis 65535.',
-  mailSetupInvalid: 'Nicht gespeichert:',
-  mailSetupConflict: 'Nicht gespeichert:',
-  mailSetupDenied: 'Deine Rolle darf das Firmenpostfach nicht einrichten.',
-  mailSetupSaveUnavailable:
-    'Die Einstellungen konnten nicht gespeichert werden. Versuch es erneut.',
-  mailSetupOff: 'Ausschalten',
-  mailSetupOffAsk:
-    'Postfach ausschalten? Bis es wieder eingerichtet ist, wird keine Mail empfangen oder gesendet. Gespeicherte Mail bleibt.',
-  mailSetupCancel: 'Abbrechen',
-  mailSetupSwitchedOff: 'Das Postfach ist ausgeschaltet.',
 };

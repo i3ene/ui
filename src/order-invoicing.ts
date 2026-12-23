@@ -462,7 +462,7 @@ export class OrderInvoicing {
   constructor() {
     // A new order revision or scope starts a fresh choice.
     effect(() => {
-      const order = this.order();
+      this.order();
       this.api.scopedContext();
       untracked(() => {
         this.lifetime.abort();

@@ -38,7 +38,6 @@ export const salesInvoiceEn = {
     'Use the central search to find an invoice by number or customer among the loaded invoices. An exact invoice number opens the invoice.',
   invoiceOrder: 'Sales order',
   invoiceIssued: 'Issued',
-  invoicePaymentTerms: 'Payment terms',
   invoicePaymentDays: '{days} days',
   invoiceKind: 'Type',
   invoicePartial: 'Partial invoice',
@@ -82,7 +81,6 @@ export const salesInvoiceEn = {
   invoiceBillAgain:
     'What was delivered or done can be invoiced again on the sales order.',
   invoiceToOrder: 'Go to the sales order',
-  invoiceOpenPdf: 'Open PDF',
   invoiceDownloadXml: 'Download e-invoice (XML)',
   invoicePaymentHelp:
     'Enter the amount received. A partial payment leaves the rest open. The open balance is checked again when you confirm.',
@@ -99,7 +97,6 @@ export const salesInvoiceEn = {
     'Sales did not accept the payment. Check the amount, a date no later than today and the reference.',
   invoicePaymentUnknown:
     'Sales did not confirm the result. Record the same payment again; it is not recorded twice.',
-  invoicePdfUnavailable: 'The invoice PDF could not be read.',
   invoiceXmlIncomplete:
     'The e-invoice cannot be created: the company details saved with this invoice lack a required entry, such as the VAT ID. Complete the company profile before the next invoice.',
   eInvoiceIncomplete:
@@ -181,7 +178,6 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
     'Suche oben unter den geladenen Rechnungen nach Rechnungsnummer oder Kunde. Eine genaue Rechnungsnummer öffnet die Rechnung.',
   invoiceOrder: 'Kundenauftrag',
   invoiceIssued: 'Ausgestellt am',
-  invoicePaymentTerms: 'Zahlungsziel',
   invoicePaymentDays: '{days} Tage',
   invoiceKind: 'Art',
   invoicePartial: 'Teilrechnung',
@@ -226,7 +222,6 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   invoiceBillAgain:
     'Was geliefert oder erledigt ist, kannst du am Kundenauftrag neu berechnen.',
   invoiceToOrder: 'Zum Kundenauftrag',
-  invoiceOpenPdf: 'PDF öffnen',
   invoiceDownloadXml: 'E-Rechnung herunterladen (XML)',
   invoicePaymentHelp:
     'Gib den erhaltenen Betrag ein. Eine Teilzahlung lässt den Rest offen. Der offene Betrag wird beim Bestätigen erneut geprüft.',
@@ -243,7 +238,6 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
     'Die Zahlung wurde nicht angenommen. Prüfe Betrag, ein Datum bis heute und den Verwendungszweck.',
   invoicePaymentUnknown:
     'Das Ergebnis ist nicht bestätigt. Erfasse dieselbe Zahlung erneut; sie wird nicht doppelt gebucht.',
-  invoicePdfUnavailable: 'Das Rechnungs-PDF konnte nicht gelesen werden.',
   invoiceXmlIncomplete:
     'Die E-Rechnung kann nicht erstellt werden: In den mit der Rechnung gespeicherten Firmendaten fehlt eine Pflichtangabe, etwa die USt-IdNr. Ergänze das Firmenprofil vor der nächsten Rechnung.',
   eInvoiceIncomplete:

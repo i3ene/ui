@@ -11,11 +11,7 @@ export const tagsEn = {
   tagInvalid:
     'A tag has up to 40 characters without commas or #, and a record has at most 20 tags.',
   tagFailed: 'The tag could not be saved. Try again in a moment.',
-  tagFiltered: 'Only records tagged',
   tagSearchGroup: 'Tagged',
-  tagSearchNone: 'Nothing carries this tag yet.',
-  tagKindArticle: 'Product',
-  tagKindPartner: 'Partner',
   tagKindQuotation: 'Quotation',
   tagKindOrder: 'Order',
   tagKindPurchaseOrder: 'Purchase order',
@@ -51,11 +47,7 @@ export const tagsDe: typeof tagsEn = {
     'Ein Tag hat bis zu 40 Zeichen ohne Komma oder #, ein Datensatz höchstens 20 Tags.',
   tagFailed:
     'Der Tag konnte nicht gespeichert werden. Versuch es gleich noch einmal.',
-  tagFiltered: 'Nur Datensätze mit',
   tagSearchGroup: 'Mit Tag',
-  tagSearchNone: 'Noch nichts trägt diesen Tag.',
-  tagKindArticle: 'Artikel',
-  tagKindPartner: 'Partner',
   tagKindQuotation: 'Angebot',
   tagKindOrder: 'Auftrag',
   tagKindPurchaseOrder: 'Bestellung',

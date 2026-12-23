@@ -344,7 +344,6 @@ export const statuses = {
 } as const satisfies Record<string, Record<string, Status>>;
 
 export type StatusKind = keyof typeof statuses;
-export type StatusOf<K extends StatusKind> = keyof (typeof statuses)[K];
 
 /** The status of a record, or a neutral fallback for a state this UI does
  * not know yet. */

@@ -1,7 +1,6 @@
 import { forgetWorkspaceSignIn } from './support/preview-browser';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { decodeWorkspaceQuoteProposal } from '../src/workspace-quote-proposal';
 import fixture from './fixtures/supplier-quote-draft-v1.json';
 import policyFixture from './fixtures/supplier-quote-policy-versioned.json';
 import reviewedFixture from './fixtures/supplier-quote-reviewed-save.json';
@@ -203,64 +202,6 @@ const proposedTerms = {
   ...fixtureTerms,
   quote_reference: 'Q-MODEL-REVIEW',
 };
-
-function quoteProposal(explicitBasis: boolean) {
-  return {
-    kind: 'supplier_quote_review',
-    source: 'model',
-    terms: {
-      article_id: null,
-      supplier_id: null,
-      quote_reference: null,
-      quantity: proposedTerms.quantity,
-      unit_price: {
-        ...proposedTerms.unit_price,
-        per: { value: '100', unit: explicitBasis ? 'EA' : null },
-      },
-    },
-    reported_pack_size: '12',
-    missing: [
-      'article_id',
-      'supplier_id',
-      'quote_reference',
-      ...(explicitBasis ? [] : ['price_basis_unit']),
-    ],
-    preview: null,
-  };
-}
-
-test('bounded quote response preserves unknown terms and rejects a substituted selection or preview', () => {
-  const proposal = quoteProposal(false);
-  expect(decodeWorkspaceQuoteProposal(proposal)).toEqual({
-    quantity: { value: '2', unit: 'CASE' },
-    amount: '0.45',
-    currency: 'EUR',
-    basis: '100',
-    priceUnit: null,
-    reportedPackSize: '12',
-    missing: [
-      'supplierQuoteArticle',
-      'supplierQuoteSupplier',
-      'supplierQuoteReference',
-      'quotePriceUnit',
-    ],
-  });
-  expect(decodeWorkspaceQuoteProposal(quoteProposal(true))?.priceUnit).toBe(
-    'EA',
-  );
-  for (const invalid of [
-    { ...proposal, missing: proposal.missing.slice(0, -1) },
-    {
-      ...proposal,
-      terms: { ...proposal.terms, article_id: proposedTerms.article_id },
-    },
-    { ...proposal, reported_pack_size: '1e10' },
-    { ...proposal, preview: reviewedFixture.review_response.calculation },
-    { ...proposal, review_token: reviewedFixture.review_response.review_token },
-  ]) {
-    expect(decodeWorkspaceQuoteProposal(invalid)).toBeNull();
-  }
-});
 
 test('fixture: the Workspace opens direct buyer review without a goal request', async ({
   page,

@@ -29,7 +29,6 @@ export const calculationEn = {
   calculationOnlyNote:
     'This is still a calculation only. It shows under Quotations once you write the offer.',
   searchPlaceholderCalculations: 'Search calculations',
-  calcSubjectNew: 'Subject',
   calcTabOffer: 'Offer for the customer',
   calcTabCalculation: 'Calculation',
   calcTabVersions: 'Versions',
@@ -62,7 +61,6 @@ export const calculationEn = {
   calcShare: 'Project share',
   calcPrice: 'Price',
   calcTotal: 'Total',
-  calcHours: '{hours} h',
   calcExpand: 'Show the costs of {package}',
   calcCollapse: 'Hide the costs of {package}',
   calcAddCost: 'Add material, labour or costs',
@@ -85,9 +83,7 @@ export const calculationEn = {
   calcEqually: 'equally',
   calcAllocatedOtherwise:
     'No package has hours, so the costs are split {basis}.',
-  calcItem: 'Item',
   calcQuantity: 'Quantity',
-  calcAmount: 'Amount',
   calcBridge: 'From cost to price',
   calcMarkup: 'Material markup',
   calcReserve: 'Reserve',
@@ -102,14 +98,12 @@ export const calculationEn = {
     'The margin is not shown because costs are missing: {names}.',
   calcPriceMissing:
     'Quantity or price still open: {names}. The offer cannot be written yet.',
-  calcSettings: 'Change markups',
   calcPercentInvalid: 'Enter a percentage with at most two decimals.',
   calcStepInvalid: 'Enter an amount in EUR, or 0 to keep the cents.',
   calcSave: 'Save',
   calcSaving: 'Calculating …',
   calcSaved: 'Saved and calculated, {time}',
   calcWriteOffer: 'Write the offer',
-  calcOfferWritten: 'The offer now shows the calculated packages and prices.',
   calcOfferMatches: 'The offer shows these packages and prices.',
   calcOfferTextsDiffer:
     'The texts in the offer differ. Write the offer again to take them over.',
@@ -159,13 +153,11 @@ export const calculationEn = {
   calcRateFromArticle: 'Blank: from the article.',
   calcAmountEur: 'Amount in EUR',
   calcNote: 'Note for colleagues (optional)',
-  calcTakeOver: 'Take over',
   calcRemove: 'Remove',
   calcMoveUp: 'Move up',
   calcTitleMissing: 'Enter a name or choose an article.',
   calcQuantityInvalid: 'Enter a quantity greater than 0.',
   calcRateInvalid: 'Enter an amount in EUR, for example 110 or 87.50.',
-  calcArticleUnknown: '{sku} is unknown.',
   // Assistant
   calcAssistant: 'Assistant',
   calcAssistantHelp:
@@ -222,7 +214,6 @@ export const calculationEn = {
   versionIssueNote:
     'Version {next} replaces version {version} under the same number. Version {version} stays readable; the customer can then only accept version {next}.',
   versionReplaced: 'Replaced',
-  versionReplaces: 'Replaces version {version} of {date}',
   versionList: 'Versions',
   versionShow: 'Show version {version}',
   versionOpen: 'Show',
@@ -242,7 +233,6 @@ export const calculationEn = {
   quotationSubject: 'Subject (optional)',
   quotationSubjectShort: 'Subject',
   quotationSubjectHelp: 'Printed below the number, for example the machine.',
-  quotationFreeLine: 'Free line',
   quotationAddFreeLine: 'Add free line',
   quotationLineTitle: 'Name',
   quotationTitleMissing: 'Enter a name for the free line.',
@@ -297,7 +287,6 @@ export const calculationDe: typeof calculationEn = {
   calculationOnlyNote:
     'Das ist bisher nur eine Kalkulation. Unter Angebote steht sie, sobald du das Angebot erzeugst.',
   searchPlaceholderCalculations: 'Kalkulationen suchen',
-  calcSubjectNew: 'Betreff',
   calcTabOffer: 'Angebot für den Kunden',
   calcTabCalculation: 'Kalkulation',
   calcTabVersions: 'Versionen',
@@ -330,7 +319,6 @@ export const calculationDe: typeof calculationEn = {
   calcShare: 'Anteil Projekt',
   calcPrice: 'Preis',
   calcTotal: 'Summe',
-  calcHours: '{hours} h',
   calcExpand: 'Kosten von {package} anzeigen',
   calcCollapse: 'Kosten von {package} ausblenden',
   calcAddCost: 'Material, Arbeit oder Kosten hinzufügen',
@@ -354,9 +342,7 @@ export const calculationDe: typeof calculationEn = {
   calcEqually: 'gleichmäßig',
   calcAllocatedOtherwise:
     'Kein Paket hat Stunden, deshalb sind die Kosten {basis} verteilt.',
-  calcItem: 'Leistung',
   calcQuantity: 'Menge',
-  calcAmount: 'Betrag',
   calcBridge: 'Vom Einkauf zum Preis',
   calcMarkup: 'Materialaufschlag',
   calcReserve: 'Reserve',
@@ -370,15 +356,12 @@ export const calculationDe: typeof calculationEn = {
   calcMarginUnknown: 'Keine Marge, weil Kosten fehlen: {names}.',
   calcPriceMissing:
     'Menge oder Preis noch offen: {names}. So lässt sich kein Angebot erzeugen.',
-  calcSettings: 'Aufschläge ändern',
   calcPercentInvalid: 'Gib einen Prozentsatz mit höchstens zwei Stellen ein.',
   calcStepInvalid: 'Gib einen Betrag in EUR ein, oder 0 für genaue Cent.',
   calcSave: 'Speichern',
   calcSaving: 'Wird berechnet …',
   calcSaved: 'Gespeichert und berechnet, {time}',
   calcWriteOffer: 'Angebot erzeugen',
-  calcOfferWritten:
-    'Das Angebot zeigt jetzt die kalkulierten Pakete und Preise.',
   calcOfferMatches: 'Das Angebot zeigt diese Pakete und Preise.',
   calcOfferTextsDiffer:
     'Texte im Angebot weichen ab. Erzeuge das Angebot neu, um sie zu übernehmen.',
@@ -430,13 +413,11 @@ export const calculationDe: typeof calculationEn = {
   calcRateFromArticle: 'Leer: aus dem Artikel.',
   calcAmountEur: 'Betrag in EUR',
   calcNote: 'Notiz für Kollegen (optional)',
-  calcTakeOver: 'Übernehmen',
   calcRemove: 'Entfernen',
   calcMoveUp: 'Nach oben',
   calcTitleMissing: 'Gib eine Bezeichnung ein oder wähle einen Artikel.',
   calcQuantityInvalid: 'Gib eine Menge größer als 0 ein.',
   calcRateInvalid: 'Gib einen Betrag in EUR ein, zum Beispiel 110 oder 87,50.',
-  calcArticleUnknown: '{sku} ist unbekannt.',
   calcAssistant: 'Assistent',
   calcAssistantHelp:
     'Vorschläge aus früheren Kalkulationen. Es ändert sich nichts, bis du einen übernimmst.',
@@ -493,7 +474,6 @@ export const calculationDe: typeof calculationEn = {
   versionIssueNote:
     'Version {next} ersetzt Version {version} unter derselben Nummer. Version {version} bleibt lesbar, annehmen kann der Kunde dann nur noch Version {next}.',
   versionReplaced: 'Ersetzt',
-  versionReplaces: 'Ersetzt Version {version} vom {date}',
   versionList: 'Versionen',
   versionShow: 'Version {version} anzeigen',
   versionOpen: 'Ansehen',
@@ -514,7 +494,6 @@ export const calculationDe: typeof calculationEn = {
   quotationSubjectShort: 'Betreff',
   quotationSubjectHelp:
     'Steht unter der Angebotsnummer, zum Beispiel die Maschine.',
-  quotationFreeLine: 'Freie Position',
   quotationAddFreeLine: 'Freie Position hinzufügen',
   quotationLineTitle: 'Bezeichnung',
   quotationTitleMissing: 'Gib der freien Position eine Bezeichnung.',
