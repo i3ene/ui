@@ -240,13 +240,14 @@ for (const design of designs) {
         320,
       );
       const scroller = page.locator('.shell-scroll');
-      expect(
-        await scroller.evaluate((el) => el.scrollWidth - el.clientWidth),
-      ).toBe(0);
+      const sideways = () =>
+        scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(await sideways()).toBe(0);
       // On short screens, reach the footer after the form.
       await page.setViewportSize({ width: 320, height: 480 });
       await page.goto('/products/new');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await sideways()).toBe(0);
       await expect(page.getByRole('contentinfo')).not.toBeInViewport({
         ratio: 1,
       });

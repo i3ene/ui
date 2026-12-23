@@ -517,6 +517,8 @@ const initials = (name: string) =>
       opacity: 1;
     }
     .columns {
+      /* Keeps visually hidden texts inside the sideways scrolling. */
+      position: relative;
       display: flex;
       gap: var(--space-2);
       align-items: stretch;

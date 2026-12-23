@@ -930,6 +930,13 @@ type ClassChoice = { id: string; revision: number; name: string };
     .ready strong {
       color: var(--ink);
     }
+    /* As wide as the page's own margin on a phone. */
+    @media (max-width: 760px) {
+      .action-bar {
+        margin-inline: calc(-1 * var(--space-1));
+        padding-inline: var(--space-1);
+      }
+    }
     @media (max-width: 960px) {
       .new-article,
       .fields,

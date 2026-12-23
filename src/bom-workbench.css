@@ -185,6 +185,8 @@ svg.filled {
   grid-template-columns: minmax(0, 1fr) 17rem;
 }
 .grid-wrap {
+  /* Keeps visually hidden texts inside the sideways scrolling. */
+  position: relative;
   min-inline-size: 0;
   overflow-x: auto;
   max-block-size: 70vh;
