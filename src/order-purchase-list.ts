@@ -312,13 +312,10 @@ export class OrderPurchaseList {
           label: t('orderPurchaseListOrder'),
           header: true,
           value: (order) => order.number ?? t('orderPurchasingDraft'),
-          link: (order) =>
-            order.number
-              ? {
-                  route: [purchaseDirectoryRoute, order.number],
-                  queryParams: scope ?? undefined,
-                }
-              : null,
+          link: (order) => ({
+            route: [purchaseDirectoryRoute, order.number ?? order.id],
+            queryParams: scope ?? undefined,
+          }),
         },
         {
           key: 'supplier',

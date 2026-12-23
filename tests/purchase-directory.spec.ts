@@ -65,6 +65,17 @@ const order = {
   cancellation: null,
 };
 
+const draft = {
+  ...order,
+  purchase_order_id: '00000002-0000-4000-8000-000000000002',
+  purchase_order_number: null,
+  state: 'draft',
+  lines: order.lines.map((line) => ({ ...line, received: ea('0') })),
+  issued_at: null,
+  issued_by: null,
+  issued_by_name: null,
+};
+
 async function signIn(page: Page, grants: string[]) {
   await page.route('**/v1/session', (route) =>
     route.fulfill({
@@ -277,7 +288,7 @@ test('Purchase directory filters by article and supplier, opens an order by numb
     reads.push(query);
     const match = !query['sku'] || query['sku'] === 'FIX-A';
     return route.fulfill({
-      json: { items: match ? [order] : [], next_cursor: null },
+      json: { items: match ? [order, draft] : [], next_cursor: null },
     });
   });
   await page.route(
@@ -295,6 +306,13 @@ test('Purchase directory filters by article and supplier, opens an order by numb
     .getByRole('link', { name: 'Purchase orders' })
     .press('Enter');
   await expect(page.getByRole('link', { name: number })).toBeVisible();
+  // A draft has no number yet and opens by its ID.
+  await expect(
+    page.getByRole('link', { name: 'Draft', exact: true }),
+  ).toHaveAttribute(
+    'href',
+    `/purchase-orders/${draft.purchase_order_id}?tenant=${tenant}&organization=${organization}`,
+  );
   // An article number filters the list; the search stays out of the link.
   const goal = await openWorkspaceSearch(page);
   await goal.fill('fix-b');

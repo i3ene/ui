@@ -62,9 +62,9 @@ import { statuses, Values } from './values';
           </dd>
           <dt>{{ t()('purchaseOrderSummary') }}</dt>
           <dd class="flex flex-wrap items-center gap-2">
-            <span class="font-semibold">{{
-              order.number ?? t()('orderPurchasingDraft')
-            }}</span>
+            @if (order.number) {
+              <span class="font-semibold">{{ order.number }}</span>
+            }
             <nabs-status-label
               [tone]="purchaseStatus[order.state].tone"
               [icon]="purchaseStatus[order.state].icon"
