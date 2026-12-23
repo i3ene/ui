@@ -65,8 +65,6 @@ export const documentsEn = {
   documentsCsvMore: 'Only the first 20 rows are shown.',
   documentsNoPreview:
     'No preview is shown for this file type. Download the file to open it.',
-  documentsMailDownloadOnly:
-    'E-mail file: download it to open it in your mail program. Sender, recipients, subject and attachments are not shown here until Documents provides them.',
   documentsEdit: 'Edit details',
   documentsSaving: 'Saving with Documents…',
   documentsSaved: 'Documents saved the details.',
@@ -295,8 +293,6 @@ export const documentsDe: Record<keyof typeof documentsEn, string> = {
   documentsCsvMore: 'Nur die ersten 20 Zeilen werden angezeigt.',
   documentsNoPreview:
     'Für diesen Dateityp wird keine Vorschau angezeigt. Lade die Datei herunter, um sie zu öffnen.',
-  documentsMailDownloadOnly:
-    'E-Mail-Datei: Lade sie herunter, um sie in deinem E-Mail-Programm zu öffnen. Absender, Empfänger, Betreff und Anhänge werden hier erst angezeigt, wenn der Dokumentendienst sie bereitstellt.',
   documentsEdit: 'Angaben bearbeiten',
   documentsSaving: 'Wird gespeichert…',
   documentsSaved: 'Die Angaben wurden gespeichert.',

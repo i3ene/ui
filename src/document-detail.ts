@@ -13,7 +13,6 @@ import {
   afterNextRender,
   Component,
   computed,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -28,6 +27,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ArticleApi, type Article } from './article-api';
 import { BomArticlePicker } from './bom-article-picker';
+import { DocumentPreview } from './document-preview';
+import { previewKind } from './document-preview-content';
 import { documentFormat, subjectLabel, subjectType } from './document-types';
 import { DocumentUpload, type PublishedDocument } from './document-upload';
 import {
@@ -39,7 +40,6 @@ import {
   documentTitleLimit,
   listDocumentAudit,
   readDocument,
-  readDocumentBytes,
   readDocumentVersion,
   readDocumentVersions,
   removeDocumentLink,
@@ -64,10 +64,6 @@ type View =
   | { kind: 'loading' }
   | { kind: 'error'; message: Message }
   | { kind: 'ready'; document: DocumentRecord; versions: DocumentVersion[] };
-type Preview =
-  | { kind: 'loading' | 'unavailable' }
-  | { kind: 'image'; url: string }
-  | { kind: 'text'; text: string };
 type Linked = DocumentReference & {
   name: string | null;
   route?: readonly string[];
@@ -75,7 +71,6 @@ type Linked = DocumentReference & {
 type Activity =
   | { kind: 'closed' | 'loading' | 'unavailable' }
   | { kind: 'ready'; page: DocumentAuditPage };
-const previewLimit = 2 * 1024 * 1024;
 const auditActions: Record<string, Message> = {
   'version.release': 'documentsAuditRelease',
   'document.update': 'documentsAuditUpdate',
@@ -112,6 +107,7 @@ const auditOutcomes: Record<string, Message> = {
     ActionIcon,
     ActionGroup,
     BomArticlePicker,
+    DocumentPreview,
     DocumentUpload,
     Feedback,
     ReactiveFormsModule,
@@ -154,21 +150,6 @@ const auditOutcomes: Record<string, Message> = {
     .rows small {
       display: block;
       color: var(--muted);
-    }
-
-    .preview img {
-      display: block;
-      max-inline-size: 100%;
-      max-block-size: 32rem;
-      border: var(--border-width) solid var(--edge);
-    }
-
-    .preview pre {
-      max-block-size: 24rem;
-      overflow: auto;
-      padding: var(--space-3);
-      border: var(--border-width) solid var(--edge);
-      white-space: pre-wrap;
     }
 
     textarea {
@@ -233,10 +214,6 @@ export class DocumentDetail {
   protected readonly downloading = linkedSignal({
     source: this.selection,
     computation: (): number | null => null,
-  });
-  protected readonly preview = linkedSignal({
-    source: this.selection,
-    computation: (): Preview | null => null,
   });
   protected readonly linked = linkedSignal({
     source: this.view,
@@ -313,7 +290,6 @@ export class DocumentDetail {
   private readonly heading =
     viewChild<ElementRef<HTMLHeadingElement>>('heading');
   private controller?: AbortController;
-  private previewUrl?: string;
 
   constructor() {
     effect((onCleanup) => {
@@ -327,11 +303,6 @@ export class DocumentDetail {
       // Category names are read once per scope.
       this.selection();
       untracked(() => this.documents.loadCategories());
-    });
-    inject(DestroyRef).onDestroy(() => this.releasePreview());
-    effect(() => {
-      this.selection();
-      untracked(() => this.releasePreview());
     });
   }
 
@@ -487,65 +458,12 @@ export class DocumentDetail {
     this.notice.set(failure ? { message: failure, tone: 'error' } : null);
   }
 
-  // Only inert formats are rendered: images in <img> and text as text. PDF
-  // and mail are offered as downloads only.
-  protected async showPreview(version: DocumentVersion) {
-    const selection = this.selection();
-    const signal = this.controller?.signal;
-    const format = documentFormat(version.media_type);
-    if (
-      !signal ||
-      !format.preview ||
-      version.size_bytes > previewLimit ||
-      !this.canDownload() ||
-      this.preview()?.kind === 'loading'
-    )
-      return;
-    this.releasePreview();
-    this.preview.set({ kind: 'loading' });
-    const bytes = await readDocumentBytes(
-      version,
-      this.documents.headers(),
-      signal,
-    );
-    if (!this.current(selection, signal)) return;
-    if (!bytes.ok) {
-      this.preview.set({ kind: 'unavailable' });
-      return;
-    }
-    if (format.preview === 'image') {
-      this.previewUrl = URL.createObjectURL(
-        new Blob([bytes.value], { type: format.mediaType }),
-      );
-      this.preview.set({ kind: 'image', url: this.previewUrl });
-    } else {
-      try {
-        const text = new TextDecoder('utf-8', { fatal: true }).decode(
-          bytes.value,
-        );
-        this.preview.set({ kind: 'text', text });
-      } catch {
-        this.preview.set({ kind: 'unavailable' });
-      }
-    }
-  }
-
-  protected closePreview() {
-    this.releasePreview();
-    this.preview.set(null);
-  }
-
-  private releasePreview() {
-    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-    this.previewUrl = undefined;
+  protected hasPreview(document: DocumentRecord) {
+    return previewKind(document.current.media_type) !== null;
   }
 
   protected previewable(document: DocumentRecord) {
-    return (
-      this.canDownload() &&
-      !!this.formatOf(document).preview &&
-      document.current.size_bytes <= previewLimit
-    );
+    return this.canDownload() && DocumentPreview.previewable(document);
   }
 
   protected startEdit(document: DocumentRecord) {

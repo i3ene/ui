@@ -9,9 +9,6 @@ export interface DocumentFormat {
   readonly upload: boolean;
   // A stricter owner limit than the general per-file limit, in bytes.
   readonly maxBytes?: number;
-  // Rendering an owner-verified copy is safe only for inert formats.
-  readonly preview: 'image' | 'text' | null;
-  readonly mail?: true;
 }
 
 export const documentFormats: readonly DocumentFormat[] = [
@@ -20,21 +17,18 @@ export const documentFormats: readonly DocumentFormat[] = [
     label: 'documentTypePdf',
     extensions: ['.pdf'],
     upload: true,
-    preview: null,
   },
   {
     mediaType: 'image/png',
     label: 'documentTypePng',
     extensions: ['.png'],
     upload: true,
-    preview: 'image',
   },
   {
     mediaType: 'image/jpeg',
     label: 'documentTypeJpeg',
     extensions: ['.jpg', '.jpeg'],
     upload: true,
-    preview: 'image',
   },
   // An SVG is a document, not inert pixels, so it is only downloaded.
   {
@@ -42,38 +36,32 @@ export const documentFormats: readonly DocumentFormat[] = [
     label: 'documentTypeSvg',
     extensions: ['.svg'],
     upload: true,
-    preview: null,
   },
   {
     mediaType: 'text/plain',
     label: 'documentTypeText',
     extensions: ['.txt'],
     upload: true,
-    preview: 'text',
   },
   {
     mediaType: 'text/csv',
     label: 'documentTypeCsv',
     extensions: ['.csv'],
     upload: true,
-    preview: 'text',
   },
   {
     mediaType: 'application/json',
     label: 'documentTypeJson',
     extensions: ['.json'],
     upload: true,
-    preview: 'text',
   },
   // Native mail is stored as evidence (Documents 1.2.0, Backend core#622).
-  // Mail is never previewed: its content is untrusted and may be active.
+  // A preview shows mail as plain text only: its content is untrusted.
   {
     mediaType: 'message/rfc822',
     label: 'documentTypeEml',
     extensions: ['.eml'],
     upload: true,
-    preview: null,
-    mail: true,
   },
   {
     mediaType: 'application/vnd.ms-outlook',
@@ -81,8 +69,6 @@ export const documentFormats: readonly DocumentFormat[] = [
     extensions: ['.msg'],
     upload: true,
     maxBytes: 4 * 1024 * 1024,
-    preview: null,
-    mail: true,
   },
 ];
 
@@ -106,7 +92,6 @@ const unknownFormat: DocumentFormat = {
   label: 'documentTypeOther',
   extensions: [],
   upload: false,
-  preview: null,
 };
 
 export function documentFormat(mediaType: string): DocumentFormat {

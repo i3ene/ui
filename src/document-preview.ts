@@ -185,18 +185,19 @@ const limits = { pdf: 20 * 1024 * 1024, other: 2 * 1024 * 1024 };
                 {{ t()('documentsDownload') }}
               </button>
             }
-            @let target = link()(shown);
-            <a
-              hlmBtn
-              variant="outline"
-              class="no-underline"
-              [routerLink]="target.route"
-              [queryParams]="target.queryParams"
-              [fragment]="target.fragment"
-              (click)="close()"
-              ><nabs-action-icon action="open" />
-              {{ t()('documentsOpenDocument') }}
-            </a>
+            @if (link()?.(shown); as target) {
+              <a
+                hlmBtn
+                variant="outline"
+                class="no-underline"
+                [routerLink]="target.route"
+                [queryParams]="target.queryParams"
+                [fragment]="target.fragment"
+                (click)="close()"
+                ><nabs-action-icon action="open" />
+                {{ t()('documentsOpenDocument') }}
+              </a>
+            }
           </div>
         }
       </hlm-dialog-content>
@@ -204,7 +205,10 @@ const limits = { pdf: 20 * 1024 * 1024, other: 2 * 1024 * 1024 };
   `,
 })
 export class DocumentPreview {
-  readonly link = input.required<(document: DocumentRecord) => DocumentLink>();
+  // Absent on the document's own page.
+  readonly link = input<((document: DocumentRecord) => DocumentLink) | null>(
+    null,
+  );
   readonly subject = input<DocumentSubject | null>(null);
   readonly canDownload = input(false);
   readonly download = output<DocumentRecord>();

@@ -151,9 +151,7 @@
         />
       </dd>
     </dl>
-    @if (format.mail) {
-      <p>{{ t()('documentsMailDownloadOnly') }}</p>
-    } @else if (!format.preview) {
+    @if (!hasPreview(document)) {
       <p>{{ t()('documentsNoPreview') }}</p>
     }
     @if (mode() === 'view') {
@@ -176,7 +174,7 @@
                 hlmBtn
                 variant="outline"
                 type="button"
-                (click)="showPreview(shown.versions[0])"
+                (click)="preview.open(document)"
               >
                 <nabs-action-icon action="preview" />
                 {{ t()('documentsPreview') }}
@@ -241,31 +239,12 @@
       </nabs-action-group>
     }
   }
-  @if (preview(); as current) {
-    <section class="preview" [attr.aria-label]="t()('documentsPreview')">
-      @switch (current.kind) {
-        @case ('loading') {
-          <nabs-feedback [message]="t()('documentsPreviewLoading')" />
-        }
-        @case ('unavailable') {
-          <nabs-feedback
-            tone="error"
-            [message]="t()('documentsPreviewUnavailable')"
-          />
-        }
-        @case ('image') {
-          <img [src]="current.url" [alt]="document.title" />
-        }
-        @case ('text') {
-          <pre>{{ current.text }}</pre>
-        }
-      }
-      <button hlmBtn variant="outline" type="button" (click)="closePreview()">
-        <nabs-action-icon action="cancel" />
-        {{ t()('documentsClosePreview') }}
-      </button>
-    </section>
-  }
+  <nabs-document-preview
+    #preview
+    [subject]="subject() ?? null"
+    [canDownload]="canDownload()"
+    (download)="download(shown.versions[0])"
+  />
   @if (mode() === 'version') {
     <nabs-document-upload
       [subject]="subject()"
