@@ -278,6 +278,67 @@ test('fixture: the customer file shows figures, what to do first and the timelin
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: the customer page lists orders with their total and real status', async ({
+  page,
+  baseURL,
+}) => {
+  const saved = (suffix: string, status: string, more = {}) => ({
+    kind: 'legacy',
+    order_number: `SO-000000${suffix}`,
+    order: {
+      id: `7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e${suffix}`,
+      customer: {
+        id: customerId,
+        name: 'Synthetic Bakery',
+        code: 'K-10002',
+        profile: { currency: 'EUR' },
+      },
+      status,
+      revision: 2,
+      currency: 'EUR',
+      total: '2400.00',
+      line: {
+        id: `7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d4e${suffix}`,
+        sku: 'OVEN-1',
+        product_revision: 'A',
+        pieces: '1',
+        unit_price: '2400.00',
+        unit: 'EA',
+      },
+      ...more,
+    },
+  });
+  const { unexpected } = await serve(page, baseURL);
+  await page.route('**/v1/sales/order-directory/combined?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          saved('21', 'confirmed'),
+          saved('22', 'cancelled', {
+            cancellation: {
+              reason: 'Ordered twice',
+              cancelled_at: '2026-12-11T14:20:00Z',
+              cancelled_by: '77ced91e-b988-4121-a4ed-f77055df87f5',
+            },
+          }),
+        ],
+        next_after: null,
+      },
+    }),
+  );
+  await page.evaluate((target) => {
+    history.pushState(null, '', target);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/partners/${customerId}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
+  await expect(
+    page.locator('#partner-related').getByRole('listitem'),
+  ).toHaveText([
+    /SO-00000021\s*EUR\s2,400\.00\s*Confirmed/,
+    /SO-00000022\s*EUR\s2,400\.00\s*Cancelled/,
+  ]);
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: a merged partner says where its work goes on', async ({
   page,
   baseURL,
