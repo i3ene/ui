@@ -188,13 +188,15 @@ function attachmentText(
                       <span class="text-xs text-muted-foreground">{{
                         t()(trashLabel[trash.state])
                       }}</span>
-                    } @else if (recordsOf(mail).length) {
-                      <span class="text-xs text-muted-foreground">{{
-                        recordText(mail)
-                      }}</span>
-                    } @else if (work.state !== 'done') {
+                    } @else if (
+                      work.state === 'new' && !recordsOf(mail).length
+                    ) {
                       <span class="text-xs text-muted-foreground">{{
                         t()('inboxUnassigned')
+                      }}</span>
+                    } @else {
+                      <span class="text-xs text-muted-foreground">{{
+                        recordText(mail)
                       }}</span>
                     }
                   </span>
@@ -314,8 +316,14 @@ export class InboundMail {
   protected recordsOf(mail: WorkMail) {
     return mailRecords(mail);
   }
+  /** The records the mail belongs to, or else the partner it is tied to. */
   protected recordText(mail: WorkMail) {
-    return mailRecords(mail)
+    const records = mailRecords(mail);
+    return (
+      records.length
+        ? records
+        : mail.references.filter(({ kind }) => kind === 'partner')
+    )
       .map((ref) => mailRecordLabel(this.t(), ref))
       .join(', ');
   }
