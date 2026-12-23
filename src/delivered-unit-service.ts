@@ -191,6 +191,7 @@ interface Choice {
               <nabs-date-field
                 inputId="unit-service-day"
                 [max]="latestDay()"
+                required
                 [formControl]="day"
               />
             </div>
@@ -204,6 +205,7 @@ interface Choice {
               id="unit-service-text"
               class="min-h-16"
               maxlength="500"
+              required
               [formControl]="reason"
             ></textarea>
           </div>
@@ -613,10 +615,8 @@ export class DeliveredUnitService {
     this.notice.set(null);
     const reason = this.reason.value.trim();
     const day = this.day.value;
-    if (!reason) return this.fail('unitServiceNeedText');
-    if (this.day.invalid) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > tomorrowUtc())
-      return this.fail('unitServiceNeedDay');
+    if (day > tomorrowUtc()) return this.fail('unitServiceNeedDay');
+    if (!reason || !day || this.day.invalid) return;
     let removed: UnitPart[] = [];
     let installed: UnitPart[] = [];
     if (this.kind.value === 'part_replaced') {

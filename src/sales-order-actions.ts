@@ -294,6 +294,7 @@ const maxReason = 500;
             hlmTextarea
             rows="3"
             [maxlength]="maxReason"
+            required
             [formControl]="reason"
           ></textarea>
         </label>
@@ -625,10 +626,8 @@ export class SalesOrderActions {
     if (this.busy()) return;
     const order = this.order();
     const reason = this.reason.value.trim();
-    if (!reason || reason.length > maxReason) {
-      this.message.set('salesOrderCancelReasonRequired');
-      return;
-    }
+    this.message.set(null);
+    if (!reason) return;
     const id = this.commandId(
       JSON.stringify(['cancel', order.id, order.revision, reason]),
     );

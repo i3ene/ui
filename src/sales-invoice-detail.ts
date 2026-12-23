@@ -3,7 +3,7 @@ import { DateField } from './date-field';
 import { AssistantPanel } from './assistant-panel';
 import { MailConversation } from './mail-conversation';
 import { RecordLink } from './record-link';
-import { RequiredFields } from './required-fields';
+import { blank, RequiredFields } from './required-fields';
 import {
   afterNextRender,
   Component,
@@ -341,6 +341,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                     inputmode="decimal"
                     autocomplete="off"
                     maxlength="20"
+                    required
                     [formControl]="amount"
                   />
                 </div>
@@ -351,6 +352,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                   <nabs-date-field
                     inputId="sales-invoice-payment-date"
                     [max]="today()"
+                    required
                     [formControl]="paymentDate"
                   />
                 </div>
@@ -365,6 +367,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                   autocomplete="off"
                   maxlength="140"
                   aria-describedby="sales-invoice-payment-reference-hint"
+                  required
                   [formControl]="reference"
                 />
                 <small
@@ -428,6 +431,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                   autocomplete="off"
                   maxlength="140"
                   aria-describedby="sales-invoice-cancel-reason-hint"
+                  required
                   [formControl]="cancelReason"
                 />
                 <small
@@ -1131,6 +1135,7 @@ export class SalesInvoiceDetail {
     }
     this.cancelReason.setValue('');
     this.cancelNotice.set(null);
+    this.paymentNotice.set(null);
     this.paying.set(false);
     this.cancelling.set(true);
     afterNextRender(() => this.cancelHeading()?.nativeElement.focus(), {
@@ -1141,10 +1146,8 @@ export class SalesInvoiceDetail {
   protected async cancel(invoice: Invoice) {
     if (this.cancelBusy()) return;
     const reason = this.cancelReason.value.trim();
-    if (!reason || /[\u0000-\u001f\u007f]/.test(reason)) {
-      this.cancelNotice.set({ key: 'invoiceCancelInvalid' });
-      return;
-    }
+    this.cancelNotice.set(null);
+    if (!reason) return;
     // The same reason reuses its command; a lost answer replays.
     if (this.cancelCommand?.reason !== reason)
       this.cancelCommand = { reason, id: crypto.randomUUID() };
@@ -1178,21 +1181,15 @@ export class SalesInvoiceDetail {
     if (this.paymentDate.invalid) return;
     const paymentDate = this.paymentDate.value;
     const reference = this.reference.value.trim();
+    // The marks at the fields say what is missing; a message says what is wrong.
     const wrong: Message | null =
-      !amount || exceeds(amount, remaining)
+      !blank(this.amount.value) && (!amount || exceeds(amount, remaining))
         ? 'invoicePaymentAmountInvalid'
-        : !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) || paymentDate > today()
+        : paymentDate > today()
           ? 'invoicePaymentDateInvalid'
-          : !reference ||
-              reference.length > 140 ||
-              /[\u0000-\u001f\u007f]/.test(reference)
-            ? 'invoicePaymentReferenceInvalid'
-            : null;
-    if (!amount || wrong) {
-      this.paymentNotice.set({
-        key: wrong ?? 'invoicePaymentAmountInvalid',
-        tone: 'error',
-      });
+          : null;
+    if (!amount || !paymentDate || !reference || wrong) {
+      this.paymentNotice.set(wrong && { key: wrong, tone: 'error' });
       return;
     }
     const input = { amount, paymentDate, reference };
