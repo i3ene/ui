@@ -286,7 +286,7 @@ const initials = (name: string) =>
                 <div
                   class="flex items-center justify-between gap-3 border-b py-2.5 last:border-b-0"
                 >
-                  <dt class="text-sm text-muted-foreground">
+                  <dt class="text-sm wrap-normal text-muted-foreground">
                     {{ fact.label }}
                   </dt>
                   <dd
