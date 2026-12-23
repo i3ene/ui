@@ -1825,6 +1825,49 @@ test('fixture: the rest of an order is cancelled from the assistant only after C
   expect(calls).toEqual([`POST ${confirmation}`]);
 });
 
+test('fixture: a prepared shipment names what has shipped before and what is ready', async ({
+  page,
+}) => {
+  const summary =
+    'Ship from order SO-00000043: 1 EA NM-1000. Still waiting for stock: 1 EA NM-1000.';
+  await intercept(page, (route) =>
+    route.fulfill({
+      json: proposalAnswer({
+        answer: summary,
+        proposal: {
+          ...quotationProposal(),
+          command: 'shipment',
+          summary,
+          details: {
+            sales_order: {
+              id: '5c4b3a29-1807-4f6e-9d5c-4b3a29180765',
+              order_number: 'SO-00000043',
+            },
+            lines: [
+              {
+                line_id: '5c4b3a29-1807-4f6e-9d5c-4b3a29180766',
+                sku: 'NM-1000',
+                ordered: { value: '4', unit: 'EA' },
+                shipped: { value: '2', unit: 'EA' },
+                ready: { value: '1', unit: 'EA' },
+                outstanding: { value: '1', unit: 'EA' },
+              },
+            ],
+          },
+          permission: 'inventory.shipment.write',
+        },
+      }),
+    }),
+  );
+  const { prompt, panel } = await open(page);
+  await ask(prompt, 'Create a shipment for order SO-00000043');
+  await expect(
+    panel.getByRole('region', { name: 'Prepared: shipment' }),
+  ).toContainText(
+    'Article no.: NM-1000 · Quantity: 4 EA · Delivered: 2 EA · Ready: 1 EA · Open: 1 EA',
+  );
+});
+
 test('fixture: a proposed order delivery date shows its lines and is decided with Set delivery date or Keep', async ({
   page,
 }) => {

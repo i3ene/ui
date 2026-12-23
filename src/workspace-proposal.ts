@@ -56,6 +56,7 @@ const facts: Readonly<Record<ProposalFact, Message>> = {
   name: 'assistantFactName',
   quantity: 'assistantFactQuantity',
   keeps: 'assistantFactKeeps',
+  shipped: 'supplyShipped',
   deliveryDate: 'assistantFactDeliveryDate',
   ready: 'assistantFactReady',
   open: 'assistantFactOpen',
