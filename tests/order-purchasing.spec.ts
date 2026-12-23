@@ -822,7 +822,7 @@ test('fixture: a proposed delivery date with its reasons is set only by Use this
     /1\sEA on PO-00000042, confirmed for Jan 8, 2027/,
   );
   await expect(panel).toContainText(
-    /2\sEA to buy from SUP-DRIVES, not ordered yet: there on .* \(28 days lead time\)/,
+    /2\sEA to buy from Synthetic Drive Works, not ordered yet: there on .* \(28 days lead time\)/,
   );
   expect(state.changes).toEqual([]);
   expect(

@@ -145,14 +145,14 @@ function decodeSource(value: unknown): DeliverySource | null {
       const supplier = value['supplier'];
       const days = value['lead_time_days'];
       return object(supplier) &&
-        typeof supplier['code'] === 'string' &&
+        typeof supplier['name'] === 'string' &&
         Number.isInteger(days) &&
         (days as number) >= 0
         ? {
             source: 'new_purchase',
             quantity,
             date,
-            supplier: supplier['code'],
+            supplier: supplier['name'],
             leadTimeDays: days as number,
           }
         : null;
