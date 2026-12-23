@@ -108,6 +108,9 @@ async function serve(
           done_at: '2026-12-15T10:30:00Z',
           done_by: '00000000-0000-4000-8000-000000000901',
         });
+        // Sales counts an order of services only as shipped once all are done.
+        if (!entry.order.fulfillment.lines.length)
+          entry.order.fulfillment.status = 'shipped';
         return route.fulfill({ json: entry.order });
       }
       if (method !== 'GET') return undefined;
@@ -195,5 +198,31 @@ test('fixture: an order of services only shows no reservation or shipping', asyn
   // Without the grant there is nothing to mark.
   await expect(main.getByRole('button', { name: /Mark done/ })).toHaveCount(0);
   expect(done).toEqual([]);
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: an order whose services are all done still opens, and so does the list', async ({
+  page,
+  baseURL,
+}) => {
+  const { unexpected } = await serve(page, baseURL, [
+    'sales.order.service-done',
+  ]);
+  const main = page.getByRole('main');
+  await visit(page, detail(servicesOnly.id));
+  const services = main.getByRole('region', { name: 'Services' });
+  await services.getByRole('button', { name: /^Mark done:/ }).click();
+  await expect(services).toContainText('Done');
+  const { tenant_id, organization_id } = scope;
+  await visit(
+    page,
+    `/sales/orders?tenant=${tenant_id}&organization=${organization_id}`,
+  );
+  await expect(main.getByRole('link', { name: 'SO-00000112' })).toBeVisible();
+  await visit(page, detail(servicesOnly.id));
+  await expect(
+    main.getByRole('heading', { name: 'SO-00000112' }),
+  ).toBeVisible();
+  await expect(services).toContainText('Done');
   expect(unexpected).toEqual([]);
 });
