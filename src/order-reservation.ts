@@ -13,7 +13,7 @@ import { salesProcess } from './process-stages';
 import { FactGrid } from './record-layout';
 import { RecordLink } from './record-link';
 import { salesOrdersRoute } from './sales-api';
-import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
+import { Feedback, PageHeading, StatusLabel, type Crumb } from './ui';
 import {
   recordLinkScope,
   recordScopeQuery,
@@ -213,17 +213,21 @@ export class OrderReservation {
       ? recordScopeQuery(grant)
       : undefined;
   });
-  protected readonly crumbs = computed(() => parentCrumbs(this.parent()));
-  protected readonly parent = computed(() => {
+  protected readonly crumbs = computed<readonly Crumb[]>(() => {
     const reference = this.reference();
-    const scope = this.orderScope();
-    return reference && scope
-      ? {
-          label: this.t()('salesOrderDetail'),
-          route: [salesOrdersRoute, reference.order],
-          queryParams: scope,
-        }
-      : { label: this.t()('salesOrders'), route: [salesOrdersRoute] };
+    const queryParams = this.orderScope();
+    return [
+      { label: 'salesOrderList', route: salesOrdersRoute, queryParams },
+      ...(reference && queryParams
+        ? [
+            {
+              label: 'salesOrderDetail' as const,
+              route: [salesOrdersRoute, reference.order],
+              queryParams,
+            },
+          ]
+        : []),
+    ];
   });
   // The sales flow around this line. Only the reservation read sets a state;
   // quotation and shipment stay neutral because this page does not read them.

@@ -124,13 +124,22 @@ export class BomAnalysis {
       : 'invalid';
   });
   protected readonly access = bomExplorerAccess(this.scope);
-  protected readonly crumbs = computed<readonly Crumb[]>(() => [
-    {
-      label: 'bomExplorer',
-      route: this.base,
-      queryParams: this.access.scopeQuery(),
-    },
-  ]);
+  protected readonly crumbs = computed<readonly Crumb[]>(() => {
+    const queryParams = this.access.scopeQuery();
+    const part = this.subject();
+    return [
+      { label: 'bomExplorer', route: this.base, queryParams },
+      ...(part?.revision
+        ? [
+            {
+              text: `${part.sku}/${part.revision}`,
+              route: [this.base, part.sku, part.revision],
+              queryParams,
+            },
+          ]
+        : []),
+    ];
+  });
   protected readonly date = new FormControl('', { nonNullable: true });
   protected readonly quantity = new FormControl('1', { nonNullable: true });
   protected readonly mode = new FormControl<UsageMode>('paths', {

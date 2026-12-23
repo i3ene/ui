@@ -993,6 +993,9 @@ test('A lost save keeps the reviewed draft and its retry ID on the new quotation
   await expect(
     page.getByRole('heading', { name: 'New quotation', level: 1 }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link'),
+  ).toHaveText(['Sales', 'Quotations']);
   await main.getByRole('button', { name: 'Cancel' }).click();
   await expect(
     main.getByRole('table', { name: 'Sales quotations' }),

@@ -35,7 +35,7 @@ import { mailLines } from './sales-quotations';
 import { Feedback, PageHeading, type Crumb } from './ui';
 
 const crumbs = [
-  { label: 'salesQuotations', route: salesQuotationsRoute },
+  { label: 'salesQuotationList', route: salesQuotationsRoute },
 ] as const satisfies readonly Crumb[];
 
 /** A new quotation on its own page, in the style of the new article page.
