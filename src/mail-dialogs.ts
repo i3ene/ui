@@ -229,6 +229,7 @@ export class MailReplyDialog {
       return;
     }
     const key = JSON.stringify([original.id, to, subject, text]);
+    const again = this.retry?.key === key;
     if (this.retry?.key !== key) this.retry = { key, id: crypto.randomUUID() };
     this.lifetime.abort();
     this.lifetime = new AbortController();
@@ -245,6 +246,11 @@ export class MailReplyDialog {
     this.busy.set(false);
     if (result.kind === 'unknown') {
       this.notice.set({ key: 'mwReplyUnknown', tone: 'error' });
+      return;
+    }
+    // The same reply is still being sent: keep the command, or it goes out twice.
+    if (result.kind === 'conflict' && again) {
+      this.notice.set({ key: 'mailSendConflict', tone: 'error' });
       return;
     }
     if (result.kind !== 'ok') {

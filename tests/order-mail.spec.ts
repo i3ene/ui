@@ -328,3 +328,30 @@ test('fixture: the supply panel reads ordered and shipped from Inventory', async
   await expect(main).toContainText('Ordered by the customer2 EA');
   expect(unexpected).toEqual([]);
 });
+
+test('fixture: a mail that is still being sent keeps its command, and a missing mailbox is named', async ({
+  page,
+  baseURL,
+}) => {
+  const { main } = await serve(page, baseURL, { order, counted: false });
+  const commands: string[] = [];
+  const answers = [409, 503, 409, 503];
+  await page.route('**/v1/documents/mail/outbound', (route) => {
+    commands.push(route.request().postDataJSON().command_id);
+    return route.fulfill({ status: answers[commands.length - 1], json: {} });
+  });
+  await main.getByRole('button', { name: 'Send to customer' }).click();
+  const dialog = page.getByRole('dialog', { name: /Send order confirmation/ });
+  const send = dialog.getByRole('button', { name: 'Send mail' });
+  // Only a repeated command can still be under way.
+  await send.click();
+  await expect(dialog).toContainText('No mailbox can send this mail.');
+  await send.click();
+  await expect(dialog).toContainText('It is not known whether');
+  await send.click();
+  await expect(dialog).toContainText('This mail is being sent right now.');
+  await send.click();
+  await expect(dialog).toContainText('It is not known whether');
+  expect(commands[1]).not.toBe(commands[0]);
+  expect(commands.slice(2)).toEqual([commands[1], commands[1]]);
+});

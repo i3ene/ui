@@ -527,6 +527,7 @@ export class RecordMail {
           ];
     const files = draft.files;
     const key = JSON.stringify([record, draft, prints, subject, text]);
+    const again = this.retry?.key === key;
     if (this.retry?.key !== key) this.retry = { key, id: crypto.randomUUID() };
     const result = await sendRecordMail(
       this.retry.id,
@@ -547,6 +548,11 @@ export class RecordMail {
       this.notice.set({ key: 'mailSendUnknown', tone: 'error' });
       return;
     }
+    // The same mail is still being sent: keep the command, or it goes out twice.
+    if (result.kind === 'conflict' && again) {
+      this.notice.set({ key: 'mailSendConflict', tone: 'error' });
+      return;
+    }
     if (result.kind !== 'ok') {
       this.retry = null;
       this.notice.set({
@@ -554,7 +560,7 @@ export class RecordMail {
           result.kind === 'denied'
             ? 'mailSendDenied'
             : result.kind === 'conflict'
-              ? 'mailSendConflict'
+              ? 'mailSendNoMailbox'
               : 'mailSendRefused',
         tone: 'error',
       });

@@ -34,7 +34,9 @@ export const mailEn = {
   mailSendRefused:
     'The mail was not accepted: check the address, subject and text, or the attachment is too large.',
   mailSendConflict:
-    'No mailbox is set up, or this mail is being sent right now. Look at the sent mail before you try again.',
+    'This mail is being sent right now. Look at the sent mail before you try again.',
+  mailSendNoMailbox:
+    'No mailbox can send this mail. An administrator sets one up under Administration.',
   mailSendDenied: 'Your role cannot send this mail.',
   mailSendUnknown:
     'It is not known whether the mail was sent. Send again: the same mail is not sent twice.',
@@ -95,7 +97,9 @@ export const mailDe: Record<keyof typeof mailEn, string> = {
   mailSendRefused:
     'Die Mail wurde nicht angenommen: Prüfe Adresse, Betreff und Text, oder der Anhang ist zu groß.',
   mailSendConflict:
-    'Es ist kein Postfach eingerichtet, oder diese Mail wird gerade gesendet. Sieh in die gesendete Mail, bevor du es erneut versuchst.',
+    'Diese Mail wird gerade gesendet. Sieh in den gesendeten Mails nach, bevor du es erneut versuchst.',
+  mailSendNoMailbox:
+    'Kein Postfach kann diese Mail senden. Ein Administrator richtet es unter Verwaltung ein.',
   mailSendDenied: 'Deine Rolle darf diese Mail nicht senden.',
   mailSendUnknown:
     'Es ist nicht bekannt, ob die Mail gesendet wurde. Sende erneut: Dieselbe Mail geht nicht doppelt hinaus.',
