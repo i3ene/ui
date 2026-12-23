@@ -197,6 +197,105 @@ test('A count is checked against the expected stock and booked on request', asyn
   await expect(earlier).toContainText('Broken in transport');
 });
 
+test('Stock in several versions is counted one version at a time', async ({
+  page,
+}) => {
+  const versions = [
+    { article_id: warehouse, version_id: order, label: 'v1.0' },
+    { article_id: warehouse, version_id: importId, label: 'v2.0' },
+  ];
+  const counted = {
+    ...outcome,
+    article_version: versions[1],
+    withdrawals: [],
+    available: each('7'),
+  };
+  const bookings: Record<string, unknown>[] = [];
+  await page.route('**/v1/inventory/article-stock?**', (route) =>
+    route.fulfill({
+      json: {
+        sku: 'NM-1000',
+        product_revision: 'A',
+        warehouses: [
+          {
+            warehouse_id: warehouse,
+            in_stock: each('14'),
+            available: each('14'),
+            versions: [
+              {
+                article_version: versions[0],
+                in_stock: each('4'),
+                available: each('4'),
+              },
+              {
+                article_version: versions[1],
+                in_stock: each('10'),
+                available: each('10'),
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route('**/v1/inventory/stock-corrections**', (route: Route) => {
+    const request = route.request();
+    const query = new URL(request.url()).searchParams;
+    if (request.url().includes('/preview'))
+      return query.get('version_id') === importId
+        ? route.fulfill({ json: counted })
+        : route.fulfill({
+            status: 409,
+            contentType: 'application/problem+json',
+            json: { type: 'about:blank', status: 409, title: 'Conflict' },
+          });
+    if (request.method() === 'POST') {
+      bookings.push(request.postDataJSON() as Record<string, unknown>);
+      return route.fulfill({
+        status: 201,
+        json: { ...correction, ...counted },
+      });
+    }
+    return route.fulfill({
+      json: { items: bookings.length ? [{ ...correction, ...counted }] : [] },
+    });
+  });
+  await signIn(page, [read, write]);
+  await page.getByRole('link', { name: 'Correct stock', exact: true }).click();
+  const main = page.getByRole('main');
+  const version = main.getByLabel('Article version');
+  const check = main.getByRole('button', { name: 'Check', exact: true });
+  await main.getByLabel('Article no.').fill('NM-1000');
+  await main.getByLabel('Material revision').fill('A');
+  await main.getByLabel('Counted pieces (EA)').fill('7');
+  await main.getByLabel('Reason').fill('Broken in transport');
+  await expect(version).toHaveCount(0);
+  await check.click();
+  // Inventory cannot tell which version was counted: the person says it.
+  await expect(version).toBeFocused();
+  await expect(main.getByText(/in stock in several versions/)).toBeVisible();
+  await expect(main.getByText(/Cannot book now/)).toHaveCount(0);
+  await check.click();
+  await expect(version).toBeFocused();
+  await version.selectOption('v2.0');
+  await check.click();
+
+  const facts = main.getByRole('region', {
+    name: /What would be booked.*v2\.0/,
+  });
+  await facts.getByRole('button', { name: 'Book correction' }).click();
+  await expect(facts.getByText(/Booked \w/)).toBeVisible();
+  expect(bookings).toEqual([
+    expect.objectContaining({ version_id: importId, counted: each('7') }),
+  ]);
+  await expect(
+    main.getByRole('region', { name: /Earlier corrections/ }),
+  ).toContainText('v2.0');
+  // Another article starts without the versions of this one.
+  await main.getByLabel('Article no.').fill('NM-2000');
+  await expect(version).toHaveCount(0);
+});
+
 test('A stock spreadsheet is checked, names the affected orders and is booked on confirmation', async ({
   page,
 }) => {

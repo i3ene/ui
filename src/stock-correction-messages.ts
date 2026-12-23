@@ -33,6 +33,8 @@ export const stockCorrectionEn = {
   stockErrorReason: 'Reason longer than 200 characters',
   stockErrorHeld:
     'Warehouse work holds reserved pieces that would have to be taken back',
+  stockErrorVersions:
+    'In stock in several versions. Count each version separately under "Correct stock".',
   stockErrorChanged: 'The stock changed since the check. Check the file again.',
   stockCorrectionTitle: 'Correct stock',
   stockCorrectionIntro:
@@ -47,6 +49,10 @@ export const stockCorrectionEn = {
     'You cannot read stock in this company and organization.',
   stockCountHeading: 'What did you count?',
   stockCountedPieces: 'Counted pieces (EA)',
+  stockVersion: 'Article version',
+  stockVersionChoose: 'Choose a version',
+  stockVersionHint:
+    'This article is in stock in several versions. Count each version separately.',
   stockReason: 'Reason',
   stockReasonHint: 'For example: stock count, broken in transport.',
   stockCheck: 'Check',
@@ -119,6 +125,8 @@ export const stockCorrectionDe: typeof stockCorrectionEn = {
   stockErrorReason: 'Grund länger als 200 Zeichen',
   stockErrorHeld:
     'Lagerarbeit hält reservierte Stück, die zurückgenommen werden müssten',
+  stockErrorVersions:
+    'Mehrere Versionen auf Lager. Zähle jede Version einzeln unter „Bestand korrigieren“.',
   stockErrorChanged:
     'Der Bestand hat sich seit der Prüfung geändert. Bitte die Datei erneut prüfen.',
   stockCorrectionTitle: 'Bestand korrigieren',
@@ -134,6 +142,10 @@ export const stockCorrectionDe: typeof stockCorrectionEn = {
     'Du kannst in dieser Firma und Organisation keinen Bestand lesen.',
   stockCountHeading: 'Was hast du gezählt?',
   stockCountedPieces: 'Gezählte Stück',
+  stockVersion: 'Artikelversion',
+  stockVersionChoose: 'Version wählen',
+  stockVersionHint:
+    'Von diesem Artikel liegen mehrere Versionen auf Lager. Zähle jede Version einzeln.',
   stockReason: 'Grund',
   stockReasonHint: 'Zum Beispiel: Inventur, beim Transport beschädigt.',
   stockCheck: 'Prüfen',

@@ -1,4 +1,5 @@
 import { isArticleId } from './article-api';
+import { inventoryRelease } from './article-stock-api';
 import { readBoundedJson } from './bounded-json';
 import {
   ownerRead,
@@ -25,6 +26,8 @@ export interface CorrectionLine {
 export interface CorrectionOutcome {
   sku: string;
   revision: string | null;
+  /** The counted article version, such as "v1.2"; null without versions. */
+  version: string | null;
   // Whole EA as text; `difference` carries its sign.
   expected: string;
   counted: string;
@@ -70,6 +73,7 @@ function lines(value: unknown): CorrectionLine[] | null {
 function decodeOutcome(value: unknown): CorrectionOutcome | null {
   if (!record(value)) return null;
   const { sku, product_revision: revision } = value;
+  const version = inventoryRelease(value['article_version']);
   const expected = pieces(value['expected']);
   const counted = pieces(value['counted'], countedPieces);
   const available = pieces(value['available']);
@@ -81,6 +85,7 @@ function decodeOutcome(value: unknown): CorrectionOutcome | null {
     !stockSku.test(sku) ||
     (revision !== null &&
       (typeof revision !== 'string' || !stockRevision.test(revision))) ||
+    (value['article_version'] !== undefined && !version) ||
     expected === null ||
     counted === null ||
     available === null ||
@@ -92,6 +97,7 @@ function decodeOutcome(value: unknown): CorrectionOutcome | null {
   return {
     sku,
     revision: revision as string | null,
+    version: version?.label ?? null,
     expected,
     counted,
     difference,
@@ -130,17 +136,20 @@ const call = (headers: Record<string, string>, signal: AbortSignal) => ({
 });
 
 /** What counting `counted` pieces would book now; nothing is written.
- * `refused` (409): the company has no warehouse, or warehouse work holds
- * pieces that would have to be taken back. */
+ * `refused` (409): the company has no warehouse, warehouse work holds pieces
+ * that would have to be taken back, or the article is in stock in several
+ * versions and `version` names none of them. */
 export async function previewStockCorrection(
   sku: string,
   revision: string | null,
+  version: string | null,
   counted: string,
   headers: Record<string, string>,
   signal: AbortSignal,
 ): Promise<OwnerRead<CorrectionOutcome> | { kind: 'refused' }> {
   const query = new URLSearchParams({ sku, counted });
   if (revision) query.set('product_revision', revision);
+  if (version) query.set('version_id', version);
   try {
     const response = await ownerRequest(
       `${path}/preview?${query}`,
@@ -186,6 +195,7 @@ export function bookStockCorrection(
     command_id: string;
     sku: string;
     product_revision: string | null;
+    version_id: string | null;
     counted: string;
     expected: string;
     reason: string;
@@ -193,12 +203,19 @@ export function bookStockCorrection(
   headers: Record<string, string>,
   signal: AbortSignal,
 ): Promise<OwnerWrite<StockCorrection>> {
-  const { product_revision: revision, counted, expected, ...rest } = command;
+  const {
+    product_revision: revision,
+    version_id: version,
+    counted,
+    expected,
+    ...rest
+  } = command;
   return ownerWrite(
     path,
     {
       ...rest,
       ...(revision ? { product_revision: revision } : {}),
+      ...(version ? { version_id: version } : {}),
       counted: { value: counted, unit: 'EA' },
       expected: { value: expected, unit: 'EA' },
     },
