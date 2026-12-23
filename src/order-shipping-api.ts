@@ -313,7 +313,9 @@ export function decodeFulfillment(value: unknown, lineIds: string[]) {
   // The status must agree with the quantities it summarises.
   if (
     (status === 'not_shipped' && (anyShipped || shipments.length)) ||
-    (status === 'shipped' && (anyOpen || !shipments.length)) ||
+    // With services only it says that all of them are done, without a shipment.
+    (status === 'shipped' &&
+      (anyOpen || (!!decoded.length && !shipments.length))) ||
     (status === 'partly_shipped' && (!anyShipped || !shipments.length))
   )
     return null;
