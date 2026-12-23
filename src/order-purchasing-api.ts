@@ -692,7 +692,6 @@ function orderCommand(
   order: OrderPurchaseOrder,
   segment: 'issue' | 'cancellation' | 'supplier-confirmation',
   body: Record<string, unknown>,
-  expected: OrderPurchaseOrder['state'],
   headers: Record<string, string>,
   signal: AbortSignal,
 ) {
@@ -702,14 +701,16 @@ function orderCommand(
     { headers, signal },
     (value) => {
       const saved = decodeOrderPurchaseOrder(value);
-      return saved?.id === order.id &&
-        saved.state === expected &&
-        saved.revision === order.revision + 1
+      return saved?.id === order.id && saved.revision === order.revision + 1
         ? saved
         : null;
     },
   );
 }
+
+/** Text lines, such as a repair, never come into the warehouse. */
+export const bringsGoods = (order: OrderPurchaseOrder) =>
+  order.lines.some((line) => line.sku !== null);
 
 /** The printed order (A4 PDF) of an issued or cancelled purchase order. */
 export const orderPurchasePdfPath = (order: OrderPurchaseOrder) =>
@@ -725,7 +726,6 @@ export function issueOrderPurchaseOrder(
     order,
     'issue',
     { command_id: commandId },
-    'issued',
     headers,
     signal,
   );
@@ -742,7 +742,6 @@ export function cancelOrderPurchaseOrder(
     order,
     'cancellation',
     { command_id: commandId, reason },
-    'cancelled',
     headers,
     signal,
   );
@@ -767,7 +766,6 @@ export function confirmOrderPurchaseOrder(
         ? { supplier_reference: confirmation.supplierReference }
         : {}),
     },
-    order.state,
     headers,
     signal,
   );

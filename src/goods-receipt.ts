@@ -12,6 +12,7 @@ import { stepBy } from './actor-name';
 import { ArticleApi, salesOrderRead } from './article-api';
 import type { Message } from './messages';
 import {
+  bringsGoods,
   listOrderPurchaseOrders,
   orderPurchasingGrants,
   readOrderPurchaseOrder,
@@ -685,8 +686,10 @@ export class GoodsReceipt {
       return;
     }
     this.list.set(
-      result.value.items.filter((order) =>
-        (receivable as readonly string[]).includes(order.state),
+      result.value.items.filter(
+        (order) =>
+          (receivable as readonly string[]).includes(order.state) &&
+          bringsGoods(order),
       ),
     );
   }

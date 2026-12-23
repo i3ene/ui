@@ -36,6 +36,7 @@ import { Feedback, ListPanel, PageHeading, type Crumb } from './ui';
 import { OrderPurchaseList } from './order-purchase-list';
 import { RecordTags } from './record-tags';
 import {
+  bringsGoods,
   orderPurchasingGrants,
   readOrderPurchaseOrder,
   stockOrderRoute,
@@ -295,6 +296,7 @@ export class PurchaseDirectory {
         order.number &&
         order.state !== 'draft' &&
         order.state !== 'cancelled' &&
+        bringsGoods(order) &&
         goodsReceiptGrants.every((grant) => held.includes(grant))
           ? { route: [goodsReceiptRoute, order.number], queryParams: scope }
           : null,
