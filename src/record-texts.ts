@@ -507,21 +507,23 @@ export function recordAmount(locale: RecordLocale, value: string): string {
       }).format(Number(figure)) + currency;
 }
 
+// `Jan 5, 2027`, as in the lists: 01/05/2027 is another day to many readers.
+const dates: Record<RecordLocale, Intl.DateTimeFormatOptions> = {
+  en: { dateStyle: 'medium' },
+  de: { day: '2-digit', month: '2-digit' },
+};
+
 function param(locale: RecordLocale, name: string, value: string) {
   if (day.test(value))
     return new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      ...(locale === 'en' ? { year: 'numeric' } : {}),
+      ...dates[locale],
       timeZone: 'UTC',
     }).format(new Date(`${value}T00:00:00Z`));
   // The end of a period: the last day before it, where the reader is.
   if (instant.test(value) && !Number.isNaN(Date.parse(value)))
-    return new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      ...(locale === 'en' ? { year: 'numeric' } : {}),
-    }).format(new Date(Date.parse(value) - 1));
+    return new Intl.DateTimeFormat(locale, dates[locale]).format(
+      new Date(Date.parse(value) - 1),
+    );
   return amountParams.has(name) ? recordAmount(locale, value) : value;
 }
 

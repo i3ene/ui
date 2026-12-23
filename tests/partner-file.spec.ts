@@ -228,7 +228,9 @@ test('fixture: the customer file shows figures, what to do first and the timelin
   await expect(months).toHaveCount(0);
 
   const todo = main.getByRole('region', { name: 'To do' });
-  await expect(todo).toContainText('Invoice SI-00000009 was due on 12/01/2026');
+  await expect(todo).toContainText(
+    'Invoice SI-00000009 was due on Dec 1, 2026',
+  );
   await expect(todo).toContainText(
     'Remind the customer of invoice SI-00000009.',
   );
