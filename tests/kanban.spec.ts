@@ -243,7 +243,10 @@ test('fixture: set up and edit a point, signal once, review both bins and read b
   const balances = main.getByRole('region', { name: 'Current bin stock' });
   await expect(balances.getByText('600 EA', { exact: true })).toBeVisible();
   await expect(balances.getByText('200 EA', { exact: true })).toBeVisible();
-  await main.getByRole('link', { name: 'Replenishment requests' }).click();
+  await page
+    .getByRole('navigation', { name: 'Breadcrumbs' })
+    .getByRole('link', { name: 'Kanban replenishment' })
+    .click();
   await (
     await openPageFilters(page)
   )
@@ -282,7 +285,7 @@ test('fixture: scoped bookmarks, denied reads and a keyboard-readable mobile lis
     main.getByText('No requests match these filters.'),
   ).toBeVisible();
   fixture.denyRequestList();
-  await action('Try again').click();
+  await action('Reload view').click();
   await expect(main.getByText('No requests match these filters.')).toHaveCount(
     0,
   );

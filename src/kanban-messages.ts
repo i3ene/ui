@@ -64,7 +64,6 @@ export const kanbanEn = {
     'The source does not have enough verified free stock for a full container. Held stock cannot be moved.',
   kanbanCheck: 'Check owner readback',
   kanbanReplay: 'Retry the exact reviewed command',
-  kanbanReadAgain: 'Try again',
   kanbanDenied:
     'Inventory denied access to this operation in the selected scope.',
   kanbanMissing: 'No Kanban record matches in this company and organization.',
@@ -151,7 +150,6 @@ export const kanbanDe: Record<keyof typeof kanbanEn, string> = {
     'Am Quelllagerplatz ist nicht genug nachgewiesener freier Bestand für einen vollen Behälter vorhanden. Reservierter Bestand bleibt liegen.',
   kanbanCheck: 'Gespeicherten Stand prüfen',
   kanbanReplay: 'Exakt geprüften Auftrag wiederholen',
-  kanbanReadAgain: 'Erneut lesen',
   kanbanDenied:
     'Der Zugriff auf diesen Vorgang wurde im gewählten Bereich verweigert.',
   kanbanMissing:
