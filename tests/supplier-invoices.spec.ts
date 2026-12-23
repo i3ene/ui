@@ -302,6 +302,33 @@ test('fixture: the list shows a credit note as a negative amount', async ({
   );
 });
 
+test('fixture: a collective invoice with long texts opens like any other', async ({
+  page,
+  baseURL,
+}) => {
+  const { invoices } = await serve(page, baseURL, [
+    'procurement.supplier-invoice.read',
+  ]);
+  const { invoice: bill, check } = invoices[1];
+  bill.order_reference = 'PO-00000801, '.repeat(23).trim();
+  bill.seller.vat_id = 'DE000000001 (Example Components GmbH, Musterstadt)';
+  bill.lines = Array.from({ length: 1000 }, (_, index) => ({
+    ...bill.lines[0],
+    id: String(index + 1),
+    buyer_item_id: 'NM-PLATE '.repeat(30).trim(),
+  }));
+  check.lines = bill.lines.map(({ id: line }) => ({ ...check.lines[0], line }));
+  const main = page.getByRole('main');
+  await main
+    .getByRole('region', { name: 'At a glance' })
+    .getByRole('link', { name: /2\s*Supplier invoices to check/ })
+    .click();
+  await main.getByRole('link', { name: 'SUP-1' }).click();
+  await expect(
+    main.getByRole('table', { name: 'Invoice lines' }).getByRole('row'),
+  ).toHaveCount(1001);
+});
+
 test('fixture: a refused approval lists the deviations, and inbound mail shows skipped attachments', async ({
   page,
   baseURL,
