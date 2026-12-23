@@ -78,6 +78,8 @@ async function openMailWorkspace(page: Page, baseURL: string | undefined) {
         setTimeout(resolve, query === 'Vector' ? 700 : 0),
       ).then(() => route.fulfill({ json: { truncated: false, matches } }));
     }
+    if (path === '/v1/sales/invoices')
+      return route.fulfill({ json: { items: [], next_after: null } });
     if (supplierInvoicePermission(method, path)) {
       const result = invoices.handle(method, path, url.searchParams, body);
       return route.fulfill({ status: result.status, json: result.json });
@@ -93,6 +95,7 @@ async function openMailWorkspace(page: Page, baseURL: string | undefined) {
       'documents.mail.send',
       'master-data.partner.read',
       ...supplierInvoicePermissions,
+      'sales.invoice.read',
     ],
     respond,
   );
@@ -155,6 +158,28 @@ test('fixture: invoice mail is worked on in its step and answered in the thread'
     reply_to: id(7002),
     to: ['rechnung@vectordrive.example'],
   });
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: a question about our invoice shows at the customer invoices', async ({
+  page,
+  baseURL,
+}) => {
+  const { unexpected } = await openMailWorkspace(page, baseURL);
+  const main = page.getByRole('main');
+  await visit(page, `/sales/invoices?${query}`);
+  const block = main.getByRole('region', {
+    name: /New by mail · Questions about invoices/,
+  });
+  await expect(
+    block.getByRole('row', { name: /Rückfrage zu Ihrer Rechnung/ }),
+  ).toBeVisible();
+  await expect(block.getByRole('row')).toHaveCount(2);
+  await visit(page, `/purchasing/supplier-invoices?${query}`);
+  await expect(
+    main.getByRole('row', { name: /Zahlungserinnerung/ }),
+  ).toBeVisible();
+  await expect(main).not.toContainText('Rückfrage zu Ihrer Rechnung');
   expect(unexpected).toEqual([]);
 });
 

@@ -226,6 +226,28 @@ function conversation(day) {
         text: 'Hallo,\n\nwir suchen eine Verpackungsmaschine für Kleinteile. Können Sie uns ein Angebot für die NM-PACKER machen?\n\nViele Grüße\nKarla Brandt',
       },
     ),
+    // A customer asks about our invoice: for the list of customer invoices.
+    inbound(
+      7210,
+      'vertrieb',
+      'buchhaltung@atlas.example',
+      'Rückfrage zu Ihrer Rechnung',
+      day(0, '08:55:00'),
+      {
+        references: [ref(atlas, 'sender', 'medium')],
+        work: work('new', 'normal', 'invoices_out'),
+        analysis: analysis(
+          'payment_reminder',
+          'sales-invoices',
+          'invoices_out',
+          'sales',
+          'Atlas fragt, ob die Montage in der Rechnung enthalten ist.',
+          'normal',
+        ),
+        purposes: ['sales', 'invoices_out', 'general'],
+        text: 'Guten Tag,\n\nzu Ihrer Rechnung haben wir eine Rückfrage: Ist die Montage enthalten?\n\nMit freundlichen Grüßen\nAtlas Handling Technologies GmbH\nBuchhaltung',
+      },
+    ),
     // A payment reminder: high priority by its words.
     inbound(
       7205,
