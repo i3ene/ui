@@ -30,6 +30,7 @@ import {
   type WorkMail,
 } from './mail-work-api';
 import { mailRecordLabel, senderAddress } from './mail-work-links';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { partnerRead, readPartner, searchPartners } from './partner-api';
 import { Preferences } from './preferences';
@@ -263,7 +264,7 @@ export class MailReplyDialog {
       this.notice.set({
         key: 'mwReplyFailed',
         tone: 'error',
-        values: { error: result.value.error ?? '' },
+        values: { error: mailErrorText(result.value.error ?? '', this.t()) },
       });
       this.sent.emit(result.value);
       return;

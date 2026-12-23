@@ -25,6 +25,7 @@ import {
   type MailboxPurpose,
   type MailSecurity,
 } from './mail-work-api';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { Feedback } from './ui';
@@ -423,7 +424,7 @@ export class MailboxDialog {
         check && !check.ok
           ? this.t()('mbRefusedSide')
               .replace('{side}', this.t()(label))
-              .replace('{error}', check.error ?? '')
+              .replace('{error}', mailErrorText(check.error ?? '', this.t()))
           : null;
       const detail = [
         side('mbInbox', result.imap),
@@ -433,7 +434,9 @@ export class MailboxDialog {
         key: 'mbRefused',
         tone: 'error',
         values: {
-          detail: detail.length ? detail.join(' ') : (result.detail ?? ''),
+          detail: detail.length
+            ? detail.join(' ')
+            : mailErrorText(result.detail ?? '', this.t()),
         },
       });
       return;
@@ -443,7 +446,7 @@ export class MailboxDialog {
         ? {
             key: 'mbConflict',
             tone: 'error',
-            values: { detail: result.detail ?? '' },
+            values: { detail: mailErrorText(result.detail ?? '', this.t()) },
           }
         : {
             key: result.kind === 'denied' ? 'mwDenied' : 'mbUnavailable',
