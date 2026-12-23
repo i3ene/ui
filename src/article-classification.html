@@ -1,5 +1,6 @@
 <nabs-page-heading
   [title]="
+    (published() || attribute())?.name ??
     t()(
       exact
         ? catalog === 'classes'
@@ -97,11 +98,6 @@
     } @else {
       <h2 id="classification-scope" class="sr-only">{{ scopeLabel() }}</h2>
     }
-    @if (published()) {
-      <p class="muted">
-        {{ t()('classificationClassId') }}: <code>{{ reference()?.id }}</code>
-      </p>
-    }
     @if (localizedAttribute(); as localized) {
       <p>
         {{ t()('attributeCanonicalName') }}:
@@ -193,12 +189,10 @@
         >
           @if (slot.definition.kind === 'ready') {
             <bdi>{{ slot.definition.value.name }}</bdi>
+          } @else {
+            <code>{{ slot.id }}</code>
           }
-          <small class="muted"
-            >{{ t()('classificationAttributeId') }}:
-            <code>{{ slot.id }}</code></small
-          ></ng-template
-        >
+        </ng-template>
         @if (exact && catalog === 'classes') {
           <ng-template
             [nabsCellOf]="attributes()"
@@ -232,7 +226,7 @@
             {{ t()(typeLabel[constraint.type]) }}
             @if (constraint.type === 'decimal') {
               <small>
-                · {{ t()('classificationUnit') }}:
+                {{ t()('classificationUnit') }}:
                 <code>{{ constraint.unit | nabsUnit }}</code></small
               >
             } @else if (

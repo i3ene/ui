@@ -110,7 +110,7 @@ function filterRow() {
       flex-wrap: wrap;
       align-items: end;
       gap: var(--space-2) var(--space-3);
-      margin-block-end: var(--space-3);
+      margin-block: var(--space-3);
     }
     .order > .sort {
       flex: 0 1 16rem;

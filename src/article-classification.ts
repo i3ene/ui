@@ -87,9 +87,6 @@ type ViewRead = ClassificationRead<
     section {
       overflow-wrap: anywhere;
     }
-    .muted {
-      color: var(--muted);
-    }
     form {
       display: flex;
       align-items: end;

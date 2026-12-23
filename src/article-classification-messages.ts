@@ -158,9 +158,9 @@ export const classificationEn = {
     'Exact term search is unavailable from Master Data. You can browse canonical names separately.',
   classificationLocalizedUnavailable:
     'The localized read is unavailable for this record.',
-  classificationCanonicalView: 'Canonical names from Master Data.',
-  classificationReadCanonical: 'Read this record with canonical names',
-  classificationReadLocalized: 'Read this record with localized labels',
+  classificationCanonicalView: 'Names as recorded, without translations.',
+  classificationReadCanonical: 'Show the names as recorded',
+  classificationReadLocalized: 'Show translated names',
   classificationInvalidName:
     'Enter 1–120 characters without control characters.',
   classificationEmpty: 'No entries match this page and filter.',
@@ -191,7 +191,7 @@ export const classificationEn = {
   classificationType: 'Value type',
   classificationText: 'Text',
   classificationInteger: 'Integer',
-  classificationDecimal: 'Exact decimal',
+  classificationDecimal: 'Decimal number',
   classificationEnum: 'Enumeration',
   classificationBoolean: 'Boolean',
   classificationMultiSelect: 'Multi-select',
@@ -208,7 +208,7 @@ export const classificationEn = {
   classificationChoices: 'Allowed values',
   findArticlesByClassification: 'Find articles by classification',
   classifiedIntro:
-    'Browse articles currently assigned to this exact class revision, or require up to four exact values on different attributes. Unknown values never match an exact filter. Pages show independent reads.',
+    'The articles of this class revision. Narrow them down with up to four attributes. Articles without a value for an attribute are left out then.',
   classifiedFilter: 'Filter',
   classifiedAttribute: 'Attribute filter',
   classifiedNoFilter: 'All articles in this revision',
@@ -228,8 +228,7 @@ export const classificationEn = {
   classifiedReset: 'Reset filters',
   classifiedScope: 'Applied scope:',
   classifiedFilterApplied: 'Matching all of these filters:',
-  classifiedSortHint:
-    'Applies to text results across all pages. Without text, the service lists by article ID.',
+  classifiedSortHint: 'Sorts the results of a text search.',
   classifiedInterval: 'Match a range (inclusive)',
   classifiedMinimum: 'Minimum',
   classifiedMaximum: 'Maximum',
@@ -451,10 +450,9 @@ export const classificationDe: typeof classificationEn = {
     'Die exakte Begriffssuche ist bei den Stammdaten nicht verfügbar. Kanonische Namen kannst du separat durchsuchen.',
   classificationLocalizedUnavailable:
     'Für diesen Datensatz ist der lokalisierte Abruf nicht verfügbar.',
-  classificationCanonicalView: 'Kanonische Namen aus den Stammdaten.',
-  classificationReadCanonical: 'Diesen Datensatz mit kanonischen Namen abrufen',
-  classificationReadLocalized:
-    'Diesen Datensatz mit lokalisierten Bezeichnungen abrufen',
+  classificationCanonicalView: 'Namen wie erfasst, ohne Übersetzung.',
+  classificationReadCanonical: 'Namen wie erfasst anzeigen',
+  classificationReadLocalized: 'Übersetzte Namen anzeigen',
   classificationInvalidName: 'Gib 1–120 Zeichen ohne Steuerzeichen ein.',
   classificationEmpty:
     'Für diese Seite und diesen Filter gibt es keine Einträge.',
@@ -488,7 +486,7 @@ export const classificationDe: typeof classificationEn = {
   classificationType: 'Werttyp',
   classificationText: 'Text',
   classificationInteger: 'Ganzzahl',
-  classificationDecimal: 'Exakte Dezimalzahl',
+  classificationDecimal: 'Dezimalzahl',
   classificationEnum: 'Auswahlliste',
   classificationBoolean: 'Ja/Nein',
   classificationMultiSelect: 'Mehrfachauswahl',
@@ -505,7 +503,7 @@ export const classificationDe: typeof classificationEn = {
   classificationChoices: 'Zulässige Werte',
   findArticlesByClassification: 'Artikel nach Klassifikation finden',
   classifiedIntro:
-    'Zeige Artikel an, die aktuell genau dieser Klassenrevision zugeordnet sind, oder filtere nach bis zu vier exakten Werten für verschiedene Attribute. Unbekannte Werte erfüllen keinen exakten Filter. Jede Seite wird unabhängig abgerufen.',
+    'Die Artikel dieser Klassenrevision. Grenze sie mit bis zu vier Attributen ein. Artikel ohne Wert für ein Attribut fehlen dann.',
   classifiedFilter: 'Filter',
   classifiedAttribute: 'Attributfilter',
   classifiedNoFilter: 'Alle Artikel dieser Revision',
@@ -525,8 +523,7 @@ export const classificationDe: typeof classificationEn = {
   classifiedReset: 'Filter zurücksetzen',
   classifiedScope: 'Angewendeter Bereich:',
   classifiedFilterApplied: 'Alle folgenden Filter müssen übereinstimmen:',
-  classifiedSortHint:
-    'Gilt seitenübergreifend für Texttreffer. Ohne Suchtext sortiert der Dienst nach Artikel-ID.',
+  classifiedSortHint: 'Sortiert die Treffer einer Textsuche.',
   classifiedInterval: 'Bereich einschließlich der Grenzen',
   classifiedMinimum: 'Minimum',
   classifiedMaximum: 'Maximum',
