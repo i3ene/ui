@@ -31,7 +31,7 @@ export function selectedPimFilters(
   template: `
     <div [formGroup]="form()" class="filter-bar">
       @if (field() !== 'preferred') {
-        <div class="grid">
+        <div class="grid gap-1">
           <label hlmLabel for="catalog-pim-lifecycle">{{
             t()('pimLifecycle')
           }}</label>
@@ -51,7 +51,7 @@ export function selectedPimFilters(
         </div>
       }
       @if (field() !== 'lifecycle') {
-        <div class="grid">
+        <div class="grid gap-1">
           <label hlmLabel for="catalog-pim-preferred">{{
             t()('pimPreferred')
           }}</label>

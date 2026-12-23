@@ -357,7 +357,7 @@ test('fixture: a missing localized route never widens the search or automaticall
   ).toBeVisible();
   expect(paths.slice(4)).toEqual([`${exact}/localized`]);
   await page
-    .getByRole('link', { name: 'Read this record with canonical names' })
+    .getByRole('link', { name: 'Show the names as recorded' })
     .press('Enter');
   await expect(page).toHaveURL(bookmark);
   await expect(
@@ -365,14 +365,14 @@ test('fixture: a missing localized route never widens the search or automaticall
   ).toBeVisible();
   await page.route(`**${owner}${exact}/localized?*`, missing);
   await page
-    .getByRole('link', { name: 'Read this record with localized labels' })
+    .getByRole('link', { name: 'Show translated names' })
     .press('Enter');
   await expect(page).toHaveURL(localizedBookmark);
   await expect(
     page.getByText('This class revision was not found in the linked scope.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Read this record with canonical names' }),
+    page.getByRole('link', { name: 'Show the names as recorded' }),
   ).toHaveCount(0);
 });
 
@@ -468,7 +468,7 @@ test('fixture: page through published classes and open an exact revision from Pr
     /Required.*Enumeration.*Stainless steel/,
   );
   await expect(page.getByRole('row', { name: /Nominal mass/ })).toContainText(
-    /Optional.*Exact decimal.*KG/,
+    /Optional.*Decimal number.*KG/,
   );
   await expect(
     page.getByRole('row', { name: /Thread designation/ }),
@@ -544,7 +544,7 @@ test('fixture: Workspace link and goal converge; the German definition catalog f
   );
   await searchPage(page, 'Nominal mass');
   await expect(page.getByRole('row', { name: /Nominal mass/ })).toContainText(
-    /Exakte Dezimalzahl.*Einheit: kg/,
+    /Dezimalzahl.*Einheit: kg/,
   );
   await expect(page.getByRole('row', { name: /Pole pairs/ })).toHaveCount(0);
   expect(
@@ -997,11 +997,11 @@ test('fixture: German Workspace combines exact decimal, integer, boolean and tex
     catalogRegion.getByRole('link', { name: /THREAD-UNCONFIRMED/ }),
   ).toBeVisible();
   await expect(
-    catalogRegion.getByText(/Unbekannte Werte erfüllen keinen exakten Filter/),
+    catalogRegion.getByText(/Artikel ohne Wert für ein Attribut fehlen dann/),
   ).toBeVisible();
   await attribute.selectOption({ label: 'Nominal mass' });
   const value = catalogRegion.getByLabel('Exakter Wert');
-  await expect(value).toHaveAccessibleDescription(/Exakte Dezimalzahl \(kg\)/);
+  await expect(value).toHaveAccessibleDescription(/Dezimalzahl \(kg\)/);
   await value.fill('1e3');
   await find.press('Enter');
   await expect(value).toBeFocused();
