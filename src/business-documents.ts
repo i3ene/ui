@@ -240,7 +240,7 @@ export class BusinessDocuments {
       );
   }
 
-  protected openUpload(files: readonly File[] = []) {
+  protected openUpload(files: readonly File[]) {
     if (!this.canUpload() || this.selected()) return;
     this.published.set([]);
     this.uploading.set(files);

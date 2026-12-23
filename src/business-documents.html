@@ -115,18 +115,6 @@
               {{ t()('documentsNext') }}
             </button>
           }
-          @if (
-            !files() &&
-            canUpload() &&
-            !uploading() &&
-            !versionOf() &&
-            shown.kind === 'list'
-          ) {
-            <button hlmBtn type="button" (click)="openUpload()">
-              <nabs-action-icon action="create" />
-              {{ t()('documentsNew') }}
-            </button>
-          }
           <!-- The list reloads by itself after an upload; retry only after a failure. -->
           @if (!uploading() && !versionOf() && shown.kind === 'error') {
             <button
