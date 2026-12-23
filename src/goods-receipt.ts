@@ -584,6 +584,7 @@ export class GoodsReceipt {
       return [
         {
           key: 'number',
+          summary: 'reference',
           label: t('goodsReceiptOrder'),
           header: true,
           value: (order) => order.number ?? '',
@@ -595,17 +596,20 @@ export class GoodsReceipt {
         },
         {
           key: 'supplier',
+          summary: 'title',
           label: t('goodsReceiptSupplier'),
           value: (order) => order.supplier.name,
           sort: (order) => order.supplier.name,
         },
         {
           key: 'state',
+          summary: 'status',
           label: t('salesOrderStatus'),
           sort: (row) => t(this.stateOf(row.state).label),
         },
         {
           key: 'expected',
+          summary: 'figure',
           label: t('goodsReceiptExpected'),
           value: (order) => date(order.dueDate),
           sort: (order) => order.dueDate,

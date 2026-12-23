@@ -160,12 +160,14 @@
   .compact-rows [data-summary='status'] {
     grid-area: status;
     align-self: center;
+    padding-block: var(--space-1);
     text-align: end;
   }
   .compact-rows [data-summary='status'] ::ng-deep [data-slot='badge'] {
     max-inline-size: 100%;
     block-size: auto;
     white-space: normal;
+    text-align: start;
   }
   .compact-rows [data-summary='figure'] {
     grid-area: figure;
@@ -174,6 +176,10 @@
   .compact-rows [data-summary='figure']::before {
     content: attr(data-label) ' ';
     color: var(--muted);
+  }
+  /* A date or an amount with its unit moves below its label as a whole. */
+  .compact-rows [data-summary='figure'] > .value {
+    display: inline-block;
   }
 
   th > .sort,
