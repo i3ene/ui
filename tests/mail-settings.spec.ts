@@ -139,3 +139,41 @@ test('fixture: mailboxes from the mail file are shown, not edited', async ({
   await expect(main.getByRole('button', { name: /^Delete/ })).toHaveCount(0);
   expect(unexpected).toEqual([]);
 });
+
+test('fixture: without a mailbox nothing is said about a general mailbox', async ({
+  page,
+  baseURL,
+}) => {
+  const fallback_purposes = ['general', 'sales', 'purchasing'];
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    [
+      'documents.mail.read',
+      'documents.mail.configure',
+      'documents.mailbox.manage',
+    ],
+    (route, url) => {
+      if (url.pathname === '/v1/documents/mailbox')
+        return route.fulfill({
+          json: { configured: false, mailboxes: [], fallback_purposes },
+        });
+      if (url.pathname === '/v1/documents/mailboxes')
+        return route.fulfill({
+          json: {
+            source: 'none',
+            editable: true,
+            fallback_purposes,
+            items: [],
+          },
+        });
+      return undefined;
+    },
+  );
+  await visit(page, '/administration/mail');
+  const main = page.getByRole('main');
+  await expect(main).toContainText(
+    'No mailbox is set up for this company yet.',
+  );
+  await expect(main).not.toContainText('general mailbox');
+});
