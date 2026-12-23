@@ -477,6 +477,8 @@ const marks: Record<string, readonly string[]> = {
                     >
                   }
                 </span>
+              } @else if (row.check?.ordered === undefined) {
+                –
               } @else {
                 <span class="inline-flex items-center gap-1 text-success"
                   ><nabs-action-icon action="choose" />{{
