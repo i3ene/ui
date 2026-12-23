@@ -69,6 +69,7 @@ export class RecordCell<T> {
   readonly label = input<string>();
   readonly sortValue = input<(row: T, index: number) => SortValue>();
   readonly numeric = input(false, { transform: booleanAttribute });
+  readonly summary = input<RecordColumn<T>['summary']>();
   readonly hiddenLabel = input(false, { transform: booleanAttribute });
   readonly template = inject(TemplateRef);
 }
@@ -566,6 +567,7 @@ export class RecordList<T> {
           label: cell.label() ?? '',
           header: index === 0,
           numeric: cell.numeric(),
+          summary: cell.summary(),
           sort: cell.sortValue(),
           hiddenLabel: cell.hiddenLabel(),
         })),

@@ -555,6 +555,7 @@
               [nabsCellOf]="result.value.rows"
               [sortValue]="(row) => row.terms.sku"
               nabsCell="warehouseSku"
+              summary="reference"
               [label]="t()('warehouseSku')"
               let-row
               ><a
@@ -575,6 +576,7 @@
               [nabsCellOf]="result.value.rows"
               [sortValue]="(row) => row.status"
               nabsCell="kanbanStatus"
+              summary="status"
               [label]="t()('kanbanStatus')"
               let-row
               ><nabs-status-label
@@ -599,6 +601,7 @@
               [nabsCellOf]="result.value.rows"
               [sortValue]="(row) => +row.terms.container_quantity"
               nabsCell="kanbanContainer"
+              summary="figure"
               [label]="t()('kanbanContainer')"
               let-row
               numeric
@@ -609,6 +612,7 @@
               [nabsCellOf]="result.value.rows"
               [sortValue]="(row) => row.signaled_at"
               nabsCell="kanbanSignaled"
+              summary="title"
               [label]="t()('kanbanSignaled')"
               let-row
               ><time [attr.datetime]="row.signaled_at">{{
