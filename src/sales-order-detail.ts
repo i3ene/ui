@@ -780,8 +780,11 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
               class="block"
               [routerLink]="[assemblyRoute, order.id]"
               [queryParams]="scopeQuery()"
-              >{{ summary(order) }}</a
+              >{{ order.number }}</a
             >
+            <span class="block text-xs text-muted-foreground">{{
+              summary(order)
+            }}</span>
           }
           @if (built.toBuild > 0) {
             <span class="block text-muted-foreground">{{
@@ -941,7 +944,13 @@ export class SalesOrderDetail {
         ? [{ key: 'assembly', label: t('assemblySection') }]
         : []),
       ...(this.lineLinks()
-        ? [{ key: 'links', label: t('salesOrderLineFollowUp') }]
+        ? [
+            {
+              key: 'links',
+              label: t('salesOrderLineFollowUp'),
+              hiddenLabel: true,
+            },
+          ]
         : []),
     ];
   });

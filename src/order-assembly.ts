@@ -131,16 +131,16 @@ export async function readOrderAssembly(
   return result.length ? { kind: 'ok', lines: result } : null;
 }
 
-/** "AO-00000001 · In assembly · 1 of 2 finished" for an order line. */
+/** "1 of 2 finished" for an order line, or that it was cancelled. */
 export function assemblySummary(
   t: (key: Message) => string,
   order: AssemblyOrder,
 ) {
-  return `${order.number} · ${t(status('assembly', order.state).label)} · ${t(
-    'assemblyProgress',
-  )
-    .replace('{done}', String(order.completed))
-    .replace('{total}', String(order.quantity))}`;
+  return order.state === 'cancelled'
+    ? t(status('assembly', order.state).label)
+    : t('assemblyProgress')
+        .replace('{done}', String(order.completed))
+        .replace('{total}', String(order.quantity));
 }
 
 // The assembly of a Sales order: each assembled line with its assembly
