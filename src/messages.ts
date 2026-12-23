@@ -476,7 +476,7 @@ const en = {
   technicalIds: 'Technical IDs',
   receiptId: 'Receipt ID',
   salesInvalid:
-    'Choose an eligible customer and article and enter 1–1,000 whole pieces.',
+    'Choose an eligible customer and article and enter 1–1,000,000 whole pieces.',
   partners: 'Business partners',
   partnersIntro:
     'Browse or find customers and suppliers in the selected organization.',
@@ -1531,7 +1531,7 @@ const de: typeof en = {
   technicalIds: 'Technische IDs',
   receiptId: 'Wareneingangs-ID',
   salesInvalid:
-    'Wähle einen berechtigten Kunden und einen Artikel und gib 1–1.000 ganze Stück ein.',
+    'Wähle einen berechtigten Kunden und einen Artikel und gib 1–1.000.000 ganze Stück ein.',
   partners: 'Geschäftspartner',
   partnersIntro:
     'Durchsuche den Katalog oder finde Kunden und Lieferanten in der ausgewählten Organisation.',
