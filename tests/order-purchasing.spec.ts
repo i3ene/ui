@@ -339,7 +339,7 @@ test('fixture: what is missing, proposal, drafts with retry, issue and a stale c
   await expect(missing.getByRole('row')).toHaveCount(3);
   const first = missing.getByRole('row', { name: /NM-1000/ });
   await expect(first).toContainText('not tracked');
-  await expect(first.getByRole('cell').last()).toHaveText('2');
+  await expect(first.getByRole('cell').nth(1)).toHaveText('2');
   await expect(main).toContainText(
     'No purchase orders were raised for this order.',
   );
@@ -384,7 +384,7 @@ test('fixture: what is missing, proposal, drafts with retry, issue and a stale c
   });
   await create.click();
   await expect(create).toHaveCount(0);
-  await expect(first.getByRole('cell').last()).toHaveText('0');
+  await expect(first.getByRole('cell').nth(1)).toHaveText('0');
   expect(state.posts.map(({ path }) => path)).toEqual([
     `/v1/procurement/sales-orders/${orderId}/purchase-orders`,
     `/v1/procurement/sales-orders/${orderId}/purchase-orders`,

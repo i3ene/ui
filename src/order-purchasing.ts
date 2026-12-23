@@ -240,6 +240,7 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                   <nabs-record-link kind="partner" [ref]="order.supplier.id">{{
                     order.supplier.name
                   }}</nabs-record-link>
+                  ·
                   <span class="font-mono text-muted-foreground">{{
                     order.supplier.code
                   }}</span>
@@ -788,6 +789,7 @@ export class OrderPurchasing {
             part.revision ? `${part.sku} / ${part.revision}` : part.sku,
         },
         figure('needed', 'orderPurchasingNeeded', (p) => quantity(p.needed)),
+        figure('missing', 'orderPurchasingMissing', (p) => quantity(p.missing)),
         figure('inStock', 'orderPurchasingInStock', (p) =>
           p.inStock === null
             ? t('orderPurchasingNotTracked')
@@ -807,9 +809,15 @@ export class OrderPurchasing {
               ),
             ]
           : []),
-        figure('drafted', 'orderPurchasingDrafted', (p) => quantity(p.drafted)),
+        // Likewise only while a draft waits to be issued.
+        ...(this.availability()?.parts.some((p) => p.drafted !== '0')
+          ? [
+              figure('drafted', 'orderPurchasingDrafted', (p) =>
+                quantity(p.drafted),
+              ),
+            ]
+          : []),
         figure('ordered', 'orderPurchasingOrdered', (p) => quantity(p.ordered)),
-        figure('missing', 'orderPurchasingMissing', (p) => quantity(p.missing)),
       ];
     },
   );
