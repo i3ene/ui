@@ -835,7 +835,8 @@ export class WarehouseWorkspace {
     const prefix = text.trim().toUpperCase().slice(0, 32);
     if (prefix === this.stockPrefix()) return;
     this.stockPrefix.set(prefix);
-    void this.run((signal) => this.loadStockRows(signal, null));
+    // Not dropped while the page is busy: the last search counts.
+    void this.loadStockRows(this.lifetime.signal, null);
   }
 
   protected async moreStockRows() {
@@ -848,15 +849,16 @@ export class WarehouseWorkspace {
   private async loadStockRows(signal: AbortSignal, after: string | null) {
     const id = this.warehouseId();
     if (!id || !this.can('directory')) return;
+    const prefix = this.stockPrefix();
     const earlier = this.stockRows();
     if (!after) this.stockRows.set({ kind: 'loading' });
     const result = await listWarehouseStock(
       id,
-      { skuPrefix: this.stockPrefix() || null, after },
+      { skuPrefix: prefix || null, after },
       this.api.requestHeaders(),
       signal,
     );
-    if (!this.valid(signal)) return;
+    if (!this.valid(signal) || prefix !== this.stockPrefix()) return;
     this.stockRows.set(
       after && earlier?.kind === 'ok' && result.kind === 'ok'
         ? {
