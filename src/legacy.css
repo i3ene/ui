@@ -262,6 +262,13 @@ main nabs-status-label {
   overflow-wrap: normal;
   hyphens: auto;
 }
+main :is(dt, h2) {
+  hyphens: auto;
+}
+/* A button takes the room its longest word needs. */
+main [data-slot='button'] {
+  overflow-wrap: break-word;
+}
 main nabs-status-label {
   white-space: nowrap;
 }
