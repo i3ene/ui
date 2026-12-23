@@ -96,7 +96,7 @@ for (const scenario of [
     width: 390,
     locale: 'en',
     table: 'Saved orders',
-    draftNumber: 'Draft · number assigned on confirmation',
+    draftNumber: 'Draft order',
     draft: 'Draft',
     review: 'Review confirmation',
     confirm: 'Confirm order',
@@ -106,7 +106,7 @@ for (const scenario of [
     width: 1280,
     locale: 'de',
     table: 'Gespeicherte Aufträge',
-    draftNumber: 'Entwurf · Nummer bei Bestätigung',
+    draftNumber: 'Auftragsentwurf',
     draft: 'Entwurf',
     review: 'Bestätigung prüfen',
     confirm: 'Auftrag bestätigen',
@@ -218,9 +218,7 @@ test('fixture: Sales directory keeps exact filters across pages and separates de
   ).toBeVisible();
 
   await searchOrdersBy(page, 'sku', 'NM-1000');
-  await expect(
-    page.getByText('Draft · number assigned on confirmation'),
-  ).toBeVisible();
+  await expect(page.getByText('Draft order')).toBeVisible();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(
     page.getByRole('link', { name: second.order_number }),
