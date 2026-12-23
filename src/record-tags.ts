@@ -45,20 +45,18 @@ const tones: Record<TagColor, string> = {
 /** The record's tags as chips; a click searches everything with that tag. */
 @Component({
   selector: 'nabs-tag-chips',
-  imports: [HlmButton, HlmBadge],
+  imports: [HlmBadge],
   template: `
     @for (tag of tags(); track tag) {
+      <!-- On a phone the button is larger than the chip it holds. -->
       <button
-        hlmBtn
-        variant="outline"
         type="button"
-        hlmBadge
-        variant="secondary"
-        [class]="tone(tag)"
+        data-slot="badge-action"
+        class="inline-flex cursor-pointer items-center rounded-full border-0 p-0"
         [title]="t()('tagSearch')"
         (click)="$event.stopPropagation(); search.open('#' + tag)"
       >
-        {{ tag }}
+        <span hlmBadge variant="secondary" [class]="tone(tag)">{{ tag }}</span>
       </button>
     }
   `,
