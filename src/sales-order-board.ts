@@ -20,17 +20,27 @@ import { incompleteNotice } from './record-incomplete';
 import { invoiceGrants } from './sales-invoice-api';
 
 type Due = 'all' | 'today' | 'week' | 'month';
-type Area = 'all' | 'sales' | 'purchasing' | 'warehouse' | 'finance';
+type Area =
+  'all' | 'sales' | 'purchasing' | 'assembly' | 'warehouse' | 'finance';
 
 /** Who has to act on an order that is at risk or blocked, from the reasons
- * Sales gives: supply reasons are Purchasing's, a late order in the shipment
- * stage is the warehouse's, an overdue invoice is Finance's, any other late
- * order Sales'. */
+ * Sales gives: supply reasons are Purchasing's, except for what the company
+ * assembles itself, a late order in the shipment stage is the warehouse's, an
+ * overdue invoice is Finance's, any other late order Sales'. */
 export function heldUpBy(item: RecordStage): ReadonlySet<Area> {
   const areas = new Set<Area>();
+  const next = item.nextStep;
+  const assembled =
+    next?.key === 'sales-order.next.assemble-part' ||
+    next?.key === 'sales-order.next.build-part';
   for (const reason of item.reasons) {
     switch (reason.key) {
       case 'sales-order.reason.missing-parts':
+        if (assembled) areas.add('assembly');
+        // The next step names one part; the others may have to be bought.
+        if (!assembled || next.params['more_parts'] !== '0')
+          areas.add('purchasing');
+        break;
       case 'sales-order.reason.purchase-overdue':
       case 'sales-order.reason.supply-after-due':
       // A supplier confirmed a part of an assembly late.
@@ -156,6 +166,7 @@ export class SalesOrderBoard {
     { value: 'all', label: 'orderFlowHeldUpByAll' },
     { value: 'sales', label: 'orderFlowAreaSales' },
     { value: 'purchasing', label: 'orderFlowAreaPurchasing' },
+    { value: 'assembly', label: 'orderFlowAreaAssembly' },
     { value: 'warehouse', label: 'orderFlowAreaWarehouse' },
     { value: 'finance', label: 'orderFlowAreaFinance' },
   ];

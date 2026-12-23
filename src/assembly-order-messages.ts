@@ -8,7 +8,7 @@ export const assemblyEn = {
   assemblyStateCompleted: 'Finished',
   assemblyStateCancelled: 'Cancelled',
   assemblyCancelledNote:
-    'Cancelled with the order: the reserved components were released; nothing more is assembled.',
+    'Cancelled with the order or its line: the reserved components were released; nothing more is assembled.',
   assemblySettingTitle: 'What does your company do?',
   assemblySettingOwn: 'We make or assemble ourselves',
   assemblySettingOwnHint:
@@ -119,7 +119,7 @@ export const assemblyDe: Record<keyof typeof assemblyEn, string> = {
   assemblyStateCompleted: 'Fertig',
   assemblyStateCancelled: 'Storniert',
   assemblyCancelledNote:
-    'Mit dem Auftrag storniert: die reservierten Komponenten sind freigegeben; es wird nichts mehr montiert.',
+    'Mit dem Auftrag oder der Position storniert: die reservierten Komponenten sind freigegeben; es wird nichts mehr montiert.',
   assemblySettingTitle: 'Was macht ihr?',
   assemblySettingOwn: 'Wir fertigen oder montieren selbst',
   assemblySettingOwnHint:

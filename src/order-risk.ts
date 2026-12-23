@@ -57,6 +57,7 @@ export function reasonEvidence(reason: StageReason): RecordRef[] {
 const areaLabels: Record<string, Message> = {
   sales: 'orderFlowAreaSales',
   purchasing: 'orderFlowAreaPurchasing',
+  assembly: 'orderFlowAreaAssembly',
   warehouse: 'orderFlowAreaWarehouse',
   finance: 'orderFlowAreaFinance',
 };
