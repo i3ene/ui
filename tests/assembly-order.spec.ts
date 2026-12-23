@@ -245,6 +245,10 @@ test('fixture: once the spring arrives the rest is reported finished', async ({
   await expect(
     main.getByRole('button', { name: 'Report finished' }),
   ).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Deliver…' })).toHaveAttribute(
+    'href',
+    `/sales/orders/${assemblyOrderId}?${query}#sales-order-shipping`,
+  );
 });
 
 test('fixture: the shipment proposes the serial numbers of the assembled machines', async ({
