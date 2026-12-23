@@ -454,8 +454,8 @@ const today = () => new Date().toISOString().slice(0, 10);
                   [disabled]="cancelBusy()"
                   (click)="cancelling.set(false)"
                 >
-                  <nabs-action-icon action="cancel" />
-                  {{ t()('cancel') }}
+                  <nabs-action-icon action="back" />
+                  {{ t()('invoiceKeep') }}
                 </button>
               </div>
               <nabs-feedback
