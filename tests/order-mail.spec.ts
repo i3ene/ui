@@ -74,6 +74,7 @@ const address = {
 };
 const grants = [
   'sales.order.read',
+  'sales.quotation.read',
   'inventory.reservation.read',
   'master-data.partner.read',
   'documents.document.read',
@@ -105,6 +106,8 @@ async function serve(
             next_after: null,
           },
         });
+      if (method === 'GET' && path === '/v1/sales/quotations')
+        return route.fulfill({ json: { items: [], next_after: null } });
       if (
         method === 'GET' &&
         path === `/v1/inventory/reservations/${orderId}/${lineId}`
@@ -237,6 +240,13 @@ test('fixture: a shipped order reads as fulfilled and sends its confirmation and
   await expect(supply).toContainText(/Delivered\s*2 EA/);
   await expect(supply).toContainText('Still needed0 EA');
   await expect(supply).not.toContainText('Fully reserved');
+
+  // The process bar knows what the page knows, and leads to the quotation.
+  const bar = main.getByRole('navigation', { name: 'Sales order navigation' });
+  await expect(
+    bar.getByRole('link', { name: 'Quotation · recorded as done' }),
+  ).toHaveAttribute('href', new RegExp(`/sales/quotations/${quotationId}`));
+  await expect(bar).toContainText(/Reservation\s*· recorded as done/);
 
   // The conversation at the order includes the mail of its quotation: the
   // customer's order mail answers the quotation.
