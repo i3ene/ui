@@ -389,6 +389,7 @@ export class StockRunDetail {
         key: 'article',
         label: t('goodsReceiptArticle'),
         header: true,
+        wrap: true,
         summary: 'title',
         value: (row) =>
           `${row.name} · ${row.sku}${row.revision ? ` / ${row.revision}` : ''}`,

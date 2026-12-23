@@ -357,6 +357,7 @@ export class InboundMail {
         summary: 'title',
         label: t('mailSubject'),
         header: true,
+        wrap: true,
         value: (mail) => mail.subject,
         sort: (mail) => mail.subject,
         link: (mail) =>
@@ -767,6 +768,7 @@ export class InboundMailDetail {
         summary: 'title',
         label: t('inboxFile'),
         header: true,
+        wrap: true,
         value: (row) => row.fileName,
       },
       {

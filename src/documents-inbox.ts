@@ -357,6 +357,7 @@ export class DocumentsInbox {
         key: 'file',
         summary: 'title',
         header: true,
+        wrap: true,
         label: t('docInboxFile'),
         value: (row) =>
           row.title === row.current.file_name

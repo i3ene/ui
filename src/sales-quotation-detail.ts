@@ -1171,6 +1171,7 @@ export class SalesQuotationDetail {
           key: 'product',
           label: t('quotationLineProduct'),
           header: true,
+          wrap: true,
           sort: (line) => line.name,
         },
         {

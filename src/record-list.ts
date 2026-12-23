@@ -45,6 +45,9 @@ export interface RecordColumn<T> {
   readonly sort?: (row: T, index: number) => SortValue;
   /** The cell names the row (a row header). */
   readonly header?: boolean;
+  /** A header with a name or title may take several lines; numbers such as
+   * SO-00000015 stay on one. */
+  readonly wrap?: boolean;
   /** Figures align at the end. */
   readonly numeric?: boolean;
   /** Position in a phone summary. Other cells with controls follow below. */
@@ -255,6 +258,7 @@ export class RecordHeading {
                       [attr.data-summary]="column.summary"
                       [attr.data-label]="column.label"
                       [class.numeric]="column.numeric"
+                      [class.wrap]="column.wrap"
                     >
                       <ng-container
                         [ngTemplateOutlet]="cell"
@@ -399,7 +403,8 @@ export class RecordHeading {
       inline-size: 45%;
     }
     /* Text wraps whole words; numbers and the row header stay on one line. */
-    td {
+    td,
+    th.wrap {
       white-space: normal;
     }
     .numeric {
@@ -409,7 +414,7 @@ export class RecordHeading {
     }
     /* Record numbers and amounts stay on one line; the table scrolls. A
        page's own cell template renders outside this component's styles. */
-    th[scope='row'] > .value > ::ng-deep a {
+    th[scope='row']:not(.wrap) > .value > ::ng-deep a {
       white-space: nowrap;
     }
     th > .sort {

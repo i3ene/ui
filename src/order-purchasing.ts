@@ -783,6 +783,7 @@ export class OrderPurchasing {
           key: 'part',
           label: t('orderPurchasingPart'),
           header: true,
+          wrap: true,
           value: (part) =>
             part.revision ? `${part.sku} / ${part.revision}` : part.sku,
         },

@@ -580,6 +580,7 @@ export class AssemblyOrderDetail {
           key: 'component',
           label: t('assemblyComponent'),
           header: true,
+          wrap: true,
           value: (row) =>
             `${row.name} (${row.revision ? `${row.sku} / ${row.revision}` : row.sku})`,
           sort: (row) => row.sku,
