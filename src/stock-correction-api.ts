@@ -54,7 +54,7 @@ const pieces = (value: unknown, pattern = /^(?:0|[1-9][0-9]{0,9})$/) =>
     : null;
 
 function lines(value: unknown): CorrectionLine[] | null {
-  if (!Array.isArray(value) || value.length > 500) return null;
+  if (!Array.isArray(value)) return null;
   const decoded = value.map((line) => {
     if (!record(line)) return null;
     const { sales_order_id: order, delivery_date: date } = line;

@@ -200,6 +200,35 @@ test('A count is checked against the expected stock and booked on request', asyn
   ).toBeVisible();
 });
 
+test('A count for more than 500 waiting orders can be booked', async ({
+  page,
+}) => {
+  const allocations = Array.from({ length: 501 }, () => ({
+    ...withdrawal,
+    quantity: each('1'),
+  }));
+  await page.route('**/v1/inventory/stock-corrections**', (route) =>
+    route.fulfill({
+      json: route.request().url().includes('/preview')
+        ? { ...outcome, allocations, withdrawals: [] }
+        : { items: [] },
+    }),
+  );
+  await signIn(page, [read, write]);
+  await page.getByRole('link', { name: 'Correct stock', exact: true }).click();
+  const main = page.getByRole('main');
+  await main.getByLabel('Article no.').fill('NM-1000');
+  await main.getByLabel('Material revision').fill('A');
+  await main.getByLabel('Counted pieces (EA)').fill('7');
+  await main.getByLabel('Reason').fill('Stock count');
+  await main.getByRole('button', { name: 'Check', exact: true }).click();
+  const facts = main.getByRole('region', { name: /What would be booked/ });
+  await expect(facts.getByRole('listitem')).toHaveCount(501);
+  await expect(
+    facts.getByRole('button', { name: 'Book correction' }),
+  ).toBeEnabled();
+});
+
 test('Stock in several versions is counted one version at a time', async ({
   page,
 }) => {
