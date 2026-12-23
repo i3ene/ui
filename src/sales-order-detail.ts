@@ -1668,7 +1668,7 @@ export class SalesOrderDetail {
     );
   }
   // Confirm order → Propose delivery date → Purchase: done once the order
-  // has a delivery date.
+  // has a delivery date. Without one it ends with the first delivery.
   private deliveryTask(
     status: 'draft' | 'confirmed' | 'cancelled',
   ): WorkTask[] {
@@ -1676,7 +1676,8 @@ export class SalesOrderDetail {
     if (
       !order ||
       !this.hasGoods() ||
-      (!this.canPropose() && !order.deliveryDate)
+      (!order.deliveryDate &&
+        (status === 'confirmed' ? !this.dateOpen() : !this.canPropose()))
     )
       return [];
     return [
