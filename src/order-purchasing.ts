@@ -923,6 +923,7 @@ export class OrderPurchasing {
   protected readonly anyMissing = computed(
     () => this.missing().length > this.toAssemble().length,
   );
+  readonly canOrderParts = computed(() => this.anyMissing() && this.canDraft());
   /** What cannot be proposed, without what is to be assembled: that has its
    * own line above. */
   protected readonly unresolved = computed(() => {
@@ -1000,6 +1001,16 @@ export class OrderPurchasing {
   private commandId(key: string) {
     if (this.retry?.key !== key) this.retry = { key, id: crypto.randomUUID() };
     return this.retry.id;
+  }
+
+  /** Opens the purchase proposal from elsewhere on the order's page. */
+  openProposal() {
+    if (!this.proposalOpen()) void this.propose();
+    setTimeout(() =>
+      document
+        .getElementById('order-purchasing')
+        ?.scrollIntoView({ block: 'start' }),
+    );
   }
 
   protected async propose() {
