@@ -492,9 +492,26 @@ test('fixture: a shipment sends the confirmed quantities, repeats the same comma
   );
   await panel.getByRole('button', { name: 'Deliver now (1 EA)' }).click();
   await expect(section).toContainText('Delivery note DN-00000008 recorded.');
+  await expect(section).toContainText('It shows on the order shortly.');
   await expect(section).toContainText('Versions delivered: v1.3 × 1 EA');
   expect(state.posts[1]).toEqual(state.posts[0]);
   await expect.poll(() => state.orderReads).toBeGreaterThan(readsBefore);
+  // Once Sales lists the delivery note, nothing announces it any more.
+  state.fulfillment = {
+    ...partly,
+    shipments: [
+      {
+        ...partly.shipments[0],
+        shipment_id: commandId,
+        delivery_note_number: 'DN-00000008',
+      },
+    ],
+  };
+  await expect(
+    section.getByRole('button', { name: 'Open delivery note DN-00000008' }),
+  ).toBeVisible();
+  await expect(section).toContainText('Delivery note DN-00000008 recorded.');
+  await expect(section).not.toContainText('shortly');
   expect(unexpected).toEqual([]);
 });
 

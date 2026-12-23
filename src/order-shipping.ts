@@ -286,7 +286,11 @@ const maxSerials = 200;
         <nabs-feedback
           tone="success"
           [message]="
-            t()('orderShippingRecorded').replace('{note}', shipment.note)
+            t()(
+              awaitingSales()
+                ? 'orderShippingRecordedSoon'
+                : 'orderShippingRecorded'
+            ).replace('{note}', shipment.note)
           "
         />
         @if (awaitingSales()) {
