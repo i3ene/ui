@@ -324,7 +324,9 @@ interface Day {
     .entry {
       position: relative;
       display: grid;
-      grid-template-columns: 3.25rem 2.25rem minmax(0, 1fr);
+      /* Fits "02:27 PM" in one line. */
+      --time: 4.75rem;
+      grid-template-columns: var(--time) 2.25rem minmax(0, 1fr);
       gap: var(--space-3);
       align-items: start;
       padding-block: var(--space-2);
@@ -334,12 +336,13 @@ interface Day {
       content: '';
       position: absolute;
       inset-block: calc(var(--space-2) + 2.25rem) calc(-1 * var(--space-2));
-      inset-inline-start: calc(3.25rem + var(--space-3) + 1.125rem - 1px);
+      inset-inline-start: calc(var(--time) + var(--space-3) + 1.125rem - 1px);
       border-inline-start: 2px solid var(--edge);
     }
     .time {
       padding-block-start: 0.45rem;
       text-align: end;
+      white-space: nowrap;
       color: var(--muted);
     }
     .icon {
