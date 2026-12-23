@@ -116,6 +116,7 @@ import { SalesInvoiceGuide, SalesInvoices } from './sales-invoices';
 import { OpenItems, OpenItemsGuide } from './open-items';
 import {
   exportGrants,
+  bankStatementRoute,
   openItemGrants,
   openItemsRoute,
   taxAdvisorExportRoute,
@@ -417,6 +418,12 @@ const registration: ShellRegistration = {
                 openItemGrants.receivable,
                 openItemGrants.payable,
               ],
+            },
+            {
+              id: 'bank-statement',
+              label: 'bankStatementTitle',
+              route: bankStatementRoute,
+              permissions: [invoiceGrants.read, invoiceGrants.payment],
             },
             {
               id: 'tax-advisor-export',
@@ -1229,6 +1236,12 @@ const routes: Routes = [
     path: openItemsRoute.slice(1),
     component: OpenItems,
     data: { module: 'finance', panel: 'open-items-guide' },
+  },
+  {
+    path: bankStatementRoute.slice(1),
+    loadComponent: () =>
+      import('./bank-statement').then((page) => page.BankStatement),
+    data: { module: 'finance' },
   },
   {
     path: taxAdvisorExportRoute.slice(1),
