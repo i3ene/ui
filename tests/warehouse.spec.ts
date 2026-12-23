@@ -761,7 +761,7 @@ test('fixture: older Inventory catalog is explicitly unavailable', async ({
     main.getByRole('link', { name: 'Check stock below a threshold' }),
   ).toHaveCount(0);
   await expect(
-    main.getByRole('button', { name: 'Create or adopt warehouse' }),
+    main.getByRole('button', { name: 'Create warehouse' }),
   ).toHaveCount(0);
   await expect(
     main.getByText('No warehouse layouts in this selection.'),
@@ -802,11 +802,54 @@ test('fixture: the warehouse form saves a new name at the read revision', async 
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Edit warehouse' }).click();
   await main.getByLabel('Name', { exact: true }).fill('Synthetic store');
-  await main.getByRole('button', { name: 'Save layout change' }).click();
+  await main.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(
     main.getByRole('heading', { name: 'Synthetic store' }),
   ).toBeVisible();
   expect(commands).toEqual([
     { expected_revision: 1, name: 'Synthetic store', active: true },
+  ]);
+});
+
+test('fixture: a warehouse is created from a code and a name', async ({
+  page,
+}) => {
+  const created = {
+    ...row,
+    code: 'B-STORE',
+    name: 'Second store',
+    linked_existing: false,
+  };
+  const commands: unknown[] = [];
+  await page.route(`**${root}?**`, (route) =>
+    route.fulfill({
+      json: { rows: commands.length ? [created] : [], next_after: null },
+    }),
+  );
+  await page.route(`**${root}`, (route) => {
+    commands.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: created });
+  });
+  await page.goto('/warehouses');
+  await connect(page, [
+    'inventory.warehouse.read',
+    'inventory.warehouse.write',
+  ]);
+  await page
+    .getByRole('link', { name: 'Return to the requested view' })
+    .click();
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Create warehouse' }).click();
+  await main.getByLabel('Code', { exact: true }).fill('b store');
+  await main.getByLabel('Name', { exact: true }).fill('Second store ');
+  await main.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(main.getByText(/A code consists of letters/)).toBeVisible();
+  expect(commands).toEqual([]);
+  await main.getByLabel('Code', { exact: true }).fill('b-store');
+  await main.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(main.getByText('The change is saved.')).toBeVisible();
+  await expect(main.getByText('B-STORE').first()).toBeVisible();
+  expect(commands).toEqual([
+    { code: 'B-STORE', name: 'Second store', adopt_warehouse_id: null },
   ]);
 });

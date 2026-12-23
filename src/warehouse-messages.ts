@@ -69,7 +69,7 @@ export const warehouseEn = {
   warehouseReadFailed:
     'The warehouse could not be read right now. Reload the view to try again.',
   warehouseInvalid:
-    'Check the identifiers and fields. Use an uppercase code and enter names without surrounding whitespace.',
+    'Check your entries. A code consists of letters, digits, hyphens and underscores.',
   warehouseConflict:
     'Someone changed this warehouse in the meantime, or the code is already used. Check the reloaded view before trying again.',
   warehouseStale:
@@ -77,7 +77,7 @@ export const warehouseEn = {
   warehouseRefresh: 'Reload view',
   warehouseNext: 'Next page',
   warehousePrevious: 'Previous page',
-  warehouseCreate: 'Create or adopt warehouse',
+  warehouseCreate: 'Create warehouse',
   warehouseEdit: 'Edit warehouse',
   warehouseEditLocation: 'Edit location',
   warehouseAddLocation: 'Add location',
@@ -85,10 +85,6 @@ export const warehouseEn = {
   warehouseName: 'Name',
   warehouseActive: 'Active',
   warehouseInactive: 'Inactive',
-  warehouseAdoptId: 'Existing warehouse number (optional)',
-  warehouseAdoptExisting: 'Use an existing warehouse',
-  warehouseAdoptHint:
-    'Leave the number empty to create a new warehouse. A new warehouse starts without stock; using an existing one does not move stock.',
   warehouseAdopted: 'Linked to the existing warehouse',
   warehouseParent: 'Parent location',
   warehouseRoot: 'Top level',
@@ -98,8 +94,8 @@ export const warehouseEn = {
   warehouseCapacityUnset: 'No capacity set',
   warehouseUsed: 'Used',
   warehouseLayoutRevision: 'Layout revision',
-  warehouseSave: 'Save layout change',
-  warehouseSaved: 'The layout change is saved.',
+  warehouseSave: 'Save',
+  warehouseSaved: 'The change is saved.',
   warehouseLayoutUnconfirmed:
     'It is not confirmed whether the layout change was saved. Reload the view before changing it again.',
   warehouseCancel: 'Cancel',
@@ -261,7 +257,7 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseReadFailed:
     'Das Lager konnte gerade nicht gelesen werden. Lade die Ansicht neu, um es erneut zu versuchen.',
   warehouseInvalid:
-    'Prüfe Kennungen und Felder. Verwende einen Großbuchstabencode und Namen ohne Leerzeichen am Rand.',
+    'Prüfe deine Eingaben. Ein Code besteht aus Buchstaben, Ziffern, Binde- und Unterstrichen.',
   warehouseConflict:
     'Jemand hat dieses Lager inzwischen geändert, oder der Code ist schon vergeben. Prüfe die neu geladene Ansicht, bevor du es erneut versuchst.',
   warehouseStale:
@@ -269,7 +265,7 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseRefresh: 'Ansicht neu laden',
   warehouseNext: 'Nächste Seite',
   warehousePrevious: 'Vorherige Seite',
-  warehouseCreate: 'Lager anlegen oder übernehmen',
+  warehouseCreate: 'Lager anlegen',
   warehouseEdit: 'Lager bearbeiten',
   warehouseEditLocation: 'Platz bearbeiten',
   warehouseAddLocation: 'Platz hinzufügen',
@@ -277,10 +273,6 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseName: 'Name',
   warehouseActive: 'Aktiv',
   warehouseInactive: 'Inaktiv',
-  warehouseAdoptId: 'Vorhandene Lagernummer (optional)',
-  warehouseAdoptExisting: 'Vorhandenes Lager verwenden',
-  warehouseAdoptHint:
-    'Lass die Nummer leer, um ein neues Lager anzulegen. Ein neues Lager beginnt ohne Bestand; ein vorhandenes zu verwenden bewegt keinen Bestand.',
   warehouseAdopted: 'Mit dem vorhandenen Lager verknüpft',
   warehouseParent: 'Übergeordneter Platz',
   warehouseRoot: 'Oberste Ebene',
@@ -290,8 +282,8 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseCapacityUnset: 'Keine Kapazität festgelegt',
   warehouseUsed: 'Belegt',
   warehouseLayoutRevision: 'Strukturrevision',
-  warehouseSave: 'Strukturänderung speichern',
-  warehouseSaved: 'Die Änderung am Lageraufbau ist gespeichert.',
+  warehouseSave: 'Speichern',
+  warehouseSaved: 'Die Änderung ist gespeichert.',
   warehouseLayoutUnconfirmed:
     'Es ist nicht bestätigt, ob die Änderung am Lageraufbau gespeichert wurde. Lade die Ansicht neu, bevor du sie erneut änderst.',
   warehouseCancel: 'Abbrechen',

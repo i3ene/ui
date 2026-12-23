@@ -413,7 +413,6 @@ export class WarehouseWorkspace {
     code: field(),
     name: field(),
     parent: field(),
-    adopt: field(),
     active: new FormControl(true, { nonNullable: true }),
   });
   protected readonly stockForm = new FormGroup({
@@ -963,7 +962,6 @@ export class WarehouseWorkspace {
       code: row?.code ?? '',
       name: row?.name ?? '',
       parent: location?.parent_id ?? '',
-      adopt: '',
       active: row?.active ?? true,
     });
   }
@@ -971,9 +969,11 @@ export class WarehouseWorkspace {
   protected async saveLayout() {
     const edit = this.editor();
     if (!edit || !this.can('edit') || !this.can('layout')) return;
-    const input = this.layoutForm.getRawValue();
+    const form = this.layoutForm.getRawValue();
+    const input = { ...form, name: form.name.trim() };
     const code =
-      edit.kind === 'create' ? input.code : (edit.row?.code ?? input.code);
+      (edit.kind === 'create' ? undefined : edit.row?.code) ??
+      input.code.trim().toUpperCase();
     // Empty required fields are marked and counted by the form.
     if (blank(code) || blank(input.name)) {
       this.notice.set(null);
@@ -983,7 +983,6 @@ export class WarehouseWorkspace {
       !warehouseCode.test(code) ||
       !warehouseText(input.name) ||
       (input.capacity && !validCapacity(input.capacity)) ||
-      (input.adopt && !receiptId(input.adopt)) ||
       (input.parent && !this.locationsById().has(input.parent))
     ) {
       this.notice.set('warehouseInvalid');
@@ -1003,14 +1002,14 @@ export class WarehouseWorkspace {
   private async saveWarehouse(
     signal: AbortSignal,
     edit: Extract<Editor, { kind: 'warehouse' | 'create' }>,
-    input: { code: string; name: string; active: boolean; adopt: string },
+    input: { code: string; name: string; active: boolean },
   ) {
     const creating = edit.kind === 'create';
     const body = creating
       ? {
           code: input.code,
           name: input.name,
-          adopt_warehouse_id: input.adopt || null,
+          adopt_warehouse_id: null,
         }
       : {
           expected_revision: edit.row.revision,
@@ -1061,9 +1060,7 @@ export class WarehouseWorkspace {
       row.id === result.value.id &&
       row.revision === 1 &&
       row.name === input.name &&
-      row.active &&
-      row.linked_existing === !!input.adopt &&
-      (!input.adopt || row.id === input.adopt);
+      row.active;
     this.recentWarehouse.set(confirmed ? row : undefined);
     this.finishLayout(result, !!confirmed);
   }
