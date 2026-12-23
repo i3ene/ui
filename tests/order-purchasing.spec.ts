@@ -788,6 +788,35 @@ test('fixture: purchase orders for Sales orders page by cursor and filter overdu
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a purchase order list that failed says so and is read again', async ({
+  page,
+  baseURL,
+}) => {
+  let failing = true;
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['procurement.purchase-order.read'],
+    (route, url) =>
+      url.pathname === '/v1/procurement/order-purchase-orders'
+        ? route.fulfill(
+            failing
+              ? { status: 503 }
+              : { json: { items: [], next_cursor: null } },
+          )
+        : undefined,
+  );
+  await visit(page, '/purchase-orders');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Request failed. Try again.');
+  failing = false;
+  await main
+    .getByRole('button', { name: 'Read these purchase orders again' })
+    .click();
+  await expect(main).not.toContainText('Request failed');
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: a purchase order whose prices are withheld lists without a total', async ({
   page,
   baseURL,
