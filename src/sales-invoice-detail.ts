@@ -542,6 +542,15 @@ const today = () => new Date().toISOString().slice(0, 10);
             [rows]="saved.lines"
             [key]="lineKey"
           >
+            <ng-template [nabsCellOf]="saved.lines" nabsCell="net" let-line>
+              {{ format().money(line.gross ?? line.net) }}
+              @if (line.orderDiscount !== '0.00') {
+                <span class="block text-xs text-muted-foreground"
+                  >{{ t()('invoiceOrderDiscount') }}<br />−
+                  {{ format().money(line.orderDiscount) }}</span
+                >
+              }
+            </ng-template>
             <ng-template [nabsCellOf]="saved.lines" nabsCell="article" let-line>
               {{ line.name }}
               <span class="block font-mono text-xs text-muted-foreground"
@@ -896,19 +905,6 @@ export class SalesInvoiceDetail {
                 line.discountPercent
                   ? format.percent(line.discountPercent)
                   : '–',
-            },
-          ]
-        : []),
-      ...(lines.some((line) => line.orderDiscount !== '0.00')
-        ? [
-            {
-              key: 'order-discount',
-              label: t('invoiceOrderDiscount'),
-              numeric: true,
-              value: (line: InvoiceLine) =>
-                line.orderDiscount === '0.00'
-                  ? '–'
-                  : `− ${format.money(line.orderDiscount)}`,
             },
           ]
         : []),
