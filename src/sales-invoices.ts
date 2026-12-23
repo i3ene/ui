@@ -38,9 +38,6 @@ import { status, Values } from './values';
 import { bookmarkSearchTerm } from './workspace-search-state';
 
 type Loaded = OwnerRead<InvoicePage> | { kind: 'loading' };
-// Sales filters open and overdue invoices; paid ones are found among all
-// loaded invoices, at most this many.
-const paidScanLimit = 500;
 
 const viewLabels = {
   open: 'invoiceViewOpen',
@@ -221,14 +218,12 @@ export class SalesInvoices {
     const loaded = this.loaded();
     if (loaded.kind !== 'ok') return null;
     const term = this.query().toLocaleLowerCase();
-    const paid = this.view() === 'paid';
     return loaded.value.items.filter(
       (item) =>
-        (!paid || item.status === 'paid') &&
-        (!term ||
-          [item.number, item.customer].some((value) =>
-            value.toLocaleLowerCase().includes(term),
-          )),
+        !term ||
+        [item.number, item.customer].some((value) =>
+          value.toLocaleLowerCase().includes(term),
+        ),
     );
   });
   protected readonly facets = computed(() => [
@@ -351,18 +346,6 @@ export class SalesInvoices {
         if (!controller.signal.aborted) this.loaded.set(page);
       });
     });
-    // Paid invoices are among all of them: keep loading up to the limit.
-    effect(() => {
-      const loaded = this.loaded();
-      if (
-        this.view() === 'paid' &&
-        loaded.kind === 'ok' &&
-        loaded.value.next &&
-        loaded.value.items.length < paidScanLimit &&
-        !this.loadingMore()
-      )
-        void this.more(loaded.value.next);
-    });
   }
 
   private filter(view: InvoiceView | null) {
@@ -370,7 +353,9 @@ export class SalesInvoices {
       ? { unpaid: true }
       : view === 'overdue'
         ? { overdue: true }
-        : {};
+        : view === 'paid'
+          ? { paid: true }
+          : {};
   }
 
   protected reload() {

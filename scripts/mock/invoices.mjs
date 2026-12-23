@@ -580,14 +580,18 @@ export function createInvoiceScenario(customer, actor, actorName) {
       const limit = Number(query.get('limit') ?? 25);
       const unpaid = query.get('unpaid') === 'true';
       const overdue = query.get('overdue') === 'true';
+      const paid = query.get('paid') === 'true';
       const matches = visible
         .map(item)
         .filter(
           (row) =>
             row.invoice_id > after &&
             (!unpaid || row.status !== 'paid') &&
+            (!paid || row.status === 'paid') &&
             (!overdue || row.status === 'overdue'),
         );
+      if (query.get('count_only') === 'true')
+        return ok({ items: [], next_after: null, count: matches.length });
       const page = matches.slice(0, limit);
       return ok({
         items: page,

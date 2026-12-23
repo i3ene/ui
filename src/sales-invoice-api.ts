@@ -422,13 +422,14 @@ export type InvoicePage = { items: InvoiceItem[]; next: string | null };
 export function listInvoices(
   headers: Record<string, string>,
   signal: AbortSignal,
-  filter: { unpaid?: boolean; overdue?: boolean } = {},
+  filter: { unpaid?: boolean; overdue?: boolean; paid?: boolean } = {},
   after?: string,
 ): Promise<OwnerRead<InvoicePage>> {
   const query = new URLSearchParams({ limit: String(invoicePageSize) });
   if (after) query.set('after', after);
   if (filter.unpaid) query.set('unpaid', 'true');
   if (filter.overdue) query.set('overdue', 'true');
+  if (filter.paid) query.set('paid', 'true');
   return ownerRead(
     `${invoicesPath}?${query}`,
     { ...call(headers, signal), limit: 256 * 1024 },
@@ -457,25 +458,23 @@ export function listInvoices(
   );
 }
 
-/** How many invoices are overdue, across at most `pages` pages; null when
- * there are more (an incomplete count is not a count). */
-export async function countOverdueInvoices(
+/** How many invoices are overdue. */
+export function countOverdueInvoices(
   headers: Record<string, string>,
   signal: AbortSignal,
-  pages = 8,
-): Promise<OwnerRead<number | null>> {
-  let count = 0;
-  let after: string | undefined;
-  for (let page = 0; page < pages; page++) {
-    const read = await listInvoices(headers, signal, { overdue: true }, after);
-    if (read.kind !== 'ok') return read;
-    count += read.value.items.filter(
-      (item) => item.status === 'overdue',
-    ).length;
-    if (!read.value.next) return { kind: 'ok', value: count };
-    after = read.value.next;
-  }
-  return { kind: 'ok', value: null };
+): Promise<OwnerRead<number>> {
+  return ownerRead(
+    `${invoicesPath}?overdue=true&count_only=true`,
+    call(headers, signal),
+    (body) => {
+      const count = object(body) ? body['count'] : null;
+      return typeof count === 'number' &&
+        Number.isSafeInteger(count) &&
+        count >= 0
+        ? count
+        : null;
+    },
+  );
 }
 
 export function readInvoice(

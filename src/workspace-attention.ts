@@ -497,7 +497,6 @@ export class WorkspaceAttentionFeed {
     if (source === 'invoices') {
       const read = await countOverdueInvoices(headers, signal);
       if (read.kind !== 'ok') return read;
-      // More overdue invoices than one read covers: no honest count.
       const count = read.value;
       return {
         kind: 'ok',
