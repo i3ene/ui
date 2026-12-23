@@ -129,6 +129,7 @@ export class Shell {
     '--normal-text': 'var(--ink)',
     '--normal-border': 'var(--edge-strong)',
     '--border-radius': 'var(--radius-lg)',
+    'font-family': 'var(--font-ui)',
   };
   protected readonly sidebar = inject(HlmSidebarService);
   protected readonly page = inject(PageCrumbs).current;
