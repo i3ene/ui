@@ -944,12 +944,8 @@ const en = {
   searchStartInHeader:
     'Enter a keyword or business reference in the Workspace search above.',
   searchInvalidLink: 'This search link is invalid. Start a new search above.',
-  searchLocalOnly:
-    'This phrase stays in the current search view and cannot be reopened from its link.',
-  searchPartnerLocalOnly:
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
-  searchPartial:
-    'Results may be partial. Check each result type for its availability and limits.',
+  searchLocalOnly: 'The link to this page does not include these words.',
+  searchPartial: 'Some results may be missing. The lists below say why.',
   catalogInvalid:
     'Master Data did not accept this search or filter combination.',
   catalogTruncated:
@@ -2013,12 +2009,9 @@ const de: typeof en = {
     'Gib oben in der Arbeitsbereichssuche einen Suchbegriff oder eine Geschäftsreferenz ein.',
   searchInvalidLink:
     'Dieser Suchlink ist ungültig. Starte oben eine neue Suche.',
-  searchLocalOnly:
-    'Dieser Suchtext bleibt in der aktuellen Ansicht und kann über den Link nicht erneut geöffnet werden.',
-  searchPartnerLocalOnly:
-    'Wähle Kunde oder Lieferant, um diesen Suchtext mit der begrenzten Partnersuche zu suchen.',
+  searchLocalOnly: 'Der Link zu dieser Seite enthält diese Suchwörter nicht.',
   searchPartial:
-    'Die Ergebnisse können unvollständig sein. Prüfe Verfügbarkeit und Einschränkungen je Objekttyp.',
+    'Es können Treffer fehlen. Die Listen darunter nennen den Grund.',
   catalogInvalid: 'Diese Suche oder Filterkombination wurde nicht akzeptiert.',
   catalogTruncated:
     'Das Ergebnis ist begrenzt. Die Suche verfeinern, um weitere Treffer zu sehen.',

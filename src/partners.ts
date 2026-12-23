@@ -61,7 +61,6 @@ import { BulkTags } from './bulk-tags';
 import { TagVocabulary } from './tags-api';
 import { Feedback, ListPanel, PageHeading } from './ui';
 import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
-import { bookmarkSearchTerm } from './workspace-search-state';
 
 type CatalogView = PartnerSelection & {
   after: PartnerPosition | null;
@@ -137,15 +136,13 @@ type CatalogView = PartnerSelection & {
               >
                 {{ t()('partnerCode') }}
               </option>
-              @if (!localPhrase()) {
-                <option
-                  hlmNativeSelectOption
-                  value="name"
-                  [selected]="view().sort === 'name'"
-                >
-                  {{ t()('name') }}
-                </option>
-              }
+              <option
+                hlmNativeSelectOption
+                value="name"
+                [selected]="view().sort === 'name'"
+              >
+                {{ t()('name') }}
+              </option>
             }
           </hlm-native-select>
         </ng-template>
@@ -418,10 +415,6 @@ export class Partners implements OnInit {
     role: this.search()?.role ?? this.roleParam(),
     search: this.search(),
   }));
-  protected readonly localPhrase = computed(() => {
-    const search = this.search();
-    return !!search && !bookmarkSearchTerm(search.text);
-  });
   protected readonly view = linkedSignal({
     source: this.listContext,
     computation: ({ role, search }): CatalogView => ({
@@ -513,10 +506,7 @@ export class Partners implements OnInit {
     if (!page) return 'busy';
     if (page.kind === 'denied') return 'partnerGrantRequired';
     if (page.kind === 'failed') return 'partnerUnavailable';
-    if (page.kind === 'unsupported')
-      return this.localPhrase() && !this.view().role
-        ? 'searchPartnerLocalOnly'
-        : 'partnerCatalogUnsupported';
+    if (page.kind === 'unsupported') return 'partnerCatalogUnsupported';
     if ('truncated' in page) {
       if (page.truncated) return 'partnerSearchTruncated';
       return page.items.length ? 'partnerSearchFound' : 'partnerSearchEmpty';
@@ -555,18 +545,13 @@ export class Partners implements OnInit {
       onCleanup(() => controller.abort());
       const headers = this.api.requestHeaders();
       const view = request.view;
-      // The directory puts its query in a URL. For a local-only search use
-      // only the existing bounded POST lookup, which requires a selected role.
-      const read: Promise<PartnerPage> = this.localPhrase()
-        ? Promise.resolve({ kind: 'unsupported' })
-        : listPartners(
-            headers,
-            controller.signal,
-            view,
-            view.after,
-            this.pageSize(),
-          );
-      void read.then(async (result) => {
+      void listPartners(
+        headers,
+        controller.signal,
+        view,
+        view.after,
+        this.pageSize(),
+      ).then(async (result) => {
         const page =
           result.kind === 'unsupported' &&
           view.role &&

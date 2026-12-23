@@ -446,6 +446,27 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
     await expect(notice).toContainText(message);
     await expect(results.getByRole('link')).toHaveCount(links);
   }
+  // Partners are searched by the phrase in every role.
+  await page.route('**/v1/partners?*', (route) => {
+    expect(new URL(route.request().url()).searchParams.get('query')).toBe(
+      'Motro 48V',
+    );
+    return route.fulfill({
+      json: {
+        items: [
+          {
+            tenant_id: tenant,
+            organization_id: 'fc16349a-e728-4d85-9e45-108da6091b25',
+            id: article.id,
+            code: 'K-1',
+            name: 'Motro 48V',
+            roles: ['customer'],
+          },
+        ],
+        next_after: null,
+      },
+    });
+  });
   await closeWorkspaceSearch(page);
   await chooseScope(page, { value: '2' });
   await openWorkspaceSearch(page);
@@ -454,12 +475,15 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
   await expect(
     page.getByRole('heading', { name: 'Extended Search' }),
   ).toBeVisible();
-  await expect(page.getByRole('main')).toContainText(
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
-  );
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'K-1', exact: true }),
+  ).toBeVisible();
   // Live lookups while typing go to the combined catalog first.
   expect(
-    businessRequests.filter((request) => !request.endsWith(':catalog')),
+    businessRequests.filter(
+      (request) =>
+        !request.endsWith(':catalog') && request !== 'GET /v1/partners',
+    ),
   ).toEqual(
     cases.flatMap(() => [
       `POST ${articleSearch}-page`,
@@ -562,7 +586,7 @@ test('fixture: Extended Search opens by Enter, restores a safe bookmark and keep
   await input.press('Enter');
   await expect(heading).toBeVisible();
   await expect(main.getByRole('link', { name: motor.sku })).toBeVisible();
-  await expect(main).toContainText('Results may be partial.');
+  await expect(main).toContainText('Some results may be missing.');
   await main.getByRole('link', { name: 'Articles', exact: true }).click();
   await main.getByLabel('Lifecycle', { exact: true }).selectOption('active');
   await main.getByRole('button', { name: 'Apply filters' }).click();
