@@ -120,7 +120,7 @@ const day = () => new Date().toISOString().slice(0, 10);
                   <div
                     hlmItem
                     size="sm"
-                    class="flex-nowrap rounded-none px-3 py-2"
+                    class="rounded-none px-3 py-2 sm:flex-nowrap"
                     [attr.data-kind]="item.kind"
                   >
                     <span hlmItemMedia>
@@ -186,7 +186,10 @@ const day = () => new Date().toISOString().slice(0, 10);
                     @if (
                       item.kind === 'assistant-proposal' && panel.enabled()
                     ) {
-                      <div hlmItemActions>
+                      <div
+                        hlmItemActions
+                        class="max-sm:basis-full max-sm:flex-wrap max-sm:justify-end"
+                      >
                         <button
                           hlmBtn
                           size="sm"
@@ -199,13 +202,14 @@ const day = () => new Date().toISOString().slice(0, 10);
                           (click)="panel.review(item.record.id)"
                         >
                           <nabs-action-icon action="review" />
-                          <span class="max-sm:sr-only">{{
-                            t()('todayStep_proposal')
-                          }}</span>
+                          <span>{{ t()('todayStep_proposal') }}</span>
                         </button>
                       </div>
                     } @else if (step(item) || own) {
-                      <div hlmItemActions>
+                      <div
+                        hlmItemActions
+                        class="max-sm:basis-full max-sm:flex-wrap max-sm:justify-end"
+                      >
                         @if (step(item); as next) {
                           <a
                             hlmBtn
@@ -221,9 +225,7 @@ const day = () => new Date().toISOString().slice(0, 10);
                             "
                           >
                             <nabs-action-icon [action]="next.icon" />
-                            <span class="max-sm:sr-only">{{
-                              t()(next.label)
-                            }}</span>
+                            <span>{{ t()(next.label) }}</span>
                           </a>
                         }
                         @if (own) {
