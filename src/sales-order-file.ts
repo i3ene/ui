@@ -66,7 +66,9 @@ type SavedOrder = Extract<
   Awaited<ReturnType<typeof readSalesOrderDetail>>,
   { kind: 'found' }
 >['order'];
-type Part<T> = 'busy' | 'denied' | 'missing' | 'conflict' | 'failed' | T;
+type Part<T> = 'busy' | 'denied' | 'missing' | 'failed' | T;
+const failure = (kind: string) =>
+  kind === 'denied' || kind === 'missing' ? kind : 'failed';
 
 /**
  * Order file (Auftragsakte, core#821): the generic record file filled
@@ -276,12 +278,6 @@ export class SalesOrderFile {
       };
       const current = () =>
         !controller.signal.aborted && this.api.credentialStillCurrent();
-      const failure = (kind: string) =>
-        kind === 'denied'
-          ? 'denied'
-          : kind === 'missing'
-            ? 'missing'
-            : 'failed';
       this.timeline.set('busy');
       this.stage.set('busy');
       this.order.set('busy');
@@ -318,15 +314,7 @@ export class SalesOrderFile {
     void readStage(salesOrderStagePath(id), call).then((result) => {
       if (current())
         this.stage.set(
-          result.kind === 'ok'
-            ? result.value
-            : result.kind === 'unavailable' && result.problem
-              ? 'conflict'
-              : result.kind === 'denied'
-                ? 'denied'
-                : result.kind === 'missing'
-                  ? 'missing'
-                  : 'failed',
+          result.kind === 'ok' ? result.value : failure(result.kind),
         );
     });
   }
@@ -353,24 +341,28 @@ export class SalesOrderFile {
       ? 'salesOrderFileDenied'
       : file === 'missing'
         ? 'salesOrderFileMissing'
-        : file === 'failed' || file === 'conflict'
+        : file === 'failed'
           ? 'salesOrderFileUnavailable'
           : null;
   });
-  /** The stage read alone failing leaves the file readable. */
+  /** The stage read alone failing leaves the file readable. Sales has no
+   * stage for a cancelled order. */
   protected readonly stageNotice = computed((): Message | null => {
+    if (this.cancelled()) return 'salesOrderFileCancelled';
     const stage = this.stage();
-    return stage === 'conflict'
-      ? 'salesOrderFileCancelled'
-      : stage === 'failed' || stage === 'denied' || stage === 'missing'
-        ? 'salesOrderFileStatusFailed'
-        : null;
+    return this.order() !== 'busy' &&
+      (stage === 'failed' || stage === 'denied' || stage === 'missing')
+      ? 'salesOrderFileStatusFailed'
+      : null;
   });
 
   private readonly saved = computed(() => {
     const order = this.order();
     return typeof order === 'object' ? order : null;
   });
+  private readonly cancelled = computed(
+    () => this.saved()?.status === 'cancelled',
+  );
   private readonly item = computed(() => {
     const stage = this.stage();
     return typeof stage === 'object' ? stage.item : null;
@@ -396,7 +388,12 @@ export class SalesOrderFile {
     const item = this.item();
     const t = this.t();
     const stage = this.stage();
-    if (stage === 'busy')
+    if (this.cancelled())
+      return {
+        severity: 'neutral' as const,
+        label: t('salesStatusCancelled'),
+      };
+    if (stage === 'busy' || (!item && this.order() === 'busy'))
       return {
         severity: 'neutral' as const,
         label: t('salesOrderFileStatusLoading'),

@@ -539,3 +539,71 @@ test('fixture: the order file shows the next step, goods receipts and linked doc
 
   expect(unexpected).toEqual([]);
 });
+
+test('fixture: the file of a cancelled order says so instead of a failed status', async ({
+  page,
+  baseURL,
+}) => {
+  const cancelled = {
+    id: orderId,
+    revision: 2,
+    status: 'cancelled',
+    currency: 'EUR',
+    customer: { id: otherId, code: 'K-10001', name: 'Synthetic Customer' },
+    lines: [
+      {
+        id: otherId,
+        sku: 'LA-800',
+        name: 'Linear axis',
+        quantity: { value: '1', unit: 'EA' },
+        unit_price: {
+          amount: '100',
+          currency: 'EUR',
+          per: { value: '1', unit: 'EA' },
+        },
+        net: { amount: '100.00', currency: 'EUR' },
+      },
+    ],
+    total: { amount: '100.00', currency: 'EUR' },
+    cancellation: {
+      reason: 'No longer needed',
+      cancelled_at: '2026-12-16T09:30:00Z',
+    },
+  };
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['sales.order.read'],
+    (route, url) => {
+      const key = `${route.request().method()} ${url.pathname}`;
+      // Sales has no stage for a cancelled order.
+      if (key === `GET /v1/sales/stage/sales-order/${orderId}`)
+        return route.fulfill({
+          status: 409,
+          contentType: 'application/problem+json',
+          json: { type: 'about:blank', title: 'Conflict', status: 409 },
+        });
+      if (key === `GET /v1/sales/orders/${orderId}/file`)
+        return route.fulfill({ json: linkedFile });
+      if (key === 'GET /v1/sales/order-directory')
+        return route.fulfill({
+          json: {
+            items: [{ order_number: 'SO-00000012', order: cancelled }],
+            next_after: null,
+          },
+        });
+      return undefined;
+    },
+  );
+  await visit(page, `/sales/orders/${orderId}/file`);
+  const main = page.getByRole('main');
+  await expect(main).toContainText(
+    'The order is cancelled; it has no process stage.',
+  );
+  await expect(main.getByText('Cancelled', { exact: true })).toBeVisible();
+  await expect(main).not.toContainText('Status unknown');
+  await expect(
+    main.getByRole('button', { name: 'Check status again' }),
+  ).toHaveCount(0);
+  expect(unexpected).toEqual([]);
+});
