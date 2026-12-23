@@ -15,7 +15,6 @@ import {
 interface Settings {
   issuer: string;
   workspaceOrigin: string;
-  quantityPriceFixture: boolean;
   supplierQuoteDrafts: boolean;
   supplierQuoteReviewedSave: boolean;
   supplierQuoteConfiguredUnits: boolean;
@@ -23,7 +22,6 @@ interface Settings {
   supplierPricePreview: boolean;
   workspaceArticleSearch: boolean;
   stockThresholdWarehouse: StockWarehouse | null;
-  workspaceIntentFixture: boolean;
   workspaceIntentGateway: boolean;
   workspaceAssistant: boolean;
   workspaceAttention: boolean;
@@ -208,9 +206,6 @@ export class BrowserIdentity {
       return {
         issuer,
         workspaceOrigin,
-        quantityPriceFixture:
-          'quantityPriceFixture' in config &&
-          config.quantityPriceFixture === true,
         supplierQuoteDrafts:
           'supplierQuoteDrafts' in config &&
           config.supplierQuoteDrafts === true,
@@ -234,9 +229,6 @@ export class BrowserIdentity {
           isLoopback() &&
           'workspaceArticleSearch' in config &&
           config.workspaceArticleSearch === true,
-        workspaceIntentFixture:
-          'workspaceIntentFixture' in config &&
-          config.workspaceIntentFixture === true,
         workspaceIntentGateway:
           'workspaceIntentGateway' in config &&
           config.workspaceIntentGateway === true,

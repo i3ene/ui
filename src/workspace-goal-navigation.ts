@@ -198,7 +198,6 @@ export class WorkspaceGoalNavigation {
       const permissions = this.api.grant()?.permissions ?? [];
       return (
         config?.workspaceIntentGateway === true &&
-        !config.workspaceIntentFixture &&
         config.supplierQuoteDrafts &&
         (config.supplierQuoteReviewedSave ||
           (config.supplierQuoteConfiguredUnits &&

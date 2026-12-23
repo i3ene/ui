@@ -116,7 +116,6 @@ import {
 } from './workspace-goal';
 import type { MissingWorkspaceField } from './workspace-goal';
 import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
-import { pilotQuote, pilotRead } from './workspace-intent-api';
 import {
   bookmarkSearchTerm,
   catalogSearchTerm,
@@ -2391,12 +2390,7 @@ export class WorkspaceGoalInput {
       }
     }
     if (!goal) {
-      if (
-        !missing &&
-        !pilotQuote(text) &&
-        this.assistantEnabled() &&
-        validAssistantQuestion(text)
-      ) {
+      if (!missing && this.assistantEnabled() && validAssistantQuestion(text)) {
         this.sendFollowUp();
         return;
       }
@@ -2439,9 +2433,7 @@ export class WorkspaceGoalInput {
       !exportSentence.test(text.trim()) &&
       !faultSentence.test(text.trim()) &&
       !accountChange.test(text.trim()) &&
-      !text.trimEnd().endsWith('?') &&
-      !pilotQuote(text) &&
-      pilotRead(text)?.source !== 'model'
+      !text.trimEnd().endsWith('?')
     );
   }
 
