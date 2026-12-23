@@ -169,11 +169,15 @@ test('A first letterhead is checked like Master Data, saved at revision 0 and pr
   await expect(main.getByLabel('IBAN', { exact: true })).toHaveValue(
     'DE89 3704 0044 0532 0130 00',
   );
-  const audit = await new AxeBuilder({ page })
-    .include('main')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-    .analyze();
-  expect(audit.violations).toEqual([]);
+  // The letterhead stays paper in the dark theme.
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const audit = await new AxeBuilder({ page })
+      .include('main')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+  }
 });
 
 test('A new logo is uploaded to Documents for the profile and kept by reference when saving', async ({
