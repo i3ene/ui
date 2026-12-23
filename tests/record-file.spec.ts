@@ -156,7 +156,11 @@ const file = {
   incomplete: ['documents'],
 };
 
-async function serve(page: Page, baseURL: string | undefined) {
+async function serve(
+  page: Page,
+  baseURL: string | undefined,
+  items: object[] = board.items,
+) {
   const reads: string[] = [];
   const unexpected = await openFixtureWorkspace(
     page,
@@ -167,7 +171,7 @@ async function serve(page: Page, baseURL: string | undefined) {
       const path = url.pathname;
       reads.push(path);
       if (path === '/v1/sales/board/sales-order')
-        return route.fulfill({ json: board });
+        return route.fulfill({ json: { ...board, items } });
       if (path === `/v1/sales/stage/sales-order/${orderId}`)
         return route.fulfill({
           json: { stages, item: blocked, incomplete: [] },
@@ -356,6 +360,38 @@ const signedDocument = {
   created_at: '2026-12-15T09:00:00Z',
   updated_at: '2026-12-15T09:00:00Z',
 };
+
+test('fixture: what the company assembles itself does not hang on Purchasing', async ({
+  page,
+  baseURL,
+}) => {
+  const assemble = (more_parts: string) => ({
+    ...blocked,
+    reasons: blocked.reasons.slice(0, 1),
+    next_step: {
+      key: 'sales-order.next.assemble-part',
+      params: { sku: 'NM-1000', missing: '2', more_parts },
+      text: 'Create the assembly order for 2 x NM-1000',
+    },
+  });
+  await serve(page, baseURL, [
+    assemble('0'),
+    { ...assemble('1'), record: fine.record, title: fine.title },
+  ]);
+  await visit(page, '/order-flow');
+  const main = page.getByRole('main');
+  const cards = main
+    .getByRole('list', { name: 'Order flow' })
+    .getByRole('link');
+  await expect(cards).toHaveCount(2);
+  const heldUpBy = main.getByLabel('Held up by');
+  await heldUpBy.selectOption('assembly');
+  await expect(cards).toHaveCount(2);
+  // Another part is missing too; it may have to be bought.
+  await heldUpBy.selectOption('purchasing');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('SO-00000013');
+});
 
 test('texts: reasons and next steps read in whole sentences, singular and plural', () => {
   const missing = (parts: string) => ({
