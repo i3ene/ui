@@ -149,8 +149,7 @@ export function decodeAvailability(value: unknown, orderId: string) {
     (value['order_state'] !== 'active' &&
       value['order_state'] !== 'cancelled') ||
     typeof value['blocked'] !== 'boolean' ||
-    !Array.isArray(value['parts']) ||
-    value['parts'].length > 200
+    !Array.isArray(value['parts'])
   )
     return null;
   const parts = value['parts'].map(decodePart);
@@ -337,7 +336,7 @@ function decodeLines(
   textAllowed = false,
   withheld = false,
 ) {
-  if (!Array.isArray(value) || !value.length || value.length > 200) return null;
+  if (!Array.isArray(value) || !value.length) return null;
   const lines = value.map((line) =>
     decodeLine(line, code, textAllowed, withheld),
   );
@@ -835,8 +834,7 @@ function decodeReceipt(value: unknown, purchaseOrderId: string) {
     !Array.isArray(value['lines']) ||
     !value['lines'].length ||
     value['lines'].length > 50 ||
-    !Array.isArray(value['allocations']) ||
-    value['allocations'].length > 200
+    !Array.isArray(value['allocations'])
   )
     return null;
   const lines = value['lines'].map((line: unknown) => {

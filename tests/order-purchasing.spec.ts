@@ -191,6 +191,7 @@ async function serve(page: Page, baseURL: string | undefined, grants = all) {
     saved: null as Record<string, unknown> | null,
     changes: [] as Record<string, unknown>[],
     packed: false,
+    moreParts: 0,
   };
   const unexpected = await openFixtureWorkspace(
     page,
@@ -263,6 +264,17 @@ async function serve(page: Page, baseURL: string | undefined, grants = all) {
                 ordered: '0',
                 missing: '2',
               }),
+              ...Array.from({ length: state.moreParts }, (_, index) =>
+                part(`NM-${3000 + index}`, lineIds[1], {
+                  needed: '1',
+                  in_stock: '0',
+                  available: '0',
+                  reserved: '0',
+                  drafted: '0',
+                  ordered: '0',
+                  missing: '1',
+                }),
+              ),
             ],
           },
         });
@@ -432,6 +444,22 @@ test('fixture: what is missing, proposal, drafts with retry, issue and a stale c
     expected_revision: 2,
     reason: 'Supplier cannot deliver',
   });
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: an order that misses more than 200 parts shows them all', async ({
+  page,
+  baseURL,
+}) => {
+  const { state, unexpected } = await serve(page, baseURL);
+  state.moreParts = 250;
+  await visit(page, detail);
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('table', { name: 'What is missing' })
+      .getByRole('row'),
+  ).toHaveCount(253);
   expect(unexpected).toEqual([]);
 });
 
