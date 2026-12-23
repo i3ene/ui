@@ -48,6 +48,7 @@ export type ProposalFact =
   | 'name'
   | 'quantity'
   | 'keeps'
+  | 'shipped'
   | 'deliveryDate'
   | 'ready'
   | 'open'
@@ -319,8 +320,9 @@ function line(value: unknown): ProposalLine | null {
   add('sku', text(value['sku'], 64) ?? text(value['article'], 100));
   add('name', text(value['name']));
   add('quantity', quantity(value['quantity'] ?? value['ordered']));
-  // A cancelled rest: each line keeps what shipped (core#710).
-  add('keeps', quantity(value['shipped']));
+  // A cancelled rest: each line keeps what shipped (core#710). Only a
+  // shipment's lines say what is ready.
+  add('ready' in value ? 'shipped' : 'keeps', quantity(value['shipped']));
   // A proposed delivery date per line (core#715).
   if ('delivery_date' in value)
     add(
