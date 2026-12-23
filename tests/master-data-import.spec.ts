@@ -194,6 +194,55 @@ test('A spreadsheet is checked row by row and imported only on confirmation', as
   await expect(table.getByRole('row')).toHaveCount(6);
 });
 
+test('An article file sets a minimum stock and clears a price', async ({
+  page,
+}) => {
+  const rows = [
+    {
+      row: 2,
+      key: 'NM-1000',
+      status: 'changed',
+      changes: ['sales_price: cleared', 'minimum_stock'],
+    },
+    {
+      row: 3,
+      key: 'NM-2000',
+      status: 'error',
+      errors: [
+        'minimum_stock: whole pieces from 1 to 1000000, or - to clear it',
+      ],
+    },
+  ];
+  await page.route('**/v1/imports**', (route: Route) =>
+    route.fulfill({
+      status: 201,
+      json: {
+        ...checked,
+        kind: 'articles',
+        ignored_columns: [],
+        check: { counts: counts({ changed: 1, error: 1 }), rows },
+      },
+    }),
+  );
+  await signIn(page, [check, apply]);
+  const main = page.getByRole('main');
+  await expect(main.getByText(/lead_time_days/)).toContainText('minimum_stock');
+  await main.getByLabel('Choose file').setInputFiles({
+    name: 'articles.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'sku,name,sales_price,minimum_stock\nNM-1000,Seal,-,20\nNM-2000,Gear,,0\n',
+    ),
+  });
+  const table = main.getByRole('table');
+  await expect(table.getByRole('row', { name: /NM-1000/ })).toContainText(
+    'sales price cleared, minimum stock',
+  );
+  await expect(table.getByRole('row', { name: /NM-2000/ })).toContainText(
+    'Minimum stock: whole pieces from 1 to 1000000',
+  );
+});
+
 test('An unreadable file shows the reason and checking alone cannot import', async ({
   page,
 }) => {

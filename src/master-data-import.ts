@@ -82,6 +82,7 @@ const changeText: Record<ChangeField, Message> = {
   sales_price: 'importChangeSalesPrice',
   purchase_price: 'importChangePurchasePrice',
   preferred_supplier: 'importChangeSupplier',
+  minimum_stock: 'importChangeMinimumStock',
 };
 const kindText: Record<ImportKind, Message> = {
   partners: 'importKindPartners',
@@ -884,7 +885,14 @@ export class MasterDataImportPage {
 
   protected changes(row: ImportRow) {
     const t = this.t();
-    return row.changes.map((change) => t(changeText[change])).join(', ');
+    return row.changes
+      .map(({ field, cleared }) => {
+        const name = t(changeText[field]);
+        return cleared
+          ? t('importChangeCleared').replace('{field}', name)
+          : name;
+      })
+      .join(', ');
   }
 
   private focusReport() {

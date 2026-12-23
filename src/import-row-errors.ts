@@ -69,6 +69,15 @@ const rules: Rule[] = [
     (match, t) =>
       fill(t('importErrorDays'), { column: column(match[1] ?? '', t) }),
   ],
+  [/^supplier_article_number: /, say('importErrorSupplierNumber')],
+  [
+    /^A supplier article number needs a preferred supplier$/,
+    say('importErrorNumberNeedsSupplier'),
+  ],
+  [/^minimum_stock: /, say('importErrorMinimumStock')],
+  [/^A service is priced per hour/, say('importErrorServicePrice')],
+  [/^A service is not bought/, say('importErrorServiceSupplier')],
+  [/^A service is not stocked/, say('importErrorServiceStock')],
   [
     /^Give supplier_code and lead_time_days together/,
     say('importErrorSupplierPair'),

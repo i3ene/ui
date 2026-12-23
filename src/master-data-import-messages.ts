@@ -66,6 +66,8 @@ export const masterDataImportEn = {
   importChangeSalesPrice: 'sales price',
   importChangePurchasePrice: 'purchase price',
   importChangeSupplier: 'supplier',
+  importChangeMinimumStock: 'minimum stock',
+  importChangeCleared: '{field} cleared',
   importColumnCode: 'Customer/supplier number',
   importColumnName: 'Name',
   importColumnRoles: 'Role',
@@ -112,7 +114,18 @@ export const masterDataImportEn = {
   importErrorMeanwhile: 'Changed meanwhile. Import the file again.',
   importErrorRegistered: 'Created meanwhile. Import the file again.',
   importErrorNoSupplier: 'The preferred supplier is no longer a supplier.',
-  importErrorNeedsKind: 'Fill in the kind to import prices or a supplier.',
+  importErrorNeedsKind:
+    'Fill in the kind to import prices, a supplier or a minimum stock.',
+  importErrorSupplierNumber:
+    'Supplier article number: up to 64 characters, or - to clear it',
+  importErrorNumberNeedsSupplier:
+    'A supplier article number needs a preferred supplier: fill in supplier number and lead time.',
+  importErrorMinimumStock:
+    'Minimum stock: whole pieces from 1 to 1000000, or - to clear it',
+  importErrorServicePrice:
+    'A service is priced per hour (unit H) or as a flat rate (unit LS).',
+  importErrorServiceSupplier: 'A service has no preferred supplier.',
+  importErrorServiceStock: 'A service has no minimum stock.',
   importErrorNotSaved: 'This row could not be saved. Import the file again.',
 };
 
@@ -188,6 +201,8 @@ export const masterDataImportDe: typeof masterDataImportEn = {
   importChangeSalesPrice: 'Verkaufspreis',
   importChangePurchasePrice: 'Einkaufspreis',
   importChangeSupplier: 'Lieferant',
+  importChangeMinimumStock: 'Mindestbestand',
+  importChangeCleared: '{field} geleert',
   importColumnCode: 'Kunden-/Lieferantennummer',
   importColumnName: 'Name',
   importColumnRoles: 'Rolle',
@@ -238,7 +253,18 @@ export const masterDataImportDe: typeof masterDataImportEn = {
     'Inzwischen angelegt. Bitte die Datei erneut importieren.',
   importErrorNoSupplier: 'Der bevorzugte Lieferant ist kein Lieferant mehr.',
   importErrorNeedsKind:
-    'Für Preise oder einen Lieferanten bitte die Art ausfüllen.',
+    'Für Preise, einen Lieferanten oder einen Mindestbestand bitte die Art ausfüllen.',
+  importErrorSupplierNumber:
+    'Lieferantenartikelnummer: bis zu 64 Zeichen, oder - zum Leeren',
+  importErrorNumberNeedsSupplier:
+    'Eine Lieferantenartikelnummer braucht einen bevorzugten Lieferanten: bitte Lieferantennummer und Lieferzeit ausfüllen.',
+  importErrorMinimumStock:
+    'Mindestbestand: ganze Stück von 1 bis 1000000, oder - zum Leeren',
+  importErrorServicePrice:
+    'Eine Dienstleistung hat einen Preis pro Stunde (Einheit H) oder eine Pauschale (Einheit LS).',
+  importErrorServiceSupplier:
+    'Eine Dienstleistung hat keinen bevorzugten Lieferanten.',
+  importErrorServiceStock: 'Eine Dienstleistung hat keinen Mindestbestand.',
   importErrorNotSaved:
     'Diese Zeile konnte nicht gespeichert werden. Bitte die Datei erneut importieren.',
 };
