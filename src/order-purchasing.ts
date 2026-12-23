@@ -86,6 +86,7 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
 // Procurement's; the page writes only on an explicit command.
 @Component({
   selector: 'nabs-order-purchasing',
+  host: { '[hidden]': 'settled()' },
   imports: [
     RecordLink,
     DateField,
@@ -187,7 +188,7 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
           }
         }
         @if (!anyMissing()) {
-          @if (!toAssemble().length) {
+          @if (!toAssemble().length && !cancelled()) {
             <p>{{ t()('orderPurchasingNothingMissing') }}</p>
           }
         } @else if (canDraft()) {
@@ -754,6 +755,14 @@ export class OrderPurchasing {
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   readonly orderId = input.required<string>();
+  /** A cancelled order shows here only purchase orders somebody has to stop. */
+  readonly cancelled = input(false);
+  protected readonly settled = computed(
+    () =>
+      this.cancelled() &&
+      (this.orders()?.every((order) => order.state === 'cancelled') ??
+        this.ordersMessage() === 'busy'),
+  );
   /** SKUs of order lines the person can create an assembly order for. */
   readonly assemblable = input<readonly string[]>([]);
   /** SKUs of order lines the company builds itself. */

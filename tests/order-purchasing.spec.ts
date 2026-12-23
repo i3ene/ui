@@ -235,6 +235,19 @@ async function serve(page: Page, baseURL: string | undefined, grants = all) {
         return route.fulfill({ json: state.saved });
       }
       if (
+        state.saved?.['status'] === 'cancelled' &&
+        path === `/v1/procurement/sales-orders/${orderId}/availability`
+      )
+        return route.fulfill({
+          json: {
+            sales_order_id: orderId,
+            order_state: 'cancelled',
+            sales_revision: 3,
+            blocked: false,
+            parts: [],
+          },
+        });
+      if (
         method === 'GET' &&
         path === `/v1/procurement/sales-orders/${orderId}/availability`
       )
@@ -670,6 +683,41 @@ test('fixture: without draft, issue and lookup grants the section stays read-onl
   );
   expect(state.proposalReads).toBe(0);
   expect(unexpected).toEqual([]);
+});
+
+test('fixture: a cancelled order still shows the purchase orders to stop', async ({
+  page,
+  baseURL,
+}) => {
+  const { state } = await serve(page, baseURL);
+  state.saved = {
+    ...order,
+    status: 'cancelled',
+    cancellation: {
+      reason: 'Customer withdrew.',
+      cancelled_at: '2026-12-17T09:30:00Z',
+      cancelled_by: '00000000-0000-4000-8000-000000000541',
+    },
+  };
+  state.orders = [issued, draft];
+  await visit(page, detail);
+  const main = page.getByRole('main');
+  const purchasing = main.getByRole('region', { name: 'What is missing' });
+  await expect(purchasing).toContainText('This order was cancelled.');
+  await expect(purchasing.getByText('PO-00000042')).toBeVisible();
+  await expect(purchasing).not.toContainText('Nothing is missing');
+  await expect(
+    purchasing.getByRole('button', { name: 'Cancel', exact: true }),
+  ).toHaveCount(2);
+  // Nothing ever leaves the warehouse for it.
+  await expect(main).not.toContainText('Not delivered yet');
+
+  state.orders = [];
+  await visit(page, detail.replace(orderId, ''));
+  await expect(purchasing).toHaveCount(0);
+  await visit(page, detail);
+  await expect(main).toContainText('Customer withdrew.');
+  await expect(purchasing).toBeHidden();
 });
 
 test('fixture: purchase orders for Sales orders page by cursor and filter overdue ones', async ({
