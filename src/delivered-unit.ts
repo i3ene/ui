@@ -77,6 +77,7 @@ import {
 } from './service-case-api';
 import { ServiceCaseForm } from './service-case-form';
 import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
+import { UnitMaintenance } from './unit-maintenance';
 import { UnitPartsToRecord } from './unit-parts-to-record';
 import { WarrantyForm } from './warranty-form';
 import { statuses, Values } from './values';
@@ -180,6 +181,7 @@ const localDay = (at: string) => {
     RouterLink,
     ServiceCaseForm,
     StatusLabel,
+    UnitMaintenance,
     UnitPartsToRecord,
     WarrantyForm,
   ],
@@ -606,6 +608,17 @@ const localDay = (at: string) => {
             </section>
           }
           @if (unit.shippedAt) {
+            @if (maintenance(); as known) {
+              @if (known.value || canRecord()) {
+                <nabs-unit-maintenance
+                  [unitId]="unit.id"
+                  [label]="title()"
+                  [value]="known.value"
+                  [canChange]="canRecord()"
+                  (changed)="maintenance.set({ value: $event })"
+                />
+              }
+            }
             <section
               class="min-w-0 rounded-lg border bg-card p-4 text-card-foreground"
               aria-labelledby="unit-customer"
@@ -951,6 +964,10 @@ export class DeliveredUnitPage {
   /** Parts whose number or lot the file does not know yet. */
   protected readonly toRecord = signal<readonly PartToRecord[]>([]);
   private readonly assembly = signal<DeliveredUnit['assembly']>(null);
+  /** null until read. */
+  protected readonly maintenance = signal<{
+    value: DeliveredUnit['maintenance'];
+  } | null>(null);
   private readonly noteNumber = signal<string | null>(null);
   /** Further products delivered to the same customer. */
   protected readonly others = signal(0);
@@ -1368,6 +1385,7 @@ export class DeliveredUnitPage {
       this.assemblyNumber.set(null);
       this.toRecord.set([]);
       this.assembly.set(null);
+      this.maintenance.set(null);
       this.noteNumber.set(null);
       this.others.set(0);
       this.showParts.set(false);
@@ -1510,16 +1528,7 @@ export class DeliveredUnitPage {
     const mailId = this.mailId();
     await Promise.all([
       this.readMail(unit.id, context, signal),
-      readDeliveredUnit(unit.id, call).then((read) => {
-        if (read.kind !== 'ok' || !current()) return;
-        this.assembly.set(read.value.assembly);
-        const order = read.value.assembly?.orderId;
-        if (order && !unit.shippedAt && this.has(assemblyGrants.read))
-          void readAssemblyOrder(order, headers, signal).then((found) => {
-            if (found.kind === 'ok' && current())
-              this.assemblyNumber.set(found.value.number);
-          });
-      }),
+      this.readUnit(unit, context, signal),
       this.api.canReadSales() &&
         readSalesOrderDetail(unit.orderId, headers, signal).then((read) => {
           if (read.kind === 'found' && current())
@@ -1549,6 +1558,23 @@ export class DeliveredUnitPage {
           this.openCase(unit);
         }),
     ]);
+  }
+
+  private async readUnit(
+    unit: DeliveredUnit,
+    context: unknown,
+    signal: AbortSignal,
+  ) {
+    const headers = this.api.requestHeaders();
+    const read = await readDeliveredUnit(unit.id, { headers, signal });
+    if (read.kind !== 'ok' || !this.current(context, signal)) return;
+    this.assembly.set(read.value.assembly);
+    this.maintenance.set({ value: read.value.maintenance });
+    const order = read.value.assembly?.orderId;
+    if (!order || unit.shippedAt || !this.has(assemblyGrants.read)) return;
+    const found = await readAssemblyOrder(order, headers, signal);
+    if (found.kind === 'ok' && this.current(context, signal))
+      this.assemblyNumber.set(found.value.number);
   }
 
   private async readMail(
@@ -1932,6 +1958,7 @@ export class DeliveredUnitPage {
       )[why],
     );
     void this.readCases(state.unit.id, context, controller.signal);
+    void this.readUnit(state.unit, context, controller.signal);
     const history = await readWholeUnitHistory(state.unit.id, {
       headers: this.api.requestHeaders(),
       signal: controller.signal,
