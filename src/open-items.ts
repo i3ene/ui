@@ -183,7 +183,7 @@ const one = (params: { getAll(name: string): string[] }, name: string) => {
         @if (list(); as value) {
           <div
             role="group"
-            class="flex flex-wrap items-stretch gap-2"
+            class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-stretch"
             [attr.aria-label]="t()('openItemsSummary')"
           >
             <button
@@ -301,6 +301,7 @@ const one = (params: { getAll(name: string): string[] }, name: string) => {
     .chip {
       display: grid;
       block-size: auto;
+      justify-content: start;
       gap: 0.125rem;
       min-inline-size: 8.5rem;
       padding: var(--space-2) var(--space-3);
