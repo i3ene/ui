@@ -291,6 +291,7 @@ export class AssemblyOrders {
       const controller = new AbortController();
       this.controller = controller;
       onCleanup(() => controller.abort());
+      this.loadingMore.set(false);
       this.loaded.set({ kind: 'loading' });
       void listAssemblyOrders(this.api.requestHeaders(), controller.signal, {
         state,

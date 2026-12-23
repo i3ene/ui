@@ -276,6 +276,7 @@ export class ArticleShelfStock {
       untracked(() => {
         this.lifetime.abort();
         this.lifetime = new AbortController();
+        this.busy.set(false);
         if (allowed) void this.load(sku, revision, canMove);
       });
     });

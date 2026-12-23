@@ -516,6 +516,7 @@ export class MailConversation {
   ) {
     this.lifetime.abort();
     this.lifetime = new AbortController();
+    this.busy.set(false);
     const signal = this.lifetime.signal;
     this.loaded.set('loading');
     const at = reference ? { reference } : { number: number ?? '' };

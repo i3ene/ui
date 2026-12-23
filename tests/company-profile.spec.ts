@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { selectCompanyScope } from './support/workspace-preferences';
+import {
+  chooseScope,
+  selectCompanyScope,
+} from './support/workspace-preferences';
 
 const tenant = 'd8a4c7e1-3b2f-4a6d-9e5c-1f0b2a3c4d5e';
 const organization = '6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b';
@@ -37,18 +40,20 @@ const saved = {
   updated_by: actor,
 };
 
-async function signIn(page: Page, grants: string[]) {
+async function signIn(
+  page: Page,
+  grants: string[],
+  otherOrganizations: string[] = [],
+) {
   await page.route('**/v1/session', (route) =>
     route.fulfill({
       json: {
         actor_id: actor,
-        grants: [
-          {
-            tenant_id: tenant,
-            organization_id: organization,
-            permissions: grants,
-          },
-        ],
+        grants: [organization, ...otherOrganizations].map((id) => ({
+          tenant_id: tenant,
+          organization_id: id,
+          permissions: grants,
+        })),
       },
     }),
   );
@@ -304,7 +309,10 @@ test('A new logo is uploaded to Documents for the profile and kept by reference 
     logo: { document_id: documentId, version: 1 },
   });
   await main.getByRole('button', { name: 'Try again' }).click();
-  await expect(main.getByText('Saved.', { exact: false })).toHaveCount(0);
+  // The page reads the letterhead again before another file can be chosen.
+  await expect(
+    main.getByText('Someone else changed the letterhead', { exact: false }),
+  ).toHaveCount(0);
 
   // An SVG is offered too; the owner refuses one with live text on saving.
   const svg = Buffer.from(
@@ -391,4 +399,31 @@ test('The company switches its sales prices to incl. VAT and back', async ({
     await expect(gross).toBeEnabled();
   }
   expect(sent).toEqual([true, undefined]);
+});
+
+test('Another company can be edited after switching while a letterhead is being saved', async ({
+  page,
+}) => {
+  const other = '7a2f3e4d-5c6b-4a98-9b7c-6d5e4f3a2b1c';
+  let saves = 0;
+  await page.route('**/v1/company-profile', async (route: Route) => {
+    if (route.request().method() === 'GET')
+      return route.fulfill({ json: saved });
+    // The first save gets no answer before the company is switched.
+    if (++saves === 1) return;
+    return route.fulfill({ json: { ...saved, revision: 4 } });
+  });
+  await signIn(page, [read, write], [other]);
+  await openCompany(page);
+  const save = page
+    .getByRole('main')
+    .getByRole('button', { name: 'Save letterhead' });
+  await save.click();
+  await expect(save).toBeDisabled();
+  await chooseScope(page, 1);
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(
+    page.getByText('Saved. New documents print this letterhead.'),
+  ).toBeVisible();
 });

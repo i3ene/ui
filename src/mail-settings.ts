@@ -443,6 +443,7 @@ export class MailSettings {
   protected async load() {
     this.lifetime.abort();
     this.lifetime = new AbortController();
+    this.busy.set(false);
     const signal = this.lifetime.signal;
     if (!this.canRead() && !this.canConfigure()) {
       this.loaded.set(false);

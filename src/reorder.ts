@@ -248,6 +248,7 @@ export class Reorder {
   protected async load() {
     this.lifetime.abort();
     this.lifetime = new AbortController();
+    this.busy.set(false);
     const signal = this.lifetime.signal;
     this.proposal.set(null);
     if (!this.canRead()) {

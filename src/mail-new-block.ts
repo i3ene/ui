@@ -353,6 +353,7 @@ export class MailNewBlock {
   private async load(step: MailStep) {
     this.lifetime.abort();
     this.lifetime = new AbortController();
+    this.busy.set(false);
     const signal = this.lifetime.signal;
     const read = await readMailWork(
       { state: 'new', purpose: stepPurpose[step], limit: 50 },
