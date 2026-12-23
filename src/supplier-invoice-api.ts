@@ -62,10 +62,10 @@ export function inView(
 
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
-const text = (value: unknown, max = 500): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= max;
-const optionalText = (value: unknown, max = 500) =>
-  value === undefined || value === null || text(value, max);
+const text = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0;
+const optionalText = (value: unknown) =>
+  value === undefined || value === null || text(value);
 const date = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const optionalDate = (value: unknown) =>
@@ -89,7 +89,7 @@ function decodeStep(value: unknown): Step | null {
   return object(value) &&
     instant(value['at']) &&
     isDirectoryId(value['actor_id']) &&
-    optionalText(value['actor_name'], 300)
+    optionalText(value['actor_name'])
     ? {
         at: value['at'],
         actorName: (value['actor_name'] as string | undefined) ?? null,
@@ -180,12 +180,12 @@ export type SupplierInvoice = {
 function decodeLine(value: unknown): InvoiceLine | null {
   if (
     !object(value) ||
-    !text(value['id'], 100) ||
-    !text(value['name'], 1000) ||
-    !optionalText(value['seller_item_id'], 200) ||
-    !optionalText(value['buyer_item_id'], 200) ||
+    !text(value['id']) ||
+    !text(value['name']) ||
+    !optionalText(value['seller_item_id']) ||
+    !optionalText(value['buyer_item_id']) ||
     !decimal(value['quantity']) ||
-    !text(value['unit'], 20) ||
+    !text(value['unit']) ||
     !decimal(value['unit_price']) ||
     !decimal(value['price_basis']) ||
     !decimal(value['net']) ||
@@ -209,8 +209,8 @@ function decodeLine(value: unknown): InvoiceLine | null {
 function decodeCheckLine(value: unknown): CheckLine | null {
   if (
     !object(value) ||
-    !text(value['line'], 100) ||
-    !optionalText(value['sku'], 64) ||
+    !text(value['line']) ||
+    !optionalText(value['sku']) ||
     !decimal(value['quantity']) ||
     (value['ordered'] !== undefined && !count(value['ordered'])) ||
     (value['received'] !== undefined && !count(value['received'])) ||
@@ -229,12 +229,8 @@ function decodeCheckLine(value: unknown): CheckLine | null {
   };
 }
 
-const each = <T>(
-  value: unknown,
-  decode: (v: unknown) => T | null,
-  max = 500,
-) => {
-  if (!Array.isArray(value) || value.length > max) return null;
+const each = <T>(value: unknown, decode: (v: unknown) => T | null) => {
+  if (!Array.isArray(value)) return null;
   const items = value.map(decode);
   return items.every((item) => item !== null) ? (items as T[]) : null;
 };
@@ -252,8 +248,8 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
     !object(source) ||
     !['mail', 'upload'].includes(source['kind'] as string) ||
     !object(file) ||
-    !text(file['file_name'], 300) ||
-    !text(file['media_type'], 100) ||
+    !text(file['file_name']) ||
+    !text(file['media_type']) ||
     !count(file['size_bytes']) ||
     !object(invoice) ||
     !object(check)
@@ -266,7 +262,7 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
   const lines = each(invoice['lines'], decodeLine);
   const vat = each(invoice['vat'], (entry) =>
     object(entry) &&
-    text(entry['category'], 20) &&
+    text(entry['category']) &&
     optionalDecimal(entry['percent']) &&
     decimal(entry['basis']) &&
     decimal(entry['amount'])
@@ -281,9 +277,9 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
   const checkLines = each(check['lines'], decodeCheckLine);
   const deviations = each(check['deviations'], (entry) =>
     object(entry) &&
-    text(entry['code'], 64) &&
-    text(entry['message'], 1000) &&
-    optionalText(entry['line'], 100)
+    text(entry['code']) &&
+    text(entry['message']) &&
+    optionalText(entry['line'])
       ? {
           code: entry['code'],
           message: entry['message'],
@@ -299,16 +295,16 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
   const paymentStep = rawPayment === null ? null : decodeStep(rawPayment);
   if (
     !['invoice', 'credit_note'].includes(invoice['kind'] as string) ||
-    !text(invoice['number'], 200) ||
+    !text(invoice['number']) ||
     !date(invoice['issue_date']) ||
     !optionalDate(invoice['due_date']) ||
     !optionalDate(invoice['delivery_date']) ||
-    !text(invoice['currency'], 3) ||
-    !optionalText(invoice['order_reference'], 200) ||
-    !optionalText(invoice['payment_terms'], 1000) ||
+    !text(invoice['currency']) ||
+    !optionalText(invoice['order_reference']) ||
+    !optionalText(invoice['payment_terms']) ||
     !object(seller) ||
-    !text(seller['name'], 300) ||
-    !optionalText(seller['vat_id'], 40) ||
+    !text(seller['name']) ||
+    !optionalText(seller['vat_id']) ||
     !object(totals) ||
     !(['lines', 'net', 'vat', 'gross', 'due'] as const).every((key) =>
       decimal(totals[key]),
@@ -325,21 +321,19 @@ export function decodeSupplierInvoice(value: unknown): SupplierInvoice | null {
       purchaseOrder !== null &&
       (!object(purchaseOrder) ||
         !isDirectoryId(purchaseOrder['purchase_order_id']) ||
-        !text(purchaseOrder['purchase_order_number'], 40) ||
+        !text(purchaseOrder['purchase_order_number']) ||
         !object(supplier) ||
         !isDirectoryId(supplier['id']) ||
-        !text(supplier['code'], 64) ||
-        !text(supplier['name'], 300))) ||
+        !text(supplier['code']) ||
+        !text(supplier['name']))) ||
     !received ||
     (rawDecision !== null &&
       (!decisionStep ||
         !object(rawDecision) ||
         !['approved', 'disputed'].includes(rawDecision['status'] as string) ||
-        !optionalText(rawDecision['reason'], 500) ||
+        !optionalText(rawDecision['reason']) ||
         !Array.isArray(rawDecision['accepted_deviations']) ||
-        !rawDecision['accepted_deviations'].every((entry) =>
-          text(entry, 1000),
-        ))) ||
+        !rawDecision['accepted_deviations'].every((entry) => text(entry)))) ||
     (rawPayment !== null &&
       (!paymentStep || !object(rawPayment) || !date(rawPayment['paid_on'])))
   )
@@ -450,16 +444,12 @@ export function listSupplierInvoices(
   if (after) query.set('after', after);
   return ownerRead(`${root}?${query}`, call(headers, signal), (body) => {
     if (!object(body)) return null;
-    const items = each(
-      body['items'],
-      decodeSupplierInvoice,
-      supplierInvoicePageSize,
-    );
+    const items = each(body['items'], decodeSupplierInvoice);
     const next = body['next_cursor'];
     if (
       !items ||
       new Set(items.map(({ id }) => id)).size !== items.length ||
-      (next !== null && (!text(next, 500) || next === after || !items.length))
+      (next !== null && (!text(next) || next === after || !items.length))
     )
       return null;
     return { items, next: next as string | null };
@@ -560,7 +550,7 @@ async function write(
           ? await readBoundedJson(response).catch(() => null)
           : (void response.body?.cancel().catch(() => undefined), null);
       const detail =
-        object(body) && text(body['detail'], 4000) ? body['detail'] : null;
+        object(body) && text(body['detail']) ? body['detail'] : null;
       return { kind, detail };
     }
     const value = decodeSupplierInvoice(await readBoundedJson(response));
