@@ -276,6 +276,8 @@ export interface UnitChange {
   kind: ServiceKind | null;
   /** `YYYY-MM-DD`, the day of the work; null when only recorded. */
   performedOn: string | null;
+  /** How long it took, decimal hours; null when nobody said so. */
+  hours: string | null;
   /** The service case this work closed. */
   caseId: string | null;
   removed: UnitPart[];
@@ -336,12 +338,20 @@ function decodeParts(raw: unknown, inner = false): UnitPart[] | null {
   return parts;
 }
 
+const decodeHours = (value: unknown) =>
+  object(value) &&
+  value['unit'] === 'H' &&
+  typeof value['value'] === 'string' &&
+  /^\d{1,4}(?:\.\d{1,2})?$/.test(value['value'])
+    ? value['value']
+    : null;
+
 function decodeChange(raw: unknown): UnitChange | null {
   if (!object(raw) || !object(raw['command'])) return null;
   const { revision, changed_at, changed_by, command } = raw;
   const removed = decodeParts(command['removed']);
   const installed = decodeParts(command['installed']);
-  const { reason, kind, performed_on, case_id } = command;
+  const { reason, kind, performed_on, case_id, hours } = command;
   return Number.isSafeInteger(revision) &&
     (revision as number) >= 1 &&
     instant(changed_at) &&
@@ -361,6 +371,7 @@ function decodeChange(raw: unknown): UnitChange | null {
         reason,
         kind: (kind as ServiceKind | undefined) ?? null,
         performedOn: (performed_on as string | undefined) ?? null,
+        hours: decodeHours(hours),
         caseId: (case_id as string | undefined) ?? null,
         removed,
         installed,
@@ -408,6 +419,7 @@ export interface ServiceEntry {
   reason: string;
   kind: ServiceKind;
   performedOn: string;
+  hours?: string | null;
   /** The service case this work closes. */
   caseId?: string;
   /** The customer accepted the unit; only this closes a commissioning. */
@@ -442,6 +454,7 @@ export function recordServiceEntry(
       reason: entry.reason,
       kind: entry.kind,
       performed_on: entry.performedOn,
+      ...(entry.hours ? { hours: { value: entry.hours, unit: 'H' } } : {}),
       ...(entry.caseId ? { case_id: entry.caseId } : {}),
       ...(entry.accepted ? { accepted: true } : {}),
       ...(entry.removed.length

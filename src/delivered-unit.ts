@@ -808,6 +808,7 @@ export class DeliveredUnitPage {
         title: change.reason,
         context: [
           t(change.kind ? unitKindLabel(change.kind) : 'unitKindNone'),
+          change.hours ? this.format().quantity(change.hours, 'H') : null,
           item ? `${item.number} · ${item.problem}` : null,
           this.recordedBy(change.changedBy),
         ]
