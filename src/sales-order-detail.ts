@@ -73,6 +73,7 @@ import {
 import { openPdfBlob } from './owner-pdf';
 import { SalesOrderConfirm } from './sales-order-confirm';
 import { SalesOrderActions, type ActionOrder } from './sales-order-actions';
+import { quotationGrants, salesQuotationsRoute } from './sales-quotation-api';
 import { RecordMail } from './record-mail';
 import { OrderPurchasing } from './order-purchasing';
 import { OrderRemainder } from './order-remainder';
@@ -1465,7 +1466,7 @@ export class SalesOrderDetail {
         state:
           status === 'cancelled'
             ? 'unavailable'
-            : shipped === 'shipped' || this.supply()?.reserved
+            : this.reserved()
               ? 'done'
               : undefined,
       },
@@ -1511,8 +1512,18 @@ export class SalesOrderDetail {
       },
     ];
   }
+  /** Everything is reserved, or already delivered. */
+  private readonly reserved = computed(
+    () =>
+      this.order()?.status !== 'cancelled' &&
+      (this.order()?.fulfillment?.status === 'shipped' ||
+        !!this.supply()?.reserved),
+  );
   // Billing starts with the first delivery note or service done and is done
   // once each of them is on an invoice.
+  private readonly billed = computed(
+    () => this.billable() && !this.invoiceable(),
+  );
   private invoiceTask(): WorkTask[] {
     if (!this.billable()) return [];
     return [
@@ -1522,7 +1533,7 @@ export class SalesOrderDetail {
         label: this.t()('taskInvoice'),
         icon: salesDefinitions.invoice.icon,
         ...(this.invoiceable() ? { fragment: 'sales-order-invoicing' } : {}),
-        state: this.invoiceable() ? 'open' : 'done',
+        state: this.billed() ? 'done' : 'open',
       },
     ];
   }
@@ -1751,9 +1762,22 @@ export class SalesOrderDetail {
     const line = order?.status === 'confirmed' ? order.line?.id : undefined;
     // An order of services only is never reserved or shipped.
     const goods = this.hasGoods();
+    const quotation = order?.quotationId;
     const stages = salesProcess(
       t,
       {
+        quotation: {
+          state: quotation ? 'done' : undefined,
+          link:
+            quotation &&
+            this.scopeQuery() &&
+            this.api.grant()?.permissions.includes(quotationGrants.read)
+              ? {
+                  route: [salesQuotationsRoute, quotation],
+                  queryParams: this.scopeQuery(),
+                }
+              : null,
+        },
         order: {
           state:
             status === 'confirmed' ? 'done' : status ? 'current' : undefined,
@@ -1767,6 +1791,7 @@ export class SalesOrderDetail {
         },
         // The line status holds reservation, plan, purchasing and receipts.
         reservation: {
+          state: this.reserved() ? 'done' : undefined,
           link:
             order && line && scope
               ? {
@@ -1786,6 +1811,7 @@ export class SalesOrderDetail {
         shipment: {
           state: order?.fulfillment?.status === 'shipped' ? 'done' : undefined,
         },
+        invoice: { state: this.billed() ? 'done' : undefined },
       },
       this.assemblyLines().length ? 'assembly' : 'trading',
     );
