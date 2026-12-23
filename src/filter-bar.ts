@@ -114,6 +114,7 @@ export interface ListFacet {
         } @else {
           <hlm-native-select
             #choice
+            selectClass="max-[761px]:min-h-[44px]"
             [disabled]="disabled()"
             [aria-label]="facet.label"
             (change)="choose(facet.key, $any($event.target))"

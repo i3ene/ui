@@ -7,7 +7,6 @@
     padding-inline: var(--space-1);
   }
 
-  :host(.faceted) > hlm-native-select,
   .filter-chips button {
     min-block-size: 44px;
   }
