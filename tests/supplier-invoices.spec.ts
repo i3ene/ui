@@ -403,3 +403,34 @@ test('fixture: an invoice uploaded late does not leave the next page', async ({
   await page.waitForTimeout(300);
   await expect(page).toHaveURL(`/?${query}`);
 });
+
+test('fixture: a line without an ordered quantity is not called OK', async ({
+  page,
+  baseURL,
+}) => {
+  const { invoices } = await serve(page, baseURL, [
+    'procurement.supplier-invoice.read',
+  ]);
+  const { ordered: _ordered, ...line } = invoices[0].check.lines[0];
+  void _ordered;
+  Object.assign(invoices[0].check, {
+    purchase_order: undefined,
+    lines: [line],
+    deviations: [
+      {
+        code: 'no_order_reference',
+        message: 'The invoice names no purchase order',
+      },
+    ],
+  });
+  const main = page.getByRole('main');
+  await main
+    .getByRole('region', { name: 'At a glance' })
+    .getByRole('link', { name: /2\s*Supplier invoices to check/ })
+    .click();
+  await main.getByRole('link', { name: 'SUP-2' }).click();
+  await expect(main).toContainText('The invoice names no purchase order');
+  await expect(
+    main.getByRole('table', { name: 'Invoice lines' }).getByRole('row').last(),
+  ).not.toContainText('OK');
+});
