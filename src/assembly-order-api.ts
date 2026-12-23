@@ -33,6 +33,7 @@ export const assemblyStates: readonly AssemblyState[] = [
   'cancelled',
 ];
 const numberPattern = /^AO-[0-9]{8,}$/;
+export const isAssemblyNumber = (value: string) => numberPattern.test(value);
 const skuPattern = /^[A-Z0-9-]{1,32}$/;
 const revisionPattern = /^[A-Za-z0-9._-]{1,32}$/;
 /** "AO-00000007", "7" or "#7", as Manufacturing finds an order by number. */

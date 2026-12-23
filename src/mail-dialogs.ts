@@ -34,6 +34,7 @@ import type { Message } from './messages';
 import { partnerRead, readPartner, searchPartners } from './partner-api';
 import { Preferences } from './preferences';
 import { readRecordHits, recordNumberQuery } from './record-number-search';
+import { invoiceGrants } from './sales-invoice-api';
 import { quotationGrants } from './sales-quotation-api';
 import { Feedback } from './ui';
 import { Lookup, type LookupHit, type LookupSearch } from './lookup';
@@ -832,6 +833,7 @@ export class MailAssignDialog {
         'sales-order': this.has(salesOrderRead),
         'delivery-note': false,
         'purchase-order': false,
+        'sales-invoice': this.has(invoiceGrants.read),
       },
       {},
       headers,
@@ -841,7 +843,12 @@ export class MailAssignDialog {
       // A mail reference stores the record's ID; the number is only shown.
       const id = hit.id;
       if (!id) continue;
-      const kind = hit.kind === 'quotation' ? 'sales-quotation' : 'sales-order';
+      const kind =
+        hit.kind === 'quotation'
+          ? 'sales-quotation'
+          : hit.kind === 'sales-invoice'
+            ? 'sales-invoice'
+            : 'sales-order';
       choices.push({
         key: id,
         label: mailRecordLabel(this.t(), { kind, number: hit.number }),

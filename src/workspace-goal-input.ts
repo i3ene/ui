@@ -98,6 +98,8 @@ import { quotationGrants } from './sales-quotation-api';
 import { stockThresholdRoute } from './stock-threshold-api';
 import { RecordIcon } from './record-icon';
 import { WorkspaceAttentionFeed } from './workspace-attention';
+import { invoiceGrants } from './sales-invoice-api';
+import { assemblyGrants } from './assembly-order-api';
 import { WorkspaceRecords } from './workspace-records';
 import {
   deliveredUnitRead,
@@ -2122,6 +2124,11 @@ export class WorkspaceGoalInput {
           'sales-order': this.api.canReadSales(),
           'delivery-note': this.api.canReadSales(),
           'purchase-order': this.api.canReadPurchaseOrders(),
+          'sales-invoice':
+            this.api.grant()?.permissions.includes(invoiceGrants.read) ?? false,
+          'assembly-order':
+            this.api.grant()?.permissions.includes(assemblyGrants.read) ??
+            false,
         },
         recordScopeQuery(this.api.grant()) ?? {},
         headers,

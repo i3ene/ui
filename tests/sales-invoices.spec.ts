@@ -1,6 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { openFixtureWorkspace, scope } from './support/fixture';
+import {
+  openWorkspaceSearch,
+  workspaceSearchDialog,
+} from './support/workspace-search';
 
 // Customer invoices and incoming payments (core#768). Synthetic data only.
 const money = (amount: string) => ({ amount, currency: 'EUR' });
@@ -258,6 +262,11 @@ async function serve(
               : { items: rows, next_after: null },
         });
       }
+      const named = invoices.find(
+        ({ invoice_number: number }) =>
+          path === `/v1/sales/invoices/by-number/${number}`,
+      );
+      if (named) return route.fulfill({ json: named });
       const read = /^\/v1\/sales\/invoices\/([^/]+)(\/payments)?$/.exec(path);
       const saved = invoices.find(({ id }) => id === read?.[1]);
       if (saved)
@@ -853,4 +862,23 @@ test('fixture: prices incl. VAT show on the order, before issuing and on the inv
   await expect(main).toContainText(
     /Total incl\. VAT\s*EUR\s14\.90\s*Included VAT 7% on net EUR\s13\.93\s*EUR\s0\.97\s*Net amount\s*EUR\s13\.93/,
   );
+});
+
+test('fixture: an invoice number opens the invoice from the search', async ({
+  page,
+  baseURL,
+}) => {
+  const { unexpected } = await serve(page, baseURL, ['sales.invoice.read']);
+  await (await openWorkspaceSearch(page)).fill('inv-41');
+  const hit = workspaceSearchDialog(page)
+    .getByRole('group', { name: 'Invoices' })
+    .getByRole('option');
+  await expect(hit).toContainText('INV-00000041');
+  await expect(hit).toContainText(customer.name);
+  await hit.click();
+  await expect(page).toHaveURL(new RegExp(`/sales/invoices/${overdue.id}`));
+  await expect(
+    page.getByRole('heading', { name: /INV-00000041/ }),
+  ).toBeVisible();
+  expect(unexpected).toEqual([]);
 });
