@@ -1138,7 +1138,7 @@ const en = {
   duplicate: 'This article no. already exists. Please change the article no.',
   denied: 'Access denied in this company and organization.',
   missing: 'No article found with this ID.',
-  unavailable: 'Request failed. Check the local API service and try again.',
+  unavailable: 'Request failed. Try again.',
   retryArticle: 'Retry article retrieval',
   articleContextChanged:
     'The access context changed. Retrieve the article again in the selected context.',
@@ -2213,8 +2213,7 @@ const de: typeof en = {
     'Diese Artikelnummer ist bereits vergeben. Bitte ändere die Artikelnummer.',
   denied: 'Zugriff in diesem Mandanten und dieser Organisation verweigert.',
   missing: 'Kein Artikel mit dieser ID gefunden.',
-  unavailable:
-    'Die Anfrage ist fehlgeschlagen. Prüfe den lokalen API-Dienst und versuche es erneut.',
+  unavailable: 'Die Anfrage ist fehlgeschlagen. Versuche es erneut.',
   retryArticle: 'Artikel erneut abrufen',
   articleContextChanged:
     'Der Zugriffskontext hat sich geändert. Rufe den Artikel im gewählten Kontext erneut ab.',

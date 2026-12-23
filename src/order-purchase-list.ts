@@ -111,7 +111,7 @@ import { TagChips } from './record-tags';
       }
     } @else if (message(); as notice) {
       <nabs-feedback tone="error" [message]="t()(notice)" />
-      @if (notice === 'orderPurchasingUnavailable') {
+      @if (notice === 'unavailable') {
         <button hlmBtn variant="outline" type="button" (click)="reload()">
           <nabs-action-icon action="retry" />
           {{ t()('orderPurchaseListRetry') }}
@@ -235,7 +235,7 @@ export class OrderPurchaseList {
     this.items.set(null);
     this.next.set(null);
     if (!allowed) {
-      this.message.set('orderPurchasingDenied');
+      this.message.set('denied');
       return;
     }
     this.message.set('busy');
@@ -258,11 +258,7 @@ export class OrderPurchaseList {
       this.next.set(result.value.next);
       this.message.set(null);
     } else
-      this.message.set(
-        result.kind === 'denied'
-          ? 'orderPurchasingDenied'
-          : 'orderPurchasingUnavailable',
-      );
+      this.message.set(result.kind === 'denied' ? 'denied' : 'unavailable');
   }
 
   protected forward() {
