@@ -368,7 +368,14 @@ export class ArticleCatalog implements OnInit {
     const t = this.t();
     const columns: RecordColumn<CatalogArticle>[] = [
       ...(this.canTag()
-        ? [{ key: 'pick', label: t('bulkTagPick'), hiddenLabel: true }]
+        ? [
+            {
+              key: 'pick',
+              label: t('bulkTagPick'),
+              hiddenLabel: true,
+              summary: 'select' as const,
+            },
+          ]
         : []),
       {
         key: 'sku',

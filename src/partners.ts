@@ -335,6 +335,7 @@ export class Partners implements OnInit {
               key: 'pick',
               label: this.t()('bulkTagPick'),
               hiddenLabel: true,
+              summary: 'select' as const,
             },
           ]
         : []),

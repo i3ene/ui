@@ -122,4 +122,13 @@ test('fixture: tag a partner and find partners by #tag', async ({ page }) => {
   await expect(main.getByRole('link', { name: 'C-001' })).toBeVisible();
   await expect.poll(() => lists.at(-1)).toContain('tag=Gro%C3%9Fkunde');
   expect(lists.at(-1)).not.toContain('query=');
+
+  // On a phone the selection box stands in front of the card.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const box = await main
+    .getByRole('checkbox', { name: 'Select C-001' })
+    .boundingBox();
+  const number = await main.getByRole('link', { name: 'C-001' }).boundingBox();
+  expect(box?.width).toBeLessThan(24);
+  expect(box!.x + box!.width).toBeLessThan(number!.x);
 });
