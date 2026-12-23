@@ -37,6 +37,7 @@ import { MasterDataGlossary } from './master-data-glossary';
 import { BusinessDocuments } from './business-documents';
 import { documentReadGrant } from './documents-api';
 import type { Message } from './messages';
+import { OrderMaterialCost } from './order-material-cost';
 import { OrderSupply } from './order-supply';
 import {
   assemblySummary,
@@ -120,6 +121,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
     PageHeading,
     RecordLayout,
     TaskNavigator,
+    OrderMaterialCost,
     OrderSupply,
     OrderAssembly,
     OrderRemainder,
@@ -815,6 +817,13 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             [delivery]="lineDelivery(saved, lineId)"
           />
         }
+        @if (saved.status === 'confirmed' && canReadMaterialCost()) {
+          <nabs-order-material-cost
+            [orderId]="saved.id"
+            [quotationId]="saved.quotationId ?? null"
+            [deliveries]="saved.fulfillment?.shipments?.length ?? 0"
+          />
+        }
         <nabs-mail-conversation
           id="sales-order-mail"
           sectionId="sales-order-mail"
@@ -1037,6 +1046,14 @@ export class SalesOrderDetail {
       held.includes(orderPurchasingGrants.reservation)
     );
   });
+  // Procurement checks them again.
+  protected readonly canReadMaterialCost = computed(
+    () =>
+      this.canReadPurchasing() &&
+      this.api.canSeePurchasePrices() &&
+      (this.api.grant()?.permissions.includes(orderPurchasingGrants.article) ??
+        false),
+  );
   // Inventory checks both grants again; they only show the section.
   protected readonly canReadShipping = computed(() => {
     const held = this.api.grant()?.permissions ?? [];

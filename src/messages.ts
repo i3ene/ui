@@ -56,6 +56,10 @@ import { quotationDe, quotationEn } from './quotation-messages';
 import { navigatorDe, navigatorEn } from './navigator-messages';
 import { partnerFileDe, partnerFileEn } from './partner-file-messages';
 import { partnerPageDe, partnerPageEn } from './partner-page-messages';
+import {
+  orderMaterialCostDe,
+  orderMaterialCostEn,
+} from './order-material-cost-messages';
 import { supplyDe, supplyEn } from './supply-messages';
 import { measuredDe, measuredEn } from './measured-definition-messages';
 import { salesOrderDe, salesOrderEn } from './sales-order-messages';
@@ -141,6 +145,7 @@ const en = {
   ...partnerFileEn,
   ...partnerPageEn,
   ...supplyEn,
+  ...orderMaterialCostEn,
   ...measuredEn,
   ...salesOrderEn,
   ...recordFileEn,
@@ -1241,6 +1246,7 @@ const de: typeof en = {
   ...partnerFileDe,
   ...partnerPageDe,
   ...supplyDe,
+  ...orderMaterialCostDe,
   ...measuredDe,
   ...salesOrderDe,
   ...recordFileDe,
