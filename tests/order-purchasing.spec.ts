@@ -397,7 +397,7 @@ test('fixture: what is missing, proposal, drafts with retry, issue and a stale c
   const list = main.getByRole('list', {
     name: 'Purchase orders for this order',
   });
-  await expect(list).toContainText('Draft · Synthetic Drive Works');
+  await expect(list).toContainText('Synthetic Drive Works · Draft');
   await list.getByRole('button', { name: 'Issue' }).click();
   state.answers.push((route) => {
     state.orders = [issued];
@@ -552,8 +552,9 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
     .getByRole('button', { name: 'Save supplier confirmation' })
     .click();
   await expect(list).toContainText(
-    'Confirmed delivery date Jan 12, 2027 · Supplier reference: AB-7781',
+    'Expected Jan 12, 2027 (confirmed by the supplier)',
   );
+  await expect(list).toContainText('Supplier reference: AB-7781');
   expect(posts[0]).toEqual({
     path: `/v1/procurement/order-purchase-orders/${open.purchase_order_id}/supplier-confirmation`,
     body: {

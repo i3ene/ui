@@ -349,12 +349,14 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
         <ul class="orders" aria-labelledby="order-purchasing-orders">
           @for (order of list; track order.id) {
             <li>
-              <strong
-                ><nabs-record-link kind="purchase-order" [ref]="order.number">{{
-                  order.number ?? t()('orderPurchasingDraft')
-                }}</nabs-record-link></strong
-              >
-              ·
+              @if (order.number; as number) {
+                <strong
+                  ><nabs-record-link kind="purchase-order" [ref]="number">{{
+                    number
+                  }}</nabs-record-link></strong
+                >
+                ·
+              }
               <nabs-record-link kind="partner" [ref]="order.supplier.id">{{
                 order.supplier.name
               }}</nabs-record-link>
@@ -385,14 +387,12 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                 }
               }
               @if (order.confirmation; as confirmation) {
-                <br />{{ t()('orderPurchasingConfirmedDate') }}
-                {{ format().date(confirmation.deliveryDate) }}
                 @if (confirmation.supplierReference; as reference) {
-                  · {{ t()('orderPurchasingSupplierReference') }}:
+                  <br />{{ t()('orderPurchasingSupplierReference') }}:
                   <bdi>{{ reference }}</bdi>
-                }
-                @if (by(confirmation); as actor) {
-                  · {{ actor }}
+                  @if (by(confirmation); as actor) {
+                    · {{ actor }}
+                  }
                 }
               }
               @if (order.state !== 'draft' && order.state !== 'cancelled') {
@@ -439,8 +439,8 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                   audience="supplier"
                 />
               }
-              @if (open(order) && (canConfirm() || canReceive())) {
-                <span class="row-actions">
+              <div class="row-actions">
+                @if (open(order)) {
                   @if (canConfirm()) {
                     <button
                       hlmBtn
@@ -465,14 +465,12 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                       {{ t()('orderPurchasingReceive') }}
                     </button>
                   }
-                </span>
-              }
-              @if (
-                canIssue() &&
-                order.state !== 'cancelled' &&
-                order.state !== 'received'
-              ) {
-                <span class="row-actions">
+                }
+                @if (
+                  canIssue() &&
+                  order.state !== 'cancelled' &&
+                  order.state !== 'received'
+                ) {
                   @if (order.state === 'draft') {
                     <button
                       hlmBtn
@@ -495,8 +493,8 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                     <nabs-action-icon action="stop" />
                     {{ t()('orderPurchasingCancel') }}
                   </button>
-                </span>
-              }
+                }
+              </div>
               @if (pending()?.order === order) {
                 @if (pending()?.mode === 'confirm') {
                   <div class="confirm">
@@ -721,10 +719,12 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
       padding-inline-start: var(--space-4);
     }
     .row-actions {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
-      margin-inline-start: var(--space-2);
+    }
+    .row-actions:not(:empty) {
+      margin-block-start: var(--space-2);
     }
     .confirm {
       display: grid;
