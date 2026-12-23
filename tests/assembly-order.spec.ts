@@ -8,6 +8,7 @@ import {
 import { openFixtureWorkspace, scope } from './support/fixture';
 import {
   openWorkspaceSearch,
+  searchThisPage,
   workspaceSearchDialog,
 } from './support/workspace-search';
 
@@ -480,4 +481,35 @@ test('fixture: an assembly order number opens the order from the search', async 
   await hit.click();
   await expect(page).toHaveURL(/\/manufacturing\/assembly-orders\//);
   await expect(page.getByRole('main')).toContainText('0 of 2 finished');
+});
+
+test('fixture: an assembly order number answered late does not leave the next page', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL);
+  await createAssembly(page);
+  await visit(page, `/manufacturing/assembly-orders?${query}`);
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  let answered = false;
+  await page.route(
+    '**/v1/manufacturing/assembly-orders?number=*',
+    async (route) => {
+      await held;
+      await route.fallback();
+      answered = true;
+    },
+  );
+  const asked = page.waitForRequest(
+    '**/v1/manufacturing/assembly-orders?number=*',
+  );
+  await searchThisPage(page, 'AO-1');
+  await asked;
+  await visit(page, `/?${query}`);
+  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  answer();
+  await expect.poll(() => answered).toBe(true);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveURL(`/?${query}`);
 });
