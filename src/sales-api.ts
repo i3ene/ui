@@ -603,7 +603,7 @@ export async function listSalesOrders(
       headers,
       signal,
     );
-    const body = await readBoundedJson(response, 256 * 1024);
+    const body = await readBoundedJson(response);
     if (
       !isObject(body) ||
       !Array.isArray(body['items']) ||
@@ -648,7 +648,7 @@ export async function listLegacySalesOrders(
   const path =
     ordersPath + (after ? `?after=${encodeURIComponent(after)}` : '');
   const response = await salesResponse(path, headers, signal);
-  const body = await readBoundedJson(response, 512 * 1024);
+  const body = await readBoundedJson(response);
   if (!isObject(body) || !Array.isArray(body['items']))
     throw new Error('Invalid Sales page');
   const items = body['items'].map((value: unknown) => {
@@ -693,10 +693,7 @@ export async function confirmSalesOrder(
     signal,
     { command_id: commandId, expected_revision: order.revision },
   );
-  const row = decodeSalesRow(
-    await readBoundedJson(response, 16 * 1024),
-    undefined,
-  );
+  const row = decodeSalesRow(await readBoundedJson(response), undefined);
   if (row?.id !== order.id || row.status !== 'confirmed')
     throw new Error('Unverified Sales confirmation');
   return row;

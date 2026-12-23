@@ -205,7 +205,7 @@ export async function searchMails(
     await response.body?.cancel();
     return [];
   }
-  const body = await readBoundedJson(response, 256 * 1024);
+  const body = await readBoundedJson(response);
   const mails =
     object(body) && Array.isArray(body['mails']) ? body['mails'] : [];
   return mails.flatMap((hit: unknown) =>
@@ -258,7 +258,7 @@ export function readMail(
 ) {
   return ownerRead(
     `${root}/mail/${encodeURIComponent(id)}`,
-    { headers, signal, limit: 256 * 1024 },
+    { headers, signal },
     decodeMail,
   );
 }

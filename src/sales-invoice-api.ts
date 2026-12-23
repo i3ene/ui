@@ -432,7 +432,7 @@ export function listInvoices(
   if (filter.paid) query.set('paid', 'true');
   return ownerRead(
     `${invoicesPath}?${query}`,
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     (body) => {
       if (
         !object(body) ||
@@ -484,7 +484,7 @@ export function readInvoice(
 ) {
   return ownerRead(
     `${invoicesPath}/${encodeURIComponent(id)}`,
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     decodeInvoice,
   );
 }
@@ -496,7 +496,7 @@ export function findInvoice(
 ) {
   return ownerRead(
     `${invoicesPath}/by-number/${encodeURIComponent(number)}`,
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     decodeInvoice,
   );
 }
@@ -511,7 +511,7 @@ export function readInvoicePayments(
 ) {
   return ownerRead(
     `${invoicesPath}/${encodeURIComponent(id)}/payments`,
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     (body): InvoiceBalance | null => {
       if (!object(body) || !Array.isArray(body['payments'])) return null;
       const item = decodeItem(body['item']);
@@ -610,7 +610,7 @@ export function previewInvoice(
   return ownerWrite(
     `/v1/sales/orders/${encodeURIComponent(orderId)}/invoices:preview`,
     issueBody(crypto.randomUUID(), input),
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     decodePreview,
   );
 }
@@ -627,7 +627,7 @@ export function issueInvoice(
   return ownerWrite(
     `/v1/sales/orders/${encodeURIComponent(orderId)}/invoices`,
     issueBody(commandId, input),
-    { ...call(headers, signal), limit: 256 * 1024 },
+    { ...call(headers, signal) },
     decodeInvoice,
   );
 }

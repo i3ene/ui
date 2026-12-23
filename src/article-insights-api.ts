@@ -65,7 +65,7 @@ async function stockPage(
     await response.body?.cancel();
     return 'unavailable';
   }
-  const body = (await readBoundedJson(response, 256 * 1024)) as {
+  const body = (await readBoundedJson(response)) as {
     rows?: unknown;
     next_after?: unknown;
   } | null;

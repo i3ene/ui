@@ -219,7 +219,7 @@ async function request<T>(
       redirect: 'error',
     });
     if (response.status === 200) {
-      const value = decode(await readBoundedJson(response, 64 * 1024));
+      const value = decode(await readBoundedJson(response));
       return value ? { kind: 'ok', value } : { kind: 'unverified' };
     }
     await response.body?.cancel();
@@ -533,7 +533,7 @@ export async function recordMeasuredCompletion(
     });
     if (response.status === 200 || response.status === 201) {
       const completion = decodeMeasuredCompletion(
-        await readBoundedJson(response, 64 * 1024),
+        await readBoundedJson(response),
         runId,
         scope,
       );
@@ -597,7 +597,7 @@ export async function releaseMeasuredDefinition(
     });
     if (response.status === 200 || response.status === 201) {
       const definition = decodeMeasuredDefinition(
-        await readBoundedJson(response, 64 * 1024),
+        await readBoundedJson(response),
         sku,
         revision,
       );

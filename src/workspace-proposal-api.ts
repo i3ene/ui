@@ -863,7 +863,7 @@ export async function confirmProposal(
   }
   try {
     if (response.status === 200 || response.status === 201) {
-      const value = await readBoundedJson(response, 256 * 1024);
+      const value = await readBoundedJson(response);
       if (!record(value) || !record(value['result']))
         return { kind: 'failed', status: 0 };
       const confirmed = decodeProposal(value['proposal']);
@@ -908,7 +908,7 @@ export async function confirmProposal(
       };
     }
     if (isJson(response, 'application/problem+json')) {
-      const problem = await readBoundedJson(response, 16 * 1024);
+      const problem = await readBoundedJson(response);
       return {
         kind: 'problem',
         status: response.status,

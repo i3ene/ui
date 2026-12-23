@@ -144,7 +144,7 @@ export async function readArticleCatalog(
     if (response.status === 404 || response.status === 405)
       return { error: 'listUnavailable' };
     if (response.status !== 200) return { error: 'unavailable' };
-    const value = await readBoundedJson(response, 64 * 1024);
+    const value = await readBoundedJson(response);
     const page =
       search && !legacy
         ? decodeArticleSearchPage(
@@ -258,7 +258,7 @@ export async function readPimCatalog(
       default:
         return { error: 'unavailable' };
     }
-    const value = await readBoundedJson(response, 128 * 1024);
+    const value = await readBoundedJson(response);
     const page = decodeArticleSearchPage(
       value,
       pageSize,

@@ -16,7 +16,7 @@ async function ownerDone(
   try {
     const response = await ownerRequest(path, call, body);
     if (response.status === 204) return { kind: 'ok', value: true };
-    return await writeOutcome<true>(response, call, () => null);
+    return await writeOutcome<true>(response, () => null);
   } catch {
     return { kind: 'unknown' };
   }

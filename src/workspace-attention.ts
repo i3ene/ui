@@ -430,7 +430,7 @@ export class WorkspaceAttentionFeed {
     if (source === 'purchasing') {
       const read = await ownerRead(
         '/v1/workspace/attention-today',
-        { headers, signal, credentials: 'omit', limit: 2048 },
+        { headers, signal, credentials: 'omit' },
         decodePurchasing,
       );
       if (read.kind !== 'ok') return read;

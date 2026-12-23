@@ -161,7 +161,7 @@ export async function readNotificationPage(
       signal,
     );
     if (response.status !== 200) return await readError(response);
-    const body = await readBoundedJson(response, 64 * 1024);
+    const body = await readBoundedJson(response);
     if (!object(body)) return { kind: 'unavailable' };
     const { items, nextCursor } = body;
     if (

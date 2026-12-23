@@ -546,8 +546,6 @@ const call = (headers: Record<string, string>, signal: AbortSignal) => ({
   headers,
   signal,
   timeout: 8000,
-  // Up to 50 lines, each with a text.
-  limit: 256 * 1024,
 });
 const unknownAsUnavailable = <K extends string>(kind: K) =>
   (kind === 'unknown' ? 'unavailable' : kind) as
@@ -571,7 +569,7 @@ export async function listQuotations(
   const read = await ownerRead(
     `${quotationsPath}?${query}`,
     // Up to 25 quotations of up to 50 lines each.
-    { ...call(headers, signal), limit: 2 * 1024 * 1024 },
+    { ...call(headers, signal) },
     (body) => {
       if (
         !object(body) ||
@@ -988,7 +986,7 @@ export async function findSellableArticle(
   if (!isQuotationSku(sku)) return { kind: 'missing' };
   const read = await ownerRead(
     `/v1/articles:find-by-sku?${new URLSearchParams({ sku })}`,
-    { headers, signal, timeout: 8000, credentials: 'omit', limit: 64 * 1024 },
+    { headers, signal, timeout: 8000, credentials: 'omit' },
     (body): SellableArticle | null => {
       // Only the exact, case-sensitive SKU identifies the Article.
       if (

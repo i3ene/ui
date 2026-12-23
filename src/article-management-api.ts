@@ -59,7 +59,7 @@ export async function readArticleManagement(
     );
     if (denied(response)) return { kind: 'denied' };
     if (response.status !== 200) return { kind: 'unavailable' };
-    const raw = await readBoundedJson(response, 16 * 1024);
+    const raw = await readBoundedJson(response);
     if (!raw || typeof raw !== 'object') return { kind: 'unavailable' };
     const value = raw as Record<string, unknown>;
     const {
@@ -172,7 +172,7 @@ export async function readArticleImages(
     if (denied(response)) return { kind: 'denied' };
     if (response.status !== 200) return { kind: 'unavailable' };
     // Twelve images can each carry 1,250 Unicode characters plus metadata.
-    const raw = await readBoundedJson(response, 128 * 1024);
+    const raw = await readBoundedJson(response);
     if (!raw || typeof raw !== 'object') return { kind: 'unavailable' };
     const { article_id, primary_image_id, images_revision, items, storage } =
       raw as Record<string, unknown>;

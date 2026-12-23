@@ -60,7 +60,7 @@ async function sendOrderCommand(
     if (response.status === 400 || response.status === 413)
       return { kind: 'invalid' };
     if (!response.ok) return { kind: 'unavailable' };
-    const order = decodeSalesOrder(await readBoundedJson(response, 64 * 1024));
+    const order = decodeSalesOrder(await readBoundedJson(response));
     return order?.id === id &&
       order.revision === body.expected_revision + 1 &&
       expectedStatus(order.status)
@@ -188,10 +188,7 @@ export async function markServiceDone(
     if (response.status === 404) return { kind: 'missing' };
     if (response.status === 422) return { kind: 'refused' };
     if (!response.ok) return { kind: 'unavailable' };
-    const order = decodeSalesRow(
-      await readBoundedJson(response, 64 * 1024),
-      orderNumber,
-    );
+    const order = decodeSalesRow(await readBoundedJson(response), orderNumber);
     return order?.id === orderId
       ? { kind: 'saved', order }
       : { kind: 'unavailable' };

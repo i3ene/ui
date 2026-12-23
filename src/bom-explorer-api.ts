@@ -450,9 +450,7 @@ export async function bomRequest<T>(
     });
     if (response.ok) {
       const value = decode(
-        response.status === 204
-          ? undefined
-          : await readBoundedJson(response, 2_097_152),
+        response.status === 204 ? undefined : await readBoundedJson(response),
       );
       if (value !== null) return { value };
     }
@@ -460,7 +458,7 @@ export async function bomRequest<T>(
       return { message: 'bomDenied' };
     if (response.status === 404) return { message: notFound };
     if ([400, 409, 422].includes(response.status)) {
-      const problem = object(await readBoundedJson(response, 65_536));
+      const problem = object(await readBoundedJson(response));
       const code =
         typeof problem?.['code'] === 'string' ? problem['code'] : undefined;
       const issues =

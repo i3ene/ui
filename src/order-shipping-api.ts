@@ -424,7 +424,7 @@ export async function readOrderShipments(
     if (response.status === 404) return { kind: 'missing' };
     if (!response.ok) return { kind: 'unavailable' };
     const value = decodeOrderShipments(
-      await readBoundedJson(response, 512 * 1024),
+      await readBoundedJson(response),
       orderId,
     );
     return value ? { kind: 'ok', value } : { kind: 'unavailable' };
@@ -497,10 +497,7 @@ export async function shipOrder(
     if (response.status === 400) return { kind: 'invalid' };
     if (response.status !== 200 && response.status !== 201)
       return { kind: 'unknown' };
-    const shipment = decodeShipment(
-      await readBoundedJson(response, 256 * 1024),
-      orderId,
-    );
+    const shipment = decodeShipment(await readBoundedJson(response), orderId);
     // Only the shipment this command recorded, with exactly the sent lines.
     const sent = new Map(lines.map((line) => [line.lineId, line.quantity]));
     return shipment &&
@@ -516,7 +513,7 @@ export async function shipOrder(
 
 async function problemOf(response: Response) {
   try {
-    const body = await readBoundedJson(response, 16 * 1024);
+    const body = await readBoundedJson(response);
     return {
       type:
         object(body) && typeof body['type'] === 'string'

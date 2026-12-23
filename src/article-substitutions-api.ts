@@ -106,7 +106,7 @@ export async function readSubstitutions(
     if (!response.ok) return { kind: 'unavailable' };
     // The pinned owner returns up to 100 rows in each direction, including
     // withdrawn rows, with up to 1,000 Unicode characters of notes per row.
-    const payload = await readBoundedJson(response, 1024 * 1024);
+    const payload = await readBoundedJson(response);
     const {
       article_id,
       replaced_by,
@@ -177,7 +177,7 @@ export async function findReplacement(
       return { kind: 'denied' };
     if (response.status === 404) return { kind: 'ready', value: null };
     if (response.status !== 200) return { kind: 'unavailable' };
-    const value = await readBoundedJson(response, 16 * 1024);
+    const value = await readBoundedJson(response);
     const raw = record(value);
     if (
       raw['tenant_id'] !== headers['X-Nabs-Tenant'] ||

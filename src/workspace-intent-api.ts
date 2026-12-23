@@ -201,7 +201,7 @@ async function sendWorkspaceGoal(
       }));
     if (type !== 'application/json') return { message: 'pilotInvalidEvidence' };
     try {
-      return { value: await readBoundedJson(response, 257 * 1024) };
+      return { value: await readBoundedJson(response) };
     } catch {
       return {
         message: deadline.aborted ? 'pilotTimeout' : 'pilotInvalidEvidence',

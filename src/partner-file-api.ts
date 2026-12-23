@@ -255,6 +255,6 @@ export const readPartnerFile = (
     `${partnerFilePath(id)}?limit=30${
       before ? `&before=${encodeURIComponent(before)}` : ''
     }`,
-    { limit: 1048576, ...call },
+    call,
     decodePartnerFile,
   );

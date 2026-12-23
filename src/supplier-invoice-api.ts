@@ -429,7 +429,6 @@ const call = (headers: Record<string, string>, signal: AbortSignal) => ({
   headers,
   signal,
   timeout: 15000,
-  limit: 2 * 1024 * 1024,
 });
 
 export type SupplierInvoicePage = {
@@ -505,7 +504,7 @@ export function readSupplierInvoiceAttention(
 ) {
   return ownerRead(
     `${root}/attention-today`,
-    { headers, signal, limit: 2048 },
+    { headers, signal },
     (body): SupplierInvoiceAttention | null =>
       object(body) &&
       count(body['to_check']) &&
@@ -558,15 +557,13 @@ async function write(
       const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
       const body =
         type === 'application/problem+json' || type === 'application/json'
-          ? await readBoundedJson(response, 16384).catch(() => null)
+          ? await readBoundedJson(response).catch(() => null)
           : (void response.body?.cancel().catch(() => undefined), null);
       const detail =
         object(body) && text(body['detail'], 4000) ? body['detail'] : null;
       return { kind, detail };
     }
-    const value = decodeSupplierInvoice(
-      await readBoundedJson(response, 2 * 1024 * 1024),
-    );
+    const value = decodeSupplierInvoice(await readBoundedJson(response));
     return value ? { kind: 'ok', value } : { kind: 'unknown', detail: null };
   } catch {
     return { kind: 'unknown', detail: null };

@@ -158,10 +158,8 @@ export function readMaterialNeeds(question: BuildQuestion, call: OwnerCall) {
     product_revision: question.revision,
     quantity: question.quantity,
   });
-  return ownerRead(
-    `${path}?${query}`,
-    { ...call, timeout: 20000, limit: 4 * 1024 * 1024 },
-    (body) => decodeNeeds(body, question),
+  return ownerRead(`${path}?${query}`, { ...call, timeout: 20000 }, (body) =>
+    decodeNeeds(body, question),
   );
 }
 

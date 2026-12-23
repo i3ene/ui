@@ -581,7 +581,7 @@ export async function warehouseRequest<T>(
     switch (response.status) {
       case 200:
       case 201: {
-        const value = decode(await readBoundedJson(response, 256 * 1024));
+        const value = decode(await readBoundedJson(response));
         return value === null
           ? { kind: 'failed' }
           : { kind: 'ok', value, status: response.status };

@@ -1,6 +1,10 @@
+// Stops a broken answer only. A page of 50 records with 50 lines each stays
+// well below; a limit such a page can reach hides all records at once.
+const answerLimit = 8 * 1024 * 1024;
+
 export async function readBoundedJson(
   response: Response,
-  limit: number,
+  limit = answerLimit,
 ): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Empty JSON response');

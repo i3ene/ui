@@ -74,7 +74,7 @@ export class UnitCatalog {
         signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
       });
       if (response.status !== 200) return null;
-      const body = await readBoundedJson(response, 65536);
+      const body = await readBoundedJson(response);
       const units =
         body && typeof body === 'object' && 'units' in body
           ? (body as { units: unknown }).units
