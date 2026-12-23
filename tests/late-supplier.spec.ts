@@ -174,7 +174,7 @@ test('fixture: a late part is one exception on Today; two clicks reschedule the 
       name: /Order SO-00000012 for Synthetic Customer is at risk/,
     }),
   ).toContainText(
-    /Assembly order AO-00000001 is ready on .*, after the delivery date .*: NM-MOTOR-24 arrives on .* with PO-00000031, plus 2 days of assembly\./,
+    /Assembly order AO-00000001 is ready on .*, after the delivery date .*: NM-MOTOR-24 from PO-00000031 arrives on .*, plus 2 days of assembly\./,
   );
   // The evidence and the next permitted actions.
   await expect(
@@ -231,7 +231,7 @@ test('fixture: the assembly order shows the late part that holds it up', async (
   );
   const risk = page.getByRole('region', { name: /Date at risk/ });
   await expect(risk).toContainText(
-    /Assembly order AO-00000001 is ready on .*NM-MOTOR-24 arrives on .* with PO-00000031/,
+    /Assembly order AO-00000001 is ready on .*NM-MOTOR-24 from PO-00000031 arrives on .*/,
   );
   await expect(risk).toContainText('Held up by: Purchasing');
   await expect(
