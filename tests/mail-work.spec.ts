@@ -222,6 +222,11 @@ test('fixture: unassigned mail is filtered in the inbox and assigned from the li
     path: `/v1/documents/mail/${id(7003)}/assign`,
     body: { partner: id(11), remember_sender: false },
   });
+  // Once assigned, the list names the partner instead of "not assigned".
+  await visit(page, `/documents/mail?${query}`);
+  const tied = main.getByRole('row', { name: /Invoice VD-RE-24903/ });
+  await expect(tied).toContainText(/Assigned\s*Partner/);
+  await expect(tied).not.toContainText('not assigned');
   expect(unexpected).toEqual([]);
 });
 
