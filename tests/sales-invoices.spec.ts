@@ -362,6 +362,9 @@ test('fixture: a wrong invoice is cancelled with a reason and can be billed agai
   await visit(page, `/sales/invoices/${overdue.id}?${query}`);
   await main.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('button', { name: 'Cancel invoice' }).click();
+  await expect(
+    main.getByRole('button', { name: 'Keep invoice' }),
+  ).toBeVisible();
   await main.getByRole('button', { name: 'Cancel this invoice' }).click();
   await expect(main).toContainText('Enter a reason of one line');
   expect(posted).toHaveLength(0);

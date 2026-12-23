@@ -67,6 +67,7 @@ export const salesInvoiceEn = {
   invoiceCancelReason: 'Reason',
   invoiceCancelReasonHint: 'The customer reads it on the document.',
   invoiceCancelConfirm: 'Cancel this invoice',
+  invoiceKeep: 'Keep invoice',
   invoiceCancelInvalid: 'Enter a reason of one line, at most 140 characters.',
   invoiceCancelDenied:
     'Your role does not include cancelling invoices in this organization.',
@@ -207,6 +208,7 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   invoiceCancelReason: 'Grund',
   invoiceCancelReasonHint: 'Der Kunde liest ihn auf der Stornorechnung.',
   invoiceCancelConfirm: 'Diese Rechnung stornieren',
+  invoiceKeep: 'Rechnung behalten',
   invoiceCancelInvalid:
     'Gib einen Grund in einer Zeile mit höchstens 140 Zeichen ein.',
   invoiceCancelDenied:
