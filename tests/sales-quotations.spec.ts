@@ -603,6 +603,34 @@ test('Loading another batch fills the filtered page before advancing and keeps t
   expect(reads).toEqual([null, items[24].id]);
 });
 
+test('Today and its list ask for offers that wait for an answer', async ({
+  page,
+}) => {
+  const soon = new Date(Date.now() + 3 * 86_400_000).toISOString();
+  const expiring = {
+    ...seed().get(ids.issued),
+    ...issuance('SQ-00000001', 2, soon),
+  };
+  await page.route('**/v1/sales/quotations?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get('pending')).toBe('answer');
+    return route.fulfill({ json: { items: [expiring], next_after: null } });
+  });
+  await signIn(page, allGrants);
+  await visit(page, `/?${scope}`);
+  const main = page.getByRole('main');
+  await main
+    .getByRole('region', { name: 'At a glance' })
+    .getByRole('link', { name: /1\s*Quotations expiring within 7 days/ })
+    .click();
+  await expect(page).toHaveURL(/\/sales\/quotations\?.*view=expiring$/);
+  await expect(
+    main.getByRole('table', { name: 'Sales quotations' }).getByRole('row', {
+      name: /SQ-00000001/,
+    }),
+  ).toBeVisible();
+});
+
 test('A quotation number prefix lists matching quotations and pads a short number', async ({
   page,
 }) => {
