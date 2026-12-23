@@ -1250,6 +1250,8 @@ export class WorkspaceGoalInput {
     classes: ClassificationCandidate[];
     mails: MailHit[];
     tagged?: TaggedHit[];
+    /** A lookup failed: no hits then does not mean there are none. */
+    failed?: boolean;
   } | null>(null);
   private liveTimer?: ReturnType<typeof setTimeout>;
   private liveRequest?: AbortController;
@@ -1940,7 +1942,7 @@ export class WorkspaceGoalInput {
     }
   }
 
-  protected enter() {
+  protected async enter() {
     const item = this.items()[this.active()];
     if (item) void this.run(item);
     // A record or serial number opens its record; among several the first is marked.
@@ -1949,7 +1951,32 @@ export class WorkspaceGoalInput {
       if (records.length === 1) void this.run(records[0]);
       else if (records.length) this.active.set(records[0].index);
       else void this.submit();
-    } else void this.submit();
+    } else if (await this.findsNothing()) this.sendFollowUp();
+    else void this.submit();
+  }
+
+  // Several words that name no record ("Overdue invoices"): asking the
+  // assistant is then the only option in the list, and Enter takes it.
+  private async findsNothing() {
+    const text = this.input.value.trim();
+    if (
+      !this.assistantEnabled() ||
+      !/\s/u.test(text) ||
+      !this.isCatalogTerm(text)
+    )
+      return false;
+    if (this.live()?.query !== text) {
+      this.stopLive();
+      await this.readLive(text);
+    }
+    const items = this.items();
+    return (
+      this.input.value.trim() === text &&
+      this.live()?.query === text &&
+      !this.live()?.failed &&
+      items.length === 1 &&
+      items[0].kind === 'ask'
+    );
   }
 
   private namesRecord() {
@@ -2295,6 +2322,9 @@ export class WorkspaceGoalInput {
         ),
       ].slice(0, 4),
       mails,
+      failed:
+        (!!articles && 'error' in articles) ||
+        (!!partners && partners.kind !== 'ready'),
     });
   }
 
