@@ -44,8 +44,6 @@ interface Pending {
 const PENDING = 'nabs.preview-pkce';
 // Non-secret, tab-scoped hints. Tokens stay in memory only.
 const SIGNED_IN = 'nabs.workspace-signed-in';
-const SILENT_ATTEMPT = 'nabs.workspace-silent-sign-in';
-const SILENT_RETRY_MS = 60_000;
 // The access page goes straight to the provider's login form when signed out.
 // Coming back to it again within this window (Back, a cancelled or failed
 // login) shows the page with its button instead of looping.
@@ -369,8 +367,20 @@ export class BrowserIdentity {
     try {
       const saved = sessionStorage.getItem(PENDING);
       sessionStorage.removeItem(PENDING);
-      if (!saved) return null;
+      if (!saved) {
+        // Reloaded after the entry was used: the session is there, ask again.
+        if (sessionStorage.getItem(SIGNED_IN) !== '1') return null;
+        await this.restore('/');
+        return false;
+      }
       const pending: Pending = JSON.parse(saved);
+      // A reload while this is still working opens the page it returns to.
+      if (pending.silent === true)
+        history.replaceState(
+          history.state,
+          '',
+          currentLocation(pending.returnTarget) ?? '/',
+        );
       if (params.has('error')) {
         if (pending.silent !== true) return null;
         // The provider session ended: go straight to its login form, without
@@ -421,7 +431,6 @@ export class BrowserIdentity {
       this.rememberRenewal(config, result.refreshToken);
       this.idToken = result.idToken ?? null;
       sessionStorage.setItem(SIGNED_IN, '1');
-      sessionStorage.removeItem(SILENT_ATTEMPT);
       sessionStorage.removeItem(ACCESS_ATTEMPT);
       return (
         (pending.silent === true || pending.resume === true
@@ -582,10 +591,8 @@ export class BrowserIdentity {
         await this.resume(returnTarget, { probe: true });
       return;
     }
-    const last = Number(sessionStorage.getItem(SILENT_ATTEMPT));
-    if (Number.isFinite(last) && Math.abs(Date.now() - last) < SILENT_RETRY_MS)
-      return;
-    sessionStorage.setItem(SILENT_ATTEMPT, String(Date.now()));
+    // Only a page load gets here, and a refusal ends the attempts, so this
+    // cannot go round in circles.
     await this.start(returnTarget, { silent: true });
   }
 
@@ -595,7 +602,6 @@ export class BrowserIdentity {
     const hint = this.idToken;
     this.idToken = null;
     sessionStorage.removeItem(SIGNED_IN);
-    sessionStorage.removeItem(SILENT_ATTEMPT);
     // After signing out the access page shows the login form again.
     sessionStorage.removeItem(ACCESS_ATTEMPT);
     this.renewing?.abort();
