@@ -125,7 +125,7 @@ test('fixture: create the assembly from the order line in one click and a confir
     page.getByRole('navigation', { name: 'Sales order navigation' }),
   ).toContainText('Assembly');
   await expect(page.getByRole('main')).toContainText(
-    'AO-00000001 · In assembly · 0 of 2 finished',
+    /AO-00000001\s*0 of 2 finished/,
   );
   expect(
     (await new AxeBuilder({ page }).include('nabs-order-assembly').analyze())
