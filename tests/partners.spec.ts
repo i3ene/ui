@@ -443,7 +443,7 @@ test('fixture: German mobile catalog and detail support keyboard and axe', async
     page.getByText('An die Rechnungsanschrift liefern'),
   ).toBeVisible();
   await expect(
-    page.getByText('Es sind keine weiteren Profilangaben hinterlegt.'),
+    page.getByText('Es sind kein Kontakt und keine Zahlungsbedingungen'),
   ).toBeVisible();
   expect(
     (await new AxeBuilder({ page }).include('main').analyze()).violations,
@@ -938,4 +938,69 @@ test('fixture: name and terms of a partner are saved with the reviewed revision'
     name: 'Synthetic Works',
     profile_details: { payment_days: 14 },
   });
+});
+
+test('fixture: a partner with only an address gets its contact and terms later', async ({
+  page,
+}) => {
+  let record: Record<string, unknown> = {
+    ...last,
+    addresses: { billing: address, delivery: address },
+  };
+  const commands: Record<string, unknown>[] = [];
+  await page.route(`**${ownerDetail}`, (route) =>
+    route.fulfill({ json: record }),
+  );
+  await page.route(`**${ownerDetail}/update-details`, (route) => {
+    const body = route.request().postDataJSON();
+    commands.push(body);
+    record = {
+      ...record,
+      name: body.name,
+      revision: body.expected_revision + 1,
+      ...(body.profile_details
+        ? {
+            profile: {
+              address,
+              delivery_address: address,
+              payment_days: 30,
+              currency: 'EUR',
+              language: 'de',
+              ...body.profile_details,
+            },
+          }
+        : {}),
+    };
+    return route.fulfill({ status: 204 });
+  });
+  await connect(page, [
+    'master-data.partner.read',
+    'master-data.partner.details.write',
+  ]);
+  await page.evaluate((path) => {
+    history.pushState(null, '', path);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, scopedDetail);
+  const main = page.getByRole('main');
+  const terms = main.getByRole('region', { name: 'Commercial terms' });
+  await expect(terms).toContainText('No contact or payment terms');
+  // A new name alone gives the partner no terms.
+  await main.getByRole('button', { name: 'Edit partner' }).click();
+  await main.getByLabel('Name', { exact: true }).fill('Synthetic Works');
+  await main.getByRole('button', { name: 'Save partner' }).click();
+  await expect(main.getByText('Partner details saved')).toBeVisible();
+  expect(commands).toEqual([{ expected_revision: 1, name: 'Synthetic Works' }]);
+  await main.getByRole('button', { name: 'Edit partner' }).click();
+  await main
+    .getByLabel('Contact', { exact: true })
+    .fill('Synthetic buyer <buyer@example.com>');
+  await main.getByRole('button', { name: 'Save partner' }).click();
+  // The empty terms got the company default.
+  await expect(main.getByText('Partner details saved')).toBeVisible();
+  expect(commands[1]).toEqual({
+    expected_revision: 2,
+    name: 'Synthetic Works',
+    profile_details: { contact: 'Synthetic buyer <buyer@example.com>' },
+  });
+  await expect(terms).toContainText('30 days');
 });

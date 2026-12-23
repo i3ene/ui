@@ -112,6 +112,22 @@ function sameProfile(
   );
 }
 
+/** What was left empty has the company default, whatever that is. */
+function savedProfile(
+  actual: PartnerProfile | null | undefined,
+  expected: PartnerTermsEdit,
+): boolean {
+  return (
+    !!actual &&
+    sameProfile(actual, {
+      contact: expected.contact,
+      currency: expected.currency ?? actual.currency,
+      language: expected.language ?? actual.language,
+      paymentDays: expected.paymentDays ?? actual.paymentDays,
+    })
+  );
+}
+
 @Component({
   imports: [
     HlmLabel,
@@ -295,7 +311,7 @@ function sameProfile(
                       required
                     />
                   </div>
-                  @if (row.profile) {
+                  @if (row.profile || row.addresses) {
                     <div class="field">
                       <label hlmLabel for="edit-partner-contact">{{
                         t()('partnerContactName')
@@ -938,19 +954,16 @@ export class PartnerDetail {
     }
     // Empty terms are left out; Master Data then applies the company default.
     const filled = (value: string) => value.trim() || null;
-    const profile: PartnerTermsEdit | null = partner.profile
-      ? {
-          contact: filled(contact),
-          currency: filled(currency)?.toUpperCase() ?? null,
-          language: filled(language)?.toLowerCase() ?? null,
-          paymentDays: typeof paymentDays === 'number' ? paymentDays : null,
-        }
-      : null;
-    const changes = {
-      name,
-      profile:
-        profile && !sameProfile(partner.profile, profile) ? profile : null,
+    const terms: PartnerTermsEdit = {
+      contact: filled(contact),
+      currency: filled(currency)?.toUpperCase() ?? null,
+      language: filled(language)?.toLowerCase() ?? null,
+      paymentDays: typeof paymentDays === 'number' ? paymentDays : null,
     };
+    const changed = partner.profile
+      ? !sameProfile(partner.profile, terms)
+      : Object.values(terms).some((value) => value !== null);
+    const changes = { name, profile: changed ? terms : null };
     const headers = this.api.requestHeaders();
     const signal = this.lifetime.signal;
     const current = () =>
@@ -993,7 +1006,7 @@ export class PartnerDetail {
       saved?.revision === partner.revision + 1 &&
       saved.code === partner.code &&
       saved.name === changes.name &&
-      (!profile || sameProfile(saved.profile, profile));
+      (!changes.profile || savedProfile(saved.profile, changes.profile));
     this.writeMessage.set(
       verified
         ? 'partnerEditSaved'
