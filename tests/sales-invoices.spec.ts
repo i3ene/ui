@@ -453,6 +453,26 @@ test('fixture: a shipped order issues an invoice for a chosen delivery note', as
   ]);
 });
 
+test('fixture: a delivered order asks for its invoice, not for a delivery date', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, [
+    'sales.order.read',
+    'sales.invoice.read',
+    'sales.invoice.issue',
+    'master-data.company-profile.read',
+    'procurement.purchase-order.read',
+    'inventory.reservation.read',
+    'master-data.article.read',
+    'master-data.partner.read',
+  ]);
+  await visit(page, `/sales/orders/${orderId}?${query}`);
+  const tasks = page.getByRole('navigation', { name: 'Tasks' });
+  await expect(tasks.locator('[aria-current="step"]')).toContainText('Invoice');
+  await expect(tasks).not.toContainText('Delivery date');
+});
+
 test('fixture: a service done is invoiced without a delivery note', async ({
   page,
   baseURL,
