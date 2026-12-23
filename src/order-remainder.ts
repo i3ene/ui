@@ -80,20 +80,6 @@ interface RemainderRow {
   ],
   template: `
     @if (canCancel()) {
-      <div class="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          hlmBtn
-          variant="outline"
-          type="button"
-          [attr.aria-expanded]="opened()"
-          aria-controls="sales-order-remainder"
-          [disabled]="busy()"
-          (click)="opened.set(!opened())"
-        >
-          <nabs-action-icon action="stop" />
-          {{ t()('remainderCancel') }}
-        </button>
-      </div>
       @if (opened()) {
         <form
           id="sales-order-remainder"
@@ -266,15 +252,17 @@ export class OrderRemainder {
   protected readonly shown = (value: string) =>
     shownDecimal(value, this.german());
   protected readonly format = inject(Values).format;
-  readonly order = input.required<{
+  // Null until the page has set it: the menu asks canCancel() before that.
+  readonly order = input<{
     id: string;
     status: SalesOrder['status'];
     revision?: number;
     lines: { id?: string; sku: string; name: string | null }[];
     fulfillment: SalesOrder['fulfillment'];
     reductions: SalesOrder['reductions'];
-  }>();
-  protected readonly opened = signal(false);
+  } | null>(null);
+  /** The order's three-dot menu opens the form. */
+  readonly opened = signal(false);
   readonly saved = output<void>();
   protected readonly maxReason = maxReason;
   protected readonly message = signal<Message | null>(null);
@@ -289,7 +277,7 @@ export class OrderRemainder {
       ? (refusalText(this.t(), this.refusal()) ?? this.t()(message))
       : '';
   });
-  protected readonly busy = computed(() => this.message() === 'busy');
+  readonly busy = computed(() => this.message() === 'busy');
   protected readonly reason = new FormControl('', { nonNullable: true });
   protected readonly quantities = signal<Record<string, string>>({});
   protected editedQuantity(row: RemainderRow) {
@@ -304,7 +292,7 @@ export class OrderRemainder {
 
   protected readonly rows = computed((): RemainderRow[] => {
     const order = this.order();
-    const fulfillment = order.fulfillment;
+    const fulfillment = order?.fulfillment;
     if (!fulfillment) return [];
     return order.lines.flatMap((line): RemainderRow[] => {
       if (!line.id) return [];
@@ -340,10 +328,10 @@ export class OrderRemainder {
     this.rows().some((row) => row.delivered !== '0'),
   );
   // Offered on a confirmed order with something still open.
-  protected readonly canCancel = computed(() => {
+  readonly canCancel = computed(() => {
     const order = this.order();
     return (
-      order.status === 'confirmed' &&
+      order?.status === 'confirmed' &&
       order.revision !== undefined &&
       (this.api.grant()?.permissions.includes(salesOrderCancelGrant) ??
         false) &&
@@ -355,6 +343,7 @@ export class OrderRemainder {
   protected readonly reductions = computed(() => {
     const order = this.order();
     const actor = this.api.actorId();
+    if (!order) return [];
     return order.reductions.map((reduction) => ({
       at: reduction.reducedAt,
       reason: reduction.reason,
@@ -383,6 +372,7 @@ export class OrderRemainder {
   constructor() {
     effect(() => {
       const order = this.order();
+      if (!order) return;
       for (const line of order.lines)
         if (line.id)
           seenLines.set(`${order.id}/${line.id}`, line.name ?? line.sku);
@@ -442,8 +432,8 @@ export class OrderRemainder {
   protected async submit() {
     if (this.busy() || !this.canCancel()) return;
     const order = this.order();
-    const revision = order.revision;
-    if (revision === undefined) return;
+    const revision = order?.revision;
+    if (!order || revision === undefined) return;
     const reason = this.reason.value.trim();
     if (!reason || reason.length > maxReason) {
       this.message.set('remainderReasonRequired');
