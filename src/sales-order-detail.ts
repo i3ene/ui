@@ -1529,6 +1529,15 @@ export class SalesOrderDetail {
   private readonly billed = computed(
     () => this.billable() && !this.invoiceable(),
   );
+  // The step itself is done once nothing is left to deliver, do or bill.
+  private readonly invoiced = computed(() => {
+    const fulfillment = this.order()?.fulfillment;
+    return (
+      this.billed() &&
+      fulfillment?.status === 'shipped' &&
+      fulfillment.services.every((service) => service.done)
+    );
+  });
   private readonly invoices = signal<readonly string[]>([]);
   /** The invoice of a billed order; several are listed in the order file. */
   private readonly invoiceLink = computed(() => {
@@ -1549,12 +1558,16 @@ export class SalesOrderDetail {
       {
         id: 'invoice',
         phase: this.t()('stageInvoice'),
-        label: this.t()(this.billed() ? 'taskInvoiced' : 'taskInvoice'),
+        label: this.t()(this.invoiced() ? 'taskInvoiced' : 'taskInvoice'),
         icon: salesDefinitions.invoice.icon,
         ...(this.invoiceable()
           ? { fragment: 'sales-order-invoicing' }
           : this.invoiceLink()),
-        state: this.billed() ? 'done' : 'open',
+        state: this.invoiced()
+          ? 'done'
+          : this.invoiceable()
+            ? 'open'
+            : undefined,
       },
     ];
   }
@@ -1838,7 +1851,7 @@ export class SalesOrderDetail {
           state: order?.fulfillment?.status === 'shipped' ? 'done' : undefined,
         },
         invoice: {
-          state: this.billed() ? 'done' : undefined,
+          state: this.invoiced() ? 'done' : undefined,
           link: this.invoiceLink(),
         },
       },
