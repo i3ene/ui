@@ -822,6 +822,46 @@ test('fixture: a purchase order whose prices are withheld lists without a total'
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a cancelled draft without a number keeps the list and its page readable', async ({
+  page,
+  baseURL,
+}) => {
+  const cancelled = {
+    ...draft,
+    revision: 2,
+    state: 'cancelled',
+    lines: draft.lines.map((line) => ({ ...line, received: ea('0') })),
+    cancellation: {
+      reason: 'Not needed',
+      cancelled_by: '2fe61841-322a-452b-8663-88c08a69ce61',
+      cancelled_at: '2026-12-16T09:30:00Z',
+    },
+  };
+  const path = '/v1/procurement/order-purchase-orders';
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['procurement.purchase-order.read'],
+    (route, url) =>
+      url.pathname === path
+        ? route.fulfill({
+            json: { items: [issued, cancelled], next_cursor: null },
+          })
+        : url.pathname === `${path}/${draft.purchase_order_id}`
+          ? route.fulfill({ json: cancelled })
+          : undefined,
+  );
+  await visit(page, '/purchase-orders');
+  const table = page.getByRole('main').getByRole('table', {
+    name: 'Purchase orders for Sales orders and stock',
+  });
+  await expect(table).toContainText('PO-00000042');
+  const row = table.getByRole('row').filter({ hasText: 'Cancelled' });
+  await row.getByRole('link', { name: 'Draft' }).click();
+  await expect(page.getByRole('main')).toContainText('Cancelled');
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: a proposed delivery date with its reasons is set only by Use this date', async ({
   page,
   baseURL,
