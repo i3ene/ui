@@ -246,7 +246,10 @@ const freeLine = () => {
                       [placeholder]="t()('quotationFindArticle')"
                       [triggerAriaLabel]="t()('quotationChooseProduct')"
                     />
-                    <hlm-combobox-content *hlmComboboxPortal>
+                    <hlm-combobox-content
+                      *hlmComboboxPortal
+                      class="min-w-[min(28rem,90vw)]"
+                    >
                       @if (articleStatus(); as status) {
                         <hlm-combobox-status>{{
                           t()(status)

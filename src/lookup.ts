@@ -60,7 +60,7 @@ export const lookupMinimum = 2;
         [placeholder]="placeholder()"
         [triggerAriaLabel]="t()('lookupShowHits')"
       />
-      <hlm-combobox-content *hlmComboboxPortal>
+      <hlm-combobox-content *hlmComboboxPortal class="min-w-[min(28rem,90vw)]">
         @if (status(); as text) {
           <hlm-combobox-status>{{ text }}</hlm-combobox-status>
         }
