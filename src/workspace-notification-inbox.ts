@@ -437,12 +437,12 @@ export class NotificationSettingsPanel {
       border-block-start: var(--border-width) solid var(--edge);
     }
     .alert.unread {
-      background: color-mix(in srgb, var(--primary, #2563eb) 6%, transparent);
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
     }
     .alert .kind {
       flex: none;
       margin-block-start: 2px;
-      color: var(--primary, currentColor);
+      color: var(--accent);
     }
     .alert .kind.warning {
       color: var(--warning);
@@ -458,7 +458,7 @@ export class NotificationSettingsPanel {
     }
     .body .meta {
       font-size: 0.8125rem;
-      color: var(--muted-foreground, inherit);
+      color: var(--muted);
     }
     .alerts h3 {
       margin: 0;

@@ -356,7 +356,7 @@ const reasonNames: Readonly<Record<string, Message>> = {
       gap: var(--space-2);
       margin: 0;
       font-size: 0.875rem;
-      color: var(--muted-foreground);
+      color: var(--muted);
     }
     .records {
       display: grid;
@@ -374,7 +374,7 @@ const reasonNames: Readonly<Record<string, Message>> = {
     }
     .fact {
       font-size: 0.875rem;
-      color: var(--muted-foreground);
+      color: var(--muted);
     }
     .actions {
       display: flex;
@@ -1119,7 +1119,7 @@ export class AssistantRequestPage extends ScopedPage {
       margin-block: var(--space-1);
     }
     .error {
-      color: var(--destructive);
+      color: var(--error);
     }
   `,
 })

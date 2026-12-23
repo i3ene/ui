@@ -172,7 +172,7 @@ const fieldText: Readonly<Record<string, Message>> = {
       gap: var(--space-2);
       padding: var(--space-3) var(--space-4);
       border: 1px solid var(--edge);
-      border-inline-start: 3px solid var(--primary);
+      border-inline-start: 3px solid var(--accent);
       border-radius: var(--radius);
       background: var(--surface);
     }
@@ -196,12 +196,12 @@ const fieldText: Readonly<Record<string, Message>> = {
     }
     .hint {
       margin: 0;
-      color: var(--muted-foreground);
+      color: var(--muted);
       font-size: 0.875rem;
     }
     td small {
       display: block;
-      color: var(--muted-foreground);
+      color: var(--muted);
     }
   `,
 })

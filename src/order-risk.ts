@@ -148,8 +148,8 @@ const areaLabels: Record<string, Message> = {
       background: color-mix(in oklab, var(--warning) 6%, var(--surface));
     }
     .risk.blocked {
-      border-color: color-mix(in oklab, var(--destructive) 55%, transparent);
-      background: color-mix(in oklab, var(--destructive) 5%, var(--surface));
+      border-color: color-mix(in oklab, var(--error) 55%, transparent);
+      background: color-mix(in oklab, var(--error) 5%, var(--surface));
     }
   `,
 })

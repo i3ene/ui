@@ -172,7 +172,6 @@ svg.filled {
   padding-inline: 0.5rem;
   border: var(--border-width) solid var(--edge-strong, var(--edge));
   border-radius: var(--radius-md, 0.5rem);
-  background: var(--background);
   color: inherit;
 }
 

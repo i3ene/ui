@@ -957,7 +957,7 @@ function requestedArticleTerm(text: string) {
       color: var(--muted);
     }
     .results .feedback.error {
-      color: var(--danger);
+      color: var(--error);
     }
     .results .feedback:empty {
       display: none;
