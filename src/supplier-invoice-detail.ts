@@ -186,7 +186,11 @@ const marks: Record<string, readonly string[]> = {
           >
             <dt>{{ t()('siSeller') }}</dt>
             <dd>
-              {{ bill.seller.name }}
+              <nabs-record-link
+                kind="partner"
+                [ref]="saved.check.purchaseOrder?.supplier?.id"
+                >{{ bill.seller.name }}</nabs-record-link
+              >
               @if (bill.seller.vatId; as vat) {
                 ·
                 <span class="text-muted-foreground">{{
@@ -236,12 +240,12 @@ const marks: Record<string, readonly string[]> = {
                 } @else {
                   {{ order.number }}
                 }
-                ·
-                <span class="text-muted-foreground"
-                  ><nabs-record-link kind="partner" [ref]="order.supplier.id">{{
+                @if (order.supplier.name !== bill.seller.name) {
+                  ·
+                  <span class="text-muted-foreground">{{
                     order.supplier.name
-                  }}</nabs-record-link></span
-                >
+                  }}</span>
+                }
               } @else if (bill.orderReference) {
                 {{
                   t()('siOrderUnknown').replace(
@@ -477,8 +481,10 @@ const marks: Record<string, readonly string[]> = {
           <dl
             class="ms-auto mt-3 grid max-w-sm grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 [&_dd]:text-end [&_dd]:tabular-nums [&_dt]:text-muted-foreground"
           >
-            <dt>{{ t()('siTotalLines') }}</dt>
-            <dd>{{ format().money(bill.totals.lines, currency) }}</dd>
+            @if (bill.totals.lines !== bill.totals.net) {
+              <dt>{{ t()('siTotalLines') }}</dt>
+              <dd>{{ format().money(bill.totals.lines, currency) }}</dd>
+            }
             @if (bill.totals.allowances; as amount) {
               <dt>{{ t()('siAllowances') }}</dt>
               <dd>− {{ format().money(amount, currency) }}</dd>
@@ -503,8 +509,10 @@ const marks: Record<string, readonly string[]> = {
               </dt>
               <dd>{{ format().money(tax.amount, currency) }}</dd>
             }
-            <dt>{{ t()('siTotalVat') }}</dt>
-            <dd>{{ format().money(bill.totals.vat, currency) }}</dd>
+            @if (bill.vat.length !== 1) {
+              <dt>{{ t()('siTotalVat') }}</dt>
+              <dd>{{ format().money(bill.totals.vat, currency) }}</dd>
+            }
             <dt class="font-semibold text-foreground!">
               {{ t()('siTotalGross') }}
             </dt>
