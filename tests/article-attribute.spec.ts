@@ -127,14 +127,14 @@ for (const type of ['enum', 'multi_select'] as const) {
     await page
       .getByRole('link', { name: 'Create a reusable attribute' })
       .press('Enter');
-    await page.getByLabel('Canonical name').fill(definition.name);
+    await page.getByLabel('Name').fill(definition.name);
     await page.getByLabel('Value type').selectOption(type);
-    const review = page.getByRole('button', { name: 'Review definition' });
+    const review = page.getByRole('button', { name: 'Review attribute' });
     if (type === 'enum') {
       await page.getByLabel('Allowed values').fill('  Steel \nBrass');
     } else {
       const ids = page.getByLabel('Allowed choice IDs');
-      const limit = page.getByLabel('Maximum selections');
+      const limit = page.getByLabel('Most choices per article');
       for (const invalid of [
         'Oiled',
         'oiled\n oiled',
@@ -165,7 +165,7 @@ for (const type of ['enum', 'multi_select'] as const) {
     ).toEqual([]);
     await review.press('Enter');
     const heading = page.getByRole('heading', {
-      name: 'Reviewed attribute definition',
+      name: 'Reviewed attribute',
     });
     await expect(heading).toBeFocused();
     await expect(page.locator('pre')).toHaveText(
@@ -173,17 +173,15 @@ for (const type of ['enum', 'multi_select'] as const) {
     );
     expect(writes).toBe(0);
     expect(reads).toEqual([]);
-    const apply = page.getByRole('button', { name: 'Apply definition' });
+    const apply = page.getByRole('button', { name: 'Create attribute' });
     await page.keyboard.press('Tab');
     await expect(apply).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(
-      page.getByText(/Master Data confirms the reviewed definition/),
-    ).toBeVisible();
+    await expect(page.getByText(/The attribute is created/)).toBeVisible();
     expect(writes).toBe(1);
     expect([...reads].sort()).toEqual(['de', 'en']);
     const link = page.getByRole('link', {
-      name: 'Open exact attribute definition',
+      name: 'Open attribute',
     });
     await expect(link).toHaveAttribute(
       'href',
@@ -196,9 +194,7 @@ for (const type of ['enum', 'multi_select'] as const) {
     if (type === 'multi_select') {
       const main = page.getByRole('main');
       await expect(main.getByText('oiled', { exact: true })).toBeVisible();
-      await expect(
-        main.getByText('Maximale Anzahl ausgewählter Werte: 2'),
-      ).toBeVisible();
+      await expect(main.getByText('Höchstens auswählbar: 2')).toBeVisible();
     }
     expect(writes).toBe(1);
   });
@@ -213,8 +209,8 @@ test('definition review rejects duplicate, malformed and oversized inputs withou
     return route.fulfill({ status: 500 });
   });
   await signIn(page, `${attributes}/new`);
-  const review = page.getByRole('button', { name: 'Review definition' });
-  const name = page.getByLabel('Canonical name');
+  const review = page.getByRole('button', { name: 'Review attribute' });
+  const name = page.getByLabel('Name');
   const type = page.getByLabel('Value type');
   await name.fill('   ');
   await review.press('Enter');
@@ -257,11 +253,9 @@ test('definition review rejects duplicate, malformed and oversized inputs withou
     ).join('\n'),
   );
   await review.press('Enter');
+  await expect(page.getByText(/too many values to save at once/)).toBeVisible();
   await expect(
-    page.getByText(/exceed the Master Data request size limit/),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Apply definition' }),
+    page.getByRole('button', { name: 'Create attribute' }),
   ).toHaveCount(0);
   expect(requests).toEqual([]);
 });
@@ -310,12 +304,12 @@ for (const status of [409, 503]) {
       });
     });
     await signIn(page, `${attributes}/new`);
-    await page.getByLabel('Canonical name').fill(resource.name);
+    await page.getByLabel('Name').fill(resource.name);
     await page.getByLabel('Value type').selectOption('decimal');
     await page.getByLabel('Unit', { exact: true }).fill('G');
-    const lower = page.getByLabel('Lower bound');
-    const upper = page.getByLabel('Upper bound');
-    const review = page.getByRole('button', { name: 'Review definition' });
+    const lower = page.getByLabel('Lower limit');
+    const upper = page.getByLabel('Upper limit');
+    const review = page.getByRole('button', { name: 'Review attribute' });
     await lower.fill('0');
     await review.press('Enter');
     await expect(upper).toBeFocused();
@@ -331,33 +325,31 @@ for (const status of [409, 503]) {
     await review.press('Enter');
     await expect(page.locator('pre')).toHaveText(JSON.stringify(resource));
     expect(requests).toEqual([]);
-    await page.getByRole('button', { name: 'Apply definition' }).press('Enter');
-    await expect(page.getByText(/The outcome is unknown/)).toBeVisible();
+    await page.getByRole('button', { name: 'Create attribute' }).press('Enter');
+    await expect(
+      page.getByText(/not certain that the attribute was created/),
+    ).toBeVisible();
     expect(requests[0]).toBe('PUT');
     expect(requests.slice(1).sort()).toEqual(['GET de', 'GET en']);
     await expect(
-      page.getByRole('button', { name: 'Apply definition' }),
+      page.getByRole('button', { name: 'Create attribute' }),
     ).toHaveCount(0);
     readback = true;
-    await page
-      .getByRole('button', { name: 'Check exact definition again' })
-      .press('Enter');
+    await page.getByRole('button', { name: 'Check again' }).press('Enter');
     await expect(
       page.getByText(
         status === 409
-          ? /This ID contains a different immutable definition/
-          : /Master Data confirms the reviewed definition/,
+          ? /already belongs to another attribute/
+          : /The attribute is created/,
       ),
     ).toBeVisible();
     expect(requests.slice(3).sort()).toEqual(['GET de', 'GET en']);
-    await page
-      .getByRole('link', { name: 'Open exact attribute definition' })
-      .press('Enter');
+    await page.getByRole('link', { name: 'Open attribute' }).press('Enter');
     await expect(
       page.getByRole('heading', { name: /Nominal mass · Revision 1/ }),
     ).toBeVisible();
     await expect(
-      page.getByText('Inclusive bounds: 0 – 9007199254740993.000001'),
+      page.getByText('Limits: 0 – 9007199254740993.000001'),
     ).toHaveCount(status === 409 ? 0 : 1);
     expect(requests.filter((method) => method === 'PUT')).toHaveLength(1);
   });
@@ -372,19 +364,19 @@ test('changing scope discards review and a reader has no authoring action', asyn
     return route.fulfill({ status: 403 });
   });
   await signIn(page, `${attributes}/new`);
-  const name = page.getByLabel('Canonical name');
+  const name = page.getByLabel('Name');
   await name.fill('Thread');
-  await page.getByRole('button', { name: 'Review definition' }).press('Enter');
+  await page.getByRole('button', { name: 'Review attribute' }).press('Enter');
   await chooseScope(page, { index: 1 });
   await expect(
-    page.getByText(/does not grant permission to define/),
+    page.getByText(/do not have permission to create attributes/),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Apply definition' }),
+    page.getByRole('button', { name: 'Create attribute' }),
   ).toHaveCount(0);
   await page
     .getByRole('main')
-    .getByRole('link', { name: 'Reusable attribute definitions' })
+    .getByRole('link', { name: 'Reusable attributes' })
     .click();
   await expect(
     page.getByRole('link', { name: 'Create a reusable attribute' }),

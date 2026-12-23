@@ -128,10 +128,8 @@ async function find(page: Page, term: string) {
 }
 
 async function review(page: Page) {
-  await page.getByLabel('Canonical name').fill('Motor');
-  await page
-    .getByRole('button', { name: 'Review class revision' })
-    .press('Enter');
+  await page.getByLabel('Name').fill('Motor');
+  await page.getByRole('button', { name: 'Review class' }).press('Enter');
 }
 
 test('mobile keyboard composition reviews exact scope and posts once before opening the published revision', async ({
@@ -183,44 +181,40 @@ test('mobile keyboard composition reviews exact scope and posts once before open
   await expect(page).toHaveURL(`${classes}/new?${scope}`);
   await find(page, 'Pole-pair count');
   await expect(
-    page.getByRole('button', { name: /Add definition: Pole-pair count/ }),
+    page.getByRole('button', { name: /Add: Pole-pair count/ }),
   ).toHaveCount(2);
   await page
-    .getByRole('button', { name: new RegExp(`Add definition:.*${pole}`) })
+    .getByRole('button', { name: new RegExp(`Add:.*${pole}`) })
     .press('Enter');
-  await expect(page.getByText('Definition added as optional.')).toBeVisible();
+  await expect(page.getByText('Attribute added as optional.')).toBeVisible();
   await page
     .getByRole('checkbox', { name: 'Required: Pole-pair count' })
     .press('Space');
   await page
-    .getByRole('button', { name: new RegExp(`Add definition:.*${pole}`) })
+    .getByRole('button', { name: new RegExp(`Add:.*${pole}`) })
     .press('Enter');
   await expect(
-    page.getByText('This definition is already in the class.'),
+    page.getByText('This attribute is already part of the class.'),
   ).toBeVisible();
   await find(page, 'Rated power');
-  await page
-    .getByRole('button', { name: /Add definition: Rated power/ })
-    .press('Enter');
+  await page.getByRole('button', { name: /Add: Rated power/ }).press('Enter');
   await expect(
-    page.getByText(/KW.*Lower bound: 0.*Upper bound: 7.5/),
+    page.getByText(/KW.*Lower limit: 0.*Upper limit: 7.5/),
   ).toBeVisible();
   const english = page.getByRole('group', { name: 'English (EN)' });
   await english.getByLabel('Label (optional)').fill('Drive motor');
   await english.getByLabel('Synonyms').fill('Electric motor');
   await review(page);
   await expect(
-    page.getByRole('heading', { name: 'Review class revision' }),
+    page.getByRole('heading', { name: 'Review class' }),
   ).toBeFocused();
   expect(puts).toBe(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await page
-    .getByRole('button', { name: 'Publish class revision' })
-    .press('Enter');
-  const exact = page.getByRole('link', { name: 'Open exact class revision' });
+  await page.getByRole('button', { name: 'Publish class' }).press('Enter');
+  const exact = page.getByRole('link', { name: 'Open class' });
   await expect(exact).toBeVisible();
   const bookmark = `${classes}/${written.split('/').slice(-3).join('/')}?${scope}`;
   await expect(exact).toHaveAttribute('href', bookmark);
@@ -240,19 +234,15 @@ for (const status of [404, 406]) {
     await definitions(page, { poleStatus: status });
     await signIn(page, `${classes}/new`);
     await find(page, 'Pole-pair count');
-    await page
-      .getByRole('button', { name: /Add definition: Pole-pair count/ })
-      .click();
+    await page.getByRole('button', { name: /Add: Pole-pair count/ }).click();
     await expect(
       page.getByText(
-        status === 404
-          ? /Definition not found/
-          : /does not support the requested/,
+        status === 404 ? /Attribute not found/ : /cannot be shown/,
       ),
     ).toBeVisible();
     await review(page);
     await expect(
-      page.getByRole('button', { name: 'Publish class revision' }),
+      page.getByRole('button', { name: 'Publish class' }),
     ).toHaveCount(0);
   });
 }
@@ -283,21 +273,19 @@ test('uncertain writes stay read-only and a later read can resolve a conflicting
   });
   await signIn(page, `${classes}/new`);
   await find(page, 'Pole-pair count');
-  await page
-    .getByRole('button', { name: /Add definition: Pole-pair count/ })
-    .click();
-  await expect(page.getByText('Definition added as optional.')).toBeVisible();
+  await page.getByRole('button', { name: /Add: Pole-pair count/ }).click();
+  await expect(page.getByText('Attribute added as optional.')).toBeVisible();
   await review(page);
-  await page.getByRole('button', { name: 'Publish class revision' }).click();
-  await expect(page.getByText(/could not be confirmed/)).toBeVisible();
+  await page.getByRole('button', { name: 'Publish class' }).click();
   await expect(
-    page.getByRole('button', { name: 'Publish class revision' }),
-  ).toHaveCount(0);
+    page.getByText(/not certain that the class was published/),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish class' })).toHaveCount(
+    0,
+  );
   readable = true;
-  await page
-    .getByRole('button', { name: 'Check exact class revision again' })
-    .click();
-  await expect(page.getByText(/contains different details/)).toBeVisible();
+  await page.getByRole('button', { name: 'Check again' }).click();
+  await expect(page.getByText(/published with other details/)).toBeVisible();
   expect(writes).toBe(1);
 });
 
@@ -312,27 +300,23 @@ test('owner validation returns to editing and a scope change clears the reviewed
   });
   await signIn(page, `${classes}/new`);
   await find(page, 'Pole-pair count');
-  await page
-    .getByRole('button', { name: /Add definition: Pole-pair count/ })
-    .click();
-  await expect(page.getByText('Definition added as optional.')).toBeVisible();
+  await page.getByRole('button', { name: /Add: Pole-pair count/ }).click();
+  await expect(page.getByText('Attribute added as optional.')).toBeVisible();
   await review(page);
-  await page.getByRole('button', { name: 'Publish class revision' }).click();
-  await expect(
-    page.getByText(/Master Data rejected the proposal/),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Publish class' }).click();
+  await expect(page.getByText(/The class was not accepted/)).toBeVisible();
   await page.getByRole('button', { name: 'Back to editing' }).click();
-  await expect(page.getByLabel('Canonical name')).toHaveValue('Motor');
+  await expect(page.getByLabel('Name')).toHaveValue('Motor');
   await review(page);
   await chooseScope(page, { index: 1 });
   await expect(
-    page.getByText(/does not grant permission to define/),
+    page.getByText(/do not have permission to create attributes/),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Publish class revision' }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Publish class' })).toHaveCount(
+    0,
+  );
   await chooseScope(page, { index: 0 });
-  await expect(page.getByLabel('Canonical name')).toHaveValue('');
+  await expect(page.getByLabel('Name')).toHaveValue('');
   await expect(page.getByRole('checkbox', { name: /Required:/ })).toHaveCount(
     0,
   );
@@ -349,11 +333,11 @@ test('a reader cannot compose through a direct URL or an exact successor in anot
   });
   await signIn(page, `${classes}/new`, false);
   await expect(
-    page.getByText(/does not grant permission to define/),
+    page.getByText(/do not have permission to create attributes/),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Review class revision' }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Review class' })).toHaveCount(
+    0,
+  );
   await signIn(
     page,
     `${classes}/${pole}/revisions/1/new?tenant=${tenant}&organization=${otherOrganization}`,
@@ -394,13 +378,11 @@ test('an attribute found by part of its name joins the class and is published', 
   const lookup = page.getByRole('combobox', { name: 'Add an attribute' });
   await lookup.fill('pole');
   await page.getByRole('option', { name: 'Pole pairs' }).click();
-  await expect(page.getByText('Definition added as optional.')).toBeVisible();
-  await page.getByLabel('Canonical name').fill('Motor');
-  await page.getByRole('button', { name: 'Review class revision' }).click();
-  await page.getByRole('button', { name: 'Publish class revision' }).click();
-  await expect(
-    page.getByText(/Master Data rejected the proposal/),
-  ).toBeVisible();
+  await expect(page.getByText('Attribute added as optional.')).toBeVisible();
+  await page.getByLabel('Name').fill('Motor');
+  await page.getByRole('button', { name: 'Review class' }).click();
+  await page.getByRole('button', { name: 'Publish class' }).click();
+  await expect(page.getByText(/The class was not accepted/)).toBeVisible();
   expect(bodies).toEqual([
     { name: 'Motor', attributes: [{ attribute_id: pole, required: false }] },
   ]);

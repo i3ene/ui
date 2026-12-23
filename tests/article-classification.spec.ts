@@ -218,12 +218,12 @@ test('fixture: localized discovery shows exact scoped candidates and reopens the
   await expect(page).toHaveURL(catalog);
   await searchPage(page, 'Drive motors');
   await expect(
-    page.getByText('No candidates match this exact term in this scope.'),
+    page.getByText('Nothing has exactly this name or synonym.'),
   ).toBeVisible();
   expect(reads).toEqual(['/classes/resolve?locale=en&term=Drive+motors']);
 
   await searchPage(page, 'Drive motor');
-  await expect(page.getByText(/The term is ambiguous/)).toBeVisible();
+  await expect(page.getByText(/Several entries have this name/)).toBeVisible();
   await expect(page).toHaveURL(catalog);
   const first = page.getByRole('link', { name: /^Drive motor/ });
   const second = page.getByRole('link', { name: /^Electric motor/ });
@@ -258,13 +258,11 @@ test('fixture: localized discovery shows exact scoped candidates and reopens the
   await expect(
     page.getByRole('link', { name: /^Elektromotor/ }),
   ).toHaveAttribute('href', motorBookmark);
-  await page
-    .getByRole('link', { name: 'Wiederverwendbare Attributdefinitionen' })
-    .click();
+  await page.getByRole('link', { name: 'Wiederverwendbare Attribute' }).click();
   await expect(page).toHaveURL(`${catalog}/attributes`);
   await expect(
     page.getByRole('heading', {
-      name: 'Wiederverwendbare Attributdefinitionen',
+      name: 'Wiederverwendbare Attribute',
     }),
   ).toBeVisible();
   await searchPage(page, 'Gewinde');
@@ -333,14 +331,14 @@ test('fixture: a missing localized route never widens the search or automaticall
   );
   expect(paths).toEqual(['/classes']);
   await searchPage(page, 'Drive motor');
-  const unavailable = page.getByText(/Exact term search is unavailable/);
+  const unavailable = page.getByText(/The search is not available/);
   await expect(unavailable).toBeVisible();
   expect(paths).toEqual(['/classes', '/classes/resolve']);
-  await expect(page.getByText(/No candidates match/)).toHaveCount(0);
+  await expect(page.getByText(/Nothing has exactly this name/)).toHaveCount(0);
   resolution = 'denied';
   await searchPage(page, 'Drive motor');
   await expect(
-    page.getByText('Classification access was denied.'),
+    page.getByText('You may not see classes and attributes.'),
   ).toBeVisible();
   resolution = 'invalid';
   await searchPage(page, 'Drive motor');
@@ -353,7 +351,7 @@ test('fixture: a missing localized route never widens the search or automaticall
   await connect(page);
   await openReturnLink(page);
   await expect(
-    page.getByText('The localized read is unavailable for this record.'),
+    page.getByText('There are no translated names for this entry.'),
   ).toBeVisible();
   expect(paths.slice(4)).toEqual([`${exact}/localized`]);
   await page
@@ -369,7 +367,7 @@ test('fixture: a missing localized route never widens the search or automaticall
     .press('Enter');
   await expect(page).toHaveURL(localizedBookmark);
   await expect(
-    page.getByText('This class revision was not found in the linked scope.'),
+    page.getByText('This class was not found in this company.'),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Show the names as recorded' }),
@@ -449,7 +447,7 @@ test('fixture: page through published classes and open an exact revision from Pr
 
   await searchPage(page, 'screw');
   await expect(
-    page.getByText('No candidates match this exact term in this scope.'),
+    page.getByText('Nothing has exactly this name or synonym.'),
   ).toBeVisible();
   expect(reads.slice(-2)).toEqual([
     '/classes/resolve?locale=en&term=screw',
@@ -465,7 +463,7 @@ test('fixture: page through published classes and open an exact revision from Pr
     page.getByRole('heading', { name: /Screw · Revision 2/ }),
   ).toBeVisible();
   await expect(page.getByRole('row', { name: /Material/ })).toContainText(
-    /Required.*Enumeration.*Stainless steel/,
+    /Required.*List of choices.*Stainless steel/,
   );
   await expect(page.getByRole('row', { name: /Nominal mass/ })).toContainText(
     /Optional.*Decimal number.*KG/,
@@ -522,21 +520,19 @@ test('fixture: Workspace link and goal converge; the German definition catalog f
   await expect(page.getByText('Searched for:')).toHaveCount(0);
   await expect(page).toHaveURL(catalog);
   expect(gateway).toEqual([]);
-  await page
-    .getByRole('link', { name: 'Reusable attribute definitions' })
-    .click();
+  await page.getByRole('link', { name: 'Reusable attributes' }).click();
   await expect(page.getByRole('row', { name: /Pole pairs/ })).toContainText(
     'Integer',
   );
   await expect(page.getByRole('row', { name: /Galvanized/ })).toContainText(
-    'Boolean',
+    'Yes/No',
   );
   await setWorkspaceLanguage(page, 'de');
   await choosePreference(page, /^Farbschema/, 'Dunkles Design');
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(
     page.getByRole('heading', {
-      name: 'Wiederverwendbare Attributdefinitionen',
+      name: 'Wiederverwendbare Attribute',
     }),
   ).toBeVisible();
   await expect(page.getByRole('row', { name: /Galvanized/ })).toContainText(
@@ -591,9 +587,7 @@ test('fixture: a bookmark waits for the linked scope and cancels pending definit
       .catch(() => {});
   });
   await page.goto(localizedBookmark);
-  await expect(
-    page.getByText(/Sign in through Workspace access/),
-  ).toBeVisible();
+  await expect(page.getByText(/Sign in to see classes/)).toBeVisible();
   await openWorkspaceAccess(page);
   await connect(page);
   await chooseScope(page, '1');
@@ -661,7 +655,7 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
   await openReturnLink(page);
   await expect(
     page.getByText(
-      'The selected scope does not grant classification read access.',
+      'You do not have permission to see classes and attributes in this company.',
     ),
   ).toBeVisible();
   await expect(
@@ -675,15 +669,13 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
   await connect(page);
   await openReturnLink(page);
   const unavailable = page.getByText(
-    'Classification data is unavailable from Master Data.',
+    'The classes and attributes cannot be read right now.',
   );
   await expect(unavailable).toBeVisible();
   state = 'denied';
-  await page
-    .getByRole('button', { name: 'Retry classification read' })
-    .press('Enter');
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
   await expect(
-    page.getByText('Classification access was denied.'),
+    page.getByText('You may not see classes and attributes.'),
   ).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);
 
@@ -699,16 +691,18 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
   state = 'unknown';
   await page.goBack();
   await expect(
-    page.getByText('This class revision was not found in the linked scope.'),
+    page.getByText('This class was not found in this company.'),
   ).toBeVisible();
 
   state = 'partial';
   await page.goForward();
   await page.goBack();
   await expect(
-    page.getByText('Definition not found in this scope.'),
+    page.getByText('Attribute not found in this company.'),
   ).toBeVisible();
-  await expect(page.getByText('Definition unavailable.')).toBeVisible();
+  await expect(
+    page.getByText('Attribute cannot be read right now.'),
+  ).toBeVisible();
   await expect(page.getByText('Thread designation')).toBeVisible();
   await expect(page.getByRole('main').getByText('Nominal mass')).toHaveCount(0);
 });
@@ -819,7 +813,7 @@ test('fixture: Workspace finds M8 with an exact predicate, pages by article ID, 
   const article = results.getByRole('link', { name: /NM-SCREW/ });
   const target = `/products/${matchingArticle.id}?tenant=${tenant}&organization=${organization}`;
   await expect(article).toHaveAttribute('href', target);
-  await expect(results.getByText('Assignment revision: 3')).toBeVisible();
+  await expect(results.getByText('Version of the attributes: 3')).toBeVisible();
   await expect(next).toBeFocused();
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   await results.getByRole('button', { name: 'Previous page' }).press('Enter');
@@ -920,9 +914,7 @@ test('fixture: attribute counts follow the applied filters, not paging, and malf
   await results.getByLabel('Exact value').press('Enter');
   const counts = results.getByRole('region', { name: 'Attribute counts' });
   await expect(
-    counts.getByText(
-      '3 Articles of this class revision match the attribute filters.',
-    ),
+    counts.getByText('3 articles of this class match the attribute filters.'),
   ).toBeVisible();
   await expect(counts.getByText('Stainless steel: 3')).toBeVisible();
   await expect(counts.getByText('Brass: 0')).toBeVisible();
@@ -1035,7 +1027,7 @@ test('fixture: German Workspace combines exact decimal, integer, boolean and tex
   await exactThread.fill(' M8 ');
   await exactThread.press('Enter');
   await expect(
-    catalogRegion.getByText('Angewendeter Bereich:', { exact: false }),
+    catalogRegion.getByText('Firma:', { exact: false }),
   ).toContainText('Screw');
   await expect(
     catalogRegion.getByRole('link', { name: /NM-SCREW/ }),
@@ -1197,9 +1189,9 @@ test('fixture: exact conjunctions keep their cursor, reject incomplete and dupli
     ]);
     await value(4).fill(' tx ');
     await aborted;
-    await expect(
-      results.getByText('Applied scope:', { exact: false }),
-    ).toHaveCount(0);
+    await expect(results.getByText('Company:', { exact: false })).toHaveCount(
+      0,
+    );
     await expect(results.getByRole('link', { name: /NM-NEXT/ })).toHaveCount(0);
   } finally {
     release();
@@ -1249,7 +1241,7 @@ test('fixture: catalog bookmark requires both grants and cancels an in-flight co
   });
   await connectToBookmark(page);
   await expect(
-    page.getByText(/also requires article read access/),
+    page.getByText(/also need permission to see articles/),
   ).toBeVisible();
   expect(calls).toBe(0);
 
@@ -1355,16 +1347,14 @@ test('fixture: exact membership is a single scoped filter, distinguishes denial 
   await expect(attribute).toBeFocused();
   await attribute.selectOption(treatments);
   await expect(add).toBeDisabled();
-  await catalog.getByLabel('Exact choice ID').selectOption('oiled');
+  await catalog.getByLabel('Choice ID').selectOption('oiled');
   await find.press('Enter');
   await expect(
     catalog.getByText('Surface treatments contains oiled'),
   ).toBeVisible();
   await expect(result).toBeVisible();
   await find.press('Enter');
-  await expect(
-    catalog.getByText('Article catalog access was denied.'),
-  ).toBeVisible();
+  await expect(catalog.getByText('You may not see articles.')).toBeVisible();
   await expect(result).toHaveCount(0);
 
   const endpoint = (url: string) =>
@@ -1421,37 +1411,29 @@ test('fixture: catalog separates unavailable, denied, missing, incompatible and 
   });
   await connectToBookmark(page);
   const find = page.getByRole('button', { name: 'Apply filters', exact: true });
-  const unavailable = page.getByText(
-    'The article catalog is unavailable from Master Data.',
-  );
+  const unavailable = page.getByText('The articles cannot be read right now.');
   await find.press('Enter');
   await expect(unavailable).toBeVisible();
   state = 'denied';
   await page
-    .getByRole('button', { name: 'Retry article catalog read' })
+    .getByRole('button', { name: 'Load the articles again' })
     .press('Enter');
-  await expect(
-    page.getByText('Article catalog access was denied.'),
-  ).toBeVisible();
+  await expect(page.getByText('You may not see articles.')).toBeVisible();
   state = 'missing';
   await find.press('Enter');
   await expect(
-    page.getByText('This class revision was not found in the linked scope.'),
+    page.getByText('This class was not found in this company.'),
   ).toBeVisible();
   state = 'incompatible';
   await page.getByLabel('Attribute filter').selectOption({ label: 'Material' });
   await page.getByLabel('Exact value').selectOption('Stainless steel');
   await find.press('Enter');
-  await expect(
-    page.getByText(/Master Data rejected this attribute or value/),
-  ).toBeVisible();
+  await expect(page.getByText(/does not fit the class/)).toBeVisible();
   state = 'malformed';
   await find.press('Enter');
   await expect(unavailable).toBeVisible();
   state = 'unsupported';
   await find.press('Enter');
-  const unsupported = page.getByText(
-    'Master Data does not support the requested article catalog filters.',
-  );
+  const unsupported = page.getByText('These filters do not work here.');
   await expect(unsupported).toBeVisible();
 });

@@ -27,7 +27,7 @@ const editors = [
     path: `${classes}/attributes/new`,
     en: 'Create a reusable attribute',
     de: 'Wiederverwendbares Attribut anlegen',
-    back: 'Reusable attribute definitions',
+    back: 'Reusable attributes',
     catalog: `${classes}/attributes`,
     initialName: '',
     reads: [],
@@ -43,8 +43,8 @@ const editors = [
   },
   {
     path: `${classes}/${classId}/revisions/1/new`,
-    en: 'Compose the next class revision',
-    de: 'Nächste Klassenrevision zusammenstellen',
+    en: 'Next revision of the article class',
+    de: 'Nächste Revision der Artikelklasse',
     back: 'Article classes',
     catalog: classes,
     initialName: 'Published Motor',
@@ -130,7 +130,7 @@ for (const editor of editors) {
     const name = main.getByLabel(/^(Canonical name|Name)$/);
     await page.goto(target);
     await expect(main.getByRole('heading', { name: editor.en })).toBeVisible();
-    await expect(main).toContainText('Sign in through Workspace access');
+    await expect(main).toContainText('Sign in to ');
     await signInFromEditor(page, target);
     await expect(main).toContainText(
       'Select the company and organization from the link',
@@ -144,10 +144,10 @@ for (const editor of editors) {
     await name.fill('Unsubmitted name');
     if (editor === editors[0]) {
       await main
-        .getByRole('button', { name: 'Review definition' })
+        .getByRole('button', { name: 'Review attribute' })
         .press('Enter');
       await expect(
-        main.getByRole('heading', { name: 'Reviewed attribute definition' }),
+        main.getByRole('heading', { name: 'Reviewed attribute' }),
       ).toBeFocused();
     }
 
@@ -201,9 +201,7 @@ for (const editor of editors) {
     await signInFromEditor(page, target);
     // The tab stays in the company chosen before, also after signing in again.
     await expect(name).toHaveCount(0);
-    await expect(main).toContainText(
-      'fehlt die Berechtigung, Klassifikationsattribute zu definieren',
-    );
+    await expect(main).toContainText('die Berechtigung, Attribute anzulegen');
     expect(calls).toEqual(expectedReads);
   });
 }
@@ -222,30 +220,18 @@ test('fixture: authoring links reject malformed or foreign selections even with 
   await signInFromEditor(page, target);
   await chooseScope(page, '1');
   const main = page.getByRole('main');
-  const name = main.getByLabel('Canonical name');
+  const name = main.getByLabel('Name');
   await expect(name).toHaveValue('');
   for (const { path } of editors) {
     for (const [url, error] of [
-      [
-        `${path}?${scope}&draft=example`,
-        'This classification authoring link is invalid.',
-      ],
+      [`${path}?${scope}&draft=example`, 'This link does not work.'],
       [
         `${path}?${scope}&organization=${alternate}`,
-        'This classification authoring link is invalid.',
+        'This link does not work.',
       ],
-      [
-        `${path}?tenant=${tenant}`,
-        'This classification authoring link is invalid.',
-      ],
-      [
-        `${path}?${scope}#section`,
-        'This classification authoring link is invalid.',
-      ],
-      [
-        `${path};mode=preview?${scope}`,
-        'This classification authoring link is invalid.',
-      ],
+      [`${path}?tenant=${tenant}`, 'This link does not work.'],
+      [`${path}?${scope}#section`, 'This link does not work.'],
+      [`${path};mode=preview?${scope}`, 'This link does not work.'],
       [
         `${path}?${scope.replace(organization, reader)}`,
         'where you have permission to open this record',
