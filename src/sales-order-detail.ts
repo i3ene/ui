@@ -720,7 +720,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
                 <nabs-price-break-note
                   [from]="line.price_break_from"
                   [unit]="line.unit"
-                  [manual]="line.manual_price"
+                  [manual]="line.manual_price && !!line.sku"
                 />
               </ng-template>
               <ng-template
