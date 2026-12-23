@@ -215,7 +215,7 @@ export const versionStartable = (quotation: Quotation) =>
                   </div>
                 } @empty {
                   <p class="m-0 text-muted-foreground">
-                    {{ t()('versionNoChanges') }}
+                    {{ t()('quotationNoChanges') }}
                   </p>
                 }
                 <div

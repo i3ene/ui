@@ -82,7 +82,7 @@ export const stockCorrectionEn = {
   stockHistoryFailed: 'Earlier corrections could not be read.',
   stockDate: 'Date',
   stockChange: 'Change',
-  stockOrders: 'Orders',
+  stockCorrectionOrders: 'Orders',
   stockCorrect: 'Correct stock',
   stockImportLink: 'Import a stock count from a spreadsheet',
 };
@@ -178,7 +178,7 @@ export const stockCorrectionDe: typeof stockCorrectionEn = {
   stockHistoryFailed: 'Frühere Korrekturen konnten nicht gelesen werden.',
   stockDate: 'Datum',
   stockChange: 'Änderung',
-  stockOrders: 'Aufträge',
+  stockCorrectionOrders: 'Aufträge',
   stockCorrect: 'Bestand korrigieren',
   stockImportLink: 'Inventur aus einer Tabelle importieren',
 };

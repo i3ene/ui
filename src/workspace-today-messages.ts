@@ -56,7 +56,7 @@ export const workspaceTodayEn = {
   inboxSettingsSaved: 'Saved.',
   inboxSettingsFailed: 'Could not save. Try again in a moment.',
   inboxNew: 'New notification',
-  inboxShow: 'Show notifications',
+  inboxShowNotifications: 'Show notifications',
   'inboxKind_inventory.material-shortage': 'Material shortage of an order',
   'inboxKind_task.taken-over': 'A colleague took over a task',
   'inboxKind_task.back-to-area': 'A task is open again (colleague away)',
@@ -130,7 +130,7 @@ export const workspaceTodayDe: typeof workspaceTodayEn = {
   inboxSettingsFailed:
     'Konnte nicht gespeichert werden. Versuche es gleich noch einmal.',
   inboxNew: 'Neue Benachrichtigung',
-  inboxShow: 'Benachrichtigungen zeigen',
+  inboxShowNotifications: 'Benachrichtigungen zeigen',
   'inboxKind_inventory.material-shortage': 'Materialmangel bei einem Auftrag',
   'inboxKind_task.taken-over': 'Jemand hat eine Aufgabe übernommen',
   'inboxKind_task.back-to-area': 'Aufgabe wieder offen (Kollege abwesend)',

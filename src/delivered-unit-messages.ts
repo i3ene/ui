@@ -17,7 +17,7 @@ export const deliveredUnitEn = {
   unitNoParts: 'No parts were recorded for this unit.',
   unitRemoved: 'Out',
   unitInstalled: 'In',
-  unitChoose: 'Several articles shipped with this serial number',
+  unitSeveral: 'Several articles shipped with this serial number',
   unitNotFound: 'No delivered product has this serial number in this company.',
   unitDenied: 'You may not view delivered products in this company.',
   unitFailed: 'The delivered product could not be read. Try again.',
@@ -160,7 +160,7 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   unitNoParts: 'Für diese Einheit wurden keine Teile erfasst.',
   unitRemoved: 'Raus',
   unitInstalled: 'Rein',
-  unitChoose: 'Mehrere Artikel wurden mit dieser Seriennummer ausgeliefert',
+  unitSeveral: 'Mehrere Artikel wurden mit dieser Seriennummer ausgeliefert',
   unitNotFound:
     'In dieser Firma gibt es kein geliefertes Produkt mit dieser Seriennummer.',
   unitDenied: 'Du darfst gelieferte Produkte in dieser Firma nicht ansehen.',
