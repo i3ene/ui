@@ -253,7 +253,7 @@ export function readOtherVersionLines(
   const query = new URLSearchParams({ sku, version_id: versionId });
   return ownerRead(
     `/v1/procurement/order-purchase-orders:other-version-lines?${query}`,
-    { headers, signal, limit: 1024 * 1024 },
+    { headers, signal },
     (body) => {
       if (
         !validSku(sku) ||

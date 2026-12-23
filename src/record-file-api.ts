@@ -391,7 +391,7 @@ export const readTimeline = (
   call: OwnerCall,
 ): Promise<OwnerRead<Timeline>> =>
   apiPath(path)
-    ? ownerRead(path, { limit: 1048576, ...call }, decodeTimeline)
+    ? ownerRead(path, call, decodeTimeline)
     : Promise.resolve({ kind: 'unavailable' });
 
 export const readBoard = (
@@ -399,7 +399,7 @@ export const readBoard = (
   call: OwnerCall,
 ): Promise<OwnerRead<Board>> =>
   apiPath(path.split('?')[0])
-    ? ownerRead(path, { limit: 1048576, ...call }, decodeBoard)
+    ? ownerRead(path, call, decodeBoard)
     : Promise.resolve({ kind: 'unavailable' });
 
 export const readStage = (

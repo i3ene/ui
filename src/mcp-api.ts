@@ -116,7 +116,7 @@ export async function disconnectMcpProgram(
       { headers, signal, method: 'DELETE' },
     );
     if (response.status === 204) return true;
-    return (await writeOutcome(response, {}, () => null)).kind === 'missing';
+    return (await writeOutcome(response, () => null)).kind === 'missing';
   } catch {
     return false;
   }

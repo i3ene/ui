@@ -332,7 +332,7 @@ export async function bookStockRun(
     if (response.status === 401 || response.status === 403)
       return { kind: 'denied' };
     if (response.status >= 500) return { kind: 'unknown' };
-    const body = await readBoundedJson(response, 256 * 1024).catch(() => null);
+    const body = await readBoundedJson(response).catch(() => null);
     if (response.ok) {
       const value = decodePosting(body, id);
       return value ? { kind: 'ok', value } : { kind: 'unknown' };

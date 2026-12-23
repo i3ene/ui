@@ -269,8 +269,6 @@ export function decodeImport(
   };
 }
 
-// 2000 rows with changes and reasons stay well below this.
-const answerLimit = 2 * 1024 * 1024;
 const paths: Record<ImportSource, string> = {
   master: '/v1/imports',
   stock: '/v1/inventory/stock-imports',
@@ -278,7 +276,6 @@ const paths: Record<ImportSource, string> = {
 const call = (headers: Record<string, string>, signal: AbortSignal) => ({
   headers,
   signal,
-  limit: answerLimit,
 });
 
 /** The media type the owners read for this file, or null. */
@@ -309,10 +306,7 @@ export async function checkImport(
       redirect: 'error',
     });
     if (response.ok) {
-      const value = decodeImport(
-        await readBoundedJson(response, answerLimit),
-        source,
-      );
+      const value = decodeImport(await readBoundedJson(response), source);
       return value ? { kind: 'ok', value } : { kind: 'unavailable' };
     }
     if (response.status === 401 || response.status === 403)

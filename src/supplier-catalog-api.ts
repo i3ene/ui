@@ -50,7 +50,7 @@ export async function findArticleBySku(
       { ...options(signal), headers },
     );
     if (response.status === 200) {
-      const body = await readBoundedJson(response, 64 * 1024);
+      const body = await readBoundedJson(response);
       if (!body || typeof body !== 'object' || Array.isArray(body))
         return { kind: 'unavailable' };
       const { id, sku: found, name } = body as Record<string, unknown>;

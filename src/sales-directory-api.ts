@@ -75,7 +75,7 @@ export async function findDeliveryNoteOrder(
       signal,
     );
     if (!response.ok) return null;
-    const body = await readBoundedJson(response, 64 * 1024);
+    const body = await readBoundedJson(response);
     const entry =
       object(body) && Array.isArray(body.items) ? body.items[0] : null;
     if (!object(entry) || !object(entry.order)) return null;
@@ -123,7 +123,7 @@ async function readCombinedDirectory(
         : { kind: 'unavailable' };
     }
     if (!response.ok) return { kind: 'unavailable' };
-    const body = await readBoundedJson(response, 512 * 1024);
+    const body = await readBoundedJson(response);
     if (
       !object(body) ||
       !Array.isArray(body.items) ||

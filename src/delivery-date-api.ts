@@ -335,9 +335,7 @@ export async function proposeDeliveryDate(
             : 'unavailable',
       };
     }
-    const value = decodeDeliveryProposal(
-      await readBoundedJson(response, 512 * 1024),
-    );
+    const value = decodeDeliveryProposal(await readBoundedJson(response));
     return value ? { kind: 'ok', value } : { kind: 'unavailable' };
   } catch {
     return { kind: 'unavailable' };

@@ -77,7 +77,7 @@ export function readToday(
 ): Promise<OwnerRead<Today>> {
   return ownerRead(
     selected ? `${todayPath}?view=${selected}` : todayPath,
-    { ...call, credentials: 'omit', limit: 1048576, timeout: 20000 },
+    { ...call, credentials: 'omit', timeout: 20000 },
     decodeToday,
   );
 }

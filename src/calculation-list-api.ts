@@ -198,7 +198,7 @@ export async function discardCalculation(
     );
     return response.status === 204
       ? { kind: 'ok', value: true }
-      : await writeOutcome<true>(response, {}, () => null);
+      : await writeOutcome<true>(response, () => null);
   } catch {
     return { kind: 'unknown' };
   }

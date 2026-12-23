@@ -169,7 +169,7 @@ async function readDirectory<T>(
     });
     switch (response.status) {
       case 200: {
-        const page = decode(await readBoundedJson(response, 256 * 1024));
+        const page = decode(await readBoundedJson(response));
         return page ? { kind: 'ok', page } : { kind: 'failed' };
       }
       case 400:

@@ -92,7 +92,7 @@ export async function searchPartners(
       redirect: 'error',
     });
     if (response.status !== 200) return readFailure(response);
-    const result = await readBoundedJson(response, 16 * 1024);
+    const result = await readBoundedJson(response);
     if (
       !record(result) ||
       typeof result['truncated'] !== 'boolean' ||
@@ -174,7 +174,7 @@ export async function listPartners(
     if (response.status === 400 && (text || sort === 'name'))
       return { kind: 'unsupported' };
     if (response.status !== 200) return readFailure(response);
-    const page = await readBoundedJson(response, 128 * 1024);
+    const page = await readBoundedJson(response);
     if (
       !record(page) ||
       !Array.isArray(page['items']) ||
@@ -342,7 +342,7 @@ export async function readPartner(
     );
     if (response.status === 404) return { kind: 'missing' };
     if (response.status !== 200) return readFailure(response);
-    const value = await readBoundedJson(response, 64 * 1024);
+    const value = await readBoundedJson(response);
     const partner = decodePartner(value, headers);
     return partner?.id === id.toLowerCase()
       ? { kind: 'ready', partner }

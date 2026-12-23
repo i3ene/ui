@@ -167,10 +167,7 @@ async function posting(
       },
     );
     if (response.status === 200 || response.status === 201) {
-      const value = decodePosting(
-        await readBoundedJson(response, 64 * 1024),
-        completion,
-      );
+      const value = decodePosting(await readBoundedJson(response), completion);
       return value ? { kind: 'ok', value } : { kind: 'unverified' };
     }
     await response.body?.cancel();

@@ -199,7 +199,7 @@ async function call<T>(
     );
     if (!response.ok) return await failure(response, write);
     const value = decode(
-      response.status === 204 ? null : await readBoundedJson(response, 262144),
+      response.status === 204 ? null : await readBoundedJson(response),
     );
     if (value !== null) return { kind: 'ok', value };
   } catch {

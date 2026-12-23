@@ -195,7 +195,7 @@ export async function previewSupplierPrices(
     if (response.status === 413 || response.status === 422)
       return { kind: 'rejected' };
     if (response.status !== 200) return responseFailure(response);
-    const result = await readBoundedJson(response, 16 * 1024);
+    const result = await readBoundedJson(response);
     if (
       !record(result) ||
       Object.keys(result).length !== 2 ||

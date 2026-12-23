@@ -26,8 +26,6 @@ export interface OwnerCall {
   signal: AbortSignal;
   /** Milliseconds before the call is given up (default 10 s). */
   timeout?: number;
-  /** Largest JSON answer read (default 512 KiB). */
-  limit?: number;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** `omit` where the owner must not see cookies. */
   credentials?: RequestCredentials;
@@ -106,7 +104,7 @@ export async function ownerRead<T>(
       const { problem } = await problemOf(response);
       return problem ? { kind, problem } : { kind };
     }
-    const value = decode(await readBoundedJson(response, call.limit ?? 524288));
+    const value = decode(await readBoundedJson(response));
     return value === null ? { kind: 'unavailable' } : { kind: 'ok', value };
   } catch {
     return { kind: 'unavailable' };
@@ -120,11 +118,7 @@ export async function ownerWrite<T>(
   decode: (body: unknown) => T | null,
 ): Promise<OwnerWrite<T>> {
   try {
-    return await writeOutcome(
-      await ownerRequest(path, call, body),
-      call,
-      decode,
-    );
+    return await writeOutcome(await ownerRequest(path, call, body), decode);
   } catch {
     return { kind: 'unknown' };
   }
@@ -133,7 +127,6 @@ export async function ownerWrite<T>(
 /** The outcome of a write from its response. */
 export async function writeOutcome<T>(
   response: Response,
-  call: { limit?: number },
   decode: (body: unknown) => T | null,
 ): Promise<OwnerWrite<T>> {
   if (!response.ok) {
@@ -149,6 +142,6 @@ export async function writeOutcome<T>(
               : 'unknown';
     return { kind, ...(await problemOf(response)) };
   }
-  const value = decode(await readBoundedJson(response, call.limit ?? 524288));
+  const value = decode(await readBoundedJson(response));
   return value === null ? { kind: 'unknown' } : { kind: 'ok', value };
 }

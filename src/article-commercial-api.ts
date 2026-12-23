@@ -271,7 +271,7 @@ export async function readArticleCommercial(
       return { kind: 'denied' };
     if (response.status === 404) return { kind: 'missing' };
     if (!response.ok) return { kind: 'unavailable' };
-    const body = await readBoundedJson(response, 64 * 1024);
+    const body = await readBoundedJson(response);
     const article = decodeArticle(body);
     return article && article.id.toLowerCase() === id.toLowerCase()
       ? { kind: 'ready', article, commercial: decodeCommercial(body) }
@@ -320,7 +320,7 @@ export async function setArticleCommercial(
     if (response.status === 400 || response.status === 422)
       return { kind: 'invalid', detail: await problemDetail(response) };
     if (!response.ok) return { kind: 'unavailable' };
-    const body = await readBoundedJson(response, 64 * 1024);
+    const body = await readBoundedJson(response);
     const saved = decodeArticle(body);
     return saved &&
       saved.id.toLowerCase() === article.id.toLowerCase() &&

@@ -413,9 +413,7 @@ export async function completeAssemblyOrder(
   try {
     const response = await ownerRequest(path, { headers, signal }, body);
     if (response.status === 409) {
-      const problem = await readBoundedJson(response, 16 * 1024).catch(
-        () => null,
-      );
+      const problem = await readBoundedJson(response).catch(() => null);
       const facts = object(problem) ? problem : {};
       const missing = Array.isArray(facts['missing'])
         ? facts['missing'].slice(0, 100).flatMap((item: unknown) => {
@@ -437,7 +435,7 @@ export async function completeAssemblyOrder(
         piecesLeft: pieces(facts['pieces_left']),
       };
     }
-    return await writeOutcome(response, {}, (value) => {
+    return await writeOutcome(response, (value) => {
       const order = decodeAssemblyOrder(value);
       return order?.id === orderId ? order : null;
     });

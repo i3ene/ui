@@ -184,7 +184,6 @@ function decodeProfile(value: unknown): CompanyProfile | null {
 const call = (headers: Record<string, string>, signal: AbortSignal) => ({
   headers,
   signal,
-  limit: 64 * 1024,
 });
 
 /** `missing` means no letterhead is set up yet. */

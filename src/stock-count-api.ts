@@ -353,7 +353,7 @@ async function countWrite<T>(
     switch (response.status) {
       case 200:
       case 201: {
-        const value = decode(await readBoundedJson(response, 64 * 1024));
+        const value = decode(await readBoundedJson(response));
         return value === null
           ? { kind: 'failed' }
           : { kind: 'ok', value, created: response.status === 201 };

@@ -372,7 +372,7 @@ export class ArticleSearch {
         this.fail(response.status);
         return;
       }
-      const value = await readBoundedJson(response, 32768);
+      const value = await readBoundedJson(response);
       if (!current()) return;
       const result = decodeArticleMatches(value, filter);
       if (!result) throw new Error('Invalid Article search response');

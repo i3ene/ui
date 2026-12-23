@@ -299,11 +299,7 @@ export function readConversation(
       at.reference.map(({ kind, id }) => `${kind}:${id}`).join(','),
     );
   else query.set('number', at.number);
-  return ownerRead(
-    `${root}/mail?${query}`,
-    { headers, signal, limit: 2 * 1024 * 1024 },
-    decodePage,
-  );
+  return ownerRead(`${root}/mail?${query}`, { headers, signal }, decodePage);
 }
 
 /** Received mail of the company, deleted mail included, newest first. */
@@ -318,11 +314,7 @@ export function readReceived(
     limit: '50',
   });
   if (before) query.set('before', before);
-  return ownerRead(
-    `${root}/mail?${query}`,
-    { headers, signal, limit: 2 * 1024 * 1024 },
-    decodePage,
-  );
+  return ownerRead(`${root}/mail?${query}`, { headers, signal }, decodePage);
 }
 
 /** One message with its plain text. */
@@ -333,7 +325,7 @@ export function readWorkMail(
 ) {
   return ownerRead(
     `${root}/mail/${encodeURIComponent(id)}`,
-    { headers, signal, limit: 256 * 1024 },
+    { headers, signal },
     decodeWorkMail,
   );
 }
@@ -380,7 +372,7 @@ export function readLearnedSenders(
   if (filter.text) query.set('q', filter.text.slice(0, 254));
   return ownerRead(
     `${root}/mail/senders?${query}`,
-    { headers, signal, limit: 64 * 1024 },
+    { headers, signal },
     decodeLearnedSenders,
   );
 }
@@ -411,7 +403,7 @@ export function readMailWork(
   query.set('limit', String(filter.limit ?? 50));
   return ownerRead(
     `${root}/mail/work?${query}`,
-    { headers, signal, limit: 2 * 1024 * 1024 },
+    { headers, signal },
     (body): MailWorkPage | null => {
       const items = decodePage(body);
       if (!items || !object(body) || !Array.isArray(body['counts']))
@@ -750,7 +742,7 @@ async function mailboxWrite<T>(
       body,
     );
     if (!response.ok) {
-      const problem = await readBoundedJson(response, 16384).catch(() => null);
+      const problem = await readBoundedJson(response).catch(() => null);
       const detail =
         object(problem) && text(problem['detail']) ? problem['detail'] : null;
       if (response.status === 401 || response.status === 403)
@@ -766,7 +758,7 @@ async function mailboxWrite<T>(
       return { kind: 'unavailable', detail: null };
     }
     if (response.status === 204) return { kind: 'ok', value: null as T };
-    const value = decode(await readBoundedJson(response, 65536));
+    const value = decode(await readBoundedJson(response));
     return value === null
       ? { kind: 'unavailable', detail: null }
       : { kind: 'ok', value };

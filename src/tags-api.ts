@@ -103,7 +103,7 @@ export async function changeTags(
     if (response.status === 404) return { kind: 'missing' };
     if (response.status === 422) return { kind: 'invalid' };
     if (response.status !== 200) return { kind: 'failed' };
-    const body = await readBoundedJson(response, 64 * 1024);
+    const body = await readBoundedJson(response);
     const items =
       body && typeof body === 'object' && 'items' in body
         ? (body as { items: unknown }).items
@@ -155,7 +155,7 @@ export class TagVocabulary {
         redirect: 'error',
       });
       if (response.status !== 200) return [];
-      const body = await readBoundedJson(response, 128 * 1024);
+      const body = await readBoundedJson(response);
       const items =
         body && typeof body === 'object' && 'items' in body
           ? (body as { items: unknown }).items

@@ -1035,9 +1035,7 @@ export async function createClassificationAttribute(
       }
     }
     if (response.status !== 201) return 'uncertain';
-    const definition = decodeDefinition(
-      await readBoundedJson(response, 16 * 1024),
-    );
+    const definition = decodeDefinition(await readBoundedJson(response));
     return definition && sameDefinition(definition, proposal.definition)
       ? 'accepted'
       : 'uncertain';
@@ -1140,7 +1138,7 @@ export async function publishClassRevision(
     if (response.status === 409) return 'conflict';
     if ([400, 413, 415, 422].includes(response.status)) return 'invalid';
     if (response.status !== 201) return 'uncertain';
-    const published = decodeClass(await readBoundedJson(response, 16 * 1024));
+    const published = decodeClass(await readBoundedJson(response));
     return published && samePublishedClass(published, proposal.published)
       ? 'accepted'
       : 'uncertain';
@@ -1303,7 +1301,7 @@ export async function saveAssignment(
         : 'invalid';
     if (response.status !== 201) return 'uncertain';
     const saved = decodeSavedAssignment(
-      await readBoundedJson(response, 16 * 1024),
+      await readBoundedJson(response),
       response,
       id,
       revision,

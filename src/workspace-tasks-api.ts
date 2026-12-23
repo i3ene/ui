@@ -225,7 +225,7 @@ interface Call {
 export function readTasks(call: Call): Promise<OwnerRead<TaskList>> {
   return ownerRead(
     tasksPath,
-    { ...call, credentials: 'omit', limit: 1048576, timeout: 20000 },
+    { ...call, credentials: 'omit', timeout: 20000 },
     decodeTaskList,
   );
 }

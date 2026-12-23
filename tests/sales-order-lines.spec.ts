@@ -224,6 +224,84 @@ test('fixture: multi-line and cancelled orders read with lines, totals, delivery
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a full page of orders with 50 lines each reads, and such an order is confirmed', async ({
+  page,
+  baseURL,
+}) => {
+  const id = (group: number, n: number) =>
+    `00000000-0000-4000-8000-${String(group * 100 + n).padStart(12, '0')}`;
+  const large = (n: number) => ({
+    id: id(0, n),
+    status: 'draft',
+    revision: 1,
+    customer,
+    currency: 'EUR',
+    lines: Array.from({ length: 50 }, (_, index) => ({
+      ...line(
+        id(n, index),
+        'NM-1000',
+        `Position ${index + 1}: ${'modular handling system '.repeat(7)}`,
+        '1',
+        '2490.00',
+        '2490.00',
+      ),
+      product_revision: undefined,
+      article_version: {
+        article_id: id(0, 90),
+        version_id: id(0, 91),
+        label: 'v1.0',
+      },
+    })),
+    subtotal: money('124500.00'),
+    total: money('124500.00'),
+  });
+  const orders = Array.from({ length: 25 }, (_, index) => ({
+    order_number: null as string | null,
+    order: large(index + 1),
+  }));
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['sales.order.read', 'sales.order.confirm'],
+    (route, url) => {
+      if (route.request().method() === 'POST') {
+        orders[0] = {
+          order_number: 'SO-00000101',
+          order: { ...orders[0].order, status: 'confirmed', revision: 2 },
+        };
+        return route.fulfill({ json: orders[0].order });
+      }
+      if (url.pathname === '/v1/sales/order-directory/combined')
+        return route.fulfill({
+          json: {
+            items: orders.map((entry) => ({ kind: 'legacy', ...entry })),
+            next_after: null,
+          },
+        });
+      const wanted = url.searchParams.get('order_id');
+      return url.pathname === '/v1/sales/order-directory'
+        ? route.fulfill({
+            json: {
+              items: orders.filter(
+                ({ order }) => !wanted || order.id === wanted,
+              ),
+              next_after: null,
+            },
+          })
+        : undefined;
+    },
+  );
+  const main = page.getByRole('main');
+  await page.getByRole('link', { name: 'Sales', exact: true }).click();
+  await expect(main.getByRole('row')).toHaveCount(26);
+
+  await visit(page, detail(orders[0].order.id));
+  await main.getByRole('button', { name: 'Confirm order' }).click();
+  await expect(main.getByRole('heading', { name: /Status:/ })).toContainText(
+    'Confirmed',
+  );
+});
+
 test('fixture: an order whose cancellation and status disagree is not shown', async ({
   page,
   baseURL,

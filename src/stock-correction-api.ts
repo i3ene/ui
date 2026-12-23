@@ -132,7 +132,6 @@ function decodeCorrection(value: unknown): StockCorrection | null {
 const call = (headers: Record<string, string>, signal: AbortSignal) => ({
   headers,
   signal,
-  limit: 1024 * 1024,
 });
 
 /** What counting `counted` pieces would book now; nothing is written.
@@ -163,7 +162,7 @@ export async function previewStockCorrection(
           ? { kind: 'denied' }
           : { kind: 'unavailable' };
     }
-    const value = decodeOutcome(await readBoundedJson(response, 1024 * 1024));
+    const value = decodeOutcome(await readBoundedJson(response));
     return value ? { kind: 'ok', value } : { kind: 'unavailable' };
   } catch {
     return { kind: 'unavailable' };

@@ -203,7 +203,7 @@ export function listOpenItems(
   const query = filter.overdue ? '?overdue=true' : '';
   return ownerRead(
     `${openItemsPath[side]}${query}`,
-    { headers, signal, timeout: 15000, limit: 1024 * 1024 },
+    { headers, signal, timeout: 15000 },
     (body) => decodeOpenItems(body, side),
   );
 }
@@ -359,7 +359,7 @@ export function listExportRuns(
 ): Promise<OwnerRead<ExportRun[]>> {
   return ownerRead(
     `${exportsPath[side]}?limit=50`,
-    { headers, signal, timeout: 15000, limit: 2 * 1024 * 1024 },
+    { headers, signal, timeout: 15000 },
     (body) => {
       if (!object(body) || !Array.isArray(body['items'])) return null;
       const runs = body['items'].map((entry) => decodeExportRun(entry, side));
@@ -395,7 +395,7 @@ export function startExport(
       ...(input.overlap ? { overlap: input.overlap } : {}),
     },
     // The run lists every exported invoice: up to 1000 in Sales.
-    { headers, signal, timeout: 60000, limit: 2 * 1024 * 1024 },
+    { headers, signal, timeout: 60000 },
     (body) => decodeExportRun(body, side),
   );
 }

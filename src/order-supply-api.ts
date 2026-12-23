@@ -47,7 +47,7 @@ export async function readLineReservation(
     if (response.status === 401 || response.status === 403)
       return { kind: 'denied' };
     if (response.status !== 200) return { kind: 'unavailable' };
-    const body = await readBoundedJson(response, 16 * 1024);
+    const body = await readBoundedJson(response);
     if (!object(body)) return { kind: 'unavailable' };
     const { order_id, line_id, requested, reserved, outstanding, unit } = body;
     const { ordered, shipped } = body;

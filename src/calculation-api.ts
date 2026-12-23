@@ -446,7 +446,6 @@ const call = (headers: Headers, signal: AbortSignal): OwnerCall => ({
   signal,
   // Bills of materials are exploded and priced on the way.
   timeout: 20000,
-  limit: 2 * 1024 * 1024,
 });
 
 export const readCalculation = (
