@@ -24,25 +24,22 @@ export const stockCountEn = {
   stockCountStart: 'Count a bin',
   stockCountBinInput: 'Bin to count',
   stockCountChooseBin: 'Choose an active bin',
-  stockCountReadExpected: 'Read expected stock',
+  stockCountEnter: 'Enter count',
   stockCountNoSnapshot:
     'Inventory has no recorded balance for this item at this bin, so there is nothing to count against.',
   stockCountUnknownPhysical:
     'Inventory does not record physical stock for this item at this bin.',
-  stockCountExpectedNote:
-    'Inventory expects {physical} EA physically at this bin, {reserved} EA of them reserved. Count without looking at this number if you can.',
   stockCountObservedInput: 'Counted quantity (whole EA)',
-  stockCountObservedHelp: 'A whole number from 0 through 2147483647.',
   stockCountReason: 'Reason',
   stockCountReasonHelp: 'Up to 120 characters, for example “Cycle count”.',
   stockCountReview: 'Review count',
   stockCountReviewHeading: 'Review the count before recording it',
   stockCountReviewNote:
-    'Inventory records the count against the stock read above and works out the variance. No stock is posted.',
+    'Recording the count changes no stock. If it differs, you adjust the stock afterwards.',
   stockCountRecord: 'Record count',
   stockCountRetry: 'Retry the identical count',
   stockCountInvalid:
-    'Enter a whole number from 0 through 2147483647 and a reason of up to 120 characters without leading or trailing spaces.',
+    'Enter the counted quantity as a whole number, and a reason.',
   stockCountRecorded: 'Inventory recorded the count.',
   stockCountRecordedAgain:
     'Inventory already had this count and returned it unchanged.',
@@ -60,7 +57,7 @@ export const stockCountEn = {
   stockCountAdjust: 'Adjust stock',
   stockCountAdjustHeading: 'Adjust stock for this count',
   stockCountAdjustNote:
-    'Inventory posts one adjustment of {variance} EA at the revisions the count recorded. Holds stay in place; valuation and expected receipts do not change.',
+    'The stock changes by {variance} EA. Reservations stay in place.',
   stockCountPostAdjustment: 'Post adjustment',
   stockCountRetryAdjustment: 'Retry the identical adjustment',
   stockCountAdjusted: 'Inventory posted the adjustment.',
@@ -68,7 +65,6 @@ export const stockCountEn = {
   stockCountBefore: 'Physical before',
   stockCountAfter: 'Physical after',
   stockCountDelta: 'Change',
-  stockCountMovement: 'Movement',
 };
 
 export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
@@ -97,26 +93,23 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountStart: 'Lagerplatz zählen',
   stockCountBinInput: 'Zu zählender Lagerplatz',
   stockCountChooseBin: 'Aktiven Lagerplatz wählen',
-  stockCountReadExpected: 'Erwarteten Bestand lesen',
+  stockCountEnter: 'Zählung eingeben',
   stockCountNoSnapshot:
     'Das Lager hat für diesen Artikel auf diesem Lagerplatz keinen erfassten Bestand, gegen den gezählt werden kann.',
   stockCountUnknownPhysical:
     'Das Lager führt für diesen Artikel auf diesem Lagerplatz keinen physischen Bestand.',
-  stockCountExpectedNote:
-    'Das Lager erwartet {physical} Stück physisch auf diesem Lagerplatz, davon {reserved} Stück reserviert. Zähle möglichst, ohne auf diese Zahl zu schauen.',
   stockCountObservedInput: 'Gezählte Menge (ganze Stück)',
-  stockCountObservedHelp: 'Eine ganze Zahl von 0 bis 2147483647.',
   stockCountReason: 'Grund',
   stockCountReasonHelp:
     'Bis zu 120 Zeichen, zum Beispiel „Permanente Inventur“.',
   stockCountReview: 'Zählung prüfen',
   stockCountReviewHeading: 'Zählung vor dem Erfassen prüfen',
   stockCountReviewNote:
-    'Das Lager erfasst die Zählung gegen den oben gelesenen Bestand und ermittelt die Abweichung. Es wird kein Bestand gebucht.',
+    'Das Erfassen ändert keinen Bestand. Weicht die Zählung ab, gleichst du den Bestand danach aus.',
   stockCountRecord: 'Zählung erfassen',
   stockCountRetry: 'Dieselbe Zählung erneut senden',
   stockCountInvalid:
-    'Gib eine ganze Zahl von 0 bis 2147483647 und einen Grund mit bis zu 120 Zeichen ohne Leerzeichen am Anfang oder Ende ein.',
+    'Gib die gezählte Menge als ganze Zahl und einen Grund ein.',
   stockCountRecorded: 'Das Lager hat die Zählung erfasst.',
   stockCountRecordedAgain:
     'Das Lager hatte diese Zählung bereits und hat sie unverändert zurückgegeben.',
@@ -136,7 +129,7 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountAdjust: 'Bestand ausgleichen',
   stockCountAdjustHeading: 'Bestand für diese Zählung ausgleichen',
   stockCountAdjustNote:
-    'Das Lager bucht eine Korrektur von {variance} Stück zu den Revisionen, die die Zählung erfasst hat. Reservierungen bleiben bestehen; Bewertung und erwartete Zugänge ändern sich nicht.',
+    'Der Bestand ändert sich um {variance} Stück. Reservierungen bleiben bestehen.',
   stockCountPostAdjustment: 'Korrektur buchen',
   stockCountRetryAdjustment: 'Dieselbe Korrektur erneut senden',
   stockCountAdjusted: 'Das Lager hat die Korrektur gebucht.',
@@ -144,5 +137,4 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountBefore: 'Physisch vorher',
   stockCountAfter: 'Physisch nachher',
   stockCountDelta: 'Änderung',
-  stockCountMovement: 'Bewegung',
 };

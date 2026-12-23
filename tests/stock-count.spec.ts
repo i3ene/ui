@@ -224,11 +224,10 @@ async function countBin(section: ReturnType<Page['getByRole']>) {
     .getByLabel('Bin to count')
     .selectOption({ label: 'RACK-01 · Ferrule rack' });
   await section.getByLabel('Article number').fill('NM-FERRULE');
-  await section.getByRole('button', { name: 'Read expected stock' }).click();
-  await expect(
-    section.getByText('Inventory expects 12 EA physically at this bin, 2 EA'),
-  ).toBeVisible();
+  await section.getByRole('button', { name: 'Enter count' }).click();
   await section.getByLabel('Counted quantity (whole EA)').fill('10');
+  // Whoever counts does not see what Inventory expects before the review.
+  await expect(section.getByText('12 EA')).toHaveCount(0);
   await section.getByLabel('Reason').fill('Cycle count');
   await section.getByRole('button', { name: 'Review count' }).click();
 }
@@ -249,6 +248,7 @@ test('fixture: count a bin, record it against the snapshot and post the reviewed
       name: 'Review the count before recording it',
     }),
   ).toBeFocused();
+  await expect(section.getByText('12 EA')).toBeVisible();
   expect(state.posts).toHaveLength(0);
   await section.getByRole('button', { name: 'Record count' }).click();
   await expect(
@@ -275,12 +275,15 @@ test('fixture: count a bin, record it against the snapshot and post the reviewed
   await expect(
     section.getByRole('heading', { name: 'Adjust stock for this count' }),
   ).toBeFocused();
-  await expect(
-    section.getByText('Inventory posts one adjustment of -2 EA'),
-  ).toBeVisible();
-  await section
-    .locator('#stock-count-adjust-reason')
-    .fill('Cycle count difference');
+  await expect(section.getByText('changes by -2 EA')).toBeVisible();
+  // The reason of the count is taken over and still needed.
+  const reason = section.getByLabel('Reason');
+  await expect(reason).toHaveValue('Cycle count');
+  await reason.fill('');
+  await section.getByRole('button', { name: 'Post adjustment' }).click();
+  await expect(reason).toHaveAttribute('aria-invalid', 'true');
+  expect(state.puts).toHaveLength(0);
+  await reason.fill('Cycle count difference');
   await section.getByRole('button', { name: 'Post adjustment' }).click();
   await expect(
     section.getByText('Inventory posted the adjustment.'),
@@ -325,7 +328,7 @@ test('fixture: an uncertain count retries identically and a stale snapshot asks 
     0,
   );
   await expect(
-    section.getByRole('button', { name: 'Read expected stock' }),
+    section.getByRole('button', { name: 'Enter count' }),
   ).toBeVisible();
 });
 

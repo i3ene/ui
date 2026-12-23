@@ -260,10 +260,6 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
             <dd>{{ signed(posted.warehouse_delta) }} {{ 'EA' | nabsUnit }}</dd>
             <dt>{{ t()('stockCountAfter') }}</dt>
             <dd>{{ posted.after.physical }} {{ 'EA' | nabsUnit }}</dd>
-            <dt>{{ t()('stockCountMovement') }}</dt>
-            <dd>
-              <code>{{ posted.movement_id }}</code>
-            </dd>
           </dl>
           <div class="warehouse-toolbar">
             <button
@@ -277,50 +273,44 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
             </button>
           </div>
         } @else {
-          <label
-            hlmLabel
-            class="mt-3 mb-1 first:mt-0"
-            for="stock-count-adjust-reason"
-            >{{ t()('stockCountReason') }}</label
+          <form
+            class="count-form"
+            [formGroup]="adjustForm"
+            (ngSubmit)="postAdjustment()"
           >
-          <input
-            hlmInput
-            id="stock-count-adjust-reason"
-            [formControl]="adjustReason"
-            maxlength="120"
-            autocomplete="off"
-            aria-describedby="stock-count-adjust-reason-help"
-          />
-          <small id="stock-count-adjust-reason-help">{{
-            t()('stockCountReasonHelp')
-          }}</small>
-          <div class="warehouse-toolbar">
-            <button
-              hlmBtn
-              type="button"
-              [disabled]="busy()"
-              (click)="postAdjustment()"
-            >
-              <nabs-action-icon action="confirm" />
-              {{
-                t()(
-                  adjust.body
-                    ? 'stockCountRetryAdjustment'
-                    : 'stockCountPostAdjustment'
-                )
-              }}
-            </button>
-            <button
-              hlmBtn
-              variant="outline"
-              type="button"
-              [disabled]="busy()"
-              (click)="closeAdjustment()"
-            >
-              <nabs-action-icon action="cancel" />
-              {{ t()('cancel') }}
-            </button>
-          </div>
+            <label hlmLabel class="block"
+              >{{ t()('stockCountReason')
+              }}<input
+                class="mt-1"
+                hlmInput
+                formControlName="reason"
+                maxlength="120"
+                autocomplete="off"
+                required
+            /></label>
+            <div class="warehouse-toolbar">
+              <button hlmBtn type="submit" [disabled]="busy()">
+                <nabs-action-icon action="confirm" />
+                {{
+                  t()(
+                    adjust.body
+                      ? 'stockCountRetryAdjustment'
+                      : 'stockCountPostAdjustment'
+                  )
+                }}
+              </button>
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                [disabled]="busy()"
+                (click)="closeAdjustment()"
+              >
+                <nabs-action-icon action="cancel" />
+                {{ t()('cancel') }}
+              </button>
+            </div>
+          </form>
         }
       </section>
     }
@@ -396,6 +386,11 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
                   <bdi>{{ body.sku }}</bdi> ·
                   {{ body.revision ?? t()('stockNoRevision') }}
                 </dd>
+                <!-- Only now: whoever counts shall not see it before. -->
+                @if (expected(); as physical) {
+                  <dt>{{ t()('stockCountExpected') }}</dt>
+                  <dd>{{ physical }} {{ 'EA' | nabsUnit }}</dd>
+                }
                 <dt>{{ t()('stockCountObserved') }}</dt>
                 <dd>{{ body.observed_physical }} {{ 'EA' | nabsUnit }}</dd>
                 <dt>{{ t()('stockCountReason') }}</dt>
@@ -474,21 +469,14 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
               <div class="warehouse-toolbar">
                 <button hlmBtn type="submit" [disabled]="busy()">
                   <nabs-action-icon action="open" />
-                  {{ t()('stockCountReadExpected') }}
+                  {{ t()('stockCountEnter') }}
                 </button>
               </div>
             </form>
             @if (basis(); as read) {
               @if (!read.value.snapshot) {
                 <p>{{ t()('stockCountNoSnapshot') }}</p>
-              } @else if (expected(read.value); as known) {
-                <p>
-                  {{
-                    t()('stockCountExpectedNote')
-                      .replace('{physical}', known.physical)
-                      .replace('{reserved}', known.reserved)
-                  }}
-                </p>
+              } @else if (expected()) {
                 <form
                   class="count-form"
                   [formGroup]="observation"
@@ -504,12 +492,7 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
                         inputmode="numeric"
                         autocomplete="off"
                         required
-                        aria-describedby="stock-count-observed-help"
-                      />
-                      <small id="stock-count-observed-help">{{
-                        t()('stockCountObservedHelp')
-                      }}</small>
-                    </label>
+                    /></label>
                     <label hlmLabel class="block"
                       >{{ t()('stockCountReason')
                       }}<input
@@ -610,7 +593,7 @@ export class StockCountPanel {
     body: { movement_id: string; reason: string } | null;
   } | null>(null);
   protected readonly adjustment = signal<CountAdjustment | null>(null);
-  protected readonly adjustReason = field();
+  protected readonly adjustForm = new FormGroup({ reason: field() });
 
   private readonly reviewHeading =
     viewChild<ElementRef<HTMLElement>>('reviewHeading');
@@ -693,14 +676,14 @@ export class StockCountPanel {
     }).format(new Date(value));
   }
 
-  protected expected(basis: CountBasis) {
-    const bucket = basis.stock.buckets.find(
-      ({ location_id }) => location_id === basis.stock.location_id,
+  /** What Inventory expects in the bin; null while it records no stock there. */
+  protected readonly expected = computed(() => {
+    const stock = this.basis()?.value.stock;
+    const bucket = stock?.buckets.find(
+      ({ location_id }) => location_id === stock.location_id,
     );
-    return bucket?.physical != null && bucket.reserved != null
-      ? { physical: bucket.physical, reserved: bucket.reserved }
-      : null;
-  }
+    return bucket?.reserved != null ? bucket.physical : null;
+  });
 
   protected async readPage(after: string | null) {
     if (!this.allowed(stockCountGrants.read)) return;
@@ -763,9 +746,9 @@ export class StockCountPanel {
   protected review() {
     const read = this.basis();
     const snapshot = read?.value.snapshot;
-    const { observed, reason } = this.observation.getRawValue();
-    const count = observed.trim();
-    if (!read || !snapshot || !this.expected(read.value)) return;
+    const count = this.observation.controls.observed.value.trim();
+    const reason = this.observation.controls.reason.value.trim();
+    if (!read || !snapshot || !this.expected()) return;
     // Empty required fields are marked and counted by the form.
     if (blank(count) || blank(reason)) {
       this.notice.set(null);
@@ -859,7 +842,7 @@ export class StockCountPanel {
 
   protected startAdjustment(count: StockCount) {
     this.adjustment.set(null);
-    this.adjustReason.reset();
+    this.adjustForm.setValue({ reason: count.reason });
     this.notice.set(null);
     this.adjusting.set({ count, body: null });
   }
@@ -875,12 +858,10 @@ export class StockCountPanel {
     if (!adjust || !this.canReconcile()) return;
     const body = adjust.body ?? {
       movement_id: crypto.randomUUID(),
-      reason: this.adjustReason.value,
+      reason: this.adjustForm.controls.reason.value.trim(),
     };
-    if (!warehouseText(body.reason)) {
-      this.notice.set({ message: 'stockCountInvalid', tone: 'error' });
-      return;
-    }
+    // An empty required field is marked by the form.
+    if (!warehouseText(body.reason)) return;
     await this.run(async (signal) => {
       const result = await reconcileStockCount(
         adjust.count,
