@@ -110,8 +110,13 @@ export interface Calculation {
   revision: number;
   updatedAt: string;
   frozen: boolean;
-  /** The offer of the same version, and whether it says the same. */
-  offer: { total: string; matches: boolean } | null;
+  /** The offer of the same version, and whether it says the same. A net
+   * calculation cannot be written into an offer whose prices include VAT. */
+  offer: {
+    total: string;
+    pricesIncludeVat: boolean;
+    matches: boolean;
+  } | null;
   settings: CalculationSettings;
   packages: CalculationPackage[];
   shared: Cost[];
@@ -311,7 +316,11 @@ export const decodeCalculation = decoded((value): Calculation => {
     updatedAt: updated_at,
     frozen: value['frozen_at'] !== undefined,
     offer: object(offer)
-      ? { total: amount(offer['total']), matches: offer['matches'] === true }
+      ? {
+          total: amount(offer['total']),
+          pricesIncludeVat: offer['prices_include_vat'] === true,
+          matches: offer['matches'] === true,
+        }
       : null,
     settings: settings(value['settings']),
     packages: list(value['packages'], (row): CalculationPackage => {

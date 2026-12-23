@@ -648,7 +648,7 @@ type State =
           </aside>
 
           <div class="action-bar">
-            @if (editable() && mayOffer()) {
+            @if (editable() && mayOffer() && !saved.offer?.pricesIncludeVat) {
               <button
                 hlmBtn
                 type="button"
@@ -1281,6 +1281,7 @@ export class QuotationCalculation {
             ...saved,
             offer: {
               total: (quotation.draft?.offer ?? quotation.offer).total,
+              pricesIncludeVat: false,
               matches: true,
             },
           },
@@ -1407,6 +1408,8 @@ export class QuotationCalculation {
   protected status(saved: Calculation) {
     if (this.saving()) return this.t()('calcSaving');
     if (!this.editable()) return '';
+    if (saved.offer?.pricesIncludeVat)
+      return this.t()('refusalSalesCalculationGross');
     if (saved.offer?.matches && this.textsDiffer(saved))
       return this.t()('calcOfferTextsDiffer');
     if (saved.offer?.matches && saved.packages.length)

@@ -37,7 +37,12 @@ const visit = (page: Page, target: string) =>
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, target);
 
-async function open(page: Page, permissions: string[], target: string) {
+async function open(
+  page: Page,
+  permissions: string[],
+  target: string,
+  offer?: object,
+) {
   const sales = createQuotationScenario(actor, customer);
   const calls: string[] = [];
   const partners = [customer];
@@ -55,6 +60,9 @@ async function open(page: Page, permissions: string[], target: string) {
       request.postData() ? request.postDataJSON() : undefined,
       { customers: partners.map(({ id }) => id), partners },
     );
+    const shown = answer.json as { offer?: { matches?: boolean } } | undefined;
+    if (offer && shown?.offer?.matches !== undefined)
+      Object.assign(shown.offer, offer);
     return answer.pdf
       ? route.fulfill({ contentType: 'application/pdf', body: answer.pdf })
       : route.fulfill({
@@ -226,6 +234,26 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
     main.getByRole('heading', { name: 'Internal reasons' }),
   ).toBeVisible();
   await expect(main.getByText('Fingers')).toBeVisible();
+});
+
+test('A net calculation is not written into an offer whose prices include VAT', async ({
+  page,
+}) => {
+  await open(page, calculator, `/sales/quotations/${project}?${scope}`, {
+    prices_include_vat: true,
+    matches: false,
+  });
+  await page.getByRole('tab', { name: 'Calculation' }).click();
+  const main = page.getByRole('main');
+  await expect(
+    main.getByText(/the prices of this quotation include VAT/),
+  ).toBeVisible();
+  await expect(
+    main.getByRole('button', { name: 'Internal PDF' }),
+  ).toBeVisible();
+  await expect(
+    main.getByRole('button', { name: 'Write the offer' }),
+  ).toHaveCount(0);
 });
 
 test('Version 2 is issued under the same number and version 1 stays readable', async ({
