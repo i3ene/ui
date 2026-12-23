@@ -257,7 +257,7 @@ const initials = (name: string) =>
         >
           @for (column of columns(); track column.id) {
             @let cards = byStage().get(column.id) ?? [];
-            <section
+            <div
               role="listitem"
               class="column"
               [class.collapsed]="column.count === 0 && cards.length === 0"
@@ -389,7 +389,7 @@ const initials = (name: string) =>
               } @else {
                 <span class="sr-only">{{ t()('recordBoardEmptyColumn') }}</span>
               }
-            </section>
+            </div>
           }
         </div>
       </div>

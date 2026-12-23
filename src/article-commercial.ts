@@ -448,7 +448,7 @@ const kindLabels: Record<ArticleKind, Message> = {
           <div class="field" [hidden]="service()">
             <nabs-sales-customer-search
               fieldId="article-commercial-supplier"
-              role="supplier"
+              [role]="'supplier'"
               [label]="t()('articlePreferredSupplier')"
               [disabled]="busy()"
               (selected)="chooseSupplier($event)"

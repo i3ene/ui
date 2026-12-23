@@ -67,8 +67,8 @@ export const openItemsEn = {
   taxExportZip: 'ZIP',
   taxExportCsv: 'CSV',
   taxExportZipLabel:
-    'Download package with booking batch and documents: {kind}, {period}',
-  taxExportCsvLabel: 'Download booking batch (CSV): {kind}, {period}',
+    'Download package with booking batch and documents as ZIP: {kind}, {period}',
+  taxExportCsvLabel: 'Download booking batch as CSV: {kind}, {period}',
   taxExportUndecided: '{count} not approved yet, not included',
   taxExportNotInEur: '{count} not in EUR, not included',
   taxExportRepeat: 'Exported again',
@@ -196,8 +196,8 @@ export const openItemsDe = {
   taxExportZip: 'ZIP',
   taxExportCsv: 'CSV',
   taxExportZipLabel:
-    'Paket mit Buchungsstapel und Belegen herunterladen: {kind}, {period}',
-  taxExportCsvLabel: 'Buchungsstapel (CSV) herunterladen: {kind}, {period}',
+    'Paket mit Buchungsstapel und Belegen als ZIP herunterladen: {kind}, {period}',
+  taxExportCsvLabel: 'Buchungsstapel als CSV herunterladen: {kind}, {period}',
   taxExportUndecided: '{count} noch nicht freigegeben, nicht enthalten',
   taxExportNotInEur: '{count} nicht in EUR, nicht enthalten',
   taxExportRepeat: 'Erneut exportiert',

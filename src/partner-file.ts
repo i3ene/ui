@@ -56,7 +56,7 @@ import {
 } from './record-links';
 import { recordState, recordTitle, recordVariant } from './record-texts';
 import { timelineItems, type TimelineItem } from './record-timeline';
-import { Feedback } from './ui';
+import { Feedback, PageHeading } from './ui';
 import { statuses, Values, type StatusKind, type Tone } from './values';
 
 const sectionNames: Record<FileSection, Message> = {
@@ -132,6 +132,7 @@ type Read = 'busy' | 'denied' | 'missing' | 'failed' | File;
     HlmButton,
     LucideOctagonExclamationPoint,
     LucideTriangleExclamationPoint,
+    PageHeading,
     PartnerMerged,
     PartnerTabs,
     RecordFile,
@@ -141,6 +142,11 @@ type Read = 'busy' | 'denied' | 'missing' | 'failed' | File;
   template: `
     @let file = read();
     @if (problem(); as message) {
+      <nabs-page-heading
+        [forceTitle]="true"
+        [title]="t()('partnerFileOpen')"
+        [crumbs]="crumbs()"
+      />
       @if (partnerId(); as id) {
         <nabs-partner-tabs
           [partner]="id"

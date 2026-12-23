@@ -340,7 +340,7 @@ test('fixture: the export lists past runs, asks about an exported period and off
   ).toContainText('1 not approved yet, not included');
   await runs
     .getByRole('button', {
-      name: 'Download booking batch (CSV): Customer invoices, Nov 1, 2026 – Nov 30, 2026',
+      name: 'Download booking batch as CSV: Customer invoices, Nov 1, 2026 – Nov 30, 2026',
     })
     .click();
   await expect
