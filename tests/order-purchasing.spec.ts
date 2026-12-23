@@ -1148,6 +1148,65 @@ test('fixture: reorder to the minimum stock drafts, issues and mails a purchase 
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: an order of text lines only is received once issued', async ({
+  page,
+  baseURL,
+}) => {
+  // Nothing of it comes into the warehouse, so Procurement skips "issued".
+  const line = {
+    line_id: '00000000-0000-4000-8000-000000000542',
+    name: 'Repair of the lifting table',
+    quantity: ea('1'),
+    unit_price: { ...eur('250'), per: ea('1') },
+    net: eur('250.00'),
+    lead_time_days: 0,
+    received: ea('0'),
+  };
+  const repair = {
+    ...draft,
+    sales_order_id: null,
+    total: eur('250.00'),
+    lines: [line],
+  };
+  const path = `/v1/procurement/order-purchase-orders/${draft.purchase_order_id}`;
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    [
+      'procurement.purchase-order.read',
+      'procurement.purchase-order.issue',
+      'inventory.reservation.read',
+    ],
+    (route, url) =>
+      url.pathname === path
+        ? route.fulfill({ json: repair })
+        : url.pathname === `${path}/issue`
+          ? route.fulfill({
+              json: {
+                ...repair,
+                purchase_order_number: 'PO-00000042',
+                revision: 2,
+                state: 'received',
+                issued_at: '2026-12-15T10:00:00Z',
+              },
+            })
+          : undefined,
+  );
+  await visit(
+    page,
+    `/purchase-orders/${draft.purchase_order_id}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`,
+  );
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Issue' }).click();
+  await expect(main).toContainText('PO-00000042');
+  await expect(main).toContainText('Received');
+  await expect(main).not.toContainText('did not confirm the result');
+  await expect(main.getByRole('link', { name: 'Goods receipt' })).toHaveCount(
+    0,
+  );
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: without the Purchasing role the reorder proposal explains who creates drafts', async ({
   page,
   baseURL,
