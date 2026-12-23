@@ -43,7 +43,8 @@ export const orderShippingEn = {
   orderShippingConfirm: 'Deliver now ({count} EA)',
   orderShippingCancel: 'Close',
   orderShippingSending: 'Recording the delivery…',
-  orderShippingRecorded:
+  orderShippingRecorded: 'Delivery note {note} recorded.',
+  orderShippingRecordedSoon:
     'Delivery note {note} recorded. It shows on the order shortly.',
   orderShippingReadDenied: 'You may not read the reserved stock of this order.',
   orderShippingReadMissing: 'Inventory has no open lines of this order.',
@@ -117,7 +118,8 @@ export const orderShippingDe: Record<keyof typeof orderShippingEn, string> = {
   orderShippingConfirm: 'Jetzt ausliefern ({count} Stück)',
   orderShippingCancel: 'Schließen',
   orderShippingSending: 'Lieferung wird erfasst …',
-  orderShippingRecorded:
+  orderShippingRecorded: 'Lieferschein {note} erfasst.',
+  orderShippingRecordedSoon:
     'Lieferschein {note} erfasst. Er erscheint gleich am Auftrag.',
   orderShippingReadDenied:
     'Du darfst den reservierten Bestand dieses Auftrags nicht lesen.',
