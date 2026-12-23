@@ -137,6 +137,56 @@ test('fixture: create the assembly from the order line in one click and a confir
   ).toEqual([]);
 });
 
+test('fixture: when parts are missing, the card orders them as its next step says', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, {
+    more: [
+      'inventory.reservation.read',
+      'master-data.article.read',
+      'master-data.partner.read',
+      'procurement.purchase-order.draft.write',
+    ],
+  });
+  await page.route('**/v1/sales/stage/sales-order/*', (route) =>
+    route.fulfill({
+      json: {
+        stages: [],
+        item: {
+          record: {
+            kind: 'sales-order',
+            id: assemblyOrderId,
+            number: 'SO-00000012',
+          },
+          title: 'Synthetic Customer',
+          stage: 'procurement',
+          severity: 'blocked',
+          reasons: [
+            {
+              severity: 'blocked',
+              key: 'sales-order.reason.parts-missing',
+              params: { missing_parts: '1' },
+              text: '1 part is neither in stock nor ordered',
+            },
+          ],
+          next_step: {
+            key: 'sales-order.next.order-part',
+            params: { sku: 'SPR-2005', missing: '1', more_parts: '0' },
+            text: 'Order 1 x SPR-2005',
+          },
+          file: `/v1/sales/orders/${assemblyOrderId}/file`,
+        },
+      },
+    }),
+  );
+  await createAssembly(page);
+  const risk = page.locator('nabs-order-risk');
+  await expect(risk).toContainText('Next step: Order 1 × SPR-2005');
+  await risk.getByRole('button', { name: 'Order the missing parts' }).click();
+  await expect(page.locator('#order-purchasing-proposal')).toBeInViewport();
+});
+
 test('fixture: the delivery date of an own build leads to its assembly, never to buying it', async ({
   page,
   baseURL,
