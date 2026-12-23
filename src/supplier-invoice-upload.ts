@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ActionIcon } from './action-icon';
@@ -112,6 +119,7 @@ export class ReceiveNoticeView {
 export class SupplierInvoiceUpload {
   private readonly api = inject(ArticleApi);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly t = inject(Preferences).t;
   protected readonly busy = signal(false);
   protected readonly notice = signal<ReceiveNotice | null>(null);
@@ -134,6 +142,7 @@ export class SupplierInvoiceUpload {
       this.api.requestHeaders(),
       new AbortController().signal,
     );
+    if (this.destroyRef.destroyed) return;
     this.busy.set(false);
     if (result.kind === 'ok') {
       this.notice.set(null);

@@ -2,6 +2,7 @@ import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   linkedSignal,
@@ -445,6 +446,8 @@ export class Calculations {
     },
   );
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     inject(PageSearch).register({
       label: 'calculations',
@@ -555,7 +558,8 @@ export class Calculations {
       new AbortController().signal,
     );
     this.starting.set(false);
-    if (context !== this.api.scopedContext()) return;
+    if (this.destroyRef.destroyed || context !== this.api.scopedContext())
+      return;
     if (result.kind === 'ok') this.open(result.value.id);
     else
       this.notice.set(
