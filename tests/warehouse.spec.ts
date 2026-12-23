@@ -756,9 +756,10 @@ test('fixture: older Inventory catalog is explicitly unavailable', async ({
     .click();
   const main = page.getByRole('main');
   await expect(main.getByText('No warehouses to show.')).toBeVisible();
+  // The page needs a warehouse in the public configuration; there is none.
   await expect(
     main.getByRole('link', { name: 'Check stock below a threshold' }),
-  ).toHaveAttribute('href', '/stock-threshold');
+  ).toHaveCount(0);
   await expect(
     main.getByRole('button', { name: 'Create or adopt warehouse' }),
   ).toHaveCount(0);

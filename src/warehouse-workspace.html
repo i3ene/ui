@@ -147,7 +147,7 @@
       } @else {
         <p>{{ t()('warehouseNoCatalogGrant') }}</p>
       }
-      @if (legacyThreshold()) {
+      @if (goalNavigation.hasDestination('stock')) {
         <p>
           <a [routerLink]="stockThresholdRoute">{{
             t()('stockThresholdTitle')
