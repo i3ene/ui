@@ -528,6 +528,12 @@ dd {
   .topbar :focus-visible {
     outline-offset: 0;
   }
+  /* The page's buttons stand beside the search, so the path above has the
+     whole row up to the panel button. */
+  .topbar:not(:has(.simulation-label)) .workspace-path {
+    grid-area: 1 / 1 / auto / -1;
+    margin-inline-end: calc(44px + var(--space-2));
+  }
   .topbar .page-controls {
     gap: var(--space-1);
     grid-area: 2 / 2;
