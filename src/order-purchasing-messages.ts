@@ -25,7 +25,7 @@ export const orderPurchasingEn = {
   orderPurchasingBlocked:
     'Inventory has a later change of this order that it could not apply yet. The figures show the last applied state.',
   orderPurchasingCancelled:
-    'Sales cancelled this order. Its released lines are not shown.',
+    'This order was cancelled. Cancel the purchase orders nobody needs any more.',
   orderPurchasingDenied:
     'This organization does not let you read what is missing for this order.',
   orderPurchasingMissingOrder:
@@ -214,7 +214,7 @@ export const orderPurchasingDe: Record<keyof typeof orderPurchasingEn, string> =
     orderPurchasingBlocked:
       'Das Lager hat eine spätere Änderung dieses Auftrags noch nicht übernehmen können. Die Zahlen zeigen den zuletzt übernommenen Stand.',
     orderPurchasingCancelled:
-      'Dieser Auftrag wurde storniert. Freigegebene Positionen werden nicht gezeigt.',
+      'Dieser Auftrag wurde storniert. Storniere die Bestellungen, die niemand mehr braucht.',
     orderPurchasingDenied:
       'Diese Organisation erlaubt dir nicht zu lesen, was für diesen Auftrag fehlt.',
     orderPurchasingMissingOrder:

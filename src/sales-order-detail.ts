@@ -816,7 +816,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
           />
         }
         @if (
-          saved.status !== 'draft' &&
+          saved.status === 'confirmed' &&
           hasGoods() &&
           (saved.fulfillment || canReadShipping())
         ) {
@@ -840,9 +840,10 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             (changed)="serviceDone($event)"
           />
         }
-        @if (saved.status === 'confirmed' && canReadPurchasing()) {
+        @if (saved.status !== 'draft' && canReadPurchasing()) {
           <nabs-order-purchasing
             [orderId]="saved.id"
+            [cancelled]="saved.status === 'cancelled'"
             [assemblable]="assemblableSkus()"
             [assembled]="assembledSkus()"
             (assemble)="assembleSku($event)"
