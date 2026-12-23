@@ -509,7 +509,8 @@ export function decodeOrderPurchaseOrder(value: unknown) {
         isInstant(cancellation['cancelled_at'])
       )) ||
     (state === 'cancelled') !== (cancellation !== null) ||
-    (state === 'draft') !== (number === null)
+    // Numbered on issue: a draft has none, a cancelled draft never got one.
+    (state !== 'cancelled' && (state === 'draft') !== (number === null))
   )
     return null;
   return {
