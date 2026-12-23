@@ -112,6 +112,7 @@ interface RemainderRow {
             </p>
 
             <nabs-record-list
+              class="w-full"
               key="id"
               [caption]="t()('remainderCancel')"
               [hideCaption]="true"

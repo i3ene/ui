@@ -684,6 +684,10 @@ test('fixture: the open rest of a partly shipped order is cancelled with a reaso
   await expect(form.getByRole('row', { name: /Linear module/ })).toContainText(
     /4\sEA\s*1\sEA\s*3\sEA/,
   );
+  // The lines are a table across the form, not a sliver of it.
+  await expect(
+    form.getByRole('columnheader', { name: 'Ordered' }),
+  ).toBeVisible();
   await expect(form.getByLabel('New quantity: Linear module')).toHaveValue('1');
   await form.getByRole('button', { name: 'Cancel the rest' }).click();
   await expect(
