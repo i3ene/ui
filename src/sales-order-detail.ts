@@ -70,6 +70,7 @@ import {
   type SalesLine,
   type SalesOrder,
 } from './sales-api';
+import { invoiceGrants } from './sales-invoice-api';
 import { openPdfBlob } from './owner-pdf';
 import { SalesOrderConfirm } from './sales-order-confirm';
 import { SalesOrderActions, type ActionOrder } from './sales-order-actions';
@@ -85,6 +86,7 @@ import { deliveryDateGrants } from './delivery-date-api';
 import { DeliveryDateProposal } from './delivery-date-proposal';
 import { FormattedText } from './formatted-text';
 import { OrderServices } from './order-services';
+import { OrderInvoices } from './order-invoices';
 import { canIssueInvoices, OrderInvoicing } from './order-invoicing';
 import { OrderShipping } from './order-shipping';
 import {
@@ -126,6 +128,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
     DeliveryDateProposal,
     FormattedText,
     OrderServices,
+    OrderInvoices,
     OrderInvoicing,
     ProcessStrip,
     RouterLink,
@@ -832,6 +835,9 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
         @if (invoiceable()) {
           <nabs-order-invoicing id="sales-order-invoicing" [order]="saved" />
         }
+        @if (canReadInvoices() && billingStarted()) {
+          <nabs-order-invoices id="sales-order-invoices" [orderId]="saved.id" />
+        }
         @if (services().length) {
           <nabs-order-services
             id="sales-order-services"
@@ -1339,11 +1345,18 @@ export class SalesOrderDetail {
       (service) => service.done && !billed.has(service.lineId.toLowerCase()),
     );
   });
-  private readonly billable = computed(
+  protected readonly billingStarted = computed(
     () =>
       this.order()?.status === 'confirmed' &&
       (!!this.order()?.fulfillment?.shipments.length ||
-        !!this.order()?.fulfillment?.services.some((item) => item.done)) &&
+        !!this.order()?.fulfillment?.services.some((item) => item.done)),
+  );
+  protected readonly canReadInvoices = computed(
+    () => this.api.grant()?.permissions.includes(invoiceGrants.read) ?? false,
+  );
+  private readonly billable = computed(
+    () =>
+      this.billingStarted() &&
       this.order()?.revision !== undefined &&
       !!this.scopeQuery() &&
       canIssueInvoices(this.api.grant()?.permissions ?? []),
@@ -1542,7 +1555,11 @@ export class SalesOrderDetail {
         phase: this.t()('stageInvoice'),
         label: this.t()('taskInvoice'),
         icon: salesDefinitions.invoice.icon,
-        ...(this.invoiceable() ? { fragment: 'sales-order-invoicing' } : {}),
+        ...(this.invoiceable()
+          ? { fragment: 'sales-order-invoicing' }
+          : this.canReadInvoices()
+            ? { fragment: 'sales-order-invoices' }
+            : {}),
         state: this.billed() ? 'done' : 'open',
       },
     ];

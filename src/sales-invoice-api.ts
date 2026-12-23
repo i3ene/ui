@@ -458,6 +458,23 @@ export function listInvoices(
   );
 }
 
+/** The invoices of an order, oldest first. */
+export function readOrderInvoices(
+  orderId: string,
+  headers: Record<string, string>,
+  signal: AbortSignal,
+) {
+  return ownerRead(
+    `/v1/sales/orders/${encodeURIComponent(orderId)}`,
+    call(headers, signal),
+    (body): InvoiceItem[] | null => {
+      if (!object(body) || !Array.isArray(body['invoices'])) return null;
+      const items = body['invoices'].map(decodeItem);
+      return items.every((item) => item !== null) ? items : null;
+    },
+  );
+}
+
 /** How many invoices are overdue. */
 export function countOverdueInvoices(
   headers: Record<string, string>,

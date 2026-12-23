@@ -245,6 +245,10 @@ async function serve(
             next_after: null,
           },
         });
+      if (path === `/v1/sales/orders/${orderId}`)
+        return route.fulfill({
+          json: { ...order, invoices: invoices.map(item) },
+        });
       if (path === '/v1/sales/invoices') {
         const rows = invoices
           .map(item)
@@ -580,6 +584,17 @@ test('fixture: an invoice bills every unbilled delivery note without a choice', 
       },
     },
   ]);
+});
+
+test('fixture: an order leads to its invoices', async ({ page, baseURL }) => {
+  await serve(page, baseURL, ['sales.order.read', 'sales.invoice.read']);
+  const main = page.getByRole('main');
+  await visit(page, `/sales/orders/${orderId}?${query}`);
+  const invoices = main.getByRole('region', { name: 'Invoices' });
+  const row = invoices.getByRole('row', { name: /INV-00000041/ });
+  await expect(row).toContainText('Overdue');
+  await row.getByRole('link').click();
+  await expect(page).toHaveURL(new RegExp(`/sales/invoices/${overdue.id}`));
 });
 
 test('fixture: the invoice mail carries the e-invoice XML unless it is switched off', async ({
