@@ -38,7 +38,7 @@ async function open(page: Page, permissions: string[]) {
   await page.route('**/v1/**', (route) =>
     route.fulfill({ status: 404, json: {} }),
   );
-  await page.route(/\/v1\/sales\/quotations/, (route) => {
+  await page.route(/\/v1\/sales\/(quotations|calculations)/, (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() !== 'GET') writes.push(url.pathname);
@@ -138,6 +138,16 @@ test('The way from a calculation to the quotation starts at the calculations', a
   await expect(
     page.getByRole('region', { name: 'Start a calculation' }),
   ).toContainText('1 of 7');
+  await page.locator('[data-step=calculation]').click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.locator('[data-step=package]').click();
+  // The dialog of a step does not cover what the guide says about it.
+  const dialog = page.getByRole('dialog', { name: 'Add package' });
+  await expect(dialog).toBeVisible();
+  const guide = page.locator('nabs-flow-guide');
+  await guide.getByText('Pause').click();
+  await expect(guide).toContainText('Continue “From calculation');
+  await expect(dialog).toBeVisible();
 });
 
 test('Without the rights for every step a flow is not offered', async ({
