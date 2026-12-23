@@ -218,10 +218,7 @@ const reasonPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
             {{ t()('orderPurchasingProposalIntro') }}
           </p>
           @if (proposal(); as current) {
-            @for (
-              order of current.purchaseOrders;
-              track order.supplier.id + order.currency
-            ) {
+            @for (order of current.purchaseOrders; track $index) {
               <article class="supplier" [attr.aria-label]="order.supplier.name">
                 <h4>
                   <nabs-record-link kind="partner" [ref]="order.supplier.id">{{

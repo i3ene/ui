@@ -23,7 +23,7 @@ import { Values } from './values';
   selector: 'nabs-proposed-orders',
   imports: [PriceBreakNote, RouterLink],
   template: `
-    @for (order of orders(); track order.supplier.id + order.currency) {
+    @for (order of orders(); track $index) {
       <article
         class="rounded-sm border px-3 py-2"
         [attr.aria-label]="order.supplier.name"
