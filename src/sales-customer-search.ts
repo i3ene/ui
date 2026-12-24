@@ -21,7 +21,6 @@ import {
   listPartners,
   partnerRegister,
   partnerSearchQuery,
-  searchPartners,
   type PartnerReference,
   type PartnerRole,
 } from './partner-api';
@@ -30,7 +29,7 @@ import { Feedback } from './ui';
 
 export type PartnerFindStatus = 'refine' | 'none' | 'denied' | 'unavailable';
 
-/** Partners matching the text, from the directory or the older search. */
+/** Partners matching the text. */
 export async function findPartners(
   headers: Record<string, string>,
   signal: AbortSignal,
@@ -41,24 +40,19 @@ export async function findPartners(
   complete: boolean;
   status: PartnerFindStatus | null;
 }> {
-  const page = await listPartners(
+  const result = await listPartners(
     headers,
     signal,
     { role, sort: 'code', text },
     null,
   );
-  const result =
-    page.kind === 'unsupported' && !signal.aborted
-      ? await searchPartners(headers, signal, role, text)
-      : page;
   if (result.kind !== 'ready')
     return {
       items: [],
       complete: true,
       status: result.kind === 'denied' ? 'denied' : 'unavailable',
     };
-  const complete =
-    'truncated' in result ? !result.truncated : result.next === null;
+  const complete = result.next === null;
   return {
     items: result.items,
     complete,

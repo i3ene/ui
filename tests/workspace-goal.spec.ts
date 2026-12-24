@@ -448,18 +448,44 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
   }
   await closeWorkspaceSearch(page);
   await chooseScope(page, { value: '2' });
+  // Without article rights the phrase finds partners of either role.
+  await page.route('**/v1/partners?*', (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get('query')).toBe('Motro 48V');
+    expect(query.has('role')).toBe(false);
+    return route.fulfill({
+      json: {
+        items: [
+          {
+            id: motor.id,
+            tenant_id: route.request().headers()['x-nabs-tenant'],
+            organization_id: route.request().headers()['x-nabs-organization'],
+            code: 'S-1',
+            name: 'Motro 48V',
+            roles: ['supplier'],
+          },
+        ],
+        next_after: null,
+      },
+    });
+  });
   await openWorkspaceSearch(page);
   await input.fill('Motro 48V');
   await input.press('Enter');
   await expect(
     page.getByRole('heading', { name: 'Extended Search' }),
   ).toBeVisible();
-  await expect(page.getByRole('main')).toContainText(
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'S-1' }),
+  ).toBeVisible();
+  await expect(page.getByRole('main').getByLabel('Sort by')).toHaveValue(
+    'code',
   );
   // Live lookups while typing go to the combined catalog first.
   expect(
-    businessRequests.filter((request) => !request.endsWith(':catalog')),
+    businessRequests.filter(
+      (request) => !/:catalog$|\/v1\/partners$/.test(request),
+    ),
   ).toEqual(
     cases.flatMap(() => [
       `POST ${articleSearch}-page`,

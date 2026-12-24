@@ -96,7 +96,6 @@ export async function readPriceSuppliers(
     { role: 'supplier', text: '', sort: 'code' },
     after ? { code: after, name: '' } : null,
   );
-  if (page.kind === 'unsupported') return { kind: 'failed' };
   return page.kind === 'ready'
     ? { ...page, next: page.next?.code ?? null }
     : page;

@@ -137,7 +137,6 @@ function readFailure(response: Response): ReadFailure {
 
 export type PartnerPage =
   | { kind: 'ready'; items: PartnerReference[]; next: PartnerPosition | null }
-  | { kind: 'unsupported' }
   | ReadFailure;
 
 export type PartnerPosition = Pick<PartnerReference, 'code' | 'name'>;
@@ -171,8 +170,6 @@ export async function listPartners(
       headers,
       signal,
     );
-    if (response.status === 400 && (text || sort === 'name'))
-      return { kind: 'unsupported' };
     if (response.status !== 200) return readFailure(response);
     const page = await readBoundedJson(response);
     if (

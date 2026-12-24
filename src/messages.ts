@@ -499,17 +499,11 @@ const en = {
   partnerSearchEmpty:
     'No matching partners for this filter in the selected organization.',
   partnerSearchFound: 'Matching partners are shown below.',
-  partnerSearchTruncated:
-    'Results are incomplete. Refine the code or name to narrow the search.',
   partnerSearchRetry: 'Retry partner search',
   partnerPrevious: 'Previous page',
   partnerRetry: 'Retry partner list',
   partnerUnavailable:
     'Master Data could not provide business partners. Try again later.',
-  partnerCatalogUnsupported:
-    'This search or sort is unavailable. Try browsing by partner code, or choose one role for a limited lookup.',
-  partnerLegacySearch:
-    'This service offers only a limited lookup in its default order, without more pages or sorting.',
   partnerEdit: 'Edit partner details',
   partnerSave: 'Save partner',
   partnerReload: 'Reload partner',
@@ -946,8 +940,6 @@ const en = {
   searchInvalidLink: 'This search link is invalid. Start a new search above.',
   searchLocalOnly:
     'This phrase stays in the current search view and cannot be reopened from its link.',
-  searchPartnerLocalOnly:
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
   searchPartial:
     'Results may be partial. Check each result type for its availability and limits.',
   catalogInvalid:
@@ -967,9 +959,9 @@ const en = {
   csvColumn: 'Column',
   sortDescending: 'Descending',
   catalogRelevance: 'Relevance',
-  catalogLegacyOrder: 'Service order',
   catalogLegacySearch:
     'This service offers only a limited lookup in its default order, without more pages or sorting.',
+  catalogLegacyOrder: 'Service order',
   catalogSortUnavailable:
     'Name sorting is unavailable. Sort by article no. to browse this catalog.',
   catalogPageEmpty:
@@ -1555,17 +1547,11 @@ const de: typeof en = {
   partnerSearchEmpty:
     'Keine passenden Geschäftspartner für diesen Filter in der ausgewählten Organisation.',
   partnerSearchFound: 'Passende Geschäftspartner stehen unten.',
-  partnerSearchTruncated:
-    'Die Ergebnisse sind unvollständig. Grenze die Suche mit einer genaueren Nummer oder einem genaueren Namen ein.',
   partnerSearchRetry: 'Geschäftspartner erneut suchen',
   partnerPrevious: 'Vorherige Seite',
   partnerRetry: 'Geschäftspartnerliste erneut abrufen',
   partnerUnavailable:
     'Die Geschäftspartner konnten nicht aus den Stammdaten abgerufen werden. Versuche es später erneut.',
-  partnerCatalogUnsupported:
-    'Diese Suche oder Sortierung ist nicht verfügbar. Verwende die Sortierung nach Partnernummer oder wähle eine Rolle für eine begrenzte Suche.',
-  partnerLegacySearch:
-    'Dieser Dienst bietet nur eine begrenzte Suche in seiner Standardreihenfolge, ohne weitere Seiten oder Sortierung.',
   partnerEdit: 'Geschäftspartnerdaten bearbeiten',
   partnerSave: 'Geschäftspartner speichern',
   partnerReload: 'Geschäftspartner erneut laden',
@@ -2015,8 +2001,6 @@ const de: typeof en = {
     'Dieser Suchlink ist ungültig. Starte oben eine neue Suche.',
   searchLocalOnly:
     'Dieser Suchtext bleibt in der aktuellen Ansicht und kann über den Link nicht erneut geöffnet werden.',
-  searchPartnerLocalOnly:
-    'Wähle Kunde oder Lieferant, um diesen Suchtext mit der begrenzten Partnersuche zu suchen.',
   searchPartial:
     'Die Ergebnisse können unvollständig sein. Prüfe Verfügbarkeit und Einschränkungen je Objekttyp.',
   catalogInvalid: 'Diese Suche oder Filterkombination wurde nicht akzeptiert.',
@@ -2038,9 +2022,9 @@ const de: typeof en = {
   csvColumn: 'Spalte',
   sortDescending: 'Absteigend',
   catalogRelevance: 'Relevanz',
-  catalogLegacyOrder: 'Reihenfolge des Dienstes',
   catalogLegacySearch:
     'Dieser Dienst bietet nur eine begrenzte Suche in seiner Standardreihenfolge, ohne weitere Seiten oder Sortierung.',
+  catalogLegacyOrder: 'Reihenfolge des Dienstes',
   catalogSortUnavailable:
     'Sortieren nach Name ist nicht verfügbar. Sortiere nach Artikelnummer, um den Katalog zu durchsuchen.',
   catalogPageEmpty:

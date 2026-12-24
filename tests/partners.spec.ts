@@ -30,8 +30,6 @@ const organization = '3e793fb5-75a7-45f6-8f66-45a58fcec674';
 const otherOrganization = '50c1473d-dfcc-4285-9f93-5d4637b06ca5';
 const foreignOrganization = '67d93148-98a5-4c6e-98ef-178aab0a6288';
 const list = /\/v1\/partners\?/;
-const searchPath = '/v1/partners:search';
-const searchRoute = `**${searchPath}`;
 
 function customer(index: number) {
   const suffix = String(index).padStart(3, '0');
@@ -50,6 +48,8 @@ function customer(index: number) {
 
 const last = customer(26);
 const match = {
+  tenant_id: tenant,
+  organization_id: organization,
   id: last.id,
   code: last.code,
   name: last.name,
@@ -153,7 +153,7 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
   await page.route(list, (route) =>
     route.fulfill({ json: { items: [], next_after: null } }),
   );
-  await page.route(searchRoute, (route) =>
+  await page.route('**/v1/partners:search', (route) =>
     route.fulfill({ json: { items: [], next_after: null } }),
   );
   await page.route('**/v1/partners:register', (route) => {
@@ -588,19 +588,35 @@ test('fixture: record addresses and add a missing role at the reviewed revision'
   ).toEqual([]);
 });
 
-test('fixture: search beyond the browsed page, keep ranked results, and distinguish incomplete, empty and denied reads', async ({
+test('fixture: search beyond the browsed page and distinguish empty and denied reads', async ({
   page,
 }) => {
   const cursors: (string | null)[] = [];
+  const queries: string[] = [];
   await page.route(list, (route) => {
-    const query = new URL(route.request().url()).searchParams;
-    expect(query.get('role')).toBe('customer');
-    if (query.has('query')) return route.fulfill({ status: 400 });
-    cursors.push(query.get('after'));
+    const parameters = new URL(route.request().url()).searchParams;
+    expect(parameters.get('role')).toBe('customer');
+    const query = parameters.get('query');
+    if (query === null) {
+      cursors.push(parameters.get('after'));
+      return route.fulfill({
+        json: {
+          items: Array.from({ length: 25 }, (_, index) => customer(index + 1)),
+          next_after: customer(25).code,
+        },
+      });
+    }
+    queries.push(query);
+    if (query === 'denied') return route.fulfill({ status: 403 });
+    const items = {
+      'c-026': [match],
+      Synthetic: [{ ...match, id: customer(1).id, code: 'C-001' }, match],
+      'wrong role': [{ ...match, roles: ['supplier'] }],
+    }[query];
     return route.fulfill({
       json: {
-        items: Array.from({ length: 25 }, (_, index) => customer(index + 1)),
-        next_after: customer(25).code,
+        items: items ?? [],
+        next_after: null,
       },
     });
   });
@@ -609,42 +625,6 @@ test('fixture: search beyond the browsed page, keep ranked results, and distingu
     expect(route.request().headers()['x-nabs-tenant']).toBe(tenant);
     expect(route.request().headers()['x-nabs-organization']).toBe(organization);
     return route.fulfill({ json: last });
-  });
-  const queries: string[] = [];
-  await page.route(searchRoute, (route) => {
-    const request = route.request();
-    expect(request.method()).toBe('POST');
-    expect(request.headers()['x-nabs-tenant']).toBe(tenant);
-    expect(request.headers()['x-nabs-organization']).toBe(organization);
-    const { query } = request.postDataJSON();
-    expect(request.postDataJSON()).toEqual({
-      query,
-      role: 'customer',
-      limit: 10,
-    });
-    queries.push(query);
-    switch (query) {
-      case 'c-026':
-        return route.fulfill({ json: { matches: [match], truncated: false } });
-      case 'Synthetic':
-        return route.fulfill({
-          json: {
-            matches: [match, { ...match, id: customer(1).id, code: 'C-001' }],
-            truncated: true,
-          },
-        });
-      case 'denied':
-        return route.fulfill({ status: 403 });
-      case 'wrong role':
-        return route.fulfill({
-          json: {
-            matches: [{ ...match, roles: ['supplier'] }],
-            truncated: false,
-          },
-        });
-      default:
-        return route.fulfill({ json: { matches: [], truncated: false } });
-    }
   });
   await connect(page);
   const goal = await openWorkspaceSearch(page);
@@ -661,7 +641,7 @@ test('fixture: search beyond the browsed page, keep ranked results, and distingu
     'href',
     customerFile,
   );
-  await expect(page.getByRole('button', { name: 'Next page' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
   await expect(page).toHaveURL(`${customerCatalog}&q=c-026`);
 
   await openWorkspaceSearch(page);
@@ -675,7 +655,9 @@ test('fixture: search beyond the browsed page, keep ranked results, and distingu
   await openWorkspaceSearch(page);
   await goal.fill('Find customer c-026');
   // The previous search can still show the same success message.
-  const resubmitted = page.waitForResponse(searchRoute);
+  const resubmitted = page.waitForResponse((response) =>
+    response.url().includes('query=c-026'),
+  );
   await goal.press('Enter');
   await resubmitted;
   // The header then shows the page's own search text.
@@ -684,10 +666,10 @@ test('fixture: search beyond the browsed page, keep ranked results, and distingu
   expect(queries).toEqual(['c-026', 'c-026']);
 
   await searchPage(page, 'Synthetic');
-  await expect(status).toHaveText(/Results are incomplete/);
+  await expect(status).toHaveText('Matching partners are shown below.');
   await expect(page.getByRole('table').getByRole('link')).toHaveText([
-    'C-026',
     'C-001',
+    'C-026',
   ]);
   await searchPage(page, 'missing');
   await expect(status).toHaveText(
@@ -733,34 +715,30 @@ test('fixture: a scoped German supplier goal cancels its pending search on compa
 }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
-    const path = new URL(request.url()).pathname;
-    if (path === searchPath || path === '/v1/workspace/goals')
-      requests.push(path);
+    const { pathname, searchParams } = new URL(request.url());
+    if (pathname === '/v1/workspace/goals') requests.push(pathname);
+    if (pathname === '/v1/partners' && searchParams.has('query'))
+      requests.push(`${searchParams}`);
   });
   const browseScopes: (string | undefined)[] = [];
-  await page.route(list, (route) => {
-    browseScopes.push(route.request().headers()['x-nabs-organization']);
-    if (new URL(route.request().url()).searchParams.has('query'))
-      return route.fulfill({ status: 400 });
-    return route.fulfill({ json: { items: [], next_after: null } });
-  });
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(searchRoute, async (route) => {
-    expect(route.request().headers()['x-nabs-organization']).toBe(organization);
-    expect(route.request().postDataJSON()).toEqual({
-      query: 'NM-SUP',
-      role: 'supplier',
-      limit: 10,
-    });
+  await page.route(list, async (route) => {
+    const scope = route.request().headers()['x-nabs-organization'];
+    const query = new URL(route.request().url()).searchParams.has('query');
+    if (!query) {
+      browseScopes.push(scope);
+      return route.fulfill({ json: { items: [], next_after: null } });
+    }
+    expect(scope).toBe(organization);
     await held;
     await route
       .fulfill({
         json: {
-          matches: [{ ...match, roles: ['customer', 'supplier'] }],
-          truncated: false,
+          items: [{ ...match, roles: ['customer', 'supplier'] }],
+          next_after: null,
         },
       })
       .catch(() => {});
@@ -768,10 +746,9 @@ test('fixture: a scoped German supplier goal cancels its pending search on compa
   await connect(page);
   await setWorkspaceLanguage(page, 'de');
   const goal = workspaceGoal(page);
-  const started = page.waitForRequest(searchRoute);
-  const aborted = page.waitForEvent(
-    'requestfailed',
-    (request) => new URL(request.url()).pathname === searchPath,
+  const started = page.waitForRequest(/[?&]query=NM-SUP/);
+  const aborted = page.waitForEvent('requestfailed', (request) =>
+    request.url().includes('query=NM-SUP'),
   );
   try {
     await openWorkspaceSearch(page);
@@ -787,7 +764,7 @@ test('fixture: a scoped German supplier goal cancels its pending search on compa
     await aborted;
     await expect(field).toHaveCount(0);
     await expect(page.getByRole('link', { name: last.code })).toHaveCount(0);
-    expect(requests).toEqual([searchPath]);
+    expect(requests).toEqual(['limit=25&role=supplier&query=NM-SUP']);
     await chooseScope(page, { index: 0 });
     await expect(field).toHaveCount(0);
     await expect(roleChip(page, 'Lieferant')).toBeVisible();
