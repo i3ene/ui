@@ -275,9 +275,9 @@ cursor, and the scoped revision bookmark rereads the same pin. From Products,
 open the matching BOM directory or **Where used** for the selected Article.
 Exact Article links from a BOM resolve the SKU again with Master Data.
 
-On a released revision, **Gross structure** displays the owner's exact
+On a released revision, **Parts needed** displays the owner's exact
 quantities for the requested whole-EA output. Expand assemblies and inspect a
-path to see its per-parent and extended quantities. The unpinned effectivity
+path to see its quantity per assembly and in total. The unpinned effectivity
 lookup asks for a revision choice when several released revisions apply.
 **Where used** shows direct parents, maximal transitive paths or grouped
 top-level usage and reports the owner's pagination and incomplete search

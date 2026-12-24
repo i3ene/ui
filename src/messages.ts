@@ -184,9 +184,9 @@ const en = {
   bomDuplicate:
     'That article no. and revision are already in use. The existing definition was not changed.',
   bomRejected:
-    'Manufacturing rejected the definition. Check the articles, exact pins, quantities and any circular references.',
+    'This was not accepted. Check the articles, revisions and quantities, and that no assembly contains itself.',
   bomUnknown:
-    'The save outcome is unknown. Check the exact article no. and revision before attempting another save.',
+    'It is unclear whether this was saved. Look up the article and revision before you try again.',
   bomReadMissing:
     'Manufacturing has no authored definition for that exact article no. and revision in this scope.',
   bomDenied:
@@ -575,7 +575,7 @@ const en = {
   salesArticleVersion: 'Article and version',
   planningPieces: 'Pieces',
   structure: 'Bill of materials',
-  grossMaterials: 'Gross material requirements',
+  grossMaterials: 'Bought parts',
   skip: 'Skip to content',
   scope: 'No company selected',
   returnToRequestedView: 'Return to the requested view',
@@ -1224,9 +1224,9 @@ const de: typeof en = {
   bomDuplicate:
     'Artikelnummer und Revision sind bereits belegt. Die bestehende Definition wurde nicht verändert.',
   bomRejected:
-    'Die Definition wurde abgelehnt. Artikel, exakte Revisionen, Mengen und mögliche Zyklen prüfen.',
+    'Das wurde nicht angenommen. Prüfe Artikel, Revisionen und Mengen und dass keine Baugruppe sich selbst enthält.',
   bomUnknown:
-    'Das Speicherergebnis ist unbekannt. Vor einem weiteren Speicherversuch die exakte Artikelnummer und Revision prüfen.',
+    'Es ist unklar, ob gespeichert wurde. Sieh bei Artikel und Revision nach, bevor du es erneut versuchst.',
   bomReadMissing:
     'Für diese exakte Artikelnummer und Revision ist im gewählten Bereich keine angelegte Definition vorhanden.',
   bomDenied:
@@ -1633,7 +1633,7 @@ const de: typeof en = {
   salesArticleVersion: 'Artikel und Version',
   planningPieces: 'Stück',
   structure: 'Stückliste',
-  grossMaterials: 'Bruttomaterialbedarf',
+  grossMaterials: 'Kaufteile',
   skip: 'Zum Inhalt',
   scope: 'Kein Mandant ausgewählt',
   returnToRequestedView: 'Zur angeforderten Ansicht zurückkehren',
