@@ -948,8 +948,6 @@ const en = {
     'This phrase stays in the current search view and cannot be reopened from its link.',
   searchPartnerLocalOnly:
     'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
-  searchPartial:
-    'Results may be partial. Check each result type for its availability and limits.',
   catalogInvalid:
     'Master Data did not accept this search or filter combination.',
   catalogTruncated:
@@ -2017,8 +2015,6 @@ const de: typeof en = {
     'Dieser Suchtext bleibt in der aktuellen Ansicht und kann über den Link nicht erneut geöffnet werden.',
   searchPartnerLocalOnly:
     'Wähle Kunde oder Lieferant, um diesen Suchtext mit der begrenzten Partnersuche zu suchen.',
-  searchPartial:
-    'Die Ergebnisse können unvollständig sein. Prüfe Verfügbarkeit und Einschränkungen je Objekttyp.',
   catalogInvalid: 'Diese Suche oder Filterkombination wurde nicht akzeptiert.',
   catalogTruncated:
     'Das Ergebnis ist begrenzt. Die Suche verfeinern, um weitere Treffer zu sehen.',
