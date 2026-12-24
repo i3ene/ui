@@ -28,6 +28,7 @@ export interface ShelfPieces extends Shelf {
 }
 export interface WarehouseShelves {
   warehouseId: string;
+  warehouse: string;
   shelves: (Shelf & {
     articles: { sku: string; revision: string | null; pieces: number }[];
   })[];
@@ -67,7 +68,7 @@ function shelf(value: unknown): Shelf | null {
     : null;
 }
 
-function decodeShelves(raw: unknown, warehouseId: string) {
+function decodeShelves(raw: unknown, warehouseId: string, warehouse: string) {
   if (
     !object(raw) ||
     raw['warehouse_id'] !== warehouseId ||
@@ -97,7 +98,7 @@ function decodeShelves(raw: unknown, warehouseId: string) {
     }
     shelves.push({ ...found, articles });
   }
-  return { warehouseId, shelves };
+  return { warehouseId, warehouse, shelves };
 }
 
 /** Every shelf of the company's warehouses (at most ten), with what lies on
@@ -109,18 +110,18 @@ export async function readAllShelves(
     object(raw) && Array.isArray(raw['rows'])
       ? raw['rows'].flatMap((row) =>
           object(row) && receiptId(row['id']) && row['active'] !== false
-            ? [row['id']]
+            ? [{ id: row['id'], name: String(row['name']) }]
             : [],
         )
       : null,
   );
   if (list.kind !== 'ok') return list;
   const all: WarehouseShelves[] = [];
-  for (const id of list.value) {
+  for (const { id, name } of list.value) {
     const read = await ownerRead(
       `${warehousesPath}/${encodeURIComponent(id)}/shelves`,
       call,
-      (raw) => decodeShelves(raw, id),
+      (raw) => decodeShelves(raw, id, name),
     );
     if (read.kind !== 'ok') return read;
     all.push(read.value);
