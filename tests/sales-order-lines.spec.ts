@@ -478,6 +478,13 @@ test('fixture: change and cancel send the reviewed revision, retry with the same
   await save.click();
   await expect(main).toContainText('Enter whole pieces from 1 to 1000');
   expect(commands).toHaveLength(0);
+  // Cancel leaves the form and forgets what was typed.
+  await change.getByRole('button', { name: 'Cancel' }).click();
+  await expect(change).toHaveCount(0);
+  const open = main.getByRole('button', { name: 'Change order' });
+  await expect(open).toBeFocused();
+  await open.press('Enter');
+  await expect(gripper).toHaveValue('1500');
 
   await gripper.fill('1000');
   await change.getByLabel('Requested delivery date').fill('2027-02-15');
