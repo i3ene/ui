@@ -115,7 +115,7 @@ test('announces independent capability results, legacy status, denial and recove
       - term: Chat (fast route)
       - definition: Configured and locally usable
       - term: Assistant
-      - definition: Configured but unusable — the server-side credential configuration is invalid
+      - definition: Configured but unusable — the access key is invalid
   `);
   await expect(check).toBeFocused();
   expect(
@@ -139,8 +139,8 @@ test('announces independent capability results, legacy status, denial and recove
     'Assistant',
   ]);
   await expect(liveStatus.getByRole('definition')).toHaveText([
-    'Not configured — no route is declared',
-    'Configured but unusable — model configuration is disabled',
+    'Not configured — no model is chosen',
+    'Configured but unusable — the models are switched off',
   ]);
 
   response.json = capabilities(
@@ -154,7 +154,7 @@ test('announces independent capability results, legacy status, denial and recove
   );
   await check.press('Enter');
   await expect(liveStatus.getByRole('definition')).toHaveText([
-    'Configured but unusable — the server-side credential configuration is invalid',
+    'Configured but unusable — the access key is invalid',
     'Unknown — no usable capability report',
   ]);
   await expect(panel).not.toContainText(canary);
@@ -165,8 +165,8 @@ test('announces independent capability results, legacy status, denial and recove
   );
   await check.press('Enter');
   await expect(liveStatus.getByRole('definition')).toHaveText([
-    'Configured but unusable — unrecognized reason category',
-    'Not configured — model configuration is disabled',
+    'Configured but unusable — unknown reason',
+    'Not configured — the models are switched off',
   ]);
   await expect(panel).not.toContainText(canary);
 
@@ -202,7 +202,7 @@ test('announces independent capability results, legacy status, denial and recove
     germanPanel.getByRole('status').getByRole('definition'),
   ).toHaveText([
     'Konfiguriert und lokal nutzbar',
-    'Konfiguriert, aber nicht nutzbar — die serverseitige Zugangskonfiguration ist ungültig',
+    'Konfiguriert, aber nicht nutzbar — der Zugangsschlüssel ist ungültig',
   ]);
   expect(
     await germanPanel.evaluate((element) => element.scrollWidth),
