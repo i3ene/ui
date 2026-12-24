@@ -164,30 +164,25 @@ export const warehouseEn = {
   warehousePostingId: 'Posting ID',
   warehouseDispatchId: 'Dispatch ID',
   warehouseReverses: 'Reverses movement',
-  warehouseReference: 'Business reference',
-  warehouseReason: 'Correction reason',
-  warehousePrepare: 'Prepare a stock movement',
-  warehousePutAway: 'Put away from the pool',
-  warehouseReturn: 'Return to the pool',
+  warehouseReference: 'Reference',
+  warehouseReason: 'Reason',
+  warehousePrepare: 'Move stock',
+  warehousePutAway: 'Put away on a location',
+  warehouseReturn: 'Take off a location',
   warehouseAction: 'Movement type',
-  warehouseQuantity: 'Quantity (whole EA)',
+  warehouseQuantity: 'Quantity (whole pieces)',
   warehouseChooseLocation: 'Select a location',
-  warehouseMoveHint:
-    'Check the free quantity at the source before you review a move. The stock is checked again when you post.',
   warehouseMoveEvidence:
-    'Choose two different active locations, a quantity and, where asked, a reference or reason. The source needs enough free stock.',
-  warehouseReview: 'Review movement',
-  warehouseSelectReversal: 'Prepare full reversal',
-  warehousePost: 'Post reviewed movement',
+    'Choose two different active locations and a whole number of pieces that are free at the source.',
+  warehouseSelectReversal: 'Reverse',
+  warehousePost: 'Post movement',
   warehousePosted:
     'The movement is posted. Stock and the journal below are up to date.',
   warehouseReplayed:
     'The movement had already been posted; nothing was posted twice.',
   warehouseMoveUncertain:
-    'Inventory did not confirm the posting. Keep this review open and replay the exact movement to resolve it.',
-  warehouseReplayHint:
-    'Replay keeps the same movement ID and reviewed inputs in this session. Opening a different scope or leaving this page clears the review.',
-  warehouseReplay: 'Replay exact movement',
+    'It is not confirmed whether the movement was posted. Try again; nothing is posted twice.',
+  warehouseReplay: 'Try again',
 };
 
 export const warehouseDe: typeof warehouseEn = {
@@ -357,30 +352,25 @@ export const warehouseDe: typeof warehouseEn = {
   warehousePostingId: 'Buchungs-ID',
   warehouseDispatchId: 'Versand-ID',
   warehouseReverses: 'Storniert Bewegung',
-  warehouseReference: 'Geschäftsreferenz',
-  warehouseReason: 'Korrekturgrund',
-  warehousePrepare: 'Bestandsbewegung vorbereiten',
-  warehousePutAway: 'Aus dem Pool einlagern',
-  warehouseReturn: 'In den Pool zurücklagern',
+  warehouseReference: 'Referenz',
+  warehouseReason: 'Grund',
+  warehousePrepare: 'Bestand umlagern',
+  warehousePutAway: 'Auf einen Lagerplatz einlagern',
+  warehouseReturn: 'Vom Lagerplatz zurücknehmen',
   warehouseAction: 'Bewegungsart',
   warehouseQuantity: 'Menge (ganze Stück)',
   warehouseChooseLocation: 'Lagerplatz auswählen',
-  warehouseMoveHint:
-    'Prüfe die freie Menge am Ausgangsort, bevor du eine Umlagerung prüfst. Der Bestand wird beim Buchen erneut geprüft.',
   warehouseMoveEvidence:
-    'Wähle zwei verschiedene aktive Lagerplätze, eine Menge und, wo verlangt, eine Referenz oder einen Grund. Am Ausgangsort muss genug freier Bestand sein.',
-  warehouseReview: 'Bewegung prüfen',
-  warehouseSelectReversal: 'Vollständige Stornierung vorbereiten',
-  warehousePost: 'Geprüfte Bewegung buchen',
+    'Wähle zwei verschiedene aktive Lagerplätze und eine ganze Stückzahl, die am Ausgangsort frei ist.',
+  warehouseSelectReversal: 'Stornieren',
+  warehousePost: 'Bewegung buchen',
   warehousePosted:
     'Die Bewegung ist gebucht. Bestand und Journal unten sind aktuell.',
   warehouseReplayed:
     'Die Bewegung war bereits gebucht; nichts wurde doppelt gebucht.',
   warehouseMoveUncertain:
-    'Die Buchung wurde nicht bestätigt. Lass die Prüfung geöffnet und wiederhole exakt dieselbe Bewegung.',
-  warehouseReplayHint:
-    'Die Wiederholung verwendet dieselbe Bewegungs-ID und dieselben Prüfdaten dieser Sitzung. Ein Bereichs- oder Seitenwechsel verwirft die Prüfung.',
-  warehouseReplay: 'Bewegung exakt wiederholen',
+    'Es ist nicht bestätigt, ob die Bewegung gebucht wurde. Versuch es noch einmal; doppelt gebucht wird nichts.',
+  warehouseReplay: 'Erneut versuchen',
 };
 
 export const movementLabel = {

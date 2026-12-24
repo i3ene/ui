@@ -457,9 +457,7 @@ test('fixture: page the warehouse catalog and read a scoped journal and unknown 
   await expect(
     main.getByRole('button', { name: 'Edit warehouse' }),
   ).toHaveCount(0);
-  await expect(
-    main.getByRole('button', { name: 'Post reviewed movement' }),
-  ).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Move stock' })).toHaveCount(0);
 
   await setWorkspaceLanguage(page, 'de');
   await expect(
@@ -626,7 +624,7 @@ test('fixture: stale, uncertain and unsupported bin reservations keep distinct r
   await reserve.click();
   await expect(located.getByText(/No balance is recorded/)).toBeVisible();
   await located.getByLabel('Requested quantity (whole EA)').fill('7');
-  await located.getByLabel('Business reference').fill('SYNTHETIC-ORDER');
+  await located.getByLabel('Reference').fill('SYNTHETIC-ORDER');
   await button('Review reservation').click();
   await expect(
     located.getByRole('heading', { name: 'Review reservation' }),
@@ -732,7 +730,7 @@ test('fixture: stale, uncertain and unsupported bin reservations keep distinct r
   await page.getByRole('link', { name: 'Back to warehouse' }).click();
   await reserve.click();
   await located.getByLabel('Requested quantity (whole EA)').fill('1');
-  await located.getByLabel('Business reference').fill('OTHER-ORDER');
+  await located.getByLabel('Reference').fill('OTHER-ORDER');
   await button('Review reservation').click();
   await button('Submit reviewed reservation').click();
   await expect(located.getByText(/An older owner may support/)).toBeVisible();
@@ -809,4 +807,107 @@ test('fixture: the warehouse form saves a new name at the read revision', async 
   expect(commands).toEqual([
     { expected_revision: 1, name: 'Synthetic store', active: true },
   ]);
+});
+
+test('fixture: stock moves in one step, and a lost answer is sent again unchanged', async ({
+  page,
+}) => {
+  const shelf = '49e7372b-0b8d-4363-b610-99ce38348827';
+  const bucket = {
+    location_id: location,
+    physical: '5',
+    reserved: '0',
+    available: '5',
+  };
+  const moves: Record<string, unknown>[] = [];
+  await page.route('**/v1/inventory/stock?*', (route) =>
+    route.fulfill({
+      json: {
+        rows: [
+          {
+            ...bucket,
+            warehouse_id: warehouse,
+            sku: 'BOOK-1',
+            revision: null,
+            unit: 'EA',
+          },
+        ],
+        next_after: null,
+      },
+    }),
+  );
+  await page.route(`**${detail}**`, (route) => {
+    const request = route.request();
+    switch (new URL(request.url()).pathname) {
+      case detail:
+        return route.fulfill({ json: row });
+      case `${detail}/locations`:
+        return route.fulfill({
+          json: {
+            warehouse_revision: 1,
+            next_after: null,
+            rows: [
+              { id: location, code: 'GENERAL', name: 'General' },
+              { id: shelf, code: 'SHELF', name: 'Shelf' },
+            ].map((bin) => ({ ...bin, active: true, parent_id: null })),
+          },
+        });
+      case `${detail}/stock`:
+        return route.fulfill({
+          json: {
+            sku: 'BOOK-1',
+            warehouse_id: warehouse,
+            revision: null,
+            location_id: null,
+            unit: 'EA',
+            total: { physical: '5', reserved: '0', available: '5' },
+            buckets: [bucket],
+          },
+        });
+      case `${detail}/stock-movements`:
+        return route.fulfill({ json: { rows: [], next_after: null } });
+      case `${detail}/stock-transfers`: {
+        const command = request.postDataJSON();
+        moves.push(command);
+        return moves.length === 1
+          ? route.abort('failed')
+          : route.fulfill({ json: { movement_id: command.movement_id } });
+      }
+      default:
+        return route.fulfill({ status: 404 });
+    }
+  });
+  await page.goto(bookmark);
+  await connect(page, [...reader, 'inventory.warehouse-stock.transfer']);
+  await page
+    .getByRole('link', { name: 'Return to the requested view' })
+    .click();
+  const stock = page.getByRole('region', { name: 'Recorded stock' });
+  await stock.getByRole('button', { name: 'Show' }).click();
+  await stock.getByRole('button', { name: 'Move stock' }).click();
+  // The row's location is where the stock comes from.
+  await expect(stock.getByLabel('Movement type')).toHaveValue('transfer');
+  await expect(stock.getByRole('combobox', { name: /^From/ })).toHaveValue(
+    location,
+  );
+  await stock.getByRole('combobox', { name: /^To/ }).selectOption(shelf);
+  await stock.getByLabel('Quantity (whole pieces)').fill('6');
+  await stock.getByLabel('Reference').fill('SYNTHETIC');
+  await stock.getByRole('button', { name: 'Post movement' }).click();
+  await expect(stock.getByText(/that are free at the source/)).toBeVisible();
+  expect(moves).toEqual([]);
+
+  await stock.getByLabel('Quantity (whole pieces)').fill('2');
+  await stock.getByRole('button', { name: 'Post movement' }).click();
+  await expect(stock.getByText(/not confirmed/)).toBeVisible();
+  await stock.getByRole('button', { name: 'Try again' }).click();
+  await expect(stock.getByText(/The movement had already been/)).toBeVisible();
+  expect(moves).toHaveLength(2);
+  expect(moves[1]).toEqual(moves[0]);
+  expect(moves[0]).toMatchObject({
+    source_location_id: location,
+    destination_location_id: shelf,
+    quantity: '2',
+    business_reference: 'SYNTHETIC',
+  });
 });
