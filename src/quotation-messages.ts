@@ -61,7 +61,7 @@ export const quotationEn = {
   quotationWriteDenied:
     'Sales refused the change. Your permissions for quotations, customers or articles may have changed.',
   quotationInvalid:
-    'Sales did not accept this offer. Check customer, article revisions, quantities, prices and discounts.',
+    'Sales did not accept this offer. Check customer, article versions, quantities, prices and discounts.',
   quotationIdConflict:
     'Sales already holds a different quotation with this ID. Save again to use a new one.',
   quotationAnyStatus: 'Any status',
@@ -117,18 +117,18 @@ export const quotationEn = {
   quotationValidityInvalid: 'Choose a validity date that is today or later.',
   quotationAccept: 'Record acceptance',
   quotationAcceptNote:
-    'Record that the customer accepted this issued revision. The decision is kept as evidence.',
+    'Record that the customer accepted this version of the quotation.',
   quotationAcceptConfirm: 'Customer accepted',
   quotationDecline: 'Record refusal',
   quotationDeclineNote:
-    'Record that the customer declined this issued revision. The offer cannot be accepted afterwards.',
+    'Record that the customer declined this version of the quotation. It cannot be accepted afterwards.',
   quotationDeclineConfirm: 'Customer declined',
   quotationConvert: 'Create order',
   quotationConvertNote:
     'Creates the confirmed order from the accepted offer, with the next order number.',
   quotationAcceptConvert: 'Accept and create order',
   quotationAcceptConvertNote:
-    'Records that the customer accepted this issued revision and creates the confirmed order, with the next order number.',
+    'Records that the customer accepted this version and creates the confirmed order, with the next order number.',
   quotationConvertConfirm: 'Create the order',
   quotationByYou: 'by you',
   quotationByName: 'by {name}',
@@ -239,7 +239,7 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   quotationWriteDenied:
     'Die Änderung wurde abgelehnt. Deine Berechtigungen für Angebote, Kunden oder Artikel haben sich möglicherweise geändert.',
   quotationInvalid:
-    'Dieses Angebot wurde nicht angenommen. Kunde, Artikelrevisionen, Mengen, Preise und Rabatte prüfen.',
+    'Dieses Angebot wurde nicht angenommen. Kunde, Artikelversionen, Mengen, Preise und Rabatte prüfen.',
   quotationIdConflict:
     'Es gibt bereits ein anderes Angebot mit dieser ID. Erneut speichern, um eine neue zu verwenden.',
   quotationAnyStatus: 'Alle Status',
@@ -296,18 +296,18 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   quotationValidityInvalid: 'Ein Gültigkeitsdatum ab heute wählen.',
   quotationAccept: 'Annahme festhalten',
   quotationAcceptNote:
-    'Festhalten, dass der Kunde diese ausgegebene Revision angenommen hat. Die Entscheidung bleibt als Nachweis erhalten.',
+    'Festhalten, dass der Kunde diese Version des Angebots angenommen hat.',
   quotationAcceptConfirm: 'Kunde hat angenommen',
   quotationDecline: 'Ablehnung festhalten',
   quotationDeclineNote:
-    'Festhalten, dass der Kunde diese ausgegebene Revision abgelehnt hat. Danach kann das Angebot nicht mehr angenommen werden.',
+    'Festhalten, dass der Kunde diese Version des Angebots abgelehnt hat. Danach kann es nicht mehr angenommen werden.',
   quotationDeclineConfirm: 'Kunde hat abgelehnt',
   quotationConvert: 'Auftrag anlegen',
   quotationConvertNote:
     'Legt aus dem angenommenen Angebot den bestätigten Auftrag mit der nächsten Auftragsnummer an.',
   quotationAcceptConvert: 'Annehmen und Auftrag anlegen',
   quotationAcceptConvertNote:
-    'Hält fest, dass der Kunde diese Revision angenommen hat, und legt den bestätigten Auftrag mit der nächsten Auftragsnummer an.',
+    'Hält fest, dass der Kunde diese Version angenommen hat, und legt den bestätigten Auftrag mit der nächsten Auftragsnummer an.',
   quotationConvertConfirm: 'Auftrag jetzt anlegen',
   quotationByYou: 'von dir',
   quotationByName: 'von {name}',
