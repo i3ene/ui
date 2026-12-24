@@ -4,6 +4,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { DateField } from './date-field';
 import { ActionIcon } from './action-icon';
@@ -41,8 +42,9 @@ import {
 import { validRevision } from './bom-pin';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
+import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { Feedback } from './ui';
-import { UnitPipe } from './unit-pipe';
+import { Values } from './values';
 
 type DraftChange = Parameters<typeof changeDraft>[2];
 
@@ -55,13 +57,15 @@ type DraftChange = Parameters<typeof changeDraft>[2];
     HlmTextarea,
     HlmInput,
     HlmButton,
-    UnitPipe,
+    HlmTooltip,
     DateField,
     RequiredFields,
     ActionIcon,
     BomArticlePicker,
     Feedback,
     ReactiveFormsModule,
+    RecordCell,
+    RecordList,
     RouterLink,
   ],
   templateUrl: './bom-draft-editor.html',
@@ -70,16 +74,6 @@ type DraftChange = Parameters<typeof changeDraft>[2];
     :host {
       display: grid;
       gap: var(--section-gap);
-    }
-    .draft-lines {
-      display: grid;
-      gap: var(--space-3);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .draft-lines .actions {
-      margin-block-start: var(--space-1);
     }
   `,
 })
@@ -95,6 +89,7 @@ export class BomDraftEditor {
   readonly discarded = output<void>();
   readonly readCurrent = output<void>();
   protected readonly t = inject(Preferences).t;
+  private readonly format = inject(Values).format;
   protected readonly busy = signal(false);
   protected readonly needsRead = signal(false);
   protected readonly notice = signal<Message | null>(null);
@@ -113,6 +108,34 @@ export class BomDraftEditor {
   protected readonly component = signal<{ sku: string; name: string } | null>(
     null,
   );
+  /** The chosen article is already a part of this draft. */
+  protected readonly known = computed(() =>
+    this.draft().lines.some((line) => line.sku === this.component()?.sku),
+  );
+  protected readonly lineInvalid = signal(false);
+  protected readonly columns = computed((): RecordColumn<BomLine>[] => {
+    const t = this.t();
+    return [
+      {
+        key: 'article',
+        label: t('goodsReceiptArticle'),
+        header: true,
+        wrap: true,
+        summary: 'title',
+        value: (line) =>
+          `${line.name} · ${line.sku}${line.revision ? ` / ${line.revision}` : ''}`,
+      },
+      {
+        key: 'pieces',
+        label: t('bomPieces'),
+        numeric: true,
+        summary: 'figure',
+        value: (line) => this.format().quantity(String(line.pieces), 'EA'),
+        sort: (line) => line.pieces,
+      },
+      { key: 'actions', label: t('salesActions'), hiddenLabel: true },
+    ];
+  });
   protected readonly from = new FormControl('', { nonNullable: true });
   protected readonly to = new FormControl('', { nonNullable: true });
   protected readonly note = new FormControl('', { nonNullable: true });
@@ -188,6 +211,7 @@ export class BomDraftEditor {
   }
 
   private resetLine() {
+    this.lineInvalid.set(false);
     this.component.set(null);
     this.revision.reset();
     this.pieces.reset();
@@ -236,17 +260,13 @@ export class BomDraftEditor {
     const revision = this.revision.value;
     if (!component || !this.canPick()) return;
     // An empty required field is marked and counted by the form.
-    if (blank(this.pieces.value)) {
-      this.notice.set(null);
-      return;
-    }
-    if (
-      !validBomPieces(this.pieces.value) ||
-      (revision && !validRevision(revision))
-    ) {
-      this.notice.set('bomComponentInvalid');
-      return;
-    }
+    const empty = blank(this.pieces.value);
+    this.lineInvalid.set(
+      !empty &&
+        (!validBomPieces(this.pieces.value) ||
+          (!!revision && !validRevision(revision))),
+    );
+    if (empty || this.lineInvalid()) return;
     void this.change({
       kind: 'set',
       sku: component.sku,
