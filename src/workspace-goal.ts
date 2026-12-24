@@ -13,7 +13,6 @@ import { validSalesFilter } from './sales-api';
 import { isQuotationNumber } from './sales-quotation-api';
 import { stockThresholdValue } from './stock-threshold-api';
 import { warehouseCode } from './warehouse-api';
-import type { WorkspaceQuoteProposal } from './workspace-quote-proposal';
 
 export type WorkspaceGoal =
   | { kind: 'article'; filter: ArticleQuery }
@@ -27,7 +26,6 @@ export type WorkspaceGoal =
   | { kind: 'purchase-orders'; number?: string }
   | { kind: 'sales-quotations'; number?: string }
   | { kind: 'purchase'; text: string }
-  | { kind: 'supplier-quote'; proposal: WorkspaceQuoteProposal }
   | { kind: 'stock'; threshold: string }
   | { kind: 'kanban' }
   | { kind: 'warehouses'; prefix?: string }

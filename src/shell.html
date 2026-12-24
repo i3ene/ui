@@ -59,12 +59,6 @@
                 >{{ t()('stockThresholdTitle') }}
               </a>
             }
-            @if (supplierQuotesEnabled()) {
-              <a hlmBtn variant="outline" [routerLink]="supplierQuoteRoute">
-                <svg lucideFileCheck aria-hidden="true"></svg
-                >{{ t()('supplierQuoteTitle') }}
-              </a>
-            }
             @if (goalNavigation.hasDestination('supplier-prices')) {
               <a hlmBtn variant="outline" [routerLink]="supplierPricesRoute">
                 <svg lucideTag aria-hidden="true"></svg

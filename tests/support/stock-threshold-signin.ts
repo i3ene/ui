@@ -20,18 +20,12 @@ export async function stubWorkspaceSignIn(
   },
   {
     workspaceArticleSearch = false,
-    workspaceIntentFixture = false,
-    workspaceIntentGateway = false,
     workspaceAssistant = false,
     workspaceAttention = false,
     supplierPricePreview = false,
     costForecastFixture = false,
     capacityFixture = false,
     quantityPriceFixture = false,
-    supplierQuoteDrafts = false,
-    supplierQuoteReviewedSave = false,
-    supplierQuoteConfiguredUnits = false,
-    supplierQuoteModelAssistance = false,
     providerSession = false,
   } = {},
 ) {
@@ -45,22 +39,12 @@ export async function stubWorkspaceSignIn(
         clientId: 'nabs-workspace',
         ...(warehouse ? { stockThresholdWarehouse: warehouse } : {}),
         ...(workspaceArticleSearch ? { workspaceArticleSearch } : {}),
-        ...(workspaceIntentFixture ? { workspaceIntentFixture } : {}),
-        ...(workspaceIntentGateway ? { workspaceIntentGateway } : {}),
         ...(workspaceAssistant ? { workspaceAssistant } : {}),
         ...(workspaceAttention ? { workspaceAttention } : {}),
         ...(supplierPricePreview ? { supplierPricePreview } : {}),
         ...(costForecastFixture ? { costForecastFixture } : {}),
         ...(capacityFixture ? { capacityFixture } : {}),
         ...(quantityPriceFixture ? { quantityPriceFixture } : {}),
-        ...(supplierQuoteDrafts ? { supplierQuoteDrafts } : {}),
-        ...(supplierQuoteReviewedSave ? { supplierQuoteReviewedSave } : {}),
-        ...(supplierQuoteConfiguredUnits
-          ? { supplierQuoteConfiguredUnits }
-          : {}),
-        ...(supplierQuoteModelAssistance
-          ? { supplierQuoteModelAssistance }
-          : {}),
       },
     }),
   );
