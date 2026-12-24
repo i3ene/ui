@@ -741,7 +741,7 @@ export class DeliveredUnitPage {
         id: 'delivered',
         icon: LucideTruck,
         label: t('unitDeliveredOn'),
-        value: this.format().date(localDay(state.unit.shippedAt)),
+        value: this.format().instantDay(state.unit.shippedAt),
         notes: [],
       },
       {
