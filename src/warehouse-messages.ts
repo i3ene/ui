@@ -69,7 +69,7 @@ export const warehouseEn = {
   warehouseReadFailed:
     'The warehouse could not be read right now. Reload the view to try again.',
   warehouseInvalid:
-    'Check the identifiers and fields. Use an uppercase code and enter names without surrounding whitespace.',
+    'Check the entries. Enter names and codes without spaces at the start or end, and codes in capitals.',
   warehouseConflict:
     'Someone changed this warehouse in the meantime, or the code is already used. Check the reloaded view before trying again.',
   warehouseStale:
@@ -77,7 +77,7 @@ export const warehouseEn = {
   warehouseRefresh: 'Reload view',
   warehouseNext: 'Next page',
   warehousePrevious: 'Previous page',
-  warehouseCreate: 'Create or adopt warehouse',
+  warehouseCreate: 'Create warehouse',
   warehouseEdit: 'Edit warehouse',
   warehouseEditLocation: 'Edit location',
   warehouseAddLocation: 'Add location',
@@ -85,10 +85,9 @@ export const warehouseEn = {
   warehouseName: 'Name',
   warehouseActive: 'Active',
   warehouseInactive: 'Inactive',
-  warehouseAdoptId: 'Existing warehouse number (optional)',
-  warehouseAdoptExisting: 'Use an existing warehouse',
-  warehouseAdoptHint:
-    'Leave the number empty to create a new warehouse. A new warehouse starts without stock; using an existing one does not move stock.',
+  warehouseCodeInvalid: 'Use only letters, digits, - and _ for the code.',
+  warehouseCodeUsed: 'This code is already used. Choose another one.',
+  warehouseCapacityInvalid: 'Enter the capacity as a whole number of pieces.',
   warehouseAdopted: 'Linked to the existing warehouse',
   warehouseParent: 'Parent location',
   warehouseRoot: 'Top level',
@@ -98,10 +97,10 @@ export const warehouseEn = {
   warehouseCapacityUnset: 'No capacity set',
   warehouseUsed: 'Used',
   warehouseLayoutRevision: 'Layout revision',
-  warehouseSave: 'Save layout change',
-  warehouseSaved: 'The layout change is saved.',
+  warehouseSave: 'Save',
+  warehouseSaved: 'Saved.',
   warehouseLayoutUnconfirmed:
-    'It is not confirmed whether the layout change was saved. Reload the view before changing it again.',
+    'It is not confirmed whether the change was saved. Reload the view before changing it again.',
   warehouseCancel: 'Cancel',
   warehouseStockArticle: 'Article',
   warehouseStockActions: 'Actions',
@@ -261,7 +260,7 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseReadFailed:
     'Das Lager konnte gerade nicht gelesen werden. Lade die Ansicht neu, um es erneut zu versuchen.',
   warehouseInvalid:
-    'Prüfe Kennungen und Felder. Verwende einen Großbuchstabencode und Namen ohne Leerzeichen am Rand.',
+    'Prüfe die Eingaben. Namen und Codes stehen ohne Leerzeichen am Anfang oder Ende, Codes in Großbuchstaben.',
   warehouseConflict:
     'Jemand hat dieses Lager inzwischen geändert, oder der Code ist schon vergeben. Prüfe die neu geladene Ansicht, bevor du es erneut versuchst.',
   warehouseStale:
@@ -269,7 +268,7 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseRefresh: 'Ansicht neu laden',
   warehouseNext: 'Nächste Seite',
   warehousePrevious: 'Vorherige Seite',
-  warehouseCreate: 'Lager anlegen oder übernehmen',
+  warehouseCreate: 'Lager anlegen',
   warehouseEdit: 'Lager bearbeiten',
   warehouseEditLocation: 'Platz bearbeiten',
   warehouseAddLocation: 'Platz hinzufügen',
@@ -277,10 +276,10 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseName: 'Name',
   warehouseActive: 'Aktiv',
   warehouseInactive: 'Inaktiv',
-  warehouseAdoptId: 'Vorhandene Lagernummer (optional)',
-  warehouseAdoptExisting: 'Vorhandenes Lager verwenden',
-  warehouseAdoptHint:
-    'Lass die Nummer leer, um ein neues Lager anzulegen. Ein neues Lager beginnt ohne Bestand; ein vorhandenes zu verwenden bewegt keinen Bestand.',
+  warehouseCodeInvalid:
+    'Verwende für den Code nur Buchstaben, Ziffern, - und _.',
+  warehouseCodeUsed: 'Dieser Code ist schon vergeben. Wähle einen anderen.',
+  warehouseCapacityInvalid: 'Gib die Kapazität als ganze Stückzahl ein.',
   warehouseAdopted: 'Mit dem vorhandenen Lager verknüpft',
   warehouseParent: 'Übergeordneter Platz',
   warehouseRoot: 'Oberste Ebene',
@@ -290,10 +289,10 @@ export const warehouseDe: typeof warehouseEn = {
   warehouseCapacityUnset: 'Keine Kapazität festgelegt',
   warehouseUsed: 'Belegt',
   warehouseLayoutRevision: 'Strukturrevision',
-  warehouseSave: 'Strukturänderung speichern',
-  warehouseSaved: 'Die Änderung am Lageraufbau ist gespeichert.',
+  warehouseSave: 'Speichern',
+  warehouseSaved: 'Gespeichert.',
   warehouseLayoutUnconfirmed:
-    'Es ist nicht bestätigt, ob die Änderung am Lageraufbau gespeichert wurde. Lade die Ansicht neu, bevor du sie erneut änderst.',
+    'Es ist nicht bestätigt, ob die Änderung gespeichert wurde. Lade die Ansicht neu, bevor du sie erneut änderst.',
   warehouseCancel: 'Abbrechen',
   warehouseStockArticle: 'Artikel',
   warehouseStockActions: 'Aktionen',
