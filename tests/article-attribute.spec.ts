@@ -257,9 +257,7 @@ test('definition review rejects duplicate, malformed and oversized inputs withou
     ).join('\n'),
   );
   await review.press('Enter');
-  await expect(
-    page.getByText(/exceed the Master Data request size limit/),
-  ).toBeVisible();
+  await expect(page.getByText(/too long to be saved/)).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Apply definition' }),
   ).toHaveCount(0);

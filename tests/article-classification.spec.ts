@@ -340,7 +340,7 @@ test('fixture: a missing localized route never widens the search or automaticall
   resolution = 'denied';
   await searchPage(page, 'Drive motor');
   await expect(
-    page.getByText('Classification access was denied.'),
+    page.getByText('You do not have access to article classes.'),
   ).toBeVisible();
   resolution = 'invalid';
   await searchPage(page, 'Drive motor');
@@ -674,16 +674,12 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
   await openWorkspaceAccess(page);
   await connect(page);
   await openReturnLink(page);
-  const unavailable = page.getByText(
-    'Classification data is unavailable from Master Data.',
-  );
+  const unavailable = page.getByText('The class data could not be loaded.');
   await expect(unavailable).toBeVisible();
   state = 'denied';
-  await page
-    .getByRole('button', { name: 'Retry classification read' })
-    .press('Enter');
+  await page.getByRole('button', { name: 'Load again' }).press('Enter');
   await expect(
-    page.getByText('Classification access was denied.'),
+    page.getByText('You do not have access to article classes.'),
   ).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);
 
@@ -819,7 +815,7 @@ test('fixture: Workspace finds M8 with an exact predicate, pages by article ID, 
   const article = results.getByRole('link', { name: /NM-SCREW/ });
   const target = `/products/${matchingArticle.id}?tenant=${tenant}&organization=${organization}`;
   await expect(article).toHaveAttribute('href', target);
-  await expect(results.getByText('Assignment revision: 3')).toBeVisible();
+  await expect(results.getByText('Attributes version: 3')).toBeVisible();
   await expect(next).toBeFocused();
   await expect(next).toHaveAttribute('aria-disabled', 'true');
   await results.getByRole('button', { name: 'Previous page' }).press('Enter');
