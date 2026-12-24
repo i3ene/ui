@@ -14,6 +14,7 @@ const organization = '3e793fb5-75a7-45f6-8f66-45a58fcec674';
 const otherOrganization = '50c1473d-dfcc-4285-9f93-5d4637b06ca5';
 const read = 'master-data.classification.read';
 const define = 'master-data.classification.define';
+const unitRead = 'master-data.unit.read';
 
 test('bounded definition decoding preserves zero and rejects inverted exact decimal endpoints', () => {
   const decimal = { type: 'decimal', unit: 'G' };
@@ -35,8 +36,18 @@ test('bounded definition decoding preserves zero and rejects inverted exact deci
 async function signIn(
   page: Page,
   destination: string,
-  permissions = [read, define],
+  permissions = [read, define, unitRead],
 ) {
+  await page.route('**/v1/units', (route) =>
+    route.fulfill({
+      json: {
+        units: [
+          { code: 'KG', name: 'Kilogram', standard: true },
+          { code: 'G', name: 'Gram', standard: true },
+        ],
+      },
+    }),
+  );
   await page.route('**/demo-oidc.json', (route) =>
     route.fulfill({ status: 404 }),
   );
@@ -225,10 +236,9 @@ test('definition review rejects duplicate, malformed and oversized inputs withou
   await name.fill('Mass');
   await type.selectOption('decimal');
   const unit = page.getByLabel('Unit', { exact: true });
-  await unit.fill('kg');
   await review.press('Enter');
-  await expect(unit).toHaveAttribute('aria-invalid', 'true');
-  await unit.fill('KG');
+  await expect(unit).toBeFocused();
+  await unit.selectOption({ label: 'Kilogram (KG)' });
   await review.press('Enter');
   await expect(page.locator('pre')).toHaveText(
     '{"name":"Mass","constraint":{"type":"decimal","unit":"KG"}}',
@@ -312,7 +322,7 @@ for (const status of [409, 503]) {
     await signIn(page, `${attributes}/new`);
     await page.getByLabel('Canonical name').fill(resource.name);
     await page.getByLabel('Value type').selectOption('decimal');
-    await page.getByLabel('Unit', { exact: true }).fill('G');
+    await page.getByLabel('Unit', { exact: true }).selectOption('G');
     const lower = page.getByLabel('Lower bound');
     const upper = page.getByLabel('Upper bound');
     const review = page.getByRole('button', { name: 'Review definition' });

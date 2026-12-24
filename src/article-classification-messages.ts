@@ -93,8 +93,6 @@ export const classificationEn = {
   attributeSynonyms: 'Synonyms',
   attributeGerman: 'German (DE)',
   attributeEnglish: 'English (EN)',
-  attributeUnitHint:
-    'Enter an exact unit code already registered in this scope, for example KG. Master Data checks registration when you apply.',
   attributeRangeOptional: 'Inclusive bounds (optional)',
   attributeRangeMin: 'Lower bound',
   attributeRangeMax: 'Upper bound',
@@ -110,8 +108,6 @@ export const classificationEn = {
   attributeChoicesHint: 'Enter 1–16 distinct values, one per line.',
   attributeSynonymsHint:
     'Optional: up to four distinct synonyms, one per line. A label is required if you enter synonyms.',
-  attributeInvalidUnit:
-    'Use 1–16 characters: start with A–Z, then use A–Z, digits or hyphens.',
   attributeInvalidChoices:
     'Enter 1–16 distinct, nonblank values, with 1–120 characters per line and no control characters.',
   attributeInvalidLabel:
@@ -383,8 +379,6 @@ export const classificationDe: typeof classificationEn = {
   attributeSynonyms: 'Synonyme',
   attributeGerman: 'Deutsch (DE)',
   attributeEnglish: 'Englisch (EN)',
-  attributeUnitHint:
-    'Gib den exakten Code einer bereits in diesem Bereich registrierten Einheit ein, zum Beispiel KG. Die Stammdaten prüfen die Registrierung beim Übernehmen.',
   attributeRangeOptional: 'Grenzen (optional)',
   attributeRangeMin: 'Untergrenze',
   attributeRangeMax: 'Obergrenze',
@@ -401,8 +395,6 @@ export const classificationDe: typeof classificationEn = {
   attributeChoicesHint: 'Gib 1–16 unterschiedliche Werte ein, einen pro Zeile.',
   attributeSynonymsHint:
     'Optional: bis zu vier unterschiedliche Synonyme, eines pro Zeile. Wenn du Synonyme eingibst, ist eine Bezeichnung erforderlich.',
-  attributeInvalidUnit:
-    'Verwende 1–16 Zeichen: zuerst A–Z, danach A–Z, Ziffern oder Bindestriche.',
   attributeInvalidChoices:
     'Gib 1–16 unterschiedliche, nicht leere Werte mit 1–120 Zeichen pro Zeile ohne Steuerzeichen ein.',
   attributeInvalidLabel:
