@@ -1632,7 +1632,6 @@ export class WorkspaceGoalInput {
           matches: attempt.result.page.items.slice(0, 5),
           query: attempt.query,
           scopeLabel: attempt.scopeLabel,
-          legacy: attempt.result.page.legacy,
         }
       : null;
   });
@@ -2082,7 +2081,7 @@ export class WorkspaceGoalInput {
       const [articles, partners, tagged] = await Promise.all([
         this.api.canSearchArticles()
           ? readArticleCatalog(
-              { kind: 'search', query: `#${tag}` },
+              { query: `#${tag}` },
               null,
               'relevance',
               headers,
@@ -2182,7 +2181,7 @@ export class WorkspaceGoalInput {
       await Promise.all([
         this.api.canSearchArticles()
           ? readArticleCatalog(
-              { kind: 'search', query },
+              { query },
               null,
               'relevance',
               headers,
@@ -2530,7 +2529,7 @@ export class WorkspaceGoalInput {
     this.literalAttempt.set({ ...attempt, result: null });
     try {
       const result = await readArticleCatalog(
-        { kind: 'search', query },
+        { query },
         null,
         'relevance',
         this.api.requestHeaders(),

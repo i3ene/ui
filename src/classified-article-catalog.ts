@@ -26,7 +26,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { ArticleApi } from './article-api';
 import {
-  readPimCatalog,
+  readArticleCatalog,
   type ArticlePosition,
   type ArticleSort,
   type CatalogArticle,
@@ -287,7 +287,6 @@ export class ClassifiedArticleCatalog {
       case 'unavailable':
         return 'classifiedUnavailable';
       case 'unsupported':
-        if (this.selection()?.pim) return 'pimCatalogUnsupported';
         return this.selection()?.query
           ? 'classifiedTextUnsupported'
           : 'classifiedUnsupported';
@@ -409,25 +408,21 @@ export class ClassifiedArticleCatalog {
       const headers = this.api.requestHeaders();
       const reference = request.context.reference;
       const readPage = pim
-        ? readPimCatalog(
-            query,
-            pim,
+        ? readArticleCatalog(
+            { query, ...pim },
             typeof after === 'object' ? after : null,
             sort,
             headers,
             controller.signal,
-            { reference, filters },
             this.pageSize(),
+            { reference, filters },
           ).then((result) => {
             if ('page' in result)
               return { kind: 'ready' as const, value: result.page };
             const kind = {
               denied: 'denied',
               invalid: 'incompatible',
-              pimCatalogUnsupported: 'unsupported',
               unavailable: 'unavailable',
-              listUnavailable: 'unavailable',
-              catalogSortUnavailable: 'unsupported',
             } as const;
             return { kind: kind[result.error] };
           })

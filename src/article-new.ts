@@ -1134,7 +1134,7 @@ export class ProductRegistration {
       const controller = new AbortController();
       onCleanup(() => controller.abort());
       void readArticleCatalog(
-        { kind: 'search', query: name },
+        { query: name },
         null,
         'relevance',
         untracked(() => this.api.requestHeaders()),
