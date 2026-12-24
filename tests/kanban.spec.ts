@@ -147,6 +147,10 @@ test('fixture: set up and edit a point, signal once, review both bins and read b
   await expect(
     main.getByText('No requests match these filters.'),
   ).toBeVisible();
+  const points = main.getByRole('region', { name: 'Replenishment points' });
+  await expect(
+    points.getByRole('link', { name: 'NM-FERRULE' }),
+  ).toHaveAttribute('href', pointLink);
   await reviewKanbanSetup(
     page,
     'NM-FERRULE',
@@ -247,6 +251,13 @@ test('fixture: set up and edit a point, signal once, review both bins and read b
     .getByRole('navigation', { name: 'Breadcrumbs' })
     .getByRole('link', { name: 'Kanban replenishment' })
     .click();
+  // The point set up above is found again without its request.
+  await expect(
+    points.getByRole('row', {
+      name: /NM-FERRULE.*Assembly refill bin · LINE-02.*1200 EA/,
+    }),
+  ).toHaveCount(1);
+  await expect(points.getByRole('row', { name: /NM-FERRULE/ })).toHaveCount(2);
   await (
     await openPageFilters(page)
   )
