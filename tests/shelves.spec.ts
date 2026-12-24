@@ -13,6 +13,7 @@ const shelf = (id: string, code: string, name: string) => ({
 const novels = shelf('71', 'VR-ROMANE', 'Verkaufsraum · Romane');
 const till = shelf('72', 'VR-KASSE', 'Verkaufsraum · Kasse');
 const back = shelf('73', 'LAGER', 'Lager hinten');
+const branch = '00000000-0000-4000-8000-000000000863';
 const ea = (value: string) => ({ value, unit: 'EA' });
 const query = `tenant=${scope.tenant_id}&organization=${scope.organization_id}`;
 const visit = (page: import('@playwright/test').Page, path: string) =>
@@ -21,21 +22,31 @@ const visit = (page: import('@playwright/test').Page, path: string) =>
     dispatchEvent(new PopStateEvent('popstate'));
   }, path);
 
-function shelves(route: Route, path: string, contents: Record<string, number>) {
+function shelves(
+  route: Route,
+  path: string,
+  contents: Record<string, number>,
+  ids = [warehouseId],
+) {
   if (path === '/v1/inventory/warehouses')
     return route.fulfill({
       json: {
-        rows: [
-          {
-            id: warehouseId,
-            code: 'LADEN',
-            name: 'Laden',
-            active: true,
-            revision: 6,
-            linked_existing: false,
-          },
-        ],
+        rows: ids.map((id) => ({
+          id,
+          code: 'LADEN',
+          name: 'Laden',
+          active: true,
+          revision: 6,
+          linked_existing: false,
+        })),
         next_after: null,
+      },
+    });
+  if (path === `/v1/inventory/warehouses/${branch}/shelves`)
+    return route.fulfill({
+      json: {
+        warehouse_id: branch,
+        shelves: [{ ...shelf('74', 'FILIALE', 'Filiale'), articles: [] }],
       },
     });
   if (path === `/v1/inventory/warehouses/${warehouseId}/shelves`)
@@ -123,7 +134,8 @@ test('An article shows its stock shelf by shelf and moves pieces between shelves
           json: { sku: 'BUCH-1001', product_revision: null },
         });
       }
-      if (method === 'GET') return shelves(route, path, placed);
+      if (method === 'GET')
+        return shelves(route, path, placed, [warehouseId, branch]);
       return undefined;
     },
   );
@@ -137,6 +149,11 @@ test('An article shows its stock shelf by shelf and moves pieces between shelves
     '1',
   );
   await section.getByRole('button', { name: 'Move 2 EA from LAGER' }).click();
+  // The shelf of the other warehouse is not offered.
+  await expect(section.getByRole('option')).toHaveText([
+    /VR-KASSE/,
+    /VR-ROMANE/,
+  ]);
   await section.getByLabel('To shelf').selectOption(novels.location_id);
   // An empty quantity is marked and counted, not answered with an error.
   const quantity = section.getByLabel('Quantity (EA)');

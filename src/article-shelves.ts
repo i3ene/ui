@@ -27,6 +27,7 @@ import {
   shelfGrants,
   type ArticleShelves,
   type Shelf,
+  type WarehouseShelves,
 } from './shelf-api';
 import { Feedback, Section } from './ui';
 
@@ -75,33 +76,67 @@ type Moving = {
         }
         @for (warehouse of warehouses(); track warehouse.warehouseId) {
           <p class="m-0 mb-2 font-medium">{{ figures(warehouse) }}</p>
-          <table hlmTable class="w-auto">
-            <thead hlmTHead>
-              <tr hlmTr>
-                <th hlmTh scope="col">{{ t()('shelfColumn') }}</th>
-                <th hlmTh scope="col" class="text-right">
-                  {{ t()('shelfPieces') }}
-                </th>
-                @if (canMove()) {
-                  <th hlmTh scope="col">
-                    <span class="sr-only">{{ t()('shelfMove') }}</span>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody hlmTBody>
-              @for (row of warehouse.shelves; track row.id) {
+          @if (warehouse.physical) {
+            <table hlmTable class="w-auto">
+              <thead hlmTHead>
                 <tr hlmTr>
-                  <td hlmTd class="whitespace-normal">
-                    <bdi class="font-mono">{{ row.code }}</bdi>
-                    <span class="text-muted-foreground"> · {{ row.name }}</span>
-                  </td>
-                  <td hlmTd class="text-right tabular-nums">
-                    {{ count(row.pieces) }}
-                  </td>
+                  <th hlmTh scope="col">{{ t()('shelfColumn') }}</th>
+                  <th hlmTh scope="col" class="text-right">
+                    {{ t()('shelfPieces') }}
+                  </th>
                   @if (canMove()) {
-                    <td hlmTd>
-                      @if (row.pieces > 0) {
+                    <th hlmTh scope="col">
+                      <span class="sr-only">{{ t()('shelfMove') }}</span>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody hlmTBody>
+                @for (row of warehouse.shelves; track row.id) {
+                  <tr hlmTr>
+                    <td hlmTd class="whitespace-normal">
+                      <bdi class="font-mono">{{ row.code }}</bdi>
+                      <span class="text-muted-foreground">
+                        · {{ row.name }}</span
+                      >
+                    </td>
+                    <td hlmTd class="text-right tabular-nums">
+                      {{ count(row.pieces) }}
+                    </td>
+                    @if (canMove()) {
+                      <td hlmTd>
+                        @if (row.pieces > 0) {
+                          <button
+                            hlmBtn
+                            variant="outline"
+                            size="sm"
+                            type="button"
+                            [attr.aria-label]="
+                              t()('shelfMoveFrom')
+                                .replace('{pieces}', count(row.pieces))
+                                .replace('{shelf}', row.code)
+                            "
+                            (click)="start(warehouse, row, row.pieces)"
+                          >
+                            <nabs-action-icon action="move" />{{
+                              t()('shelfMove')
+                            }}
+                          </button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+                @if (warehouse.unshelved > 0) {
+                  <tr hlmTr>
+                    <td hlmTd class="whitespace-normal text-muted-foreground">
+                      {{ t()('shelfNone') }}
+                    </td>
+                    <td hlmTd class="text-right tabular-nums">
+                      {{ count(warehouse.unshelved) }}
+                    </td>
+                    @if (canMove()) {
+                      <td hlmTd>
                         <button
                           hlmBtn
                           variant="outline"
@@ -109,50 +144,22 @@ type Moving = {
                           type="button"
                           [attr.aria-label]="
                             t()('shelfMoveFrom')
-                              .replace('{pieces}', count(row.pieces))
-                              .replace('{shelf}', row.code)
+                              .replace('{pieces}', count(warehouse.unshelved))
+                              .replace('{shelf}', t()('shelfNone'))
                           "
-                          (click)="start(warehouse, row, row.pieces)"
+                          (click)="start(warehouse, null, warehouse.unshelved)"
                         >
                           <nabs-action-icon action="move" />{{
                             t()('shelfMove')
                           }}
                         </button>
-                      }
-                    </td>
-                  }
-                </tr>
-              }
-              @if (warehouse.unshelved > 0) {
-                <tr hlmTr>
-                  <td hlmTd class="whitespace-normal text-muted-foreground">
-                    {{ t()('shelfNone') }}
-                  </td>
-                  <td hlmTd class="text-right tabular-nums">
-                    {{ count(warehouse.unshelved) }}
-                  </td>
-                  @if (canMove()) {
-                    <td hlmTd>
-                      <button
-                        hlmBtn
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        [attr.aria-label]="
-                          t()('shelfMoveFrom')
-                            .replace('{pieces}', count(warehouse.unshelved))
-                            .replace('{shelf}', t()('shelfNone'))
-                        "
-                        (click)="start(warehouse, null, warehouse.unshelved)"
-                      >
-                        <nabs-action-icon action="move" />{{ t()('shelfMove') }}
-                      </button>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         }
         @if (moving(); as move) {
           <form
@@ -243,7 +250,7 @@ export class ArticleShelfStock {
     'loading' | 'ready' | 'none' | 'unavailable'
   >('loading');
   protected readonly warehouses = signal<ArticleShelves[]>([]);
-  private readonly shelves = signal<Shelf[]>([]);
+  private readonly shelves = signal<WarehouseShelves[]>([]);
   protected readonly moving = signal<Moving | null>(null);
   protected readonly to = new FormControl('', { nonNullable: true });
   protected readonly quantity = new FormControl('', { nonNullable: true });
@@ -256,9 +263,14 @@ export class ArticleShelfStock {
   protected readonly refusal = computed(() =>
     refusalText(this.t(), this.refused()),
   );
-  protected readonly targets = computed(() => {
+  /** Pieces move between the shelves of one warehouse. */
+  protected readonly targets = computed((): Shelf[] => {
     const move = this.moving();
-    return this.shelves().filter((shelf) => shelf.id !== move?.from?.id);
+    return (
+      this.shelves()
+        .find(({ warehouseId }) => warehouseId === move?.warehouse.warehouseId)
+        ?.shelves.filter((shelf) => shelf.id !== move?.from?.id) ?? []
+    );
   });
   private readonly attempt = signal(0);
   private lifetime = new AbortController();
@@ -297,11 +309,7 @@ export class ArticleShelfStock {
       canMove ? readAllShelves(call) : Promise.resolve(null),
     ]);
     if (signal.aborted) return;
-    this.shelves.set(
-      shelves?.kind === 'ok'
-        ? shelves.value.flatMap((warehouse) => warehouse.shelves)
-        : [],
-    );
+    this.shelves.set(shelves?.kind === 'ok' ? shelves.value : []);
     if (stock.kind === 'ok' && stock.value.length) {
       this.warehouses.set(stock.value);
       this.state.set('ready');
@@ -337,7 +345,7 @@ export class ArticleShelfStock {
   protected async save(move: Moving) {
     if (this.busy()) return;
     const raw = this.quantity.value.trim();
-    const to = this.shelves().find((shelf) => shelf.id === this.to.value);
+    const to = this.targets().find((shelf) => shelf.id === this.to.value);
     const wrong = !/^[1-9]\d{0,6}$/.test(raw) || +raw > move.pieces;
     if (wrong || !to) {
       // An empty quantity is marked and counted by the form.
