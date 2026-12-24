@@ -1,6 +1,7 @@
 export const pimEn = {
   pimAny: 'Any',
   pimReview: 'Review change',
+  pimSave: 'Save',
   pimConfirm: 'Confirm change',
   pimWriteDenied: 'Master Data denied this change.',
   pimWriteConflict:
@@ -73,6 +74,7 @@ export const pimEn = {
 export const pimDe = {
   pimAny: 'Beliebig',
   pimReview: 'Änderung prüfen',
+  pimSave: 'Speichern',
   pimConfirm: 'Änderung bestätigen',
   pimWriteDenied: 'Diese Änderung wurde verweigert.',
   pimWriteConflict:
