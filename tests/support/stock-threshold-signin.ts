@@ -19,7 +19,6 @@ export async function stubWorkspaceSignIn(
     warehouse_id: string;
   },
   {
-    workspaceArticleSearch = false,
     workspaceIntentFixture = false,
     workspaceIntentGateway = false,
     workspaceAssistant = false,
@@ -44,7 +43,6 @@ export async function stubWorkspaceSignIn(
         issuer,
         clientId: 'nabs-workspace',
         ...(warehouse ? { stockThresholdWarehouse: warehouse } : {}),
-        ...(workspaceArticleSearch ? { workspaceArticleSearch } : {}),
         ...(workspaceIntentFixture ? { workspaceIntentFixture } : {}),
         ...(workspaceIntentGateway ? { workspaceIntentGateway } : {}),
         ...(workspaceAssistant ? { workspaceAssistant } : {}),
