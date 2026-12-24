@@ -355,3 +355,38 @@ test('fixture: a reference finds the received mail that names it', async ({
   expect(queries).toEqual([{ query: 'SIM-663AD5F5', limit: 5 }]);
   expect(unexpected).toEqual([]);
 });
+
+test('fixture: a page that loads late keeps the text already typed in the search', async ({
+  page,
+  baseURL,
+}) => {
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['procurement.purchase-order.read'],
+    async (route, url) =>
+      url.pathname === '/v1/procurement/order-purchase-orders'
+        ? route.fulfill({ json: { items: [purchaseOrder], next_cursor: null } })
+        : undefined,
+  );
+  const dialog = workspaceSearchDialog(page);
+  let load: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (load = resolve));
+  await page.route('**/*.js', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  const asked = page.waitForRequest('**/*.js');
+  await page
+    .getByRole('navigation', { name: 'Modules' })
+    .getByRole('link', { name: 'Purchase orders' })
+    .click();
+  await asked;
+  const goal = await openWorkspaceSearch(page);
+  await goal.fill('FIX-A');
+  load();
+  await expect(
+    dialog.getByRole('button', { name: 'Search everywhere instead' }),
+  ).toBeVisible();
+  await expect(goal).toHaveValue('FIX-A');
+});

@@ -1755,18 +1755,17 @@ export class WorkspaceGoalInput {
       this.interacting.set(false);
     });
     // A page can change its search itself (chips, Clear filters); show its
-    // current text whenever the dialog is closed.
+    // current text whenever the dialog is closed. While it is open, a page that
+    // finishes loading must not replace what is being typed.
     effect(() => {
-      const query = this.pageSearch()?.query();
+      const query = this.pageSearch()?.query() ?? '';
       untracked(() => {
-        if (query !== undefined && this.dialogState() === 'closed')
-          this.input.setValue(query);
+        if (this.dialogState() === 'closed') this.input.setValue(query);
       });
     });
     effect(() => {
       const context = this.pageSearch();
       untracked(() => {
-        this.input.setValue(context?.query() ?? '');
         const q = this.router.parseUrl(this.router.url).queryParams['q'];
         // Reopening a shared link replays its keyword once the page has rendered.
         if (
