@@ -133,7 +133,7 @@ for (const type of ['enum', 'multi_select'] as const) {
     if (type === 'enum') {
       await page.getByLabel('Allowed values').fill('  Steel \nBrass');
     } else {
-      const ids = page.getByLabel('Allowed choice IDs');
+      const ids = page.getByLabel('Options');
       const limit = page.getByLabel('Maximum selections');
       for (const invalid of [
         'Oiled',
@@ -357,7 +357,7 @@ for (const status of [409, 503]) {
       page.getByRole('heading', { name: /Nominal mass · Revision 1/ }),
     ).toBeVisible();
     await expect(
-      page.getByText('Inclusive bounds: 0 – 9007199254740993.000001'),
+      page.getByText('Allowed range: 0 – 9007199254740993.000001'),
     ).toHaveCount(status === 409 ? 0 : 1);
     expect(requests.filter((method) => method === 'PUT')).toHaveLength(1);
   });
@@ -377,7 +377,7 @@ test('changing scope discards review and a reader has no authoring action', asyn
   await page.getByRole('button', { name: 'Review definition' }).press('Enter');
   await chooseScope(page, { index: 1 });
   await expect(
-    page.getByText(/does not grant permission to define/),
+    page.getByText(/not allowed to create classes and attributes/),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Apply definition' }),
