@@ -300,36 +300,6 @@
                     }}
                   </p>
                 }
-                @if (snapshot) {
-                  <p>
-                    {{ t()('warehouseLayoutRevision') }}
-                    {{ snapshot.warehouse_revision }} ·
-                    {{ t()('kanbanStockRevision') }}
-                    {{ snapshot.stock_revision }}
-                  </p>
-                  <label hlmLabel class="snapshot-selection leading-normal">
-                    <hlm-checkbox
-                      [checked]="
-                        side === 'source'
-                          ? sourceSelected()
-                          : destinationSelected()
-                      "
-                      [disabled]="busy() || !!review()"
-                      (checkedChange)="
-                        (side === 'source'
-                          ? sourceSelected
-                          : destinationSelected
-                        ).set($event)
-                      "
-                    />
-                    {{ t()('kanbanSelectSnapshot') }} ·
-                    {{
-                      t()(
-                        side === 'source' ? 'kanbanSource' : 'kanbanDestination'
-                      )
-                    }}
-                  </label>
-                }
               } @else {
                 <nabs-feedback [message]="t()(notices[position.kind])" />
               }
@@ -342,7 +312,7 @@
             variant="outline"
             #refillTrigger
             type="button"
-            [disabled]="busy() || !selection()"
+            [disabled]="busy()"
             (click)="prepareFulfillment(current)"
           >
             <nabs-action-icon action="review" />

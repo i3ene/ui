@@ -1,11 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { createKanbanScenario, kanbanPoint } from '../scripts/mock/kanban.mjs';
-import {
-  kanbanActions,
-  reviewKanbanSetup,
-  selectKanbanSnapshots,
-} from './support/kanban';
+import { kanbanActions, reviewKanbanSetup } from './support/kanban';
 import {
   chooseScope,
   openWorkspaceAccess,
@@ -217,7 +213,7 @@ test('fixture: set up and edit a point, signal once, review both bins and read b
       exact: false,
     }),
   ).toBeVisible();
-  await selectKanbanSnapshots(main);
+  await action('Review refill').press('Enter');
   fixture.staleNextRefill();
   await action('Post refill').click();
   await expect(
@@ -226,7 +222,7 @@ test('fixture: set up and edit a point, signal once, review both bins and read b
   await expect(action('Post refill')).toHaveCount(0);
   expect(fixture.writes).toHaveLength(5);
   await action('Check the stock in both bins').click();
-  await selectKanbanSnapshots(main);
+  await action('Review refill').press('Enter');
   await action('Post refill').click();
   await expect(
     main

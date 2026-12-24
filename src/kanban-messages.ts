@@ -51,9 +51,7 @@ export const kanbanEn = {
   kanbanFrozen: 'Settings when the container was reported empty',
   kanbanReviewBins: 'Check the stock in both bins',
   kanbanReviewRefill: 'Review refill',
-  kanbanSelectSnapshot: 'Use this stock for the refill',
   kanbanFulfill: 'Post refill',
-  kanbanStockRevision: 'Stock revision',
   kanbanAbsentBalance: 'No balance is recorded for this item in the bin.',
   kanbanAbsentDestination:
     'None of this article is in the bin yet. It can be refilled.',
@@ -136,9 +134,7 @@ export const kanbanDe: Record<keyof typeof kanbanEn, string> = {
   kanbanFrozen: 'Einstellungen zum Zeitpunkt der Leermeldung',
   kanbanReviewBins: 'Bestand an beiden Lagerplätzen prüfen',
   kanbanReviewRefill: 'Auffüllung prüfen',
-  kanbanSelectSnapshot: 'Diesen Bestand zum Auffüllen verwenden',
   kanbanFulfill: 'Auffüllung buchen',
-  kanbanStockRevision: 'Bestandsrevision',
   kanbanAbsentBalance:
     'Für diesen Artikel ist am Lagerplatz kein Bestand erfasst.',
   kanbanAbsentDestination:

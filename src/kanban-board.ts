@@ -3,7 +3,6 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { LucideChevronRight } from '@lucide/angular';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { ActionIcon } from './action-icon';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -91,7 +90,6 @@ const field = () => new FormControl('', { nonNullable: true });
     LucideChevronRight,
     HlmCollapsibleImports,
     HlmNativeSelectImports,
-    HlmCheckbox,
     ActionIcon,
     Feedback,
     FilterBar,
@@ -202,8 +200,6 @@ export class KanbanBoard implements OnInit {
     WarehouseResult<BinStock>
   > | null>(null);
   protected readonly snapshots = signal<KanbanFulfill | null>(null);
-  protected readonly sourceSelected = signal(false);
-  protected readonly destinationSelected = signal(false);
   protected readonly posting = signal<Awaited<
     ReturnType<typeof readKanbanPosting>
   > | null>(null);
@@ -218,12 +214,6 @@ export class KanbanBoard implements OnInit {
         ? [{ key: 'point', label: this.t()('kanbanPoint') }]
         : []),
     ];
-  });
-  protected readonly selection = computed(() => {
-    const snapshots = this.snapshots();
-    return snapshots && this.sourceSelected() && this.destinationSelected()
-      ? snapshots
-      : null;
   });
 
   private readonly searchFilters =
@@ -305,7 +295,7 @@ export class KanbanBoard implements OnInit {
   protected refresh() {
     void this.run(async () => {
       this.notice.set(null);
-      this.clearSnapshots();
+      this.snapshots.set(null);
       const view = this.view();
       if (view.kind === 'list') await this.readPage(this.cursors());
       if (view.kind === 'point') await this.loadPoint(view.id);
@@ -508,18 +498,12 @@ export class KanbanBoard implements OnInit {
     });
   }
 
-  private clearSnapshots() {
-    this.sourceSelected.set(false);
-    this.destinationSelected.set(false);
-    this.snapshots.set(null);
-  }
-
   protected reviewBins(request: KanbanRequest) {
     if (!this.canFulfill) return;
     void this.run(async () => {
       this.notice.set(null);
       this.positions.set(null);
-      this.clearSnapshots();
+      this.snapshots.set(null);
       const exact = await this.getRequest(request.request_id);
       if (!this.current()) return;
       if (exact.kind !== 'ok') {
@@ -616,7 +600,7 @@ export class KanbanBoard implements OnInit {
   }
 
   protected prepareFulfillment(request: KanbanRequest) {
-    const body = this.selection();
+    const body = this.snapshots();
     if (
       !body ||
       request.status !== 'outstanding' ||
@@ -672,7 +656,7 @@ export class KanbanBoard implements OnInit {
         );
       } else {
         this.review.set(null);
-        this.clearSnapshots();
+        this.snapshots.set(null);
         this.positions.set(null);
         const view = this.view();
         if (view.kind === 'point') await this.loadPoint(view.id);
@@ -823,7 +807,7 @@ export class KanbanBoard implements OnInit {
   private async confirmed(review: Review, matches = true) {
     this.review.set(null);
     this.uncertain.set(false);
-    this.clearSnapshots();
+    this.snapshots.set(null);
     if (review.kind === 'setup') {
       if (this.view().kind === 'create') {
         this.open('points', review.id);
