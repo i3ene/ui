@@ -20,7 +20,6 @@ interface Settings {
   supplierQuoteReviewedSave: boolean;
   supplierQuoteConfiguredUnits: boolean;
   supplierQuoteModelAssistance: boolean;
-  supplierPricePreview: boolean;
   workspaceArticleSearch: boolean;
   stockThresholdWarehouse: StockWarehouse | null;
   workspaceIntentFixture: boolean;
@@ -227,9 +226,6 @@ export class BrowserIdentity {
         supplierQuoteModelAssistance:
           'supplierQuoteModelAssistance' in config &&
           config.supplierQuoteModelAssistance === true,
-        supplierPricePreview:
-          'supplierPricePreview' in config &&
-          config.supplierPricePreview === true,
         workspaceArticleSearch:
           isLoopback() &&
           'workspaceArticleSearch' in config &&

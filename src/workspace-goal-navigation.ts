@@ -22,10 +22,6 @@ import {
   supplierQuoteWrite,
 } from './supplier-quote-api';
 import {
-  supplierPricePermission,
-  supplierPricesRoute,
-} from './supplier-prices-api';
-import {
   stockThresholdPermission,
   stockThresholdRoute,
 } from './stock-threshold-api';
@@ -55,7 +51,6 @@ const destinations = {
   'sales-quotations': { module: 'sales', route: salesQuotationsRoute },
   purchase: { module: 'procurement', route: manualDraftRoute },
   'supplier-quote': { module: 'procurement', route: supplierQuoteRoute },
-  'supplier-prices': { module: 'master-data', route: supplierPricesRoute },
   'bom-explorer': { module: 'manufacturing', route: bomExplorerRoute },
   documents: { module: 'documents', route: documentsRoute },
   stock: { module: 'workspace', route: stockThresholdRoute },
@@ -211,13 +206,6 @@ export class WorkspaceGoalNavigation {
         )
       );
     }
-    if (kind === 'supplier-prices')
-      return (
-        this.identity.available()?.supplierPricePreview === true &&
-        this.api.canReadPartners() &&
-        (this.api.grant()?.permissions.includes(supplierPricePermission) ??
-          false)
-      );
     if (kind === 'bom-explorer') return this.api.canPlan();
     if (kind === 'documents') {
       const permissions = this.api.grant()?.permissions ?? [];

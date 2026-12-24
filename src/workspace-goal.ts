@@ -31,7 +31,6 @@ export type WorkspaceGoal =
   | { kind: 'stock'; threshold: string }
   | { kind: 'kanban' }
   | { kind: 'warehouses'; prefix?: string }
-  | { kind: 'supplier-prices' }
   | { kind: 'bom-explorer'; query?: string }
   | { kind: 'documents'; query?: string };
 
@@ -170,8 +169,6 @@ export function parseWorkspaceGoal(
       text,
     )?.[1];
   if (stockThresholdValue(threshold)) return { kind: 'stock', threshold };
-  if (/^(?:preview supplier prices|lieferantenpreise prüfen)\.?$/iu.test(text))
-    return { kind: 'supplier-prices' };
   // Recognize the documented long forms by their envelope. Procurement still
   // parses the text and validates quantity, article and scope at preview time.
   const purchaseName =
