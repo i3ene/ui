@@ -1008,7 +1008,7 @@ const en = {
   stockThresholdHint:
     'Enter a whole number from 1 to 1,000,000 without separators.',
   stockRead: 'Check available stock',
-  stockAnswer: 'Inventory evidence',
+  stockAnswer: 'Stock',
   stockUnit: 'Unit',
   stockPieces: 'Pieces (EA)',
   stockObservedAt: 'Observed at (UTC)',
@@ -1017,13 +1017,12 @@ const en = {
   stockAvailable: 'Available',
   stockPhysical: 'Physical',
   stockHeld: 'Held',
-  stockNotEvidenced: 'Not evidenced',
+  stockNotEvidenced: 'Unknown',
   stockLookUp: 'Find an article by article no.',
   stockMatches: 'Inventory found recorded balances below this threshold.',
   stockEmpty:
     'Inventory checked recorded balances. None are below this threshold.',
-  stockMissing:
-    'Inventory has no recorded catalog balance evidence for this warehouse and unit.',
+  stockMissing: 'There is no stock of this article in this warehouse and unit.',
   stockDenied:
     'Inventory denied access to the selected warehouse in this organization.',
   stockFailed:
@@ -1036,7 +1035,7 @@ const en = {
     'Inventory could not verify a fresh, consistent snapshot. Check again later.',
   stockLoading: 'Checking Inventory…',
   stockNotEnabled:
-    'Stock checking requires a configured warehouse and a verified Inventory grant in the selected organization.',
+    'To check stock, you need a warehouse and permission to see stock in the selected company.',
   technicalIdsEntry: 'Enter technical IDs',
   workspaceGoalClarify:
     'This request did not match a supported goal. Check the guidance below or use the navigation.',
@@ -2082,7 +2081,7 @@ const de: typeof en = {
   stockThresholdHint:
     'Gib eine ganze Zahl von 1 bis 1.000.000 ohne Trennzeichen ein.',
   stockRead: 'Verfügbaren Bestand prüfen',
-  stockAnswer: 'Bestandsnachweis',
+  stockAnswer: 'Bestand',
   stockUnit: 'Einheit',
   stockPieces: 'Stück',
   stockObservedAt: 'Erfasst am (UTC)',
@@ -2091,14 +2090,14 @@ const de: typeof en = {
   stockAvailable: 'Verfügbar',
   stockPhysical: 'Physisch',
   stockHeld: 'Gebunden',
-  stockNotEvidenced: 'Nicht belegt',
+  stockNotEvidenced: 'Unbekannt',
   stockLookUp: 'Artikel nach Artikelnummer suchen',
   stockMatches:
     'Die Bestandsführung hat erfasste Bestände unter dieser Grenze gefunden.',
   stockEmpty:
     'Die erfassten Bestände wurden geprüft. Keiner liegt unter dieser Grenze.',
   stockMissing:
-    'Für dieses Lager und diese Einheit liegen keine erfassten Artikelbestände vor.',
+    'Für diesen Artikel gibt es in diesem Lager und dieser Einheit keinen Bestand.',
   stockDenied:
     'Die Bestandsführung hat den Zugriff auf das gewählte Lager in dieser Organisation verweigert.',
   stockFailed:
@@ -2111,7 +2110,7 @@ const de: typeof en = {
     'Die Bestandsführung konnte keinen aktuellen, konsistenten Stand bestätigen. Versuch es später erneut.',
   stockLoading: 'Bestand wird geprüft…',
   stockNotEnabled:
-    'Die Bestandsprüfung erfordert ein konfiguriertes Lager und eine bestätigte Bestandsberechtigung in der ausgewählten Organisation.',
+    'Um den Bestand zu prüfen, brauchst du ein Lager und die Berechtigung, den Bestand der gewählten Firma zu sehen.',
   technicalIdsEntry: 'Technische IDs eingeben',
   workspaceGoalClarify:
     'Diese Eingabe entspricht keinem unterstützten Ziel. Beachte den Hinweis unten oder nutze die Navigation.',

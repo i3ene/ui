@@ -206,7 +206,7 @@ test('fixture: a German goal requires warehouse selection and shows exact owner 
   ).toBeVisible();
   await expect(
     page.getByRole('row', {
-      name: 'NM-SENSOR Unrevisioned 8 Not evidenced Not evidenced',
+      name: 'NM-SENSOR Unrevisioned 8 Unknown Unknown',
     }),
   ).toBeVisible();
   await expect(page.getByText('Pieces (EA)')).toBeVisible();
@@ -240,7 +240,7 @@ test('fixture: direct form distinguishes empty, missing, denied, oversize, stale
   const submit = page.getByRole('button', { name: 'Check available stock' });
   for (const [status, message] of [
     [200, /None are below/],
-    [404, /no recorded catalog balance evidence/],
+    [404, /no stock of this article/],
     [403, /access|permission/i],
     [422, /more than 256 balances/],
     [503, /could not verify a fresh, consistent snapshot/],

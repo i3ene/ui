@@ -8,7 +8,7 @@ export const stockCountEn = {
   stockCountsCaption: 'Recorded counts, oldest first',
   stockCountsNext: 'Next counts',
   stockCountsFirst: 'First counts',
-  stockCountsDenied: 'Inventory denied access to stock counts in this scope.',
+  stockCountsDenied: 'You may not see stock counts in this company.',
   stockCountsUnavailable:
     'Inventory does not provide stock counts for this warehouse.',
   stockCountRecordedAt: 'Recorded',
@@ -53,7 +53,7 @@ export const stockCountEn = {
     'Stock at this bin changed since it was read. Read the expected stock again and recount.',
   stockCountInactive: 'This bin or warehouse is no longer active.',
   stockCountReplay:
-    'Inventory already holds a different count under this identifier. Start a new count.',
+    'This count was already started with other lines. Start a new count.',
   stockCountReservationConflict:
     'Reservations at this bin no longer fit the counted quantity. The holds and the original count are kept.',
   stockCountNoDiscrepancy: 'This count matches; there is nothing to adjust.',
@@ -80,8 +80,7 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountsCaption: 'Erfasste Zählungen, älteste zuerst',
   stockCountsNext: 'Weitere Zählungen',
   stockCountsFirst: 'Erste Zählungen',
-  stockCountsDenied:
-    'Das Lager verweigert in diesem Bereich den Zugriff auf Zählungen.',
+  stockCountsDenied: 'Du darfst Zählungen in dieser Firma nicht sehen.',
   stockCountsUnavailable:
     'Das Lager stellt für dieses Lager keine Zählungen bereit.',
   stockCountRecordedAt: 'Erfasst',
@@ -128,7 +127,7 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountInactive:
     'Dieser Lagerplatz oder dieses Lager ist nicht mehr aktiv.',
   stockCountReplay:
-    'Das Lager führt unter dieser Kennung bereits eine andere Zählung. Beginne eine neue Zählung.',
+    'Diese Zählung wurde schon mit anderen Angaben begonnen. Beginne eine neue Zählung.',
   stockCountReservationConflict:
     'Die Reservierungen auf diesem Lagerplatz passen nicht mehr zur gezählten Menge. Reservierungen und ursprüngliche Zählung bleiben erhalten.',
   stockCountNoDiscrepancy:

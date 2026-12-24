@@ -360,7 +360,7 @@ test('fixture: Inventory denying count reads is shown as denied, not as no count
   await serve(page, state);
   const section = await connect(page, counter);
   await expect(
-    section.getByText('Inventory denied access to stock counts in this scope.'),
+    section.getByText('You may not see stock counts in this company.'),
   ).toBeVisible();
   await expect(
     section.getByText('No counts are recorded for this warehouse yet.'),
