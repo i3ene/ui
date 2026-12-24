@@ -158,7 +158,7 @@ test('fixture: a missing stock threshold offers the scoped form without reading 
   await input.fill(incomplete);
   await input.press('Enter');
   await expect(notice).toContainText(
-    'not available in the selected access scope',
+    'You do not have permission for this in this company.',
   );
   await expect(form).toHaveCount(0);
   expect(businessRequests).toEqual([]);
@@ -357,7 +357,7 @@ test('fixture: no read without opt-in, permission or matching tenant and organiz
     await goal.fill(englishGoal);
     await goal.press('Enter');
     await expect(
-      page.getByText(/not available in the selected access/i),
+      page.getByText(/do not have permission for this/i),
     ).toBeVisible();
   }
   await chooseScope(page, { index: 0 });

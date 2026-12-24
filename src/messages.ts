@@ -208,7 +208,7 @@ const en = {
   manualPurchaseGuidePreview:
     'Preview checks the requested whole-piece quantity and, where available, looks up the article. A description without an article stays unverified. Preview creates no draft.',
   manualPurchaseGuideSave:
-    'Save draft records an internal purchase request for review. It does not record a supplier quote, approve spending, place an order or receive stock. Reopen reads the saved draft in the same scope.',
+    'Save draft records an internal purchase request for review. It does not record a supplier quote, approve spending, place an order or receive stock. Reopen shows the saved draft again.',
   quoteQuantityUnitHint: 'Use the supplier’s quoted unit, for example CASE.',
   quoteReferenceHint:
     'Enter the reference from the supplier’s quote, not the saved draft ID.',
@@ -281,7 +281,8 @@ const en = {
   articleSearchPending: 'Searching …',
   articleSearchFound: 'Matching articles',
   articleSearchEmpty: 'No matching articles in this organization.',
-  articleSearchDenied: 'Article search requires a verified read permission.',
+  articleSearchDenied:
+    'You do not have permission to search articles in this company.',
   articleSearchUnavailable: 'Article search unavailable. Try again.',
   articleSearchInvalid:
     'Enter an article no. or name with up to 120 characters and eight terms.',
@@ -308,7 +309,7 @@ const en = {
   articleContinuationChoose:
     'Several articles match. Choose one by article no.',
   articleContinuationPending: 'Checking the selected article …',
-  articleContinuationConfirmed: 'Selected article verified.',
+  articleContinuationConfirmed: 'Article selected.',
   articleContinuationUnsupported:
     'Use “Only article no. NM-1000” or choose a displayed article no.',
   articleContinuationUnshown:
@@ -522,7 +523,7 @@ const en = {
   partnerWriteDenied:
     'Access denied for this change in the selected organization.',
   partnerWriteUnsupported:
-    'This partner change is unavailable or the record is no longer in scope.',
+    'This change is not possible, or the partner is no longer in this company.',
   partnerEditInvalid:
     'Check the name and any profile fields. Payment days must be a whole number from 0 to 365.',
   partnerEditStale:
@@ -603,7 +604,8 @@ const en = {
   articleHistoryPolicy: 'Standard references changed',
   catalogColumns: 'Columns',
   catalogColumnsReset: 'Default view',
-  columnsLocal: 'Could not sync these columns. Reopen the list to try again.',
+  columnsLocal:
+    'Your columns could not be saved. Open the list again to try once more.',
   columnsConflict:
     'Your columns changed on another device. The latest view is loaded. Please repeat your change.',
   catalogStatus: 'Status',
@@ -828,7 +830,7 @@ const en = {
   searchKeysSelect: 'select',
   searchKeysOpen: 'open',
   searchKeysAsk: 'ask assistant',
-  searchVerifiedScope: 'Only records from your verified organization',
+  searchVerifiedScope: 'Only records of your company',
   searchHomeTitle: 'What do you need?',
   greetingMorning: 'Good morning',
   greetingAfternoon: 'Good afternoon',
@@ -863,13 +865,13 @@ const en = {
   workspaceHistoryAssistAnswered: 'Assistance returned a result.',
   articleIdentityMismatch: 'The service returned a different article.',
   workspaceAiUnavailable:
-    'AI assistance is unavailable in this scope. Search and direct navigation are still available.',
+    'The assistant is not available here. Search and navigation still work.',
   assistantCancel: 'Cancel question',
   assistantCancelled: 'Question cancelled.',
   assistantClear: 'Clear conversation',
   assistantRecentGoals: 'Recent searches and goals',
   assistantCleared: 'Conversation cleared.',
-  assistantLoading: 'Checking for an answer in this scope…',
+  assistantLoading: 'Looking for an answer…',
   assistantWorking: 'Working on your question',
   assistantSlow: 'Taking a little longer …',
   assistantStepSearchArticles: 'Searching articles',
@@ -920,9 +922,9 @@ const en = {
   articleRenameInvalid:
     'Enter a name of 1–120 characters without control characters.',
   articleRenameConflict:
-    'The article has changed. Retrieve the current revision before editing again.',
+    'The article has changed meanwhile. Load it again before you edit.',
   articleRenameUnverified:
-    'The change could not be verified. Retrieve the current article before editing again.',
+    'It is not certain whether the change was saved. Load the article again before you edit.',
   catalogQuery: 'Search by article no. or name',
   catalogClear: 'Clear filters',
   applyFilters: 'Apply filters',
@@ -947,17 +949,18 @@ const en = {
   searchLocalOnly:
     'This phrase stays in the current search view and cannot be reopened from its link.',
   searchPartnerLocalOnly:
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
+    'Choose Customer or Supplier to search the partners for this phrase.',
   searchPartial:
     'Results may be partial. Check each result type for its availability and limits.',
   catalogInvalid:
-    'Master Data did not accept this search or filter combination.',
+    'This search does not work with these filters. Change or clear them.',
   catalogTruncated:
     'The result is limited. Refine the search to see other matches.',
-  catalogEmpty: 'No articles match in the selected scope.',
-  catalogSignIn: 'Connect through Workspace access to browse articles.',
-  catalogDenied: 'Access denied for article browsing or search in this scope.',
-  catalogUnavailable: 'The service could not return the articles. Try again.',
+  catalogEmpty: 'No matching articles in this company.',
+  catalogSignIn: 'Sign in to see the articles.',
+  catalogDenied:
+    'You do not have permission to see the articles in this company.',
+  catalogUnavailable: 'The articles could not be loaded. Try again.',
   catalogSort: 'Sort by',
   columnSort: 'Column sorting',
   moreActions: 'More actions',
@@ -1040,8 +1043,7 @@ const en = {
   technicalIdsEntry: 'Enter technical IDs',
   workspaceGoalClarify:
     'This request did not match a supported goal. Check the guidance below or use the navigation.',
-  workspaceGoalDenied:
-    'This goal is not available in the selected access scope.',
+  workspaceGoalDenied: 'You do not have permission for this in this company.',
   workspaceGoalNotOpened: 'The workspace could not open this goal. Try again.',
   masterData: 'Master data',
   products: 'Articles',
@@ -1050,7 +1052,7 @@ const en = {
   favorites: 'Favorites',
   productGuide: 'Article guide',
   scopeMeaning:
-    'The company and organization selected in the header set the scope for these records. If a saved link asks for a different scope, select the named company and organization if you have access.',
+    'You see the records of the company and organization chosen at the top left. If a saved link belongs to another company, switch to it there.',
   guideLookup:
     'Type an article no. or part of a name into the central search (Ctrl K). On this page it filters the catalog; elsewhere it shows matching articles with a preview.',
   guideCatalogColumns:
@@ -1112,8 +1114,8 @@ const en = {
   pimObsolete: 'Obsolete',
   pimBlocked: 'Blocked',
   pimPreferred: 'Preferred part',
-  pimPreferredYes: 'Preferred in this scope',
-  pimPreferredNo: 'Not preferred in this scope',
+  pimPreferredYes: 'Preferred',
+  pimPreferredNo: 'Not preferred',
   pimStandardKind: 'Part standard',
   pimRegular: 'Regular part',
   pimStandard: 'Standard part',
@@ -1139,7 +1141,7 @@ const en = {
   invalidId:
     'This link does not lead to a record. Open the record from its list.',
   duplicate: 'This article no. already exists. Please change the article no.',
-  denied: 'Access denied in this company and organization.',
+  denied: 'You do not have permission for this in this company.',
   missing: 'No article found with this ID.',
   unavailable: 'Request failed. Try again.',
   retryArticle: 'Retry article retrieval',
@@ -1248,7 +1250,7 @@ const de: typeof en = {
   manualPurchaseGuidePreview:
     'Die Vorschau prüft die gewünschte Menge in ganzen Stück und sucht, sofern verfügbar, den Artikel. Eine Beschreibung ohne Artikel bleibt ungeprüft. Die Vorschau erstellt keinen Entwurf.',
   manualPurchaseGuideSave:
-    'Entwurf speichern erfasst einen internen Einkaufsbedarf zur Prüfung. Dabei wird kein Lieferantenangebot erfasst, keine Ausgabe freigegeben, keine Bestellung ausgelöst und kein Bestand gebucht. Beim erneuten Öffnen wird der Entwurf im selben Geltungsbereich gelesen.',
+    'Entwurf speichern erfasst einen internen Einkaufsbedarf zur Prüfung. Dabei wird kein Lieferantenangebot erfasst, keine Ausgabe freigegeben, keine Bestellung ausgelöst und kein Bestand gebucht. Erneut öffnen zeigt den gespeicherten Entwurf wieder.',
   quoteQuantityUnitHint:
     'Verwende die Einheit aus dem Lieferantenangebot, zum Beispiel CASE für Karton.',
   quoteReferenceHint:
@@ -1325,8 +1327,7 @@ const de: typeof en = {
   articleSearchPending: 'Suche läuft …',
   articleSearchFound: 'Passende Artikel',
   articleSearchEmpty: 'Keine passenden Artikel in dieser Organisation.',
-  articleSearchDenied:
-    'Die Artikelsuche erfordert eine verifizierte Leseberechtigung.',
+  articleSearchDenied: 'Du darfst in dieser Firma keine Artikel suchen.',
   articleSearchUnavailable: 'Artikelsuche nicht verfügbar. Versuche es erneut.',
   articleSearchInvalid:
     'Gib eine Artikelnummer oder -bezeichnung mit bis zu 120 Zeichen und acht Suchbegriffen ein.',
@@ -1354,7 +1355,7 @@ const de: typeof en = {
   articleContinuationChoose:
     'Mehrere Artikel passen. Wähle einen anhand der Artikelnummer.',
   articleContinuationPending: 'Der gewählte Artikel wird geprüft …',
-  articleContinuationConfirmed: 'Gewählter Artikel verifiziert.',
+  articleContinuationConfirmed: 'Artikel ausgewählt.',
   articleContinuationUnsupported:
     'Verwende „Nur Artikelnummer NM-1000“ oder wähle eine angezeigte Artikelnummer.',
   articleContinuationUnshown:
@@ -1578,7 +1579,7 @@ const de: typeof en = {
   partnerWriteDenied:
     'Kein Zugriff für diese Änderung in der ausgewählten Organisation.',
   partnerWriteUnsupported:
-    'Diese Änderung ist nicht verfügbar oder der Datensatz liegt nicht mehr im ausgewählten Bereich.',
+    'Diese Änderung ist nicht möglich, oder der Geschäftspartner gehört nicht mehr zu dieser Firma.',
   partnerEditInvalid:
     'Prüfe den Namen und die Profilfelder. Das Zahlungsziel muss eine ganze Zahl von 0 bis 365 sein.',
   partnerEditStale:
@@ -1663,7 +1664,7 @@ const de: typeof en = {
   catalogColumns: 'Spalten',
   catalogColumnsReset: 'Standardansicht',
   columnsLocal:
-    'Spalten konnten nicht synchronisiert werden. Öffne die Liste erneut, um es noch einmal zu versuchen.',
+    'Deine Spalten konnten nicht gespeichert werden. Öffne die Liste erneut, um es noch einmal zu versuchen.',
   columnsConflict:
     'Die Spalten wurden auf einem anderen Gerät geändert. Die aktuelle Ansicht ist geladen. Bitte wiederhole deine Änderung.',
   catalogStatus: 'Status',
@@ -1892,7 +1893,7 @@ const de: typeof en = {
   searchKeysSelect: 'auswählen',
   searchKeysOpen: 'öffnen',
   searchKeysAsk: 'Assistent fragen',
-  searchVerifiedScope: 'Nur Datensätze deiner verifizierten Organisation',
+  searchVerifiedScope: 'Nur Datensätze deiner Firma',
   searchHomeTitle: 'Was brauchst du?',
   greetingMorning: 'Guten Morgen',
   greetingAfternoon: 'Guten Tag',
@@ -1928,13 +1929,13 @@ const de: typeof en = {
   workspaceHistoryAssistAnswered: 'Die Assistenz hat ein Ergebnis geliefert.',
   articleIdentityMismatch: 'Es kam ein anderer Artikel zurück.',
   workspaceAiUnavailable:
-    'In diesem Bereich ist keine KI-Assistenz verfügbar. Suche und direkte Navigation bleiben verfügbar.',
+    'Der Assistent ist hier nicht verfügbar. Suche und Navigation funktionieren weiterhin.',
   assistantCancel: 'Frage abbrechen',
   assistantCancelled: 'Frage abgebrochen.',
   assistantClear: 'Konversation leeren',
   assistantRecentGoals: 'Letzte Suchen und Ziele',
   assistantCleared: 'Konversation geleert.',
-  assistantLoading: 'Antwort für diesen Bereich wird gesucht …',
+  assistantLoading: 'Antwort wird gesucht …',
   assistantWorking: 'Deine Frage wird bearbeitet',
   assistantSlow: 'Dauert etwas länger …',
   assistantStepSearchArticles: 'Artikel werden gesucht',
@@ -1988,9 +1989,9 @@ const de: typeof en = {
   articleRenameInvalid:
     'Eine Bezeichnung mit 1–120 Zeichen ohne Steuerzeichen eingeben.',
   articleRenameConflict:
-    'Der Artikel wurde geändert. Vor dem Bearbeiten die aktuelle Revision abrufen.',
+    'Der Artikel wurde inzwischen geändert. Lade ihn neu, bevor du ihn bearbeitest.',
   articleRenameUnverified:
-    'Die Änderung konnte nicht bestätigt werden. Vor dem Bearbeiten den aktuellen Artikel abrufen.',
+    'Es ist nicht sicher, ob die Änderung gespeichert wurde. Lade den Artikel neu, bevor du ihn bearbeitest.',
   catalogQuery: 'Nach Artikelnummer oder Name suchen',
   catalogClear: 'Filter löschen',
   applyFilters: 'Filter anwenden',
@@ -2016,19 +2017,18 @@ const de: typeof en = {
   searchLocalOnly:
     'Dieser Suchtext bleibt in der aktuellen Ansicht und kann über den Link nicht erneut geöffnet werden.',
   searchPartnerLocalOnly:
-    'Wähle Kunde oder Lieferant, um diesen Suchtext mit der begrenzten Partnersuche zu suchen.',
+    'Wähle Kunde oder Lieferant, um die Geschäftspartner nach diesem Text zu durchsuchen.',
   searchPartial:
     'Die Ergebnisse können unvollständig sein. Prüfe Verfügbarkeit und Einschränkungen je Objekttyp.',
-  catalogInvalid: 'Diese Suche oder Filterkombination wurde nicht akzeptiert.',
+  catalogInvalid:
+    'Diese Suche geht mit diesen Filtern nicht. Ändere oder lösche sie.',
   catalogTruncated:
     'Das Ergebnis ist begrenzt. Die Suche verfeinern, um weitere Treffer zu sehen.',
-  catalogEmpty: 'Keine passenden Artikel im ausgewählten Bereich.',
-  catalogSignIn:
-    'Melde dich über den Arbeitsbereich-Zugang an, um Artikel zu durchsuchen.',
-  catalogDenied:
-    'Kein Zugriff auf die Artikelliste oder Artikelsuche in diesem Bereich.',
+  catalogEmpty: 'Keine passenden Artikel in dieser Firma.',
+  catalogSignIn: 'Melde dich an, um die Artikel zu sehen.',
+  catalogDenied: 'Du darfst die Artikel dieser Firma nicht sehen.',
   catalogUnavailable:
-    'Die Artikeldaten konnten nicht gelesen werden. Versuch es erneut.',
+    'Die Artikel konnten nicht geladen werden. Versuch es erneut.',
   catalogSort: 'Sortieren nach',
   columnSort: 'Spaltensortierung',
   moreActions: 'Weitere Aktionen',
@@ -2115,8 +2115,7 @@ const de: typeof en = {
   technicalIdsEntry: 'Technische IDs eingeben',
   workspaceGoalClarify:
     'Diese Eingabe entspricht keinem unterstützten Ziel. Beachte den Hinweis unten oder nutze die Navigation.',
-  workspaceGoalDenied:
-    'Dieses Ziel ist im gewählten Zugriffsbereich nicht verfügbar.',
+  workspaceGoalDenied: 'Dafür fehlt dir in dieser Firma die Berechtigung.',
   workspaceGoalNotOpened:
     'Der Arbeitsbereich konnte dieses Ziel nicht öffnen. Versuche es erneut.',
   masterData: 'Stammdaten',
@@ -2126,7 +2125,7 @@ const de: typeof en = {
   favorites: 'Favoriten',
   productGuide: 'Artikelhilfe',
   scopeMeaning:
-    'Das in der Kopfzeile ausgewählte Unternehmen und die Organisation bestimmen den Bereich für diese Datensätze. Verlangt ein gespeicherter Link einen anderen Bereich, wähle das genannte Unternehmen und die Organisation aus, sofern du darauf Zugriff hast.',
+    'Du siehst die Datensätze der Firma und Organisation, die oben links gewählt sind. Gehört ein gespeicherter Link zu einer anderen Firma, wechsle dort zu ihr.',
   guideLookup:
     'Gib eine Artikelnummer oder einen Teil der Bezeichnung in die zentrale Suche ein (Strg K). Auf dieser Seite filtert sie den Katalog, sonst zeigt sie passende Artikel mit Vorschau.',
   guideCatalogColumns:
@@ -2188,8 +2187,8 @@ const de: typeof en = {
   pimObsolete: 'Veraltet',
   pimBlocked: 'Gesperrt',
   pimPreferred: 'Vorzugsteil',
-  pimPreferredYes: 'Im gewählten Bereich bevorzugt',
-  pimPreferredNo: 'Im gewählten Bereich nicht bevorzugt',
+  pimPreferredYes: 'Bevorzugt',
+  pimPreferredNo: 'Nicht bevorzugt',
   pimStandardKind: 'Art der Normung',
   pimRegular: 'Reguläres Teil',
   pimStandard: 'Normteil',
@@ -2217,7 +2216,7 @@ const de: typeof en = {
     'Dieser Link führt zu keinem Datensatz. Öffne den Datensatz aus seiner Liste.',
   duplicate:
     'Diese Artikelnummer ist bereits vergeben. Bitte ändere die Artikelnummer.',
-  denied: 'Zugriff in diesem Mandanten und dieser Organisation verweigert.',
+  denied: 'Dafür fehlt dir in dieser Firma die Berechtigung.',
   missing: 'Kein Artikel mit dieser ID gefunden.',
   unavailable: 'Die Anfrage ist fehlgeschlagen. Versuche es erneut.',
   retryArticle: 'Artikel erneut abrufen',

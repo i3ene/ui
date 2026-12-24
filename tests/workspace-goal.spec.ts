@@ -385,7 +385,7 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
     {
       text: 'Denied',
       status: 403,
-      message: 'Article search requires a verified read permission.',
+      message: 'You do not have permission to search articles in this company.',
       links: 0,
     },
     {
@@ -455,7 +455,7 @@ test('fixture: literal article search distinguishes incomplete, empty, rejected 
     page.getByRole('heading', { name: 'Extended Search' }),
   ).toBeVisible();
   await expect(page.getByRole('main')).toContainText(
-    'Choose Customer or Supplier to search this phrase with the bounded partner lookup.',
+    'Choose Customer or Supplier to search the partners for this phrase.',
   );
   // Live lookups while typing go to the combined catalog first.
   expect(
@@ -740,7 +740,7 @@ test('fixture: incomplete article goals ask for missing details in the same fiel
   await input.fill('Find article named');
   await input.press('Enter');
   await expect(notice).toContainText(
-    'not available in the selected access scope',
+    'You do not have permission for this in this company.',
   );
   expect(businessRequests).toEqual([]);
 });
@@ -873,7 +873,7 @@ test('fixture: write goals only open existing review forms, and ambiguous or den
   await input.fill(prompt);
   await input.press('Enter');
   await expect(notice).toContainText(
-    'not available in the selected access scope',
+    'You do not have permission for this in this company.',
   );
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   await expect(page).toHaveURL(/\/purchase-drafts$/);
@@ -887,7 +887,7 @@ test('fixture: write goals only open existing review forms, and ambiguous or den
   await input.fill('Find article NM-1000');
   await input.press('Enter');
   await expect(notice).toContainText(
-    'not available in the selected access scope',
+    'You do not have permission for this in this company.',
   );
   await closeWorkspaceSearch(page);
   await chooseScope(page, { value: '0' });
