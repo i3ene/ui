@@ -309,8 +309,13 @@ test('fixture: a reader follows an empty page cursor; unsafe or corrupt download
   const failed = page.getByText('The file could not be downloaded.', {
     exact: false,
   });
+  // The page shows the file itself: its own read fails first, then the
+  // download that is asked for.
+  await expect(failed).toHaveCount(1);
+  expect(requests).not.toContain(`POST ${redeemPath}`);
+  downloadAttempt = 0;
   await button.press('Enter');
-  await expect(failed).toBeVisible();
+  await expect(failed).toHaveCount(2);
   expect(requests).not.toContain(`POST ${redeemPath}`);
   await button.press('Enter');
   await expect
@@ -319,7 +324,7 @@ test('fixture: a reader follows an empty page cursor; unsafe or corrupt download
         requests.filter((request) => request === `POST ${redeemPath}`).length,
     )
     .toBe(1);
-  await expect(failed).toBeVisible();
+  await expect(failed).toHaveCount(2);
   expect(downloads).toEqual([]);
   await expectDatasheetDownload(page, 1, 'A');
   expect(page.context().pages()).toHaveLength(1);
@@ -388,7 +393,10 @@ test('fixture: a competing release closes the stale upload and refreshes the his
           });
         case `GET ${documentPath}/versions/1`:
           return route.fulfill({ json: version });
+        case `GET ${documentPath}/versions/2`:
+          return route.fulfill({ json: latest });
         case `POST ${documentPath}/versions/1/download-grants`:
+        case `POST ${documentPath}/versions/2/download-grants`:
           return route.fulfill({ status: 404 });
         case `POST ${root}/uploads`:
           expect(route.request().postDataJSON()).toMatchObject({
