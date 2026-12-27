@@ -191,8 +191,8 @@ export class DeliveredUnitWhereUsed {
         key: 'machine',
         label: this.t()('unitArticle'),
         summary: 'title',
-        value: (row) =>
-          row.version ? `${row.sku} · ${row.version.label}` : row.sku,
+        value: (row) => row.sku,
+        version: (row) => row.version?.label,
       },
       {
         key: 'customer',
@@ -204,8 +204,9 @@ export class DeliveredUnitWhereUsed {
         key: 'shipped',
         label: this.t()('unitDeliveredOn'),
         summary: 'figure',
-        value: (row) => this.format().instant(row.shippedAt),
-        sort: (row) => row.shippedAt,
+        value: (row) =>
+          row.shippedAt ? this.format().instant(row.shippedAt) : '–',
+        sort: (row) => row.shippedAt ?? '',
       },
     ],
   );

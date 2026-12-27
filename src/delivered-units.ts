@@ -337,14 +337,17 @@ export class DeliveredUnits {
       {
         key: 'version',
         label: t('unitVersionLabel'),
-        value: (row) => row.version?.label ?? '–',
+        value: (row) => (row.version ? '' : '–'),
+        version: (row) => row.version?.label,
+        sort: (row) => row.version?.label ?? '',
       },
       {
         key: 'delivered',
         label: t('unitDeliveredOn'),
         summary: 'figure',
-        value: (row) => this.format().instantDay(row.shippedAt),
-        sort: (row) => row.shippedAt,
+        value: (row) =>
+          row.shippedAt ? this.format().instantDay(row.shippedAt) : '–',
+        sort: (row) => row.shippedAt ?? '',
       },
       {
         key: 'stage',
