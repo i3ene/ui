@@ -80,6 +80,7 @@ type ComponentRow = {
   sku: string;
   revision: string | null;
   name: string;
+  unit: string;
   perUnit: number;
   needed: number | null;
   reserved: number | null;
@@ -769,6 +770,7 @@ export class AssemblyOrderDetail {
         sku: component.sku,
         revision: component.revision,
         name: component.name,
+        unit: component.unit,
         perUnit: component.perUnit,
         needed: held?.needed ?? null,
         reserved: held?.reserved ?? null,
@@ -789,7 +791,10 @@ export class AssemblyOrderDetail {
         key,
         label: t(label),
         numeric: true,
-        value: (row) => (row[key] === null ? '–' : String(row[key])),
+        value: (row) => {
+          const value = row[key];
+          return value === null ? '–' : this.format().amount(value, row.unit);
+        },
         sort: (row) => row[key],
       });
       return [
@@ -912,7 +917,13 @@ export class AssemblyOrderDetail {
     if (!stock) return '';
     const list = stock.components
       .filter((component) => component.outstanding > 0)
-      .map((component) => `${component.outstanding} × ${component.sku}`);
+      .map((component) =>
+        this.format().partOf(
+          component.outstanding,
+          component.unit,
+          component.sku,
+        ),
+      );
     return list.length
       ? this.t()('assemblyOutstandingHint').replace('{list}', list.join(', '))
       : '';
@@ -921,7 +932,9 @@ export class AssemblyOrderDetail {
   protected readonly lateText = computed(() => {
     const list = (this.stockOf()?.components ?? [])
       .filter((component) => component.late > 0)
-      .map((component) => `${component.late} × ${component.sku}`);
+      .map((component) =>
+        this.format().partOf(component.late, component.unit, component.sku),
+      );
     return list.length
       ? this.t()('assemblyLate').replace('{list}', list.join(', '))
       : '';
@@ -1444,7 +1457,9 @@ export class AssemblyOrderDetail {
           this.t()('assemblyShort').replace(
             '{list}',
             result.missing
-              .map((item) => `${item.quantity} × ${item.sku}`)
+              .map((item) =>
+                this.format().partOf(item.value, item.unit, item.sku),
+              )
               .join(', '),
           ),
         );

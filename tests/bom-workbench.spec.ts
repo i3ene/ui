@@ -269,6 +269,25 @@ test('the draft editor shows the edited article, finds one by name and never che
   await page.route(/\/v1\/articles[^?]*\?sku=NM-CABLE$/, (route) =>
     route.fulfill({ json: cable }),
   );
+  await page.route(`**/v1/articles/${cable.id}/versions`, (route) =>
+    route.fulfill({
+      json: {
+        article_id: cable.id,
+        current_version_id: null,
+        stock: { unit: 'M', increment: '0.001' },
+        items: [],
+      },
+    }),
+  );
+  let added: unknown;
+  await page.route('**/draft/lines/NM-CABLE', (route) => {
+    added = route.request().postDataJSON();
+    return route.fulfill({
+      status: 422,
+      contentType: 'application/problem+json',
+      json: { status: 422, code: 'invalid_line', detail: 'Synthetic' },
+    });
+  });
   await page.route(
     '**/v1/manufacturing/boms/NM-PACKER/draft/validate',
     (route) =>
@@ -296,13 +315,24 @@ test('the draft editor shows the edited article, finds one by name and never che
   await expect(
     main.getByRole('button', { name: 'Add part · NM-CABLE' }),
   ).toBeEnabled();
+  // The cable is counted in metres: decimals fit, a rounded piece is not asked.
+  const amount = main.getByLabel('Quantity per assembly');
+  await expect(main.getByText('M', { exact: true })).toBeVisible();
+  await amount.fill('2.3555');
+  await main.getByRole('button', { name: 'Add part · NM-CABLE' }).click();
+  await expect(main.getByText(/at most three decimals/)).toBeVisible();
+  await amount.fill('2.35');
+  await main.getByRole('button', { name: 'Add part · NM-CABLE' }).click();
+  await expect
+    .poll(() => added)
+    .toMatchObject({ quantity: { value: '2.35', unit: 'M' } });
 
   // The field follows the line being edited.
   await main.getByRole('button', { name: 'Edit part · NM-FERRULE' }).click();
   await expect(field).toHaveValue('NM-FERRULE');
   const check = main.getByRole('button', { name: 'Check draft' });
   await expect(check).toBeEnabled();
-  const pieces = main.getByLabel('Pieces per assembly');
+  const pieces = main.getByLabel('Quantity per assembly');
   await pieces.fill('99');
   await expect(main.getByText('Not saved yet: part NM-FERRULE')).toBeVisible();
   await expect(check).toBeDisabled();
