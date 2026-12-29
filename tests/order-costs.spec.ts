@@ -227,6 +227,13 @@ test('fixture: the order file compares the costs so far with the calculation', a
   );
   await expect(figures).toContainText('1.5 h / 4 h');
   await expect(figures).toContainText(/Total costs.*EUR\s585\.00/);
+  // On a phone the tabs scroll in their own bar, not the whole page.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.shell-scroll')).toHaveJSProperty(
+    'scrollWidth',
+    390,
+  );
+  await page.setViewportSize({ width: 1280, height: 720 });
   await main.getByRole('tab', { name: 'Costs' }).click();
   const table = main.getByRole('table', { name: 'Costs', exact: true });
   await expect(table.getByRole('row', { name: /^Material/ })).toContainText(

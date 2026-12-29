@@ -205,7 +205,11 @@ const initials = (name: string) =>
         [attr.aria-label]="title()"
       >
         <div hlmTabs tab="timeline" class="gap-4">
-          <div hlmTabsList variant="line" class="w-full justify-start border-b">
+          <div
+            hlmTabsList
+            variant="line"
+            class="no-scrollbar w-full justify-start overflow-x-auto border-b"
+          >
             <button
               hlmTabsTrigger="timeline"
               class="flex-none gap-2 px-3 text-muted-foreground"

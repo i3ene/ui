@@ -164,7 +164,7 @@ type Pending = 'issue' | 'accept' | 'decline' | 'convert' | null;
           <div
             hlmTabsList
             variant="line"
-            class="w-full justify-start overflow-x-auto border-b"
+            class="no-scrollbar w-full justify-start overflow-x-auto border-b"
             [attr.aria-label]="t()('calcTabs')"
           >
             @for (item of tabs(); track item.id) {
