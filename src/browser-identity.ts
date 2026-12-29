@@ -372,13 +372,10 @@ export class BrowserIdentity {
         }),
         AbortSignal.timeout(15000),
       );
-      if (
-        result.kind !== 'ok' ||
-        !(await this.api.acceptAccessToken(result.accessToken))
-      )
-        return null;
-      this.rememberRenewal(config, result.refreshToken);
+      if (result.kind !== 'ok') return null;
       this.idToken = result.idToken ?? null;
+      if (!(await this.api.acceptAccessToken(result.accessToken))) return null;
+      this.rememberRenewal(config, result.refreshToken);
       sessionStorage.setItem(SIGNED_IN, '1');
       sessionStorage.removeItem(ACCESS_ATTEMPT);
       return (

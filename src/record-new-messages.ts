@@ -22,10 +22,10 @@ export const recordNewEn = {
   receiptNewNothing:
     'Nothing is open on this purchase order. There is nothing left to book.',
   userNewIntro:
-    'Only the e-mail address is required. The person gets a first password from you and chooses their own at the first sign-in.',
+    'Only the e-mail address is required. You get a link with which the person sets their password.',
   userNewPerson: 'Person',
   userNewRolesHint:
-    'The roles decide what the person may do in this company. You can change them at any time.',
+    'The roles decide what the person may do in this company. Without a role there is no access. You can change them at any time.',
   userNewAnother: 'Another person',
   userNewDone: 'Back to the users',
   roleNewIntro:
@@ -59,10 +59,10 @@ export const recordNewDe: typeof recordNewEn = {
   receiptNewNothing:
     'Zu dieser Bestellung ist nichts mehr offen. Es gibt nichts zu buchen.',
   userNewIntro:
-    'Pflicht ist nur die E-Mail-Adresse. Die Person bekommt von dir ein erstes Passwort und wählt beim ersten Anmelden ein eigenes.',
+    'Pflicht ist nur die E-Mail-Adresse. Du bekommst einen Link, mit dem die Person ihr Passwort festlegt.',
   userNewPerson: 'Person',
   userNewRolesHint:
-    'Die Rollen legen fest, was die Person in dieser Firma darf. Du kannst sie jederzeit ändern.',
+    'Die Rollen legen fest, was die Person in dieser Firma darf. Ohne Rolle hat sie keinen Zugriff. Du kannst sie jederzeit ändern.',
   userNewAnother: 'Weitere Person',
   userNewDone: 'Zurück zu den Benutzern',
   roleNewIntro:

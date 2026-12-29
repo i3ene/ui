@@ -118,6 +118,27 @@ test('a second reload during the round trip restores the session all the same', 
   await expect(page).toHaveURL('/');
 });
 
+test('an account without a role says so and offers to sign out', async ({
+  page,
+}) => {
+  await stubProvider(page, []);
+  await page.route('**/v1/session', (route) => route.fulfill({ status: 403 }));
+  await page.route(`${issuer}/protocol/openid-connect/logout?**`, (route) =>
+    route.fulfill({ body: 'signed out' }),
+  );
+  await holdWorkspaceAccessOnLoad(page);
+  await page.goto('/local-access');
+  await page.getByRole('button', { name: 'Sign in with Keycloak' }).click();
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Your account has no role yet');
+  await expect(main).not.toContainText('Sign-in failed');
+  expect(
+    (await new AxeBuilder({ page }).include('main').analyze()).violations,
+  ).toEqual([]);
+  await main.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByText('signed out')).toBeVisible();
+});
+
 test('an ended provider session goes straight to the login form and back to the page', async ({
   page,
 }) => {

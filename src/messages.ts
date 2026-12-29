@@ -545,6 +545,8 @@ const en = {
   signIn: 'Sign in with Keycloak',
   signOut: 'Sign out',
   signInFailed: 'Sign-in failed. Start again from the access page.',
+  signInNoRole:
+    'Your account has no role yet, so there is nothing you may open. Ask your administrator for a role, then sign in again.',
   workspaceAccess: 'Workspace access',
   workspaceSignInHint:
     'Use your organization’s account. After signing in, check your company and organization. Sign out before switching accounts.',
@@ -1523,6 +1525,8 @@ const de: typeof en = {
   signIn: 'Mit Keycloak anmelden',
   signOut: 'Abmelden',
   signInFailed: 'Anmeldung fehlgeschlagen. Starte erneut auf der Zugangsseite.',
+  signInNoRole:
+    'Dein Konto hat noch keine Rolle, deshalb darfst du noch nichts öffnen. Bitte die Administration um eine Rolle und melde dich dann erneut an.',
   workspaceAccess: 'Anmeldung',
   workspaceSignInHint:
     'Verwende das Konto deiner Organisation. Prüfe nach der Anmeldung Firma und Bereich. Melde dich vor einem Kontowechsel ab.',
