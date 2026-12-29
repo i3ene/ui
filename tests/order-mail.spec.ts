@@ -221,6 +221,9 @@ async function serve(
                 sales_order_id: orderId,
                 shipped_by: id(5108),
                 lines: [{ ...shipped, ordered: ea('2') }],
+                parcels: [
+                  { carrier: 'Spedition Süd', tracking_number: 'S-77' },
+                ],
               },
             ],
           },
@@ -314,6 +317,10 @@ test('fixture: a shipped order reads as fulfilled and sends its confirmation and
     name: 'Send delivery note DN-00000002',
   });
   await expect(note).toContainText('DN-00000002.pdf');
+  // The customer can follow the parcels.
+  await expect(note.getByLabel('Text')).toHaveValue(
+    /\n\nSendungsverfolgung:\nSpedition Süd S-77\n\n/,
+  );
   // Another contact than the main one gets this mail.
   await expect(note.getByLabel('To').getByRole('option')).toHaveText([
     'Mara Lind · mara.lind@atlas.example',

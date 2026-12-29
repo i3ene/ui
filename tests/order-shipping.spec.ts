@@ -180,6 +180,8 @@ async function serve(
     notes: [] as ((route: Route) => Promise<void>)[],
     reduced: null as Record<string, unknown> | null,
     remainderPosts: [] as Record<string, unknown>[],
+    parcels: [] as Record<string, string>[],
+    parcelsLost: false,
   };
   const unexpected = await openFixtureWorkspace(
     page,
@@ -216,9 +218,21 @@ async function serve(
         const answer = state.inventoryAnswers.shift();
         if (answer) return answer(route);
         const view = inventoryView(state.ready, ['1', '0']);
+        Object.assign(view.shipments[0], { parcels: state.parcels });
         if (options.serialNumbered)
           Object.assign(view.lines[0], { serial_numbered: true });
         return route.fulfill({ json: view });
+      }
+      if (
+        method === 'PUT' &&
+        path === `/v1/inventory/shipments/${firstShipment}/parcels`
+      ) {
+        if (state.parcelsLost) return route.fulfill({ status: 503 });
+        state.parcels = route.request().postDataJSON().parcels;
+        const [shipment] = inventoryView(state.ready, ['1', '0']).shipments;
+        return route.fulfill({
+          json: { ...shipment, parcels: state.parcels },
+        });
       }
       if (method === 'POST' && path === shipments) {
         state.posts.push(route.request().postDataJSON());
@@ -396,6 +410,69 @@ test('fixture: released quantities belong to the exact delivery, not the cumulat
   );
   expect(state.orderReads).toBe(1);
   expect(state.posts).toEqual([]);
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: a delivery keeps the tracking numbers of its parcels', async ({
+  page,
+  baseURL,
+}) => {
+  const { state, unexpected } = await serve(page, baseURL, shipper, {
+    fulfillment: partly,
+  });
+  await visit(page, detail);
+  const shipping = page.locator('nabs-order-shipping');
+  const start = shipping.getByRole('button', { name: 'Add tracking number' });
+  const carrier = shipping.getByLabel('Carrier');
+  const number = shipping.getByLabel('Tracking number', { exact: true });
+  const save = shipping.getByRole('button', { name: 'Save' });
+  await start.click();
+  await expect(carrier).toBeFocused();
+  await expect(save).toBeDisabled();
+  await carrier.fill('dhl');
+  await number.fill('0034 0434 1610 9404 2557 ');
+  expect(
+    (await new AxeBuilder({ page }).include('nabs-order-shipping').analyze())
+      .violations,
+  ).toEqual([]);
+  await number.press('Enter');
+  await expect(
+    shipping.getByRole('link', { name: '00340434161094042557' }),
+  ).toHaveAttribute('href', /^https:\/\/www\.dhl\.de\/.*00340434161094042557$/);
+  expect(state.parcels).toEqual([
+    {
+      carrier: 'DHL',
+      tracking_number: '00340434161094042557',
+      tracking_url: expect.stringContaining('https://www.dhl.de/'),
+    },
+  ]);
+
+  // The next one goes with the same carrier; one noted twice is said.
+  await start.click();
+  await expect(carrier).toHaveValue('DHL');
+  await expect(number).toBeFocused();
+  await number.fill('00340434161094042557');
+  await save.click();
+  await expect(shipping).toContainText('This tracking number is already here.');
+  // A carrier without a known page keeps its number without a link.
+  await carrier.fill('Courier Example');
+  await number.fill('CE-17');
+  await save.click();
+  await expect(shipping.getByText('CE-17')).toBeVisible();
+  await expect(shipping.getByRole('link', { name: 'CE-17' })).toHaveCount(0);
+
+  const remove = shipping.getByRole('button', {
+    name: 'Remove tracking number 00340434161094042557',
+  });
+  state.parcelsLost = true;
+  await remove.click();
+  await expect(shipping).toContainText('The change was not saved. Try again.');
+  state.parcelsLost = false;
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  expect(state.parcels).toEqual([
+    { carrier: 'Courier Example', tracking_number: 'CE-17' },
+  ]);
   expect(unexpected).toEqual([]);
 });
 

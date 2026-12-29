@@ -55,6 +55,8 @@ export type DeliveryNoteMail = {
     headers: Record<string, string>,
     signal: AbortSignal,
   ) => Promise<OwnerPdf>;
+  /** The parcels noted so far: one line each, with the way to follow it. */
+  way: () => string;
 };
 
 // Sends an issued quotation, invoice, order confirmation, delivery note or
@@ -536,6 +538,7 @@ export class RecordMail {
       partner.profile?.language ?? 'en',
       this.number(),
       partner.name,
+      this.deliveryNote()?.way(),
     );
     this.subject.setValue(template.subject);
     this.text.setValue(template.text);

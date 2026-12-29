@@ -24,6 +24,13 @@ export const orderShippingEn = {
   orderShippingHistoryUnavailable:
     'The delivered versions could not be loaded. Try again.',
   orderShippingNoShipments: 'Nothing delivered yet.',
+  shipmentParcels: 'Parcels',
+  shipmentParcelAdd: 'Add tracking number',
+  shipmentParcelCarrier: 'Carrier',
+  shipmentParcelNumber: 'Tracking number',
+  shipmentParcelRemove: 'Remove tracking number {number}',
+  shipmentParcelTwice: 'This tracking number is already here.',
+  shipmentParcelFailed: 'The change was not saved. Try again.',
   searchDeliveryNotes: 'Delivery notes',
   orderShippingNote: 'Delivery note {note}',
   orderShippingShippedAt: 'delivered {date}',
@@ -97,6 +104,14 @@ export const orderShippingDe: Record<keyof typeof orderShippingEn, string> = {
   orderShippingHistoryUnavailable:
     'Die ausgelieferten Versionen konnten nicht geladen werden. Versuche es erneut.',
   orderShippingNoShipments: 'Noch nichts ausgeliefert.',
+  shipmentParcels: 'Pakete',
+  shipmentParcelAdd: 'Sendungsnummer eintragen',
+  shipmentParcelCarrier: 'Paketdienst',
+  shipmentParcelNumber: 'Sendungsnummer',
+  shipmentParcelRemove: 'Sendungsnummer {number} entfernen',
+  shipmentParcelTwice: 'Diese Sendungsnummer steht schon hier.',
+  shipmentParcelFailed:
+    'Die Änderung wurde nicht gespeichert. Versuch es noch einmal.',
   searchDeliveryNotes: 'Lieferscheine',
   orderShippingNote: 'Lieferschein {note}',
   orderShippingShippedAt: 'ausgeliefert {date}',

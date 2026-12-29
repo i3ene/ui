@@ -382,6 +382,8 @@ export function mailTemplate(
   language: string,
   number: string,
   name: string,
+  /** The parcels of a delivery, one line each. */
+  way = '',
 ) {
   const de = language === 'de';
   if (kind === 'sales-order')
@@ -398,11 +400,11 @@ export function mailTemplate(
     return de
       ? {
           subject: `Lieferschein ${number}`,
-          text: `Guten Tag,\n\nanbei erhalten Sie den Lieferschein ${number} für ${name}.\n\nBei Fragen melden Sie sich gerne.\n\nMit freundlichen Grüßen\n`,
+          text: `Guten Tag,\n\nanbei erhalten Sie den Lieferschein ${number} für ${name}.\n\n${way && `Sendungsverfolgung:\n${way}\n\n`}Bei Fragen melden Sie sich gerne.\n\nMit freundlichen Grüßen\n`,
         }
       : {
           subject: `Delivery note ${number}`,
-          text: `Hello,\n\nplease find attached delivery note ${number} for ${name}.\n\nDo not hesitate to contact us with any questions.\n\nKind regards\n`,
+          text: `Hello,\n\nplease find attached delivery note ${number} for ${name}.\n\n${way && `Track your parcels:\n${way}\n\n`}Do not hesitate to contact us with any questions.\n\nKind regards\n`,
         };
   if (kind === 'invoice-cancellation')
     return de

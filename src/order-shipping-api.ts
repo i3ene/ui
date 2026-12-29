@@ -168,6 +168,27 @@ function decodeShipmentLine(value: unknown, inventory: boolean) {
   };
 }
 
+/** A parcel the shipment travels in. */
+export type Parcel = { carrier: string; number: string; url: string | null };
+
+function decodeParcels(value: unknown): Parcel[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 50) return null;
+  const parcels = value.map((parcel: unknown) => {
+    if (!object(parcel)) return null;
+    const { carrier, tracking_number: number, tracking_url: url } = parcel;
+    return typeof carrier === 'string' && typeof number === 'string'
+      ? {
+          carrier,
+          number,
+          url:
+            typeof url === 'string' && url.startsWith('https://') ? url : null,
+        }
+      : null;
+  });
+  return parcels.every((parcel) => parcel !== null) ? parcels : null;
+}
+
 export type ShipmentLine = NonNullable<ReturnType<typeof decodeShipmentLine>>;
 export type Shipment = NonNullable<ReturnType<typeof decodeShipmentWith>>;
 
@@ -190,7 +211,9 @@ function decodeShipmentWith(
   const lines = value['lines'].map((line) =>
     decodeShipmentLine(line, inventory),
   );
+  const parcels = decodeParcels(value['parcels']);
   if (
+    !parcels ||
     lines.some((line) => !line) ||
     new Set(lines.map((line) => line?.lineId.toLowerCase())).size !==
       lines.length
@@ -204,6 +227,7 @@ function decodeShipmentWith(
     // shipment and older shipments have no actor.
     by: inventory && isId(value['shipped_by']) ? value['shipped_by'] : null,
     byName: inventory ? actorName(value['shipped_by_name']) : null,
+    parcels,
     lines: lines as ShipmentLine[],
   };
 }
@@ -514,6 +538,46 @@ export async function shipOrder(
       : { kind: 'unknown' };
   } catch {
     return { kind: 'unknown' };
+  }
+}
+
+/** Replaces the parcels of a recorded shipment; what Inventory keeps now, or
+ * null when it did not take them. */
+export async function writeParcels(
+  shipment: Shipment,
+  parcels: Parcel[],
+  headers: Record<string, string>,
+  signal: AbortSignal,
+): Promise<Parcel[] | null> {
+  try {
+    const response = await fetch(
+      `/v1/inventory/shipments/${encodeURIComponent(shipment.id)}/parcels`,
+      {
+        method: 'PUT',
+        headers: {
+          ...headers,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          parcels: parcels.map(({ carrier, number, url }) => ({
+            carrier,
+            tracking_number: number,
+            ...(url ? { tracking_url: url } : {}),
+          })),
+        }),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        cache: 'no-store',
+        redirect: 'error',
+      },
+    );
+    if (!response.ok) return null;
+    const saved = await readBoundedJson(response);
+    return object(saved) && saved['shipment_id'] === shipment.id
+      ? decodeParcels(saved['parcels'])
+      : null;
+  } catch {
+    return null;
   }
 }
 
