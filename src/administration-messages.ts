@@ -93,7 +93,7 @@ export const administrationEn = {
   adminSystem: 'System',
   adminSystemIntro: 'Is everything working, and is an update available?',
   adminSystemDenied:
-    'Your account does not include the system view. An administrator can give you the System permissions under Users & roles.',
+    'Your account does not include the system view. An administrator can give you the System permissions under Administration → Roles.',
   adminData: 'Database & messaging',
   adminLogs: 'Diagnostics & logs',
   adminServer: 'Server',
@@ -276,7 +276,7 @@ export const administrationDe: typeof administrationEn = {
   adminSystem: 'System',
   adminSystemIntro: 'Läuft alles, und gibt es ein Update?',
   adminSystemDenied:
-    'Dein Konto umfasst die Systemansicht nicht. Eine Administratorin oder ein Administrator kann dir die Systemrechte unter Benutzer & Rollen geben.',
+    'Dein Konto umfasst die Systemansicht nicht. Eine Administratorin oder ein Administrator kann dir die Systemrechte unter Administration → Rollen geben.',
   adminData: 'Datenbank & Nachrichten',
   adminLogs: 'Diagnose & Protokolle',
   adminServer: 'Server',
