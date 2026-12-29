@@ -25,6 +25,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ArticleApi, validSku } from './article-api';
+import { entryProblem, focusField } from './entry-problem';
 import { typedQuantity } from './part-quantity';
 import { readStockUnit, readStockUnitBySku } from './stock-unit';
 import { UnitPipe } from './unit-pipe';
@@ -48,6 +49,7 @@ import { SalesCustomerSearch } from './sales-customer-search';
 import { StockPurchaseOrders } from './stock-purchase-orders';
 import { Feedback, ListPanel, PageHeading } from './ui';
 import { typedDecimal } from './typed-number';
+import { Values } from './values';
 
 interface ArticleHit {
   sku: string;
@@ -64,7 +66,11 @@ const newLine = () =>
     unit: new FormControl('EA', { nonNullable: true }),
     price: new FormControl('', { nonNullable: true }),
   });
-const textPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
+/** The article with the typed number, also one that the search does not know. */
+const typedArticle = (text: string): LookupHit<ArticleHit> | null => {
+  const sku = text.trim().toUpperCase();
+  return validSku(sku) ? { key: sku, label: sku, value: { sku } } : null;
+};
 
 // A purchase order for stock without a Sales order (core#721): exactly
 // the stated lines, drafted on an explicit command and issued separately.
@@ -205,6 +211,7 @@ const textPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                           />
                         } @else {
                           <nabs-lookup
+                            #article
                             [inputId]="id + '-item'"
                             [placeholder]="t()('purchaseNewItemHint')"
                             [search]="findArticle"
@@ -212,11 +219,7 @@ const textPattern = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
                             [disabled]="busy()"
                             [required]="true"
                             (valueChange)="chosen(line, $event)"
-                            (change)="readUnit(line)"
-                            (edited)="
-                              line.controls.item.setValue($event);
-                              line.controls.unit.reset()
-                            "
+                            (change)="left(article, $event)"
                           />
                         }
                       </div>
@@ -366,6 +369,7 @@ export class StockOrder {
   readonly t = inject(Preferences).t;
   private readonly german = inject(Preferences).german;
   private readonly locale = inject(Preferences).locale;
+  private readonly format = inject(Values).format;
   protected readonly newLine = newLine;
   protected readonly form = new FormGroup({
     lines: new FormArray([newLine()]),
@@ -400,11 +404,13 @@ export class StockOrder {
     source: this.message,
     computation: () => null,
   });
+  /** Which entry of which line is wrong. */
+  private readonly problem = signal('');
   protected readonly notice = computed(() => {
     const message = this.message();
     return message
       ? (refusalText(this.t(), this.refusal()) ?? this.t()(message))
-      : '';
+      : this.problem();
   });
   protected readonly created = signal<OrderPurchaseOrder[]>([]);
   protected readonly canDraft = computed(() => {
@@ -445,13 +451,19 @@ export class StockOrder {
       detail: article.name,
       value: { sku: article.sku, id: article.id },
     }));
-    const sku = text.toUpperCase();
-    return validSku(sku) &&
-      /\d/.test(sku) &&
-      !hits.some((hit) => hit.key === sku)
-      ? [...hits, { key: sku, label: sku, value: { sku } }]
+    const typed = typedArticle(text);
+    return typed &&
+      /\d/.test(text) &&
+      !hits.some((hit) => hit.key === typed.key)
+      ? [...hits, typed]
       : hits;
   };
+
+  /** A number typed in full counts without choosing it from the list. */
+  protected left(article: Lookup<ArticleHit>, event: Event) {
+    const { value } = event.target as HTMLInputElement;
+    if (!article.value()) article.value.set(typedArticle(value));
+  }
 
   protected chosen(
     line: ReturnType<typeof newLine>,
@@ -465,14 +477,15 @@ export class StockOrder {
   }
 
   /** What the article is counted in, also of a number typed in full. */
-  protected async readUnit(line: ReturnType<typeof newLine>, id?: string) {
+  private async readUnit(line: ReturnType<typeof newLine>, id?: string) {
     const { item, unit } = line.controls;
-    const typed = item.value;
+    const sku = item.value;
+    if (!sku) return;
     const call = [this.api.requestHeaders(), this.lifetime.signal] as const;
     const counted = id
       ? await readStockUnit(id, ...call)
-      : await readStockUnitBySku(typed.trim().toUpperCase(), ...call);
-    if (item.value === typed) unit.setValue(counted);
+      : await readStockUnitBySku(sku, ...call);
+    if (item.value === sku) unit.setValue(counted);
   }
 
   /** Orders by number, or by the customer's name or code. */
@@ -489,40 +502,75 @@ export class StockOrder {
     this.round.update((round) => round + 1);
   }
 
-  private stated(): StockOrderLine[] | null {
-    const lines = this.lines.getRawValue().map((line) => {
-      const item = line.item.trim();
-      const quantity = typedQuantity(line.quantity, line.unit, this.locale());
-      const typedPrice = line.price.trim();
-      const price = typedPrice
-        ? typedDecimal(typedPrice, this.german(), 3)
-        : '';
-      if (!quantity || price === null) return null;
-      if (line.kind === 'text')
-        return item.length <= 200 && textPattern.test(item) && price
-          ? { text: item, quantity, unit: 'EA' as const, unitPrice: price }
-          : null;
-      const sku = item.toUpperCase();
-      return /^[A-Z0-9-]{1,32}$/.test(sku)
-        ? {
-            sku,
-            quantity,
-            unit: line.unit,
-            ...(price ? { unitPrice: price } : {}),
-          }
-        : null;
-    });
-    return lines.every((line) => line !== null) ? lines : null;
+  /** One line as ordered, or its first wrong entry: the field, what is
+   * allowed there and what was typed. */
+  private stated(
+    line: ReturnType<typeof newLine>,
+  ): StockOrderLine | [field: string, allowed: string, typed: string] {
+    const t = this.t();
+    const { kind, item, quantity, unit, price } = line.getRawValue();
+    const isText = kind === 'text';
+    const text = item.replace(/\s+/g, ' ').trim();
+    if (!text) return ['item', '', ''];
+    const amount = typedQuantity(quantity, unit, this.locale());
+    if (!amount) {
+      const allowed = t(unit === 'EA' ? 'entryPieces' : 'entryMeasure');
+      const max = this.format().amount(1_000_000, unit);
+      return ['quantity', allowed.replace('{max}', max), quantity];
+    }
+    const unitPrice = price.trim() && typedDecimal(price, this.german(), 3);
+    if (unitPrice === null || (isText && !unitPrice))
+      return ['price', t('stockOrderPriceEntry'), price];
+    if (isText) return { text, quantity: amount, unit: 'EA', unitPrice };
+    return {
+      sku: text,
+      quantity: amount,
+      unit,
+      ...(unitPrice && { unitPrice }),
+    };
+  }
+
+  /** The lines, or null once the first wrong entry is named and focused. */
+  private entered(): StockOrderLine[] | null {
+    const lines: StockOrderLine[] = [];
+    for (const [index, control] of this.lines.controls.entries()) {
+      const line = this.stated(control);
+      if (!Array.isArray(line)) {
+        lines.push(line);
+        continue;
+      }
+      const [field, allowed, typed] = line;
+      focusField(`stock-order-line-${index}-${field}`);
+      // An empty required field is marked and counted by the form.
+      if (typed.trim()) {
+        const where = this.t()('entryLine').replace('{line}', `${index + 1}`);
+        this.problem.set(
+          entryProblem(
+            this.t(),
+            this.german(),
+            this.format(),
+            `${where} · ${control.controls.item.value.trim()}`,
+            allowed,
+            typed,
+          ),
+        );
+      }
+      return null;
+    }
+    return lines;
   }
 
   protected async create() {
     if (this.busy()) return;
+    this.message.set(null);
+    this.problem.set('');
     const supplier = this.supplier();
-    const lines = this.stated();
-    if (!supplier || !lines) {
-      this.message.set('stockOrderInvalid');
+    if (!supplier) {
+      focusField('stock-order-supplier');
       return;
     }
+    const lines = this.entered();
+    if (!lines) return;
     const supplierId = supplier.id.toLowerCase();
     const forOrder = this.forOrder()?.value ?? null;
     const key = JSON.stringify([supplierId, lines, forOrder]);

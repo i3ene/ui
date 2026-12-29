@@ -133,7 +133,9 @@ test('fixture: a purchase order for stock is drafted with an article and a text 
     main.getByRole('combobox', { name: 'Supplier name or code' }),
   ).toBeFocused();
   await create.click();
-  await expect(main).toContainText('Choose a supplier and enter each line');
+  await expect(
+    main.getByRole('combobox', { name: 'Supplier name or code' }),
+  ).toBeFocused();
   expect(posts).toEqual([]);
 
   const chooseSupplier = async () => {
@@ -146,10 +148,25 @@ test('fixture: a purchase order for stock is drafted with an article and a text 
   const first = main.getByRole('group', { name: 'Line 1' });
   // A typed article number counts without choosing a match.
   await first.getByRole('combobox', { name: 'Article no.' }).fill('sensor-50');
-  await first.getByLabel('Quantity').fill('5');
+  // A wrong entry is named with its line, and the cursor goes there.
+  await first.getByLabel('Quantity').fill('5.5');
   await expect(
     first.getByRole('combobox', { name: 'Article no.' }),
-  ).toHaveValue('sensor-50');
+  ).toHaveValue('SENSOR-50');
+  await create.click();
+  await expect(main).toContainText(
+    'Line 1 · SENSOR-50: 1 to 1,000,000 whole pieces. Entered: 5.5.',
+  );
+  await expect(first.getByLabel('Quantity')).toBeFocused();
+  await first.getByLabel('Quantity').fill('5');
+  await first.getByLabel('Unit price').fill('ten');
+  await create.click();
+  await expect(main).toContainText(
+    'Line 1 · SENSOR-50: a price from 0 with at most three decimals. Entered: ten.',
+  );
+  await expect(first.getByLabel('Unit price')).toBeFocused();
+  await first.getByLabel('Unit price').fill('');
+  expect(posts).toEqual([]);
   await main.getByRole('button', { name: 'Add line' }).click();
   const second = main.getByRole('group', { name: 'Line 2' });
   await second.getByLabel('Line kind').selectOption('text');
