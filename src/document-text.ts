@@ -65,6 +65,21 @@ export function textBlocks(value: string): TextBlock[] {
   return blocks;
 }
 
+/** The text without its marks, for the few lines a card has room for. */
+export const plainText = (value: string): string =>
+  textBlocks(value)
+    .flatMap((block) =>
+      (block.kind === 'paragraph' ? block.lines : block.items).map(
+        (parts, index) =>
+          (block.kind === 'bullets'
+            ? '• '
+            : block.kind === 'numbers'
+              ? `${block.start + index}. `
+              : '') + parts.map(({ text }) => text).join(''),
+      ),
+    )
+    .join('\n');
+
 const word = (char: string | undefined) => !!char && /[\p{L}\p{N}]/u.test(char);
 const blank = (char: string | undefined) => !char || /\s/u.test(char);
 function stars(chars: string[], at: number) {

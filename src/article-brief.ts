@@ -18,6 +18,7 @@ import {
 import { ArticleKindIcon } from './article-kind';
 import { ArticlePicture } from './article-picture';
 import { nominalLabel } from './classification-values';
+import { plainText } from './document-text';
 import { readSalesText } from './document-text-api';
 import { Preferences } from './preferences';
 import { RecordLink } from './record-link';
@@ -144,7 +145,7 @@ export class ArticleBriefs {
               {{ sku() }}</span
             >
           </div>
-          @if (details()?.text ?? text(); as words) {
+          @if (words(); as words) {
             <p
               class="m-0 line-clamp-2 text-sm whitespace-pre-line text-muted-foreground"
             >
@@ -193,6 +194,9 @@ export class ArticleBrief {
   protected readonly t = this.preferences.t;
   protected readonly article = signal<CatalogArticle | null>(null);
   protected readonly details = signal<Details | null>(null);
+  protected readonly words = computed(() =>
+    plainText(this.details()?.text ?? this.text() ?? ''),
+  );
   protected readonly traits = computed(() =>
     this.details()
       ?.traits.slice(0, mostTraits)

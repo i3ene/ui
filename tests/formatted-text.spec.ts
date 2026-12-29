@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { canonicalText, textBlocks, textProblem } from '../src/document-text';
+import {
+  canonicalText,
+  plainText,
+  textBlocks,
+  textProblem,
+} from '../src/document-text';
 import cases from './support/formatted-text-cases.json';
 
 // The cases the services publish for the same text (sdk
@@ -23,4 +28,13 @@ test('a document text reads as the services print it', () => {
     expect(!canonicalText(input) || textProblem(input), input).toBeTruthy();
   expect(textProblem('ü'.repeat(2000))).toBeNull();
   expect(textProblem('ü'.repeat(2001))).toBe('tooLong');
+});
+
+test('a card shows a document text without its marks', () => {
+  expect(
+    plainText(
+      '**Fully assembled.** 100*200 mm\n\n- *Setup*\n- Manual\n\n2. Test',
+    ),
+  ).toBe('Fully assembled. 100*200 mm\n• Setup\n• Manual\n2. Test');
+  expect(plainText('')).toBe('');
 });
