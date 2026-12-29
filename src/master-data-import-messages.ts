@@ -152,9 +152,11 @@ export const masterDataImportEn = {
   importErrorSupplierPair:
     'Fill in supplier number and lead time together, or - as supplier number to clear it',
   importErrorProfile:
-    'Fill in contact, address, payment days, currency and language together, or none. Missing: {columns}',
+    'Fill in the whole address with street, postal code and city, or none of it. Missing: {columns}',
   importErrorAddress:
     'Address: street, postal code and city up to 120 characters, country as two letters (DE)',
+  importErrorPerson:
+    'Contact: a name, a valid email address and a phone number of up to 40 characters',
   importErrorContact:
     'Contact up to 120 characters, currency as three letters (EUR), language as two (de)',
   importErrorMeanwhile: 'Changed meanwhile. Import the file again.',
@@ -344,9 +346,11 @@ export const masterDataImportDe: typeof masterDataImportEn = {
   importErrorSupplierPair:
     'Lieferantennummer und Lieferzeit zusammen ausfüllen, oder - als Lieferantennummer zum Leeren',
   importErrorProfile:
-    'Ansprechpartner, Adresse, Zahlungsziel, Währung und Sprache zusammen ausfüllen oder keines davon. Es fehlt: {columns}',
+    'Fülle die ganze Adresse mit Straße, Postleitzahl und Ort aus oder nichts davon. Es fehlt: {columns}',
   importErrorAddress:
     'Adresse: Straße, Postleitzahl und Ort bis 120 Zeichen, Land mit zwei Buchstaben (DE)',
+  importErrorPerson:
+    'Ansprechpartner: ein Name, eine gültige E-Mail-Adresse und eine Telefonnummer bis 40 Zeichen',
   importErrorContact:
     'Ansprechpartner bis 120 Zeichen, Währung mit drei Buchstaben (EUR), Sprache mit zwei (de)',
   importErrorMeanwhile:

@@ -36,6 +36,8 @@ export const importTemplates = {
     'name',
     'roles',
     'contact',
+    'email',
+    'phone',
     'street',
     'postal_code',
     'city',
@@ -363,6 +365,7 @@ const call = (headers: Record<string, string>, signal: AbortSignal) => ({
 const stockHeading = (heading: string) =>
   [
     ...['quantity', 'counted', 'stock', 'menge', 'bestand', 'anzahl'],
+    ...['lagerbestand', 'in stock', 'on hand'],
     ...['location', 'shelf', 'bin', 'lagerplatz', 'lagerort', 'platz', 'regal'],
   ].includes(heading.trim().toLowerCase());
 /** The columns nobody reads when stock is taken from the same file. */

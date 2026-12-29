@@ -409,7 +409,7 @@ const shownRows = 200;
                     "
                     let-row
                   >
-                    {{ row.key }}
+                    <span class="sm:whitespace-nowrap">{{ row.key }}</span>
                     @if (row.revision) {
                       <div class="text-sm font-normal text-muted-foreground">
                         {{ row.revision }}

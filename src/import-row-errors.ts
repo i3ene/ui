@@ -110,6 +110,7 @@ const rules: Rule[] = [
       }),
   ],
   [/^Address: /, say('importErrorAddress')],
+  [/^contact: /, say('importErrorPerson')],
   [/^contact up to 120 characters/, say('importErrorContact')],
   [/changed meanwhile; import the file again$/, say('importErrorMeanwhile')],
   [
