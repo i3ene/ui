@@ -348,6 +348,9 @@ export class ArticleApi {
     return true;
   }
 
+  /** The account is known, but nobody has given it a role yet. */
+  readonly noRole = signal(false);
+
   async acceptAccessToken(token: string): Promise<boolean> {
     if (!token.trim()) return false;
     this.clearCredential();
@@ -556,6 +559,7 @@ export class ArticleApi {
         redirect: 'error',
         signal,
       });
+      this.noRole.set(response.status === 403);
       if (!response.ok) return null;
       const principal: {
         actor_id?: unknown;
