@@ -136,6 +136,8 @@ export const masterDataImportEn = {
     'Customer/supplier number: up to 32 letters, digits or hyphens',
   importErrorSku: 'Article no.: up to 32 letters, digits or hyphens',
   importErrorName: 'Name missing or too long',
+  importErrorNoArticle:
+    'There is no article with this number. A new article needs a name.',
   importErrorRoles: 'Role must be customer, supplier or both',
   importErrorKind:
     'Kind must be goods, machine, spare_part, bought_in_part or service',
@@ -326,6 +328,8 @@ export const masterDataImportDe: typeof masterDataImportEn = {
   importErrorSku:
     'Artikelnummer: bis zu 32 Buchstaben, Ziffern oder Bindestriche',
   importErrorName: 'Name fehlt oder ist zu lang',
+  importErrorNoArticle:
+    'Es gibt keinen Artikel mit dieser Nummer. Ein neuer Artikel braucht einen Namen.',
   importErrorRoles: 'Rolle muss customer, supplier oder both sein',
   importErrorKind:
     'Art muss goods, machine, spare_part, bought_in_part oder service sein',

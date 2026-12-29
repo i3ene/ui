@@ -102,13 +102,15 @@ const changeText: Record<ChangeField, Message> = {
   tags: 'importChangeTags',
 };
 /** The lead time and the supplier's number are part of the supplier in the owner's list. */
-const purchaseFields: Partial<Record<ProposalFact, ChangeField>> = {
+const valueFields: Partial<Record<ProposalFact, ChangeField>> = {
+  salesPrice: 'sales_price',
   purchasePrice: 'purchase_price',
   supplier: 'preferred_supplier',
   leadTime: 'preferred_supplier',
   supplierNumber: 'supplier_article_number',
 };
-const purchaseText: Partial<Record<ProposalFact, Message>> = {
+const valueText: Partial<Record<ProposalFact, Message>> = {
+  salesPrice: 'importChangeSalesPrice',
   purchasePrice: 'importChangePurchasePrice',
   supplier: 'importChangeSupplier',
   leadTime: 'importChangeLeadTime',
@@ -1142,7 +1144,7 @@ export class MasterDataImportPage {
     const t = this.t();
     // With their values below; without the right to see prices only the word is left.
     const told = (field: ChangeField) =>
-      row.purchase.some(({ fact }) => purchaseFields[fact] === field);
+      row.values.some(({ fact }) => valueFields[fact] === field);
     const shown = (value: string) => shownValue(this.format(), value);
     return row.changes
       .filter(({ field }) => !told(field))
@@ -1155,8 +1157,8 @@ export class MasterDataImportPage {
           : name;
       })
       .concat(
-        row.purchase.map(({ fact, value, before }) => {
-          const name = t(purchaseText[fact] ?? 'importChangeSupplier');
+        row.values.map(({ fact, value, before }) => {
+          const name = t(valueText[fact] ?? 'importChangeSupplier');
           return before
             ? `${name} ${shown(before)} → ${shown(value)}`
             : `${name} ${shown(value)}`;

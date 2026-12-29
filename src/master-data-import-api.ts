@@ -127,8 +127,8 @@ export interface ImportRow {
   changes: ImportChange[];
   /** Each attribute the row sets, before and after. */
   attributes: AttributeChange[];
-  /** How the article is bought, before and after. */
-  purchase: ProposalLine;
+  /** The sales price and how the article is bought, before and after. */
+  values: ProposalLine;
   errors: string[];
   // Stock rows: the revision, and what was expected and counted.
   revision?: string;
@@ -269,7 +269,7 @@ function decodeRow(
     status: status as RowStatus,
     changes: changed,
     attributes,
-    purchase: purchase(value['purchase']),
+    values: purchase(value['purchase'], value['sales_price']),
     errors,
     ...(typeof revision === 'string' && revision ? { revision } : {}),
     ...(expected ? { expected } : {}),
