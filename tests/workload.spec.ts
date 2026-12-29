@@ -82,6 +82,7 @@ test('fixture: an order without hours gets its steps', async ({
   page,
   baseURL,
 }) => {
+  const painting = 'Painting · Frame, covers, control cabinet and safety fence';
   const { plan } = await open(page, baseURL, [read, write]);
   await page.getByRole('button', { name: 'Without hours (1)' }).click();
   await page
@@ -91,11 +92,17 @@ test('fixture: an order without hours gets its steps', async ({
   const box = page.getByRole('dialog', { name: 'Work steps' });
   await box.getByLabel('Work step', { exact: true }).fill('Assembly');
   await box.getByRole('button', { name: 'Save steps' }).click();
-  await expect(box).toContainText('Give every step a name and hours');
+  await expect(box).toContainText('1 field still missing');
+  await box.getByLabel('Hours').fill('1.255');
+  await box.getByRole('button', { name: 'Save steps' }).click();
+  await expect(box).toContainText(
+    'Work step 1 · Hours: more than 0 hours with at most two decimals. Entered: 1.255.',
+  );
+  await expect(box.getByLabel('Hours')).toBeFocused();
   await box.getByLabel('Where').selectOption({ label: 'Assembly' });
   await box.getByLabel('Hours').fill('12.5');
   await box.getByRole('button', { name: 'Add step' }).click();
-  await box.getByLabel('Work step', { exact: true }).nth(1).fill('Painting');
+  await box.getByLabel('Work step', { exact: true }).nth(1).fill(painting);
   await box.getByLabel('Where').nth(1).selectOption({ label: 'Outside' });
   await box.getByLabel('Working days').fill('4');
   await box.getByRole('button', { name: 'Move up' }).nth(1).click();
@@ -111,9 +118,19 @@ test('fixture: an order without hours gets its steps', async ({
         external_days,
       ]),
   ).toEqual([
-    ['Painting', undefined, 4],
+    [painting, undefined, 4],
     ['Assembly', '12.5', undefined],
   ]);
+  // The long name of the next step wraps instead of widening the table.
+  await page.getByRole('button', { name: /^All \(/ }).click();
+  const row = page.getByRole('row', { name: 'SO-00000023' }).first();
+  await expect(row).toContainText(painting);
+  expect(
+    await row.evaluate((own) => {
+      const box = own.closest('table')!.parentElement!;
+      return box.scrollWidth - box.clientWidth;
+    }),
+  ).toBe(0);
 });
 
 test('fixture: a machine group is added with its hours and a holiday', async ({
@@ -128,7 +145,13 @@ test('fixture: a machine group is added with its hours and a holiday', async ({
   await box.getByLabel('Name').fill('turning');
   await box.getByRole('button', { name: 'Save' }).click();
   await expect(box).toContainText('There is already a group with this name');
+  await expect(box.getByLabel('Name')).toBeFocused();
   await box.getByLabel('Name').fill('Grinding');
+  await box.getByLabel('Thu').fill('25');
+  await box.getByRole('button', { name: 'Save' }).click();
+  await expect(box).toContainText('Thu: 0–24');
+  await expect(box.getByLabel('Thu')).toBeFocused();
+  await box.getByLabel('Thu').fill('8');
   await box.getByLabel('How many').fill('2');
   await box.getByLabel('Fri').fill('6.5');
   await box.getByRole('button', { name: 'Add period' }).click();

@@ -21,10 +21,13 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { entryProblem, focusField } from './entry-problem';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
+import { blank, RequiredFields } from './required-fields';
 import { shownDecimal, typedDecimal } from './typed-number';
 import { Feedback } from './ui';
+import { Values } from './values';
 import {
   saveSteps,
   workProblem,
@@ -64,6 +67,7 @@ const row = (
     HlmLabel,
     HlmNativeSelectImports,
     ReactiveFormsModule,
+    RequiredFields,
   ],
   template: `
     <hlm-dialog>
@@ -96,6 +100,7 @@ const row = (
                   hlmInput
                   [id]="'work-step-title-' + $index"
                   formControlName="title"
+                  required
                   maxlength="120"
                   autocomplete="off"
                 />
@@ -133,6 +138,7 @@ const row = (
                   hlmInput
                   [id]="'work-step-amount-' + $index"
                   formControlName="amount"
+                  required
                   inputmode="decimal"
                   autocomplete="off"
                 />
@@ -202,10 +208,7 @@ const row = (
             {{ t()('workStepNew') }}
           </button>
         </form>
-        <nabs-feedback
-          tone="error"
-          [message]="problem() ? t()(problem()!) : ''"
-        />
+        <nabs-feedback tone="error" [message]="problem()" />
         <hlm-dialog-footer>
           <button hlmBtn type="button" variant="outline" (click)="ctx.close()">
             <nabs-action-icon action="cancel" />
@@ -234,12 +237,13 @@ export class WorkStepsDialog {
   private readonly german = computed(() =>
     this.preferences.locale().startsWith('de'),
   );
+  private readonly format = inject(Values).format;
   private readonly dialog = viewChild.required(HlmDialog);
   protected readonly outside = outside;
   protected readonly steps = new FormArray<ReturnType<typeof row>>([]);
   protected readonly groups = signal<Workload['groups']>([]);
   protected readonly busy = signal(false);
-  protected readonly problem = signal<Message | null>(null);
+  protected readonly problem = signal('');
   private job?: Job;
   private readonly closed = new AbortController();
 
@@ -250,7 +254,7 @@ export class WorkStepsDialog {
   open(job: Job, groups: Workload['groups']) {
     this.job = job;
     this.groups.set(groups);
-    this.problem.set(null);
+    this.problem.set('');
     this.steps.clear();
     for (const step of job.steps)
       this.steps.push(
@@ -278,10 +282,10 @@ export class WorkStepsDialog {
     this.steps.insert(from + by, step);
   }
 
-  /** Null while a step is not complete. */
+  /** Null while a step is not complete; the form marks what is empty. */
   private typed(): StepInput[] | null {
     const steps: StepInput[] = [];
-    for (const { value, invalid } of this.steps.controls) {
+    for (const [index, { controls, value }] of this.steps.controls.entries()) {
       const { id = '', where = '', start = '' } = value;
       const title = (value.title ?? '').trim();
       const away = where === outside;
@@ -290,7 +294,26 @@ export class WorkStepsDialog {
         this.german(),
         away ? 0 : 2,
       );
-      if (!title || invalid || !amount || !Number(amount)) return null;
+      if (!title || blank(value.amount ?? '')) return null;
+      if (!amount || !Number(amount) || (away && Number(amount) > 250)) {
+        this.problem.set(
+          entryProblem(
+            this.t(),
+            this.german(),
+            this.format(),
+            `${this.t()('workStep')} ${index + 1} · ${this.t()(away ? 'workStepDays' : 'workStepHours')}`,
+            this.t()(away ? 'workStepDaysAllowed' : 'workStepHoursAllowed'),
+            value.amount ?? '',
+          ),
+        );
+        focusField(`work-step-amount-${index}`);
+        return null;
+      }
+      // The field says itself what it cannot read.
+      if (controls.start.invalid) {
+        focusField(`work-step-start-${index}`);
+        return null;
+      }
       steps.push({
         id,
         title,
@@ -304,20 +327,21 @@ export class WorkStepsDialog {
   }
 
   protected async save() {
-    const steps = this.typed();
     if (!this.job || this.busy()) return;
-    if (!steps) return this.problem.set('workStepMissing');
+    this.problem.set('');
+    const steps = this.typed();
+    if (!steps) return;
     this.busy.set(true);
-    this.problem.set(null);
     const written = await saveSteps(this.job, steps, {
       headers: this.api.requestHeaders(),
       signal: this.closed.signal,
     });
     if (this.closed.signal.aborted) return;
     this.busy.set(false);
-    if (written.kind === 'invalid') return this.problem.set('workStepMissing');
+    if (written.kind === 'invalid')
+      return this.problem.set(this.t()('workStepMissing'));
     if (written.kind !== 'ok' && written.kind !== 'conflict')
-      return this.problem.set(workProblem(written.kind));
+      return this.problem.set(this.t()(workProblem(written.kind)));
     this.dialog().close();
     this.saved.emit(written.kind === 'ok' ? null : 'workChanged');
   }

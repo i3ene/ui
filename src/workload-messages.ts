@@ -77,6 +77,8 @@ export const workloadEn = {
   workStepImpossible: 'The machine group has no hours for it.',
   workStepOutsideDays: '{count} working days',
   workStepMissing: 'Give every step a name and hours or days.',
+  workStepHoursAllowed: 'more than 0 hours with at most two decimals',
+  workStepDaysAllowed: '1 to 250 whole days',
   workStepsSave: 'Save steps',
   workChanged:
     'Someone changed it meanwhile. You now see the current state; please enter your change again.',
@@ -198,6 +200,9 @@ export const workloadDe = {
   workStepImpossible: 'Die Maschinengruppe hat dafür keine Stunden.',
   workStepOutsideDays: '{count} Arbeitstage',
   workStepMissing: 'Gib jedem Schritt einen Namen und Stunden oder Tage.',
+  workStepHoursAllowed:
+    'mehr als 0 Stunden mit höchstens zwei Nachkommastellen',
+  workStepDaysAllowed: '1 bis 250 ganze Tage',
   workStepsSave: 'Schritte speichern',
   workChanged:
     'Jemand hat es inzwischen geändert. Du siehst jetzt den aktuellen Stand; trag deine Änderung bitte noch einmal ein.',
