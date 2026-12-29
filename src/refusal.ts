@@ -86,6 +86,14 @@ const known: Readonly<Record<string, Message>> = {
   'procurement-purchase-drafts-changed':
     'refusalProcurementPurchaseDraftsChanged',
   'procurement-purchase-order-lines': 'refusalProcurementPurchaseOrderLines',
+  'procurement-purchase-order-article-unknown':
+    'refusalSalesLineArticleUnknown',
+  'procurement-purchase-order-article-discontinued':
+    'refusalSalesLineArticleUnknown',
+  'procurement-purchase-order-article-unit': 'refusalProcurementArticleUnit',
+  'procurement-purchase-order-price-missing': 'refusalProcurementPriceMissing',
+  'procurement-purchase-order-currencies': 'refusalProcurementCurrencies',
+  'procurement-purchase-order-supplier': 'refusalProcurementSupplier',
   'procurement-purchase-order-not-issuable':
     'refusalProcurementPurchaseOrderNotIssuable',
   'procurement-purchase-order-not-cancellable':
