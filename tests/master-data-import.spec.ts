@@ -41,7 +41,10 @@ const checked = {
         row: 6,
         key: '',
         status: 'error',
-        errors: ['code: 1-32 letters, digits or hyphens'],
+        errors: [
+          'code: 1-32 letters, digits or hyphens',
+          'contact: a name, a valid e-mail address and a phone number up to 40 characters',
+        ],
       },
     ],
   },
@@ -134,7 +137,7 @@ test('A spreadsheet is checked row by row and imported only on confirmation', as
   expect(
     decodeURIComponent((await template.getAttribute('href')) ?? ''),
   ).toContain(
-    'code,name,roles,contact,street,postal_code,city,country,payment_days,currency,language',
+    'code,name,roles,contact,email,phone,street,postal_code,city,country,payment_days,currency,language',
   );
   await expect(main.getByRole('link', { name: 'Articles' })).toHaveAttribute(
     'download',
@@ -171,6 +174,7 @@ test('A spreadsheet is checked row by row and imported only on confirmation', as
   await main.getByRole('button', { name: /^Error/ }).click();
   await expect(table.getByRole('row')).toHaveCount(2);
   await expect(table).toContainText('Customer/supplier number missing');
+  await expect(table).toContainText('Contact: a name, a valid email address');
   await expect(table).toContainText('6');
 
   expect(applies).toBe(0);
