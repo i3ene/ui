@@ -1,4 +1,3 @@
-import { RecordIcon } from './record-icon';
 import { ArticleVersionBadge, PartIcon } from './article-version';
 import { PurchaseDue } from './purchase-due';
 import { PurchaseOrderStep } from './purchase-order-step';
@@ -16,11 +15,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { stepBy } from './actor-name';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ArticleApi } from './article-api';
 import { pooled } from './article-insights-api';
@@ -35,14 +31,10 @@ import {
   orderPurchasingGrants as grants,
   readAvailability,
   readProposal,
-  readReceipts,
-  receiveGoods,
   type Availability,
   type AvailabilityPart,
   type OrderPurchaseOrder,
   type Proposal,
-  type PurchaseReceipt,
-  type ReceiptLine,
   type PurchasingRead,
   type PurchasingWrite,
   orderedVersions,
@@ -53,8 +45,7 @@ import { Preferences } from './preferences';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { statuses, Values } from './values';
 import { recordScopeQuery } from './record-links';
-import { salesOrdersRoute } from './sales-api';
-import { exact, quantityInput, typedQuantity } from './part-quantity';
+import { exact } from './part-quantity';
 import { purchaseProcess } from './process-stages';
 import { ProcessStrip } from './process-strip';
 import { purchaseDirectoryRoute } from './purchase-directory-api';
@@ -90,7 +81,6 @@ const readFailures = {
   selector: 'nabs-order-purchasing',
   host: { '[hidden]': 'settled()' },
   imports: [
-    RecordIcon,
     ArticleVersionBadge,
     PartIcon,
     RecordLink,
@@ -98,11 +88,8 @@ const readFailures = {
     PriceBreakNote,
     PurchaseDue,
     PurchaseOrderStep,
-    HlmInputImports,
-    HlmLabelImports,
     HlmButtonImports,
     Feedback,
-    ReactiveFormsModule,
     RouterLink,
     ProcessStrip,
     StatusLabel,
@@ -478,16 +465,19 @@ const readFailures = {
                     </button>
                   }
                   @if (canReceive()) {
-                    <button
+                    <a
                       hlmBtn
                       variant="outline"
-                      type="button"
-                      [disabled]="busy()"
-                      (click)="toggle(order, 'receive')"
+                      [routerLink]="[
+                        goodsReceiptRoute,
+                        order.number ?? order.id,
+                        'new',
+                      ]"
+                      [queryParams]="scopeQuery()"
                     >
                       <nabs-action-icon action="receive" />
                       {{ t()('orderPurchasingReceive') }}
-                    </button>
+                    </a>
                   }
                 }
                 @if (
@@ -527,55 +517,6 @@ const readFailures = {
                     [step]="mode"
                     (answered)="finish($event)"
                   />
-                } @else if (mode === 'receive') {
-                  <div class="confirm">
-                    <p id="order-purchasing-receive-help">
-                      {{ t()('orderPurchasingReceiveHelp') }}
-                    </p>
-                    @if (receiptLines(); as lines) {
-                      @for (line of lines; track line.lineId) {
-                        <label hlmLabel>
-                          {{ line.sku }}
-                          <nabs-article-version
-                            [label]="line.version?.label ?? line.revision"
-                          />
-                          ·
-                          {{
-                            t()('orderPurchasingOpenOf')
-                              .replace('{open}', format().quantity(line.open))
-                              .replace('{unit}', format().unit(line.unit))
-                              .replace(
-                                '{ordered}',
-                                format().quantity(line.ordered, line.unit)
-                              )
-                          }}
-                          <input
-                            hlmInput
-                            [attr.inputmode]="
-                              line.unit === 'EA' ? 'numeric' : 'decimal'
-                            "
-                            [formControl]="line.control"
-                            (input)="writeMessage.set(null)"
-                            [aria-describedby]="'order-purchasing-receive-help'"
-                          />
-                        </label>
-                      }
-                      @if (lines.length) {
-                        <button
-                          hlmBtn
-                          type="button"
-                          aria-describedby="order-purchasing-receive-help"
-                          [disabled]="busy()"
-                          (click)="receive(order)"
-                        >
-                          <nabs-action-icon action="save" />
-                          {{ t()('orderPurchasingReceiveSave') }}
-                        </button>
-                      } @else {
-                        <p>{{ t()('orderPurchasingNothingOpen') }}</p>
-                      }
-                    }
-                  </div>
                 } @else {
                   <div class="confirm">
                     <p id="order-purchasing-issue-help">
@@ -597,67 +538,6 @@ const readFailures = {
             </li>
           }
         </ul>
-        @if (receipt(); as booked) {
-          <section
-            class="receipt"
-            aria-labelledby="order-purchasing-receipt"
-            aria-live="polite"
-          >
-            <h4 id="order-purchasing-receipt">
-              {{ t()('orderPurchasingReceiptBooked') }}
-            </h4>
-            <ul>
-              @for (line of booked.lines; track line.lineId) {
-                <li>
-                  <nabs-record-link kind="article" [ref]="line.sku">{{
-                    line.sku
-                  }}</nabs-record-link><nabs-article-version
-                    [label]="line.version?.label"
-                  />: {{ format().quantity(line.quantity, line.unit) }} ·
-                  {{
-                    t()('orderPurchasingReceivedOf')
-                      .replace(
-                        '{received}',
-                        format().quantity(line.receivedTotal)
-                      )
-                      .replace(
-                        '{ordered}',
-                        format().quantity(line.ordered, line.unit)
-                      )
-                  }}
-                </li>
-              }
-            </ul>
-            @if (booked.allocations.length) {
-              <p>{{ t()('orderPurchasingServed') }}</p>
-              <ul>
-                @for (served of booked.allocations; track $index) {
-                  <li>
-                    <a
-                      [routerLink]="[salesOrdersRoute, served.salesOrderId]"
-                      [queryParams]="scopeQuery()"
-                      ><nabs-record-icon
-                        class="me-1.5 align-[-0.15em]"
-                        kind="sales-order"
-                      />{{ t()('orderPurchasingServedOrder') }}</a
-                    >
-                    ·
-                    <nabs-record-link kind="article" [ref]="served.sku">{{
-                      served.sku
-                    }}</nabs-record-link>:
-                    {{ format().quantity(served.quantity, served.unit) }}
-                    @if (served.deliveryDate) {
-                      · {{ t()('orderPurchasingDeliveryDate') }}
-                      {{ format().date(served.deliveryDate) }}
-                    }
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p>{{ t()('orderPurchasingServedNone') }}</p>
-            }
-          </section>
-        }
       } @else if (ordersMessage(); as notice) {
         @if (notice === 'busy') {
           <p class="sr-only" role="status">{{ t()('busy') }}</p>
@@ -720,18 +600,9 @@ const readFailures = {
       justify-items: start;
       margin-block: var(--space-2);
     }
-    .confirm label {
-      display: grid;
-      gap: var(--space-1);
-    }
     .received {
       margin: 0;
       padding-inline-start: var(--space-4);
-    }
-    .receipt {
-      border: 1px solid var(--edge);
-      border-radius: var(--radius-sm);
-      padding: var(--space-2) var(--space-3);
     }
   `,
 })
@@ -758,7 +629,7 @@ export class OrderPurchasing {
   readonly assembled = input<readonly string[]>([]);
   /** "Create assembly" for the order line of this SKU. */
   readonly assemble = output<string>();
-  /** A purchase order was drafted, issued, confirmed, cancelled or received. */
+  /** A purchase order was drafted, issued, confirmed or cancelled. */
   readonly changed = output<void>();
   protected readonly format = inject(Values).format;
   protected readonly orderedVersions = orderedVersions;
@@ -873,16 +744,11 @@ export class OrderPurchasing {
   );
   protected readonly goodsReceiptRoute = goodsReceiptRoute;
   protected readonly canReceive = computed(() =>
-    this.has(grants.reservation, grants.receive),
+    this.has(...goodsReceiptGrants, grants.receive),
   );
-  protected readonly salesOrdersRoute = salesOrdersRoute;
   protected readonly scopeQuery = computed(() =>
     recordScopeQuery(this.api.grant()),
   );
-  protected readonly receiptLines = signal<
-    (ReceiptLine & { control: FormControl<string> })[] | null
-  >(null);
-  protected readonly receipt = signal<PurchaseReceipt | null>(null);
   protected readonly availability = signal<Availability | null>(null);
   protected readonly readMessage = signal<Message | null>(null);
   readonly proposalOpen = signal(false);
@@ -943,7 +809,7 @@ export class OrderPurchasing {
   protected readonly busy = signal(false);
   protected readonly pending = signal<{
     order: OrderPurchaseOrder;
-    mode: 'issue' | 'cancel' | 'confirm' | 'receive';
+    mode: 'issue' | 'cancel' | 'confirm';
   } | null>(null);
   protected readonly missing = computed(
     () =>
@@ -1010,7 +876,6 @@ export class OrderPurchasing {
         this.proposalOpen.set(false);
         this.proposal.set(null);
         this.pending.set(null);
-        this.receipt.set(null);
         this.writeMessage.set(null);
         void this.refresh(id);
       });
@@ -1178,119 +1043,12 @@ export class OrderPurchasing {
 
   protected toggle(
     order: OrderPurchaseOrder,
-    mode: 'issue' | 'cancel' | 'confirm' | 'receive',
+    mode: 'issue' | 'cancel' | 'confirm',
   ) {
     const current = this.pending();
     const closing = current?.order === order && current.mode === mode;
     this.writeMessage.set(null);
-    this.receipt.set(null);
-    this.receiptLines.set(null);
     this.pending.set(closing ? null : { order, mode });
-    if (!closing && mode === 'receive') void this.loadReceipts(order);
-  }
-
-  // Inventory's open quantity per line prefills what arrived.
-  private async loadReceipts(order: OrderPurchaseOrder) {
-    const signal = this.lifetime.signal;
-    const result = await readReceipts(
-      order.id,
-      this.api.requestHeaders(),
-      signal,
-    );
-    if (signal.aborted || this.pending()?.order !== order) return;
-    if (result.kind !== 'ok') {
-      this.writeMessage.set(
-        result.kind === 'missing'
-          ? 'orderPurchasingNotInInventory'
-          : readFailures[result.kind],
-      );
-      return;
-    }
-    this.receiptLines.set(
-      result.value.lines
-        .filter((line) => line.open !== '0')
-        .map((line) => ({
-          ...line,
-          control: new FormControl(
-            quantityInput(line.open, this.preferences.locale()),
-            { nonNullable: true },
-          ),
-        })),
-    );
-  }
-
-  protected async receive(order: OrderPurchaseOrder) {
-    const lines = this.receiptLines() ?? [];
-    const stated = lines.filter(
-      ({ control }) => !['', '0'].includes(control.value.trim()),
-    );
-    const chosen = stated.flatMap(({ lineId, unit, open, control }) => {
-      const quantity = typedQuantity(
-        control.value,
-        unit,
-        this.preferences.locale(),
-      );
-      return quantity && +quantity <= +open ? [{ lineId, quantity, unit }] : [];
-    });
-    if (!stated.length || chosen.length < stated.length) {
-      this.writeMessage.set('orderPurchasingReceiveInvalid');
-      return;
-    }
-    if (this.busy()) return;
-    const signal = this.lifetime.signal;
-    const key = `receive:${order.id}:${chosen
-      .map(({ lineId, quantity }) => `${lineId}=${quantity}`)
-      .join(',')}`;
-    this.busy.set(true);
-    this.writeMessage.set(null);
-    const result = await receiveGoods(
-      order.id,
-      this.commandId(key),
-      chosen,
-      this.api.requestHeaders(),
-      signal,
-    );
-    if (signal.aborted) return;
-    this.busy.set(false);
-    if (result.kind === 'unknown') {
-      this.writeMessage.set('orderPurchasingReceiveUnknown');
-      return;
-    }
-    this.retry = null;
-    this.pending.set(null);
-    await this.refresh(this.orderId());
-    if (result.kind === 'ok') {
-      this.receipt.set(result.value);
-      this.rereadOrders(signal);
-    } else {
-      this.writeMessage.set(
-        result.kind === 'conflict'
-          ? 'orderPurchasingStale'
-          : result.kind === 'missing'
-            ? 'orderPurchasingNotInInventory'
-            : result.kind === 'invalid'
-              ? 'orderPurchasingReceiveTooMuch'
-              : writeFailures[result.kind],
-      );
-      this.refusal.set(result.refusal ?? null);
-    }
-  }
-
-  /** Purchasing learns a receipt from Inventory's event a moment later. */
-  private rereadOrders(signal: AbortSignal) {
-    setTimeout(() => {
-      if (signal.aborted) return;
-      void listOrderPurchaseOrders(
-        { salesOrderId: this.orderId() },
-        this.api.requestHeaders(),
-        signal,
-      ).then((orders) => {
-        if (signal.aborted) return;
-        this.changed.emit();
-        if (orders.kind === 'ok' && !this.pending())
-          this.orders.set(orders.value.items);
-      });
-    }, 2500);
   }
 
   protected async issue(order: OrderPurchaseOrder) {

@@ -608,6 +608,7 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
     lines: [{ ...purchaseLine, line_id: lineId, received: ea('1') }],
   };
   const receiptsPath = `/v1/inventory/purchase-orders/${open.purchase_order_id}/receipts`;
+  const receipts: unknown[] = [];
   const posts: { path: string; body: Record<string, unknown> }[] = [];
   const answers: ((route: Route) => Promise<void>)[] = [];
   let orders: unknown[] = [open];
@@ -646,6 +647,15 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
         });
       if (method === 'GET' && path === '/v1/procurement/order-purchase-orders')
         return route.fulfill({ json: { items: orders, next_cursor: null } });
+      if (method === 'GET' && path === `/v1/sales/orders/${orderId}`)
+        return route.fulfill({
+          json: { ...order, order_number: 'SO-00000501' },
+        });
+      if (
+        method === 'GET' &&
+        path === '/v1/procurement/order-purchase-orders/by-number/PO-00000042'
+      )
+        return route.fulfill({ json: orders[0] });
       if (method === 'GET' && path === receiptsPath)
         return route.fulfill({
           json: {
@@ -654,8 +664,8 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
             sales_order_id: orderId,
             state: 'open',
             expected_date: '2027-01-06',
-            lines: receiptLines('0'),
-            receipts: [],
+            lines: receiptLines(`${receipts.length}`),
+            receipts,
           },
         });
       if (method === 'POST' && path !== '/v1/articles:catalog') {
@@ -700,62 +710,62 @@ test('fixture: a supplier confirmation and a partial goods receipt serve the wai
     },
   });
 
-  await list.getByRole('button', { name: 'Receive goods' }).click();
-  const received = list.getByRole('textbox', {
-    name: /NM-1000 v1\.2 · 2 of 2 EA open/,
-  });
-  await expect(received).toHaveValue('2');
+  // There is one form for a goods receipt; the order leads to it.
+  await list.getByRole('link', { name: 'Receive goods' }).click();
+  await main.getByRole('button', { name: 'Put away Linear module' }).click();
   expect(
     (await new AxeBuilder({ page }).include('main').analyze()).violations,
   ).toEqual([]);
-  await received.fill('1');
-  const book = list.getByRole('button', { name: 'Book goods receipt' });
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Other quantity').fill('1');
+  await dialog.getByRole('button', { name: 'Put away', exact: true }).click();
+  const book = main.getByRole('button', { name: 'Book 1 EA' });
   answers.push((route) => route.fulfill({ status: 503 }));
   await book.click();
   await expect(main).toContainText('Inventory did not confirm the receipt.');
   answers.push((route) => {
     orders = [partly];
-    return route.fulfill({
-      status: 201,
-      json: {
-        receipt_id: posts[2].body['command_id'],
-        purchase_order_id: open.purchase_order_id,
-        purchase_order_number: 'PO-00000042',
-        recorded_at: '2026-12-18T07:30:00Z',
-        lines: [
-          {
-            line_id: lineId,
-            sku: 'NM-1000',
-            product_revision: 'A',
-            article_version: articleVersion,
-            quantity: ea('1'),
-            received_total: ea('1'),
-            ordered: ea('2'),
-          },
-        ],
-        allocations: [
-          {
-            sales_order_id: orderId,
-            line_id: lineIds[0],
-            sku: 'NM-1000',
-            product_revision: 'A',
-            quantity: ea('1'),
-            delivery_date: '2027-01-20',
-          },
-        ],
-      },
+    receipts.push({
+      receipt_id: posts[2].body['command_id'],
+      purchase_order_id: open.purchase_order_id,
+      purchase_order_number: 'PO-00000042',
+      recorded_at: '2026-12-18T07:30:00Z',
+      lines: [
+        {
+          line_id: lineId,
+          sku: 'NM-1000',
+          product_revision: 'A',
+          article_version: articleVersion,
+          quantity: ea('1'),
+          received_total: ea('1'),
+          ordered: ea('2'),
+        },
+      ],
+      allocations: [
+        {
+          sales_order_id: orderId,
+          line_id: lineIds[0],
+          sku: 'NM-1000',
+          product_revision: 'A',
+          quantity: ea('1'),
+          delivery_date: '2027-01-20',
+        },
+      ],
     });
+    return route.fulfill({ status: 201, json: receipts[0] });
   });
   await book.click();
-  const booked = main.getByRole('region', { name: 'Goods receipt booked' });
-  await expect(booked).toContainText('NM-1000 v1.2: 1 EA · received 1 of 2 EA');
+  const booked = main.locator('#goods-receipt-bookings');
+  await expect(booked).toContainText('1 EA × Linear module');
   await expect(booked).toContainText(
     'NM-1000: 1 EA · delivery date Jan 20, 2027',
   );
   await expect(
-    booked.getByRole('link', { name: 'Open Sales order' }),
-  ).toHaveAttribute('href', new RegExp(`/sales/orders/${orderId}\\?`));
-  await expect(list).toContainText('Partly received');
+    booked.getByRole('link', { name: 'SO-00000501' }),
+  ).toHaveAttribute('href', new RegExp(`/sales/orders/${orderId}/`));
+  await expect(main.locator('#goods-receipt-status')).toContainText(
+    'Partly received',
+  );
   expect(posts.slice(1).map(({ path }) => path)).toEqual([
     receiptsPath,
     receiptsPath,

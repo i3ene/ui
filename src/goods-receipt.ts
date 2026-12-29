@@ -17,6 +17,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { stepBy } from './actor-name';
 import { ArticleApi, salesOrderRead } from './article-api';
 import { ArticleBrief } from './article-brief';
+import { pooled } from './article-insights-api';
 import type { Message } from './messages';
 import {
   bringsGoods,
@@ -38,7 +39,7 @@ import { purchaseDirectoryRoute } from './purchase-directory-api';
 import { RecordLayout } from './record-layout';
 import { recordScopeQuery } from './record-links';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
-import { salesOrdersRoute } from './sales-api';
+import { readSalesOrder, salesOrdersRoute } from './sales-api';
 import { TaskNavigator, type WorkTask } from './task-navigator';
 import {
   Feedback,
@@ -212,7 +213,7 @@ function received(
             <dd>
               @if (salesParent(); as link) {
                 <a [routerLink]="link.route" [queryParams]="link.queryParams">{{
-                  t()('salesOrderDetail')
+                  salesOrderName(order.salesOrderId)
                 }}</a>
               } @else if (order.salesOrderId) {
                 {{ t()('salesOrderDetail') }}
@@ -362,6 +363,31 @@ function received(
                     </li>
                   }
                 </ul>
+                @if (receipt.allocations.length) {
+                  <p class="m-0 mt-2">{{ t()('orderPurchasingServed') }}</p>
+                  <ul class="m-0 mt-1 ps-4">
+                    @for (served of receipt.allocations; track $index) {
+                      <li>
+                        <nabs-record-link
+                          kind="sales-order"
+                          [ref]="served.salesOrderId"
+                          >{{
+                            salesOrderName(served.salesOrderId)
+                          }}</nabs-record-link
+                        >
+                        ·
+                        <nabs-record-link kind="article" [ref]="served.sku">{{
+                          served.sku
+                        }}</nabs-record-link>:
+                        {{ format().quantity(served.quantity, served.unit) }}
+                        @if (served.deliveryDate) {
+                          · {{ t()('orderPurchasingDeliveryDate') }}
+                          {{ format().date(served.deliveryDate) }}
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
                 @if (selected()?.id !== receipt.id) {
                   <a
                     hlmBtn
@@ -536,6 +562,12 @@ export class GoodsReceipt {
         ),
       ),
   );
+  /** The numbers of the customer orders this delivery is for. */
+  private readonly salesNumbers = signal<ReadonlyMap<string, string>>(
+    new Map(),
+  );
+  protected readonly salesOrderName = (id: string | null) =>
+    this.salesNumbers().get(id ?? '') ?? this.t()('salesOrderDetail');
   protected readonly lines = computed(() => {
     const saved = this.loaded();
     if (!saved) return [];
@@ -763,6 +795,25 @@ export class GoodsReceipt {
       order: { ...order.value, state: received(order.value, receipts.value) },
       receipts: receipts.value,
     });
+    if (!this.api.grant()?.permissions.includes(salesOrderRead)) return;
+    const orders = [
+      order.value.salesOrderId,
+      ...receipts.value.receipts.flatMap((receipt) =>
+        receipt.allocations.map((entry) => entry.salesOrderId),
+      ),
+    ].filter((entry) => entry !== null);
+    await pooled(
+      [...new Set(orders)],
+      4,
+      (entry) => readSalesOrder(entry, headers, signal),
+      (entry, read) => {
+        const number = read.kind === 'found' ? read.order.orderNumber : null;
+        if (number && !signal.aborted)
+          this.salesNumbers.update((known) =>
+            new Map(known).set(entry, number),
+          );
+      },
+    );
   }
 
   private async readList(signal: AbortSignal) {
