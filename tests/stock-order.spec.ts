@@ -149,7 +149,7 @@ test('fixture: a purchase order for stock is drafted with an article and a text 
   await first.getByLabel('Quantity').fill('5');
   await expect(
     first.getByRole('combobox', { name: 'Article no.' }),
-  ).toHaveValue('sensor-50');
+  ).toHaveValue('SENSOR-50');
   await main.getByRole('button', { name: 'Add line' }).click();
   const second = main.getByRole('group', { name: 'Line 2' });
   await second.getByLabel('Line kind').selectOption('text');
