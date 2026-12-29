@@ -371,18 +371,20 @@ function comparisons(lines: unknown): SupplierComparison[] | null {
   return rows;
 }
 
-// How an existing article is bought, before and after. What goes away is "–".
-export function purchase(value: unknown): ProposalLine {
-  if (!record(value)) return [];
+// How an existing article is bought, before and after, beside its sales price
+// where that changes. What goes away is "–".
+export function purchase(value: unknown, salesPrice?: unknown): ProposalLine {
+  const bought = record(value) ? value : {};
   const supplier = (value: unknown) => party(value, 'supplier')?.text ?? null;
   const days = (value: unknown) =>
     typeof value === 'number' && Number.isInteger(value) ? `${value}` : null;
   const shown: ProposalLine = [];
   for (const [fact, change, read] of [
-    ['purchasePrice', value['price'], amount],
-    ['supplier', value['supplier'], supplier],
-    ['leadTime', value['lead_time_days'], days],
-    ['supplierNumber', value['supplier_article_number'], text],
+    ['salesPrice', salesPrice, amount],
+    ['purchasePrice', bought['price'], amount],
+    ['supplier', bought['supplier'], supplier],
+    ['leadTime', bought['lead_time_days'], days],
+    ['supplierNumber', bought['supplier_article_number'], text],
   ] as const) {
     if (!record(change)) continue;
     const before = read(change['before']);

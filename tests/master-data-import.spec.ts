@@ -237,10 +237,28 @@ test('An article file sets a minimum stock and clears a price', async ({
       ],
     },
     {
+      row: 7,
+      key: 'MO-6000',
+      status: 'error',
+      errors: ['name: no Article has this number; a new one needs a name'],
+    },
+    {
       row: 6,
       key: 'MO-5000',
       status: 'changed',
-      changes: ['purchase_price', 'preferred_supplier'],
+      changes: ['sales_price', 'purchase_price', 'preferred_supplier'],
+      sales_price: {
+        before: {
+          amount: '12',
+          currency: 'EUR',
+          per: { value: '1', unit: 'EA' },
+        },
+        after: {
+          amount: '13.5',
+          currency: 'EUR',
+          per: { value: '1', unit: 'EA' },
+        },
+      },
       purchase: {
         price: {
           before: {
@@ -265,7 +283,7 @@ test('An article file sets a minimum stock and clears a price', async ({
         ...checked,
         kind: 'articles',
         ignored_columns: [],
-        check: { counts: counts({ changed: 3, error: 2 }), rows },
+        check: { counts: counts({ changed: 3, error: 3 }), rows },
       },
     }),
   );
@@ -294,7 +312,10 @@ test('An article file sets a minimum stock and clears a price', async ({
   ).toBeVisible();
   // The lead time changed, not the supplier.
   await expect(table.getByRole('row', { name: /MO-5000/ })).toContainText(
-    'purchase price EUR 7.50 → EUR 8.20, lead time in days 14 → 9',
+    'sales price EUR 12.00 → EUR 13.50, purchase price EUR 7.50 → EUR 8.20, lead time in days 14 → 9',
+  );
+  await expect(table.getByRole('row', { name: /MO-6000/ })).toContainText(
+    'There is no article with this number. A new article needs a name.',
   );
   await expect(table.getByRole('row', { name: /MO-3000/ })).toContainText(
     'attributes (Rated power 1.5 KW → 2 KW, Poles 4), tags',
