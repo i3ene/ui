@@ -28,6 +28,7 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import type { CashDiscount } from './cash-discount';
+import { focusField } from './entry-problem';
 import {
   InvoicePreviewView,
   livePreview,
@@ -556,12 +557,14 @@ export class OrderInvoicing {
     const chosen = this.choice();
     if (this.blocked()) return;
     if (!chosen) {
-      this.message.set(
-        this.terms.typedDiscount() === undefined
-          ? 'cashDiscountInvalid'
-          : this.inAdvance() && this.progress() === null
-            ? 'invoiceProgressInvalid'
-            : 'invoiceIssueInvalid',
+      if (!this.terms.input()) {
+        this.message.set(this.terms.correct('order-invoicing'));
+        return;
+      }
+      this.message.set('invoiceProgressInvalid');
+      const { percent, amount } = this;
+      focusField(
+        `order-invoicing-${amount.value && !percent.value ? 'amount' : 'percent'}`,
       );
       return;
     }

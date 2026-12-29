@@ -27,7 +27,9 @@ import {
   cashDiscountGroup,
   shownCashDiscount,
 } from './cash-discount-fields';
+import { focusField } from './entry-problem';
 import type { PreviewState } from './invoice-preview';
+import type { Message } from './messages';
 import { readPartner } from './partner-api';
 import { Preferences } from './preferences';
 import type { IssueTerms } from './sales-invoice-api';
@@ -85,6 +87,24 @@ export class InvoiceTerms {
     );
   });
 
+  readonly wrongDays = computed(() => {
+    const days = this.daysText().trim();
+    return !!days && (!/^\d{1,3}$/.test(days) || Number(days) > 365);
+  });
+
+  /** Names the entry that stops the invoice and puts the cursor into it. */
+  correct(prefix: string): Message {
+    if (this.typedDiscount() !== undefined) {
+      focusField(`${prefix}-days`);
+      return 'invoiceIssueInvalid';
+    }
+    const { percent, days } = this.discount.getRawValue();
+    focusField(
+      `${prefix}-discount-${percent.trim() && !days.trim() ? 'days' : 'percent'}`,
+    );
+    return 'cashDiscountInvalid';
+  }
+
   vat(key: unknown) {
     let control = this.rates.get(key);
     if (!control) {
@@ -113,11 +133,7 @@ export class InvoiceTerms {
     this.rateChanges();
     const days = this.daysText().trim();
     const discount = this.typedDiscount();
-    if (
-      discount === undefined ||
-      (days && (!/^\d{1,3}$/.test(days) || Number(days) > 365))
-    )
-      return null;
+    if (discount === undefined || this.wrongDays()) return null;
     return {
       vatRates: this.lines().flatMap(
         ({ key, id: lineId }): IssueTerms['vatRates'] => {
@@ -214,12 +230,19 @@ export function previewedLines(
           inputmode="numeric"
           autocomplete="off"
           maxlength="3"
+          [attr.aria-invalid]="terms().wrongDays() || null"
           [aria-describedby]="prefix() + '-days-hint'"
           [formControl]="terms().days"
         />
-        <small [id]="prefix() + '-days-hint'" class="text-muted-foreground">{{
-          daysHint()
-        }}</small>
+        <small
+          [id]="prefix() + '-days-hint'"
+          [class]="
+            terms().wrongDays() ? 'text-destructive' : 'text-muted-foreground'
+          "
+          >{{
+            terms().wrongDays() ? t()('invoiceIssueInvalid') : daysHint()
+          }}</small
+        >
       </div>
       <nabs-cash-discount-fields
         [prefix]="prefix() + '-discount'"

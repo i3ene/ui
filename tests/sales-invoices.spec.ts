@@ -663,9 +663,15 @@ test('fixture: a shipped order issues an invoice for a chosen delivery note', as
   await form.getByRole('button', { name: 'Change VAT' }).click();
   await form.getByLabel(/Sensor kit/).selectOption('7');
   await expect(total).toContainText(/EUR\s535\.00/);
-  await form.getByLabel('Payment terms in days').fill('400');
+  const days = form.getByLabel('Payment terms in days');
+  await days.fill('400');
   await expect(total).toBeEmpty();
-  await form.getByLabel('Payment terms in days').fill('');
+  await expect(days).toHaveAccessibleDescription(
+    'Enter payment terms from 0 to 365 days.',
+  );
+  await form.getByRole('button', { name: 'Issue invoice' }).click();
+  await expect(days).toBeFocused();
+  await days.fill('');
   await expect(total).toContainText(/EUR\s535\.00/);
   await form.getByRole('button', { name: 'Issue invoice' }).click();
   await expect(page).toHaveURL(/\/sales\/invoices\/[0-9a-f-]{36}\?/);

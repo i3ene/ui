@@ -578,12 +578,7 @@ export class RecurringInvoiceDetail {
       return;
     const terms = this.terms.input();
     if (!terms) {
-      this.message.set({
-        key:
-          this.terms.typedDiscount() === undefined
-            ? 'cashDiscountInvalid'
-            : 'invoiceIssueInvalid',
-      });
+      this.message.set({ key: this.terms.correct('recurring-issue') });
       return;
     }
     const { signal } = this.lifetime;
