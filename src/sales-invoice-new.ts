@@ -14,6 +14,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { focusField } from './entry-problem';
 import {
   InvoicePreviewView,
   livePreview,
@@ -289,13 +290,12 @@ export class SalesInvoiceNew {
     this.refusal.set(null);
     const input = this.invoice(offer);
     if (!input) {
-      this.message.set(
-        this.servicePeriod() === undefined
-          ? 'invoicePeriodInvalid'
-          : this.terms.typedDiscount() === undefined
-            ? 'cashDiscountInvalid'
-            : 'invoiceIssueInvalid',
-      );
+      if (this.servicePeriod() !== undefined) {
+        this.message.set(this.terms.correct('invoice-new'));
+        return;
+      }
+      this.message.set('invoicePeriodInvalid');
+      focusField(`invoice-new-${this.period.value.from ? 'to' : 'from'}`);
       return;
     }
     const { signal } = this.lifetime;

@@ -243,6 +243,7 @@ test('fixture: an invoice without an order bills a service and refuses goods', a
   await main.getByLabel('Services from').fill('2026-12-01');
   await issue.click();
   await expect(main).toContainText('Enter both days of the service period');
+  await expect(main.getByLabel('Services to')).toBeFocused();
   await main.getByLabel('Services to').fill('2026-12-12');
   await main.getByLabel('Customer’s order number').fill('PO-7');
   await main.getByLabel('Payment terms in days').fill('14');

@@ -435,6 +435,7 @@ test('fixture: a part of an order is billed before the delivery', async ({
   const issue = form.getByRole('button', { name: 'Issue invoice' });
   await issue.click();
   await expect(form).toContainText('Enter a percentage up to 100');
+  await expect(form.locator('#order-invoicing-percent')).toBeFocused();
   await form.getByLabel('% of the order').fill('90');
   await expect(form.getByLabel('or amount net (EUR)')).toBeDisabled();
   await expect(form).toContainText('more than the order still has to bill');
