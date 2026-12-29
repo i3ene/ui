@@ -21,9 +21,11 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { focusField } from './entry-problem';
 import { Lookup, type LookupHit, type LookupSearch } from './lookup';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
+import { RequiredFields } from './required-fields';
 import { suggestArticles } from './sales-quotation-api';
 import { shownDecimal, typedDecimal } from './typed-number';
 import { Feedback } from './ui';
@@ -60,6 +62,7 @@ const monday = Date.UTC(2024, 0, 1);
     HlmLabel,
     Lookup,
     ReactiveFormsModule,
+    RequiredFields,
   ],
   template: `
     <hlm-dialog>
@@ -89,6 +92,7 @@ const monday = Date.UTC(2024, 0, 1);
                 hlmInput
                 id="machine-group-name"
                 formControlName="name"
+                required
                 maxlength="60"
                 autocomplete="off"
                 [placeholder]="t()('machineGroupNameHint')"
@@ -438,20 +442,21 @@ export class MachineGroupDialog {
     return hours !== null && Number(hours) <= 24 ? hours : null;
   }
 
-  /** The group as typed, or what is wrong with it. */
-  private typed(): MachineGroup | Message {
+  /** The group as typed, or the field to correct and why. */
+  private typed(): MachineGroup | readonly [field: string, why: string] {
     const { name, machines } = this.form.getRawValue();
     const count = Number(machines.trim());
-    const hours = this.week.controls.map(({ value }) => this.hours(value));
     const own = name.trim();
-    if (
-      !own ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > 99 ||
-      !hours.every((day) => day !== null)
-    )
-      return 'machineGroupInvalid';
+    // The form itself marks and counts an empty name.
+    if (!own) return ['name', ''];
+    if (!Number.isInteger(count) || count < 1 || count > 99)
+      return ['count', `${this.t()('machineGroupCount')}: 1–99`];
+    const hours: string[] = [];
+    for (const [day, { value }] of this.week.controls.entries()) {
+      const read = this.hours(value);
+      if (read === null) return [`day-${day}`, `${this.days()[day]}: 0–24 h`];
+      hours.push(read);
+    }
     const id = this.known()?.id ?? crypto.randomUUID();
     if (
       this.all?.groups.some(
@@ -459,13 +464,22 @@ export class MachineGroupDialog {
           other.id !== id && other.name.toLowerCase() === own.toLowerCase(),
       )
     )
-      return 'machineGroupSameName';
+      return ['name', this.t()('machineGroupSameName')];
     const exceptions: OtherHours[] = [];
-    for (const { invalid, value } of this.periods.controls) {
+    for (const [
+      index,
+      { controls, value },
+    ] of this.periods.controls.entries()) {
       const { from = '', through = '', reason = '' } = value;
       const other = this.hours(value.hours);
-      if (invalid || !from || !through || through < from || other === null)
-        return 'machineGroupOtherInvalid';
+      const wrong =
+        !from || controls.from.invalid
+          ? 'from'
+          : !through || controls.through.invalid || through < from
+            ? 'through'
+            : 'other';
+      if (wrong !== 'other' || other === null)
+        return [`${wrong}-${index}`, this.t()('machineGroupOtherInvalid')];
       exceptions.push({
         from,
         through,
@@ -486,9 +500,9 @@ export class MachineGroupDialog {
   protected save() {
     const group = this.typed();
     const gap = Number(this.form.controls.gap.value.trim() || NaN);
-    if (typeof group === 'string') return this.problem.set(this.t()(group));
+    if (!('id' in group)) return this.wrong(...group);
     if (!Number.isInteger(gap) || gap < 0 || gap > 20)
-      return this.problem.set(this.t()('machineGroupGap') + ': 0–20');
+      return this.wrong('gap', `${this.t()('machineGroupGap')}: 0–20`);
     void this.write(
       (groups) =>
         this.known()
@@ -496,6 +510,11 @@ export class MachineGroupDialog {
           : [...groups, group],
       gap,
     );
+  }
+
+  private wrong(field: string, why: string) {
+    this.problem.set(why);
+    focusField(`machine-group-${field}`);
   }
 
   protected remove() {
