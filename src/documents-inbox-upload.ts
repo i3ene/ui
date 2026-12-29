@@ -16,6 +16,15 @@ export function inboxTitle(name: string): string {
   return [...(base || name.trim())].slice(0, documentTitleLimit).join('');
 }
 
+const words = (text: string) =>
+  text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** What a row calls a file: its title, and the file name when that says more. */
+export const inboxLabel = (title: string, fileName: string) =>
+  words(title) === words(inboxTitle(fileName)) || title === fileName
+    ? title
+    : `${title} · ${fileName}`;
+
 /** Why a file cannot go to the inbox, or null. */
 export function inboxRefusal(file: File): Message | null {
   const format = formatForFile(file.name);

@@ -2,6 +2,8 @@ export const documentsInboxEn = {
   docInbox: 'Unassigned',
   docInboxIntro: 'Files that do not belong to a record yet.',
   docInboxEmpty: 'Nothing to sort. New files land here until you assign them.',
+  docInboxMore:
+    'Only the newest {count} files are shown. Assign or delete some to see older ones.',
   docInboxDenied: 'Your role cannot see documents.',
   docInboxUnavailable: 'The files could not be read. Try again in a moment.',
   docInboxRetry: 'Try again',
@@ -43,6 +45,8 @@ export const documentsInboxDe: typeof documentsInboxEn = {
   docInboxIntro: 'Dateien, die noch zu keinem Vorgang gehören.',
   docInboxEmpty:
     'Nichts einzusortieren. Neue Dateien landen hier, bis du sie zuordnest.',
+  docInboxMore:
+    'Nur die neuesten {count} Dateien werden gezeigt. Ordne einige zu oder lösche sie, um ältere zu sehen.',
   docInboxDenied: 'Deine Rolle darf keine Dokumente sehen.',
   docInboxUnavailable:
     'Die Dateien konnten nicht gelesen werden. Versuch es gleich noch einmal.',

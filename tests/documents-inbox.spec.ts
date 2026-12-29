@@ -55,8 +55,10 @@ async function openInbox(
   page: Page,
   baseURL: string | undefined,
   more: string[] = [],
+  files: ReturnType<typeof inboxDocument>[] = [],
 ) {
   const inbox = new Map([
+    ...files.map((file) => [file.document_id, file] as const),
     [id(1), inboxDocument(1, 'Angebot 4711', 'Angebot-4711.pdf')],
     [
       id(2),
@@ -174,6 +176,41 @@ test('fixture: an inbox file is assigned to a supplier and another is deleted', 
     path: `/v1/documents/${id(2)}?expected_revision=1`,
   });
   expect(unexpected).toEqual([]);
+});
+
+test('fixture: the inbox names each file once and says when older ones are missing', async ({
+  page,
+  baseURL,
+}) => {
+  await openInbox(
+    page,
+    baseURL,
+    [],
+    [
+      inboxDocument(100, 'Offer from the fair', 'scan-0042.pdf'),
+      ...Array.from({ length: 97 }, (_, index) =>
+        inboxDocument(101 + index, `scan_${index}`, `scan_${index}.pdf`),
+      ),
+    ],
+  );
+  await visit(page, `/documents/inbox?${query}`);
+  const main = page.getByRole('main');
+  const names = main.getByRole('rowheader').getByRole('link');
+  await expect(names).toHaveCount(100);
+  await expect(names.filter({ hasText: 'Offer' })).toHaveText(
+    'Offer from the fair · scan-0042.pdf',
+  );
+  await expect(names.filter({ hasText: 'Angebot' })).toHaveText('Angebot 4711');
+  await expect(
+    main.getByRole('link', { name: 'scan_7', exact: true }),
+  ).toBeVisible();
+  await expect(main).toContainText('Only the newest 100 files are shown.');
+
+  const row = main.getByRole('row', { name: /Angebot 4711/ });
+  await row.getByRole('button', { name: 'Delete · Angebot 4711' }).click();
+  await row.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(names).toHaveCount(99);
+  await expect(main).not.toContainText('Only the newest');
 });
 
 test('fixture: a file given to the assistant goes to the inbox and becomes an article proposal', async ({
