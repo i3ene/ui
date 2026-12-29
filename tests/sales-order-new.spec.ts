@@ -27,13 +27,18 @@ type Offer = {
   customer_id: string;
   lines: { sku: string; quantity: { value: string; unit: string } }[];
 };
-type Body = { id: string; offer: Offer };
+type Body = {
+  for_instance_id?: string;
+  id: string;
+  offer: Offer;
+};
 
 function snapshot({ id, offer }: Body, confirmed: boolean) {
   return {
     id,
     status: confirmed ? 'confirmed' : 'draft',
     revision: confirmed ? 2 : 1,
+    created_at: '2026-12-20T09:00:00Z',
     ...(confirmed ? { order_number: 'SO-00000300' } : {}),
     customer: { id: customer.id, code: customer.code, name: customer.name },
     currency: 'EUR',
@@ -311,9 +316,24 @@ test('fixture: recorded service work becomes an order with its parts and hours',
         saved.push(route.request().postDataJSON() as Body);
         return route.fulfill({
           status: 201,
-          json: snapshot(saved[0], false),
+          json: snapshot(saved.at(-1)!, false),
         });
       }
+      if (path === '/v1/sales/order-directory/combined')
+        return route.fulfill({
+          json: {
+            items: saved.map((body) => ({
+              kind: 'legacy',
+              order_number: null,
+              late: false,
+              order: {
+                ...snapshot(body, false),
+                for_instance_id: unit.instance_id,
+              },
+            })),
+            next_after: null,
+          },
+        });
       if (path === `/v1/inventory/instances/${unit.instance_id}`)
         return route.fulfill({ json: unit });
       if (path === `/v1/inventory/instances/${unit.instance_id}/changes`)
@@ -389,7 +409,7 @@ test('fixture: recorded service work becomes an order with its parts and hours',
   }, `/delivered-units/${unit.instance_id}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'Create order' }).click();
-  await expect(main).toContainText('Filled in from the work on PS-7.');
+  await expect(main).toContainText('For PS-7. Check what is filled in');
   const hours = main.getByRole('group', { name: 'Line 2' });
   await expect(hours.getByLabel('Hours', { exact: true })).toHaveValue('2.5');
   // Nobody has a price for the hours yet.
@@ -398,6 +418,7 @@ test('fixture: recorded service work becomes an order with its parts and hours',
   await hours.getByLabel(/price/i).fill('95');
   await main.getByRole('button', { name: 'Save draft' }).click();
   await expect(main).toContainText('Order saved as a draft');
+  expect(saved[0].for_instance_id).toBe(unit.instance_id);
   expect(saved[0].offer).toEqual({
     customer_id: customer.id,
     subject: 'Service PS-7',
@@ -417,5 +438,21 @@ test('fixture: recorded service work becomes an order with its parts and hours',
   // The next order starts empty.
   await main.getByRole('button', { name: 'Another order' }).click();
   await expect(main.getByRole('group', { name: /^Line/ })).toHaveCount(1);
-  await expect(main).not.toContainText('Filled in from the work');
+  await expect(main).not.toContainText('For PS-7.');
+
+  // The file of the product shows the order and orders a spare part.
+  await page.goBack();
+  await expect(
+    main.getByRole('listitem').filter({ hasText: 'Order, still a draft' }),
+  ).toContainText('Synthetic novel +1');
+  await main.getByRole('link', { name: 'Order spare part: Motor' }).click();
+  await expect(main).toContainText('For PS-7. Check what is filled in');
+  await expect(main.getByLabel('Subject')).toHaveValue('Spare parts PS-7');
+  await expect(main.getByRole('group', { name: /^Line/ })).toHaveCount(1);
+  await main.getByRole('button', { name: 'Save draft' }).click();
+  await expect(main).toContainText('Order saved as a draft');
+  expect(saved[1]).toMatchObject({
+    for_instance_id: unit.instance_id,
+    offer: { lines: [{ sku: 'BOOK-1', quantity: { value: '1', unit: 'EA' } }] },
+  });
 });

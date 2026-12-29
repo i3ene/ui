@@ -144,7 +144,7 @@ const crumbs = [
         </div>
       </section>
     } @else {
-      @if (fromWork(); as notice) {
+      @if (forUnit(); as notice) {
         <nabs-feedback
           class="mb-(--section-gap) block"
           [message]="t()(notice.message).replace('{serial}', notice.serial)"
@@ -188,10 +188,11 @@ export class SalesOrderNew {
   private readonly savedHeading =
     viewChild<ElementRef<HTMLElement>>('savedHeading');
   private lifetime = new AbortController();
-  /** The customer, spare parts and hours of recorded service work. */
+  /** The customer of a delivered product, and what was put in or is wanted. */
   protected readonly prefill = signal<QuotationPrefill | null>(null);
-  protected readonly fromWork = signal<{
+  protected readonly forUnit = signal<{
     message: Message;
+    id: string;
     serial: string;
   } | null>(null);
   // Reused for exact retries of the same order.
@@ -204,10 +205,13 @@ export class SalesOrderNew {
     effect((onCleanup) => {
       const unit = link().get('unit');
       const work = Number(link().get('work'));
-      if (!unit || !isArticleId(unit) || !work) return;
+      const part = link().get('part');
+      if (!unit || !isArticleId(unit)) return;
       const controller = new AbortController();
       onCleanup(() => controller.abort());
-      untracked(() => void this.readWork(unit, work, controller.signal));
+      untracked(
+        () => void this.readUnit(unit, { work, part }, controller.signal),
+      );
     });
     // A company change drops the pending save; the page starts over.
     effect((onCleanup) => {
@@ -224,37 +228,50 @@ export class SalesOrderNew {
     effect(() => this.savedHeading()?.nativeElement.focus());
   }
 
-  /** Fills in what was done on a delivered product; prices stay open. */
-  private async readWork(unitId: string, work: number, signal: AbortSignal) {
+  /** Fills in the order for a delivered product: what was done on it, or a
+   * spare part for it. Prices stay open. */
+  private async readUnit(
+    unitId: string,
+    { work, part }: { work: number; part: string | null },
+    signal: AbortSignal,
+  ) {
     if (!this.api.canCreateSalesDraft() || !this.api.credentialStillCurrent())
       return;
     const headers = this.api.requestHeaders();
     const [unit, history] = await Promise.all([
       readDeliveredUnit(unitId, { headers, signal }),
-      readWholeUnitHistory(unitId, { headers, signal }),
+      work ? readWholeUnitHistory(unitId, { headers, signal }) : null,
     ]);
     if (signal.aborted) return;
-    const change =
-      history.kind === 'ok'
-        ? history.value.changes.find((item) => item.revision === work)
-        : undefined;
-    if (unit.kind !== 'ok' || history.kind !== 'ok' || !change) {
-      this.fromWork.set({ message: 'orderFromWorkFailed', serial: '' });
+    const known = history?.kind === 'ok' ? history.value : null;
+    const change = known?.changes.find((item) => item.revision === work);
+    if (unit.kind !== 'ok' || (work && !change)) {
+      this.forUnit.set({
+        message: 'orderForUnitFailed',
+        id: '',
+        serial: '',
+      });
       return;
     }
+    const wanted =
+      known && change
+        ? partsMoved(change, known).installed.map((item) => ({
+            articleId: item.articleId,
+            pieces: item.quantity.value,
+          }))
+        : part && isArticleId(part)
+          ? [{ articleId: part, pieces: '1' }]
+          : [];
     const { customerId, serial } = unit.value;
     const [found, spent, parts] = await Promise.all([
       customerId ? readPartner(headers, signal, customerId) : null,
-      change.caseId
+      change?.caseId
         ? readWorkOnRecord('service_case', change.caseId, { headers, signal })
         : null,
       Promise.all(
-        partsMoved(change, history.value).installed.map(async (part) => {
-          const read = await this.api.get(part.articleId, signal);
-          return {
-            sku: 'article' in read ? read.article.sku : null,
-            pieces: part.quantity.value,
-          };
+        wanted.map(async ({ articleId, pieces }) => {
+          const read = await this.api.get(articleId, signal);
+          return { sku: 'article' in read ? read.article.sku : null, pieces };
         }),
       ),
     ]);
@@ -272,8 +289,8 @@ export class SalesOrderNew {
             }
           : null,
       lines: [
-        ...parts.filter((part) => part.sku),
-        ...(hours
+        ...parts.filter(({ sku }) => sku),
+        ...(change && hours
           ? [
               {
                 sku: null,
@@ -283,9 +300,13 @@ export class SalesOrderNew {
             ]
           : []),
       ],
-      subject: `${this.t()('unitKindNone')} ${serial}`.slice(0, 80),
+      subject:
+        `${this.t()(change ? 'unitKindNone' : 'unitSpareParts')} ${serial}`.slice(
+          0,
+          80,
+        ),
     });
-    this.fromWork.set({ message: 'orderFromWork', serial });
+    this.forUnit.set({ message: 'orderForUnit', id: unitId, serial });
   }
 
   dirty() {
@@ -310,6 +331,7 @@ export class SalesOrderNew {
     const result = await createSalesOrder(
       this.command.id,
       offer,
+      this.forUnit()?.id || null,
       this.api.requestHeaders(),
       signal,
     );
@@ -331,12 +353,12 @@ export class SalesOrderNew {
     this.message.set(null);
     this.command = undefined;
     const order = result.value;
-    // Another order is not from the same work.
-    if (this.fromWork()) {
-      this.fromWork.set(null);
+    // Another order is not for the same product.
+    if (this.forUnit()) {
+      this.forUnit.set(null);
       this.prefill.set(null);
       void this.router.navigate([], {
-        queryParams: { unit: null, work: null },
+        queryParams: { unit: null, work: null, part: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });

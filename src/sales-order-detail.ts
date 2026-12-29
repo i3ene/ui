@@ -77,6 +77,7 @@ import {
   type SalesOrder,
 } from './sales-api';
 import { openPdfBlob } from './owner-pdf';
+import { DeliveredUnitLink } from './delivered-unit-link';
 import { SalesOrderConfirm } from './sales-order-confirm';
 import { whileVisible } from './while-visible';
 import { OrderChangeHeld } from './order-change-held';
@@ -121,6 +122,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
     RecordHead,
     RecordIcon,
     ArticleVersionBadge,
+    DeliveredUnitLink,
     DeliveryAbroadNote,
     WorkingTimeButton,
     RecordLink,
@@ -611,6 +613,10 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             @if (saved.customerReference; as reference) {
               <dt>{{ t()('customerReference') }}</dt>
               <dd>{{ reference }}</dd>
+            }
+            @if (saved.forUnitId; as unit) {
+              <dt>{{ t()('orderForProduct') }}</dt>
+              <dd><nabs-delivered-unit-link [unitId]="unit" /></dd>
             }
             @if (
               saved.deliveryPlace?.elsewhere && saved.deliveryPlace;

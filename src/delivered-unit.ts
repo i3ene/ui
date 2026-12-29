@@ -70,7 +70,12 @@ import {
 } from './record-links';
 import { readTimeline, type Timeline } from './record-file-api';
 import { recordTitle } from './record-texts';
-import { readSalesOrderDetail, salesOrdersRoute } from './sales-api';
+import {
+  readSalesOrderDetail,
+  salesOrdersRoute,
+  type SalesOrder,
+} from './sales-api';
+import { readSalesDirectory } from './sales-directory-api';
 import {
   listServiceCases,
   type ServiceCase,
@@ -522,6 +527,20 @@ const localDay = (at: string) => {
                       @if (!row.serial) {
                         {{ row.quantity }}
                       }
+                      @if (canOrder()) {
+                        <a
+                          hlmBtn
+                          variant="ghost"
+                          size="icon-sm"
+                          class="-my-1.5"
+                          [routerLink]="[salesOrders, 'new']"
+                          [queryParams]="partQuery(unit.id, row.articleId)"
+                          [attr.aria-label]="orderLabel(row)"
+                          [title]="orderLabel(row)"
+                        >
+                          <nabs-action-icon action="reorder" />
+                        </a>
+                      }
                       @if (canRecord() && !row.foreign) {
                         <button
                           hlmBtn
@@ -706,7 +725,20 @@ const localDay = (at: string) => {
                     <nabs-article-version [label]="row.version" /></span></span
               ></ng-template>
               <ng-template [nabsCellOf]="now()" nabsCell="describe" let-row>
-                @if (!row.foreign) {
+                @if (canOrder()) {
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [routerLink]="[salesOrders, 'new']"
+                    [queryParams]="partQuery(unit.id, row.articleId)"
+                    [attr.aria-label]="orderLabel(row)"
+                    [title]="orderLabel(row)"
+                  >
+                    <nabs-action-icon action="reorder" />
+                  </a>
+                }
+                @if (canRecord() && !row.foreign) {
                   <button
                     hlmBtn
                     type="button"
@@ -948,6 +980,8 @@ export class DeliveredUnitPage {
   private readonly timeline = signal<Timeline | null>(null);
   private readonly timelineFailed = signal(false);
   protected readonly orderNumber = signal<string | null>(null);
+  /** Later orders for this product: spare parts and work on it. */
+  private readonly orders = signal<readonly SalesOrder[]>([]);
   protected readonly assemblyNumber = signal<string | null>(null);
   /** Parts whose number or lot the file does not know yet. */
   protected readonly toRecord = signal<readonly PartToRecord[]>([]);
@@ -1172,6 +1206,29 @@ export class DeliveredUnitPage {
         links: [],
       });
     }
+    for (const order of this.orders()) {
+      if (!order.createdAt) continue;
+      const [first, ...more] = order.lines;
+      entries.push({
+        id: `order-${order.id}`,
+        at: order.createdAt,
+        day: localDay(order.createdAt),
+        icon: 'review',
+        title: order.orderNumber
+          ? t('unitOrderNumber').replace('{number}', order.orderNumber)
+          : t('unitOrderDraft'),
+        route: [salesOrdersRoute, order.id],
+        context: [
+          (first.name ?? first.sku) + (more.length ? ` +${more.length}` : ''),
+          this.format().money(order.total, order.currency),
+          order.status === 'cancelled' ? t('salesStatusCancelled') : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        parts: [],
+        links: [],
+      });
+    }
     const order = this.orderNumber();
     const note = this.noteNumber();
     if (unit.shippedAt)
@@ -1335,7 +1392,7 @@ export class DeliveredUnitPage {
             },
           ]
         : []),
-      ...(this.canRecord()
+      ...(this.canRecord() || this.canOrder()
         ? [
             {
               key: 'describe',
@@ -1380,6 +1437,7 @@ export class DeliveredUnitPage {
       this.timeline.set(null);
       this.timelineFailed.set(false);
       this.orderNumber.set(null);
+      this.orders.set([]);
       this.assemblyNumber.set(null);
       this.toRecord.set([]);
       this.assembly.set(null);
@@ -1539,6 +1597,18 @@ export class DeliveredUnitPage {
         readSalesOrderDetail(unit.orderId, headers, signal).then((read) => {
           if (read.kind === 'found' && current())
             this.orderNumber.set(read.order.orderNumber ?? null);
+        }),
+      !!unit.shippedAt &&
+        this.api.canReadSales() &&
+        readSalesDirectory(
+          headers,
+          signal,
+          { field: 'for_instance_id', value: unit.id.toLowerCase() },
+          undefined,
+          50,
+        ).then((read) => {
+          if (read.kind === 'ready' && current())
+            this.orders.set(read.page.items.map(({ order }) => order));
         }),
       !!unit.shippedAt &&
         this.has(orderShippingGrants.read) &&
@@ -1866,6 +1936,23 @@ export class DeliveredUnitPage {
 
   protected readonly skuOf = (articleId: string) =>
     this.articles().get(articleId)?.sku ?? null;
+
+  /** Spare parts are ordered for the customer who has the product. */
+  protected readonly canOrder = computed(() => {
+    const state = this.load();
+    return (
+      state.kind === 'unit' &&
+      !!state.unit.shippedAt &&
+      !!state.unit.customerId &&
+      this.api.canCreateSalesDraft()
+    );
+  });
+  protected partQuery(unit: string, part: string) {
+    return { ...this.scopeQuery(), unit, part };
+  }
+  protected orderLabel(row: PartRow) {
+    return this.t()('unitSparePartOrder').replace('{part}', row.name);
+  }
 
   private partLines(change: UnitChange, history: UnitHistory) {
     const { removed, installed } = partsMoved(change, history);
