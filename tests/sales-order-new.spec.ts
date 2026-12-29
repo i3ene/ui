@@ -127,9 +127,13 @@ async function openNewOrder(
   await page.getByRole('link', { name: 'Sales', exact: true }).click();
   await page.getByRole('link', { name: 'New order' }).click();
   const form = page.getByRole('main');
-  await form
-    .getByRole('combobox', { name: 'Customer name or code' })
-    .fill('Atlas');
+  const customers = form.getByRole('combobox', {
+    name: 'Customer name or code',
+  });
+  // The search fields for customer and article count as well.
+  await form.getByRole('button', { name: '2 fields still missing' }).click();
+  await expect(customers).toBeFocused();
+  await customers.fill('Atlas');
   await page.getByRole('option', { name: /CUS-ATLAS/ }).click();
   return form;
 }
@@ -173,6 +177,13 @@ test('fixture: a sales person orders an article and a service, confirms and star
   const save = form.getByRole('button', { name: 'Save draft' });
   await fillLines(form);
   await form.getByLabel('Document discount in % (optional)').fill('10');
+  // A date nobody can read is far above the button: the cursor goes there.
+  const day = form.getByLabel(/delivery date/i);
+  await day.fill('2027-02-31');
+  await save.click();
+  await expect(day).toBeFocused();
+  expect(writes).toEqual([]);
+  await day.fill('');
   // An unreachable or refusing owner keeps the command for an exact retry.
   await save.click();
   await expect(form).toContainText('could not be confirmed');

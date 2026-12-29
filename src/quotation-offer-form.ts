@@ -185,6 +185,7 @@ const freeLine = () => {
             [initial]="customer()"
             [creatable]="true"
             [disabled]="busy()"
+            [required]="customerNeeded()"
             (selected)="customer.set($event)"
             (cleared)="customer.set(null)"
           />
@@ -258,6 +259,7 @@ const freeLine = () => {
                       class="min-h-(--control) max-[761px]:min-h-[44px]"
                       [inputId]="id + '-product'"
                       [placeholder]="t()('quotationFindArticle')"
+                      [required]="true"
                       [triggerAriaLabel]="t()('quotationChooseProduct')"
                     />
                     <hlm-combobox-content
@@ -679,6 +681,10 @@ export class QuotationOfferForm {
   /** An invoice without an order: it bills services only, and its page adds
    * its own `terms` and `preview`. */
   readonly services = input(false);
+  /** Only a quotation may name its customer later. */
+  protected readonly customerNeeded = computed(
+    () => this.order() || this.services(),
+  );
   readonly submitAction = input<ActionName>('create');
   /** The page knows that it would be refused. */
   readonly blocked = input(false);
@@ -1302,12 +1308,17 @@ export class QuotationOfferForm {
 
   protected submit() {
     this.problem.set(null);
-    if ((this.order() || this.services()) && !this.customer()) {
+    if (this.customerNeeded() && !this.customer()) {
       this.local.set('quotationChooseCustomer');
+      focusField(`${this.headingId()}-customer`);
       return;
     }
     // The field says itself what it cannot read.
-    if (this.form.controls.deliveryDate.invalid) return;
+    if (this.form.controls.deliveryDate.invalid) {
+      this.local.set(null);
+      focusField(`${this.headingId()}-delivery-date`);
+      return;
+    }
     for (const [index, value] of this.lines.getRawValue().entries()) {
       const wrong = this.problemAt(index);
       if (!wrong) continue;
