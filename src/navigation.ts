@@ -86,9 +86,13 @@ export function visibleModules(
       .filter((group) => group.entries.length);
     // A module whose sub-areas are all hidden (own assembly switched off,
     // say) is not shown; a module without sub-areas stays.
-    return groups.length || !module.groups.length
-      ? [{ ...module, groups }]
-      : [];
+    if (!groups.length) return module.groups.length ? [] : [module];
+    // Its name opens a page this person may see.
+    const opens = (group: { readonly entries: readonly Entry[] }) =>
+      group.entries.some((entry) => entry.route === module.route);
+    const hidden = module.groups.some(opens) && !groups.some(opens);
+    const route = hidden ? groups[0].entries[0].route : module.route;
+    return [{ ...module, route, groups }];
   });
 }
 

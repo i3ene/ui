@@ -11,6 +11,7 @@ import {
   personalSettings,
   scopeSwitcher,
 } from './support/workspace-preferences';
+import { openFixtureWorkspace } from './support/fixture';
 import { stubWorkspaceSignIn } from './support/stock-threshold-signin';
 import {
   closeWorkspaceSearch,
@@ -874,4 +875,20 @@ test('mobile Workspace keeps verified scope, search and content usable in EN and
     await closeWorkspaceSearch(page);
     await expect(goal).toBeFocused();
   }
+});
+
+test('a menu group opens a page the person may see', async ({
+  page,
+  baseURL,
+}) => {
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['sales.quotation.read'],
+    () => undefined,
+  );
+  const nav = page.getByRole('navigation');
+  await expect(
+    nav.getByRole('link', { name: 'Sales', exact: true }),
+  ).toHaveAttribute('href', '/sales/quotations');
 });
