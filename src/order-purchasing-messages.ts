@@ -110,7 +110,6 @@ export const orderPurchasingEn = {
   orderPurchasingPartlyReceived: 'Partly received',
   orderPurchasingReceived: 'Received',
   orderPurchasingReceivedOf: 'received {received} of {ordered}',
-  orderPurchasingOpenOf: '{open} of {ordered} open; received now ({unit})',
   orderPurchasingConfirm: 'Supplier confirmation',
   orderPurchasingConfirmHelp:
     'Record the delivery date the supplier confirmed for the whole order. A later confirmation replaces this one; the order is overdue once the date has passed.',
@@ -120,23 +119,11 @@ export const orderPurchasingEn = {
   orderPurchasingConfirmInvalid:
     'Enter a date and a supplier reference of at most 64 characters without line breaks.',
   orderPurchasingReceive: 'Receive goods',
-  orderPurchasingReceiveHelp:
-    'Enter what arrived per line. Inventory adds it to stock and gives it to waiting orders, earliest delivery date first.',
-  orderPurchasingReceiveSave: 'Book goods receipt',
-  orderPurchasingReceiveInvalid:
-    'Enter what arrived for at least one line, up to the open quantity: whole pieces, or at most three decimals for metres, kilograms and the like.',
   orderPurchasingReceiveTooMuch:
     'Inventory did not accept the receipt: more than is open, or a line not on the order.',
   orderPurchasingReceiveUnknown:
     'Inventory did not confirm the receipt. Book it again; the same receipt is not booked twice.',
-  orderPurchasingNotInInventory:
-    'The warehouse has not received this purchase order yet. Try again in a moment.',
-  orderPurchasingNothingOpen: 'Nothing is open on this purchase order.',
-  orderPurchasingReceiptBooked: 'Goods receipt booked',
   orderPurchasingServed: 'These orders received the goods:',
-  orderPurchasingServedOrder: 'Open Sales order',
-  orderPurchasingServedNone:
-    'No waiting order needed these goods; they are in stock.',
   orderPurchasingDeliveryDate: 'delivery date',
   purchasingArea: 'Purchasing',
   orderPurchasingSupplierNumber: 'supplier no.',
@@ -307,8 +294,6 @@ export const orderPurchasingDe: Record<keyof typeof orderPurchasingEn, string> =
     orderPurchasingPartlyReceived: 'Teilweise eingegangen',
     orderPurchasingReceived: 'Eingegangen',
     orderPurchasingReceivedOf: '{received} von {ordered} eingegangen',
-    orderPurchasingOpenOf:
-      '{open} von {ordered} offen; jetzt eingegangen ({unit})',
     orderPurchasingConfirm: 'Lieferantenbestätigung',
     orderPurchasingConfirmHelp:
       'Erfasse den Liefertermin, den der Lieferant für die ganze Bestellung bestätigt hat. Eine spätere Bestätigung ersetzt diese; nach dem Termin ist die Bestellung überfällig.',
@@ -318,23 +303,11 @@ export const orderPurchasingDe: Record<keyof typeof orderPurchasingEn, string> =
     orderPurchasingConfirmInvalid:
       'Gib ein Datum und eine Referenz mit höchstens 64 Zeichen ohne Zeilenumbruch ein.',
     orderPurchasingReceive: 'Wareneingang',
-    orderPurchasingReceiveHelp:
-      'Gib je Position ein, was angekommen ist. Das Lager bucht es ein und gibt es wartenden Aufträgen, frühester Liefertermin zuerst.',
-    orderPurchasingReceiveSave: 'Wareneingang buchen',
-    orderPurchasingReceiveInvalid:
-      'Gib für mindestens eine Position ein, was angekommen ist, höchstens die offene Menge: ganze Stück oder bei Meter, Kilogramm und Ähnlichem bis zu drei Stellen nach dem Komma.',
     orderPurchasingReceiveTooMuch:
       'Das Lager hat den Eingang nicht angenommen: mehr als offen oder eine Position, die nicht zur Bestellung gehört.',
     orderPurchasingReceiveUnknown:
       'Der Eingang wurde nicht bestätigt. Buche ihn erneut; derselbe Eingang wird nicht doppelt gebucht.',
-    orderPurchasingNotInInventory:
-      'Das Lager kennt diese Bestellung noch nicht. Versuche es gleich noch einmal.',
-    orderPurchasingNothingOpen: 'Auf dieser Bestellung ist nichts mehr offen.',
-    orderPurchasingReceiptBooked: 'Wareneingang gebucht',
     orderPurchasingServed: 'Diese Aufträge haben die Ware erhalten:',
-    orderPurchasingServedOrder: 'Kundenauftrag öffnen',
-    orderPurchasingServedNone:
-      'Kein wartender Auftrag brauchte diese Ware; sie liegt am Lager.',
     orderPurchasingDeliveryDate: 'Liefertermin',
     purchasingArea: 'Einkauf',
     orderPurchasingSupplierNumber: 'Lieferanten-Nr.',
