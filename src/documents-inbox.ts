@@ -18,12 +18,17 @@ import {
   deleteInboxDocument,
   documentGrants,
   documentsRoute,
+  inboxLimit,
   listInboxDocuments,
   type DocumentRecord,
 } from './documents-api';
 import { DocumentTargetField, type DocumentTarget } from './document-target';
 import { DocumentsContext } from './documents-context';
-import { inboxAccept, uploadToInbox } from './documents-inbox-upload';
+import {
+  inboxAccept,
+  inboxLabel,
+  uploadToInbox,
+} from './documents-inbox-upload';
 import type { LookupHit } from './lookup';
 import { Preferences } from './preferences';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
@@ -182,6 +187,11 @@ type Notice = { text: string; tone: 'neutral' | 'success' | 'error' };
               }
             </ng-template>
           </nabs-record-list>
+          @if (items.length >= limit) {
+            <nabs-feedback
+              [message]="t()('docInboxMore').replace('{count}', '' + limit)"
+            />
+          }
         } @else {
           <p class="text-muted-foreground">{{ t()('docInboxEmpty') }}</p>
         }
@@ -254,6 +264,7 @@ export class DocumentsInbox {
   private readonly searchCenter = inject(SearchCenter);
   private readonly identity = inject(BrowserIdentity);
   protected readonly accept = inboxAccept;
+  protected readonly limit = inboxLimit;
   protected readonly loaded = signal<Loaded>({ kind: 'loading' });
   protected readonly notice = signal<Notice | null>(null);
   protected readonly uploading = signal(false);
@@ -292,10 +303,7 @@ export class DocumentsInbox {
         header: true,
         wrap: true,
         label: t('docInboxFile'),
-        value: (row) =>
-          row.title === row.current.file_name
-            ? row.title
-            : `${row.title} · ${row.current.file_name}`,
+        value: (row) => inboxLabel(row.title, row.current.file_name),
         sort: (row) => row.title,
         link: (row) =>
           scope

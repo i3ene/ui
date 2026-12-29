@@ -543,16 +543,19 @@ export function listDocuments(
   );
 }
 
+/** How many files of the inbox Documents answers with; there is no next page. */
+export const inboxLimit = 100;
+
 /** The caller's documents not yet filed to a record (everyone's with
  * documents.inbox.manage), newest first. */
 export function listInboxDocuments(headers: Headers, signal: AbortSignal) {
   return json(
-    `${documentsRoot}/inbox?limit=100`,
+    `${documentsRoot}/inbox?limit=${inboxLimit}`,
     pimRequest(headers, signal),
     [200],
     (body): DocumentRecord[] => {
       const { items } = object(body);
-      if (!Array.isArray(items) || items.length > 100)
+      if (!Array.isArray(items) || items.length > inboxLimit)
         throw new Error('Invalid Documents inbox');
       const rows = items.map((item: unknown) => documentRecord(item));
       if (rows.some((row) => row.references.length))
