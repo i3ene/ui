@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import {
   createDeliveredUnitScenario,
@@ -563,6 +564,25 @@ test('fixture: Service lists what is due first; finishing the commissioning star
   await expect(cases.first()).toContainText('SF-00000002');
   await expect(cases.first()).toContainText('overdue');
   await expect(cases.nth(1)).toContainText('Commissioning');
+
+  // Somebody calls: the case is opened from the list, by the serial number.
+  await main.getByRole('button', { name: 'New service case' }).click();
+  const call = page.getByRole('dialog', { name: 'New service case' });
+  await call.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(call).toContainText('2 fields still missing');
+  await call.getByLabel('Product').fill('PS-2026');
+  await page.getByRole('option', { name: /PS-2026-0011/ }).click();
+  await call.getByLabel('What is wrong?').fill('Display stays black.');
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await call.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(call).toHaveCount(0);
+  await expect(cases).toHaveCount(4);
+  await expect(cases.filter({ hasText: 'Display stays black.' })).toContainText(
+    'PS-2026-0011',
+  );
 
   // The link leads to the case itself, not only to its product; so does Enter
   // on the only hit of a case number.

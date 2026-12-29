@@ -194,6 +194,10 @@ export const deliveredUnitEn = {
     'Someone changed the duration in the meantime. Close this window and look at it again.',
   serviceCaseCreateFromMail: 'Create service case',
   serviceCaseNew: 'New service case',
+  serviceCaseNewHint:
+    'Which product is it, and what is wrong? The rest can follow.',
+  serviceCaseUnitSearch: 'Serial or article number',
+  serviceCaseUnitMore: 'There are more. Type more of the number.',
   serviceCasesOpen: 'Open cases',
   serviceCasesNone: 'No open service cases.',
   serviceCasesFailed: 'The service cases could not be read. Reload the page.',
@@ -441,6 +445,10 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
     'Jemand hat die Dauer inzwischen geändert. Schließe das Fenster und sieh sie dir noch einmal an.',
   serviceCaseCreateFromMail: 'Servicefall anlegen',
   serviceCaseNew: 'Neuer Servicefall',
+  serviceCaseNewHint:
+    'Um welches Produkt geht es, und was stimmt nicht? Der Rest kann folgen.',
+  serviceCaseUnitSearch: 'Serien- oder Artikelnummer',
+  serviceCaseUnitMore: 'Es gibt weitere. Gib mehr von der Nummer ein.',
   serviceCasesOpen: 'Offene Fälle',
   serviceCasesNone: 'Keine offenen Servicefälle.',
   serviceCasesFailed:
