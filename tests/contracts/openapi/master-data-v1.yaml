@@ -1517,7 +1517,7 @@ paths:
         and one optional classification class with attribute criteria. Articles without recorded facts count as
         active, regular, not preferred, without image and without replacement. Without text, results are ordered by
         binary name then SKU, or by SKU (relevance behaves as SKU), with keyset paging. Pages are live reads. Responses are not
-        cacheable. Request bodies are limited to 8192 bytes.
+        cacheable. Request bodies are limited to 200000 bytes.
       requestBody:
         required: true
         content:
@@ -2866,8 +2866,10 @@ paths:
 
 
         Partners: `code`, `name`, `roles` (customer, supplier or both) and, all or none of them,
-        `contact`, `street`, `postal_code`, `city`, `country` (DE), `payment_days`, `currency`
+        `street`, `postal_code`, `city`, `country` (DE), `payment_days`, `currency`
         (EUR), `language` (de), and optionally `vat_id`. A new partner gets the address as billing and delivery address.
+        `contact`, `email` and `phone` are the main contact, also without an address: whom the partner
+        already has keeps what the row leaves out, the others stay after them.
         Roles are only added, never removed. For a partner that exists, an empty cell keeps the stored value.
         The row of a partner that was merged into another one is an error row that names the partner kept.
 
@@ -4529,6 +4531,16 @@ components:
             has_image: { type: boolean }
             has_replacement: { type: boolean, description: At least one approved replacement exists. }
             tag: { $ref: '../schemas/record-tags-v1.json#/$defs/TagFilter' }
+            skus:
+              type: array
+              maxItems: 5000
+              items: { type: string }
+              description: Only these Articles, for example the assemblies of GET /v1/manufacturing/assembly-skus. An empty list finds nothing.
+            without_skus:
+              type: array
+              maxItems: 5000
+              items: { type: string }
+              description: Every Article but these.
         classification:
           type: object
           additionalProperties: false

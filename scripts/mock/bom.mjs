@@ -190,6 +190,11 @@ const euro = (cents) => ({
   amount: `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`,
   currency: 'EUR',
 });
+// A unit price is exact and comes without trailing zeros.
+const unitPrice = (cents) => {
+  const { amount, currency } = euro(cents);
+  return { amount: String(Number(amount)), currency };
+};
 // Unit price, cost and supplier per node, rolled up into assemblies.
 function priced(nodes) {
   return nodes.map((node) => {
@@ -215,7 +220,7 @@ function priced(nodes) {
         ? {}
         : {
             unit_price: {
-              ...euro(BigInt(price)),
+              ...unitPrice(BigInt(price)),
               per: { value: '1', unit },
             },
             cost: euro(cents),
@@ -321,7 +326,10 @@ function totals(tree, kind, withCost = false) {
       // Priced trees carry the cost of each bought part, as the owner does.
       ...(withCost && kind === 'component' && price !== undefined
         ? {
-            unit_price: { ...euro(BigInt(price)), per: { value: '1', unit } },
+            unit_price: {
+              ...unitPrice(BigInt(price)),
+              per: { value: '1', unit },
+            },
             cost: euro(BigInt(price) * entry.quantity),
           }
         : {}),
@@ -430,6 +438,11 @@ export function simulateBom(path, query, method, mode) {
       next_after: null,
     };
   }
+  if (path === '/v1/manufacturing/assembly-skus')
+    return {
+      skus: empty ? [] : [...new Set(records.map(({ sku }) => sku))].sort(),
+      truncated: false,
+    };
   if (path === '/v1/manufacturing/bom-articles') {
     const revisions = (sku) =>
       records
@@ -587,7 +600,7 @@ const sum = (rows) =>
     ? rows.reduce((total, row) => total + row.price * row.quantity, 0n)
     : undefined;
 const priceOf = (cents) =>
-  cents === undefined ? {} : { ...euro(cents), per: { value: '1', unit } };
+  cents === undefined ? {} : { ...unitPrice(cents), per: { value: '1', unit } };
 function plausibility(record) {
   const ref = (row) => ({
     sku: row.sku,
