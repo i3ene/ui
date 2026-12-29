@@ -121,7 +121,7 @@ export const assemblyEn = {
   assemblyWhyOrderCancelled:
     'The customer order was cancelled. Correct the stock in the warehouse instead.',
   assemblyWhyShipped:
-    'It has already been delivered. Book the return from the customer instead.',
+    'It has already been delivered. If pieces came back, correct the stock in the warehouse instead.',
   assemblyWhyInstalled: 'It is already built into another assembly.',
   assemblyWhyNotInStock:
     'The finished pieces are no longer in stock. Check the stock in the warehouse.',
@@ -282,7 +282,7 @@ export const assemblyDe: Record<keyof typeof assemblyEn, string> = {
   assemblyWhyOrderCancelled:
     'Der Kundenauftrag wurde storniert. Korrigiere stattdessen den Bestand im Lager.',
   assemblyWhyShipped:
-    'Das Stück ist schon ausgeliefert. Buche stattdessen die Rücknahme vom Kunden.',
+    'Das Stück ist schon ausgeliefert. Sind Stücke zurückgekommen, korrigiere stattdessen den Bestand im Lager.',
   assemblyWhyInstalled:
     'Das Stück ist schon in eine andere Baugruppe eingebaut.',
   assemblyWhyNotInStock:

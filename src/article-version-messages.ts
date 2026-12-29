@@ -55,7 +55,7 @@ export const articleVersionEn = {
     'Tell these suppliers about {label}, or change the order.',
   articleVersionAffectedNone: 'No open purchase order orders an older version.',
   articleVersionAffectedUnavailable:
-    'Procurement could not list the open purchase orders. Look at them under Purchasing.',
+    'Procurement could not list the open purchase orders. Look at them under Purchase orders.',
   articleVersionAffectedTruncated:
     'Only the first 500 open orders were checked.',
   articleVersionAffectedReceived: '{received} of {quantity} received',
@@ -126,7 +126,7 @@ export const articleVersionDe: Record<keyof typeof articleVersionEn, string> = {
   articleVersionAffectedNone:
     'Keine offene Bestellung bestellt eine ältere Version.',
   articleVersionAffectedUnavailable:
-    'Der Einkauf konnte die offenen Bestellungen nicht auflisten. Sieh unter Einkauf nach.',
+    'Der Einkauf konnte die offenen Bestellungen nicht auflisten. Sieh unter Bestellungen nach.',
   articleVersionAffectedTruncated:
     'Nur die ersten 500 offenen Bestellungen wurden geprüft.',
   articleVersionAffectedReceived: '{received} von {quantity} erhalten',

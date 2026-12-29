@@ -894,7 +894,7 @@ test('fixture: a piece reported by mistake is taken back and finished again', as
   await undo.click();
   await dialog.getByLabel('Reason').fill('Counted twice');
   await confirm.click();
-  await expect(dialog).toContainText('Book the return from the customer');
+  await expect(dialog).toContainText('If pieces came back, correct the stock');
 });
 
 test('fixture: an assembly order without a finished piece is dropped', async ({
