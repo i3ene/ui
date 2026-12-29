@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { numbersIn } from './delivered-unit-api';
+import { listDeliveredUnits, numbersIn } from './delivered-unit-api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -18,6 +18,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { Lookup, type LookupHit, type LookupSearch } from './lookup';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { RequiredFields } from './required-fields';
@@ -29,6 +30,7 @@ import {
   type ServiceCaseKind,
 } from './service-case-api';
 import { Feedback } from './ui';
+import { UnitNames } from './unit-names';
 
 type CaseUnit = { id: string; label: string; serial: string };
 type CaseStart = {
@@ -56,6 +58,7 @@ const shape = (number: string) => number.toLowerCase().replace(/\d/g, '0');
     HlmLabel,
     HlmNativeSelectImports,
     HlmTextarea,
+    Lookup,
     ReactiveFormsModule,
     RequiredFields,
   ],
@@ -70,7 +73,9 @@ const shape = (number: string) => number.toLowerCase().replace(/\d/g, '0');
           <h2 hlmDialogTitle>
             {{ item()?.number ?? t()('serviceCaseNew') }}
           </h2>
-          <p hlmDialogDescription>{{ unit()?.label }}</p>
+          <p hlmDialogDescription>
+            {{ choosing() ? t()('serviceCaseNewHint') : unit()?.label }}
+          </p>
         </hlm-dialog-header>
         <form
           id="service-case-form"
@@ -99,6 +104,22 @@ const shape = (number: string) => number.toLowerCase().replace(/\d/g, '0');
                 [textContent]="from.text.trim()"
               ></div>
             }
+          }
+          @if (choosing()) {
+            <div class="grid gap-1.5">
+              <label hlmLabel for="service-case-unit">{{
+                t()('unitProduct')
+              }}</label>
+              <nabs-lookup
+                inputId="service-case-unit"
+                [required]="true"
+                [placeholder]="t()('serviceCaseUnitSearch')"
+                [search]="units"
+                [empty]="t()('unitNoMatch')"
+                [value]="chosen()"
+                (valueChange)="choose($event)"
+              />
+            </div>
           }
           @if (!item()) {
             <div class="grid gap-1.5">
@@ -239,6 +260,10 @@ export class ServiceCaseForm {
   readonly stale = output<void>();
   protected readonly unit = signal<CaseUnit | null>(null);
   protected readonly item = signal<ServiceCase | null>(null);
+  /** Opened without a product: the person looks for it here. */
+  protected readonly choosing = signal(false);
+  protected readonly chosen = signal<LookupHit<CaseUnit> | null>(null);
+  private readonly names = new UnitNames();
   protected readonly me = computed(() => this.api.displayName());
   protected readonly busy = signal(false);
   protected readonly notice = signal<Message | null>(null);
@@ -264,21 +289,57 @@ export class ServiceCaseForm {
     (CaseStart & { named: boolean; others: string[] }) | null
   >(null);
 
+  protected readonly units: LookupSearch<CaseUnit> = async (text, signal) => {
+    const read = await listDeliveredUnits(
+      { text },
+      { headers: this.api.requestHeaders(), signal },
+    );
+    if (read.kind !== 'ok') return { note: this.t()('deliveredUnitsFailed') };
+    const found = read.value.units.slice(0, 10);
+    await this.names.read(found, signal);
+    const customers = this.names.customers();
+    return {
+      hits: found.map((unit) => ({
+        key: unit.id,
+        label: unit.serial,
+        detail: [
+          this.names.articleText(unit),
+          unit.customerId && customers.get(unit.customerId),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        value: { id: unit.id, label: unit.serial, serial: unit.serial },
+      })),
+      ...(read.value.total > found.length
+        ? { note: this.t()('serviceCaseUnitMore') }
+        : {}),
+    };
+  };
+
+  protected choose(hit: LookupHit<CaseUnit> | null) {
+    this.chosen.set(hit);
+    this.unit.set(hit?.value ?? null);
+  }
+
   open(
-    unit: CaseUnit,
+    unit: CaseUnit | null,
     item: ServiceCase | null = null,
     start: CaseStart | null = null,
   ) {
     const numbers = start ? numbersIn(`${start.problem}\n${start.text}`) : [];
+    this.choosing.set(!unit);
+    this.chosen.set(null);
     this.mail.set(
-      start && {
-        ...start,
-        named: numbers.some((number) => same(number, unit.serial)),
-        others: numbers.filter(
-          (number) =>
-            !same(number, unit.serial) && shape(number) === shape(unit.serial),
-        ),
-      },
+      start &&
+        unit && {
+          ...start,
+          named: numbers.some((number) => same(number, unit.serial)),
+          others: numbers.filter(
+            (number) =>
+              !same(number, unit.serial) &&
+              shape(number) === shape(unit.serial),
+          ),
+        },
     );
     this.unit.set(unit);
     this.item.set(item);

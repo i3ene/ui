@@ -5,7 +5,11 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { isoDay } from './date-field';
-import { deliveredUnitRead, deliveredUnitsRoute } from './delivered-unit-api';
+import {
+  deliveredUnitChange,
+  deliveredUnitRead,
+  deliveredUnitsRoute,
+} from './delivered-unit-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import {
@@ -15,7 +19,7 @@ import {
 } from './record-links';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { listServiceCases, type ServiceCase } from './service-case-api';
-import { caseKindLabel } from './service-case-form';
+import { caseKindLabel, ServiceCaseForm } from './service-case-form';
 import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
 import { UnitNames } from './unit-names';
 import { statuses, Values } from './values';
@@ -34,13 +38,27 @@ type Loaded =
     PageHeading,
     RecordCell,
     RecordList,
+    ServiceCaseForm,
     StatusLabel,
   ],
   template: `
     <nabs-page-heading
       [title]="t()('serviceCases')"
       [description]="t()('serviceCasesGuide')"
-    />
+    >
+      @if (canOpen()) {
+        <button
+          hlmBtn
+          type="button"
+          aria-haspopup="dialog"
+          (click)="form.open(null)"
+        >
+          <nabs-action-icon action="create" />
+          {{ t()('serviceCaseNew') }}
+        </button>
+      }
+    </nabs-page-heading>
+    <nabs-service-case-form #form (saved)="retry()" />
     @if (access(); as error) {
       <nabs-feedback [message]="t()(error)" />
     } @else {
@@ -145,6 +163,11 @@ export class ServiceCases {
         : 'unitDenied')
     );
   });
+  protected readonly canOpen = computed(
+    () =>
+      !this.access() &&
+      !!this.api.grant()?.permissions.includes(deliveredUnitChange),
+  );
   private readonly attempt = signal(0);
   protected readonly loaded = signal<Loaded>({ kind: 'busy' });
   private readonly scopeQuery = computed(() =>
