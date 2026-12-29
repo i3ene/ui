@@ -237,6 +237,19 @@ test('fixture: cable is ordered in metres at a price per metre', async ({
       const orders = '/v1/procurement/order-purchase-orders';
       if (route.request().method() === 'POST' && url.pathname === orders) {
         posts.push(route.request().postDataJSON() as Record<string, unknown>);
+        // The owner names the article that has no price.
+        if (posts.length === 1)
+          return route.fulfill({
+            status: 409,
+            contentType: 'application/problem+json',
+            json: {
+              type: 'https://notbs.org/problems/procurement-purchase-order-price-missing',
+              title: 'Article without a purchase price',
+              status: 409,
+              detail: 'CABLE has no purchase price that you may see.',
+              sku: 'CABLE',
+            },
+          });
         return route.fulfill({ status: 201, json: saved });
       }
       const answers: Record<string, unknown> = {
@@ -276,12 +289,17 @@ test('fixture: cable is ordered in metres at a price per metre', async ({
   await page.getByRole('option', { name: /SUP-DRIVES/ }).click();
   const line = main.getByRole('group', { name: 'Line 1' });
   await line.getByRole('combobox', { name: 'Article no.' }).fill('cable');
-  await line.getByLabel('Unit price').fill('1.20');
-  await expect(line).toContainText('/ M');
   await line.getByLabel('Quantity').fill('2.5');
+  await expect(line).toContainText('/ M');
+  await main.getByRole('button', { name: 'Create draft' }).click();
+  await expect(main).toContainText(
+    'CABLE has no purchase price. Enter a price for it.',
+  );
+  await line.getByLabel('Unit price').fill('1.20');
   await main.getByRole('button', { name: 'Create draft' }).click();
   await expect(page).toHaveURL(new RegExp(orderId));
   expect(posts).toMatchObject([
+    { lines: [{ sku: 'CABLE', quantity: metres('2.5') }] },
     {
       lines: [
         {

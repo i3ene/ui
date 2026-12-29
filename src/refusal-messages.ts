@@ -96,6 +96,14 @@ export const refusalEn = {
     'The order’s purchase orders changed meanwhile. Nothing was saved: create the drafts again.',
   refusalProcurementPurchaseOrderLines:
     'An article is unknown, discontinued or has no purchase price per piece, the lines use more than one currency, or the partner is not a supplier. Correct the article or supplier in the master data, or enter a price.',
+  refusalProcurementArticleUnit:
+    '{sku} is counted in another unit. Choose the article again.',
+  refusalProcurementPriceMissing:
+    '{sku} has no purchase price. Enter a price for it.',
+  refusalProcurementCurrencies:
+    'The articles have prices in more than one currency. Order them separately.',
+  refusalProcurementSupplier:
+    'This partner is not a supplier. Choose a supplier.',
   refusalProcurementPurchaseOrderNotIssuable:
     'Only the latest version of a draft purchase order, to a partner that is still a supplier, can be issued. Reload it: it may be issued or cancelled already.',
   refusalProcurementPurchaseOrderNotCancellable:
@@ -213,6 +221,14 @@ export const refusalDe: typeof refusalEn = {
     'Die Bestellungen des Auftrags haben sich inzwischen geändert. Es wurde nichts gespeichert: Lege die Entwürfe noch einmal an.',
   refusalProcurementPurchaseOrderLines:
     'Ein Artikel ist unbekannt, ausgelaufen oder hat keinen Einkaufspreis je Stück, die Positionen haben mehrere Währungen oder der Partner ist kein Lieferant. Korrigiere Artikel oder Lieferant in den Stammdaten oder gib einen Preis an.',
+  refusalProcurementArticleUnit:
+    '{sku} wird in einer anderen Einheit gezählt. Wähle den Artikel neu aus.',
+  refusalProcurementPriceMissing:
+    '{sku} hat keinen Einkaufspreis. Gib dafür einen Preis ein.',
+  refusalProcurementCurrencies:
+    'Die Artikel haben Preise in mehreren Währungen. Bestelle sie getrennt.',
+  refusalProcurementSupplier:
+    'Dieser Partner ist kein Lieferant. Wähle einen Lieferanten.',
   refusalProcurementPurchaseOrderNotIssuable:
     'Nur ein Bestellentwurf in seiner aktuellen Fassung an einen aktiven Lieferanten lässt sich auslösen. Lade die Bestellung neu: Vielleicht ist sie schon ausgelöst oder storniert.',
   refusalProcurementPurchaseOrderNotCancellable:
