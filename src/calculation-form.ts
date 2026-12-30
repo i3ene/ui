@@ -25,7 +25,9 @@ export interface TypedCost {
   note: string;
 }
 
-export type CostProblem = 'title' | 'quantity' | 'rate';
+/** The entry that is wrong; `whole` is a quantity that must be whole. */
+export type CostProblem =
+  'title' | 'quantity' | 'whole' | 'amount' | 'costRate' | 'chargeRate';
 
 /** The cost line the form describes, or what is wrong with it. */
 export function costFromForm(
@@ -47,7 +49,7 @@ export function costFromForm(
   if (kind === 'other') {
     if (!typed.amount.trim()) return common;
     const amount = typedEur(typed.amount, german);
-    return amount ? { ...common, amount } : { problem: 'rate' };
+    return amount ? { ...common, amount } : { problem: 'amount' };
   }
   const { unit } = typed;
   // Nobody knows the hours yet: the line stays as a reminder.
@@ -65,8 +67,8 @@ export function costFromForm(
     };
   const value = typedDecimal(typed.quantity, german, unit === 'H' ? 2 : 6);
   const whole = unit === 'LS' || typed.bom !== '';
-  if (value === null || !Number(value) || (whole && value.includes('.')))
-    return { problem: 'quantity' };
+  if (value === null || !Number(value)) return { problem: 'quantity' };
+  if (whole && value.includes('.')) return { problem: 'whole' };
   const rate = (text: string): Rate | undefined | null => {
     if (!text.trim()) return undefined;
     const amount = typedDecimal(text, german, 6);
@@ -76,7 +78,8 @@ export function costFromForm(
   };
   const cost_rate = rate(typed.costRate);
   const charge_rate = kind === 'labour' ? rate(typed.chargeRate) : undefined;
-  if (cost_rate === null || charge_rate === null) return { problem: 'rate' };
+  if (cost_rate === null) return { problem: 'costRate' };
+  if (charge_rate === null) return { problem: 'chargeRate' };
   return {
     ...common,
     ...(sku ? { sku } : {}),

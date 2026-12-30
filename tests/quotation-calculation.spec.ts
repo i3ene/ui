@@ -174,6 +174,12 @@ test('typed numbers become the exact text Sales expects', () => {
   expect(costFromForm('x', { ...typed, title: ' ' }, true)).toEqual({
     problem: 'title',
   });
+  expect(costFromForm('x', { ...typed, unit: 'LS' }, true)).toEqual({
+    problem: 'whole',
+  });
+  expect(costFromForm('x', { ...typed, chargeRate: 'x' }, true)).toEqual({
+    problem: 'chargeRate',
+  });
 });
 
 test('A calculation changes, takes a suggestion, and writes version 2', async ({
@@ -196,9 +202,14 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toContainText('Enter a name or choose an article.');
+  await expect(dialog.getByLabel('Name', { exact: true })).toBeFocused();
   await dialog.getByLabel('Name', { exact: true }).fill('Fingers');
   await dialog.getByLabel('Quantity', { exact: true }).fill('10');
   await dialog.getByLabel('Cost rate in EUR').fill('70');
+  await dialog.getByLabel('Charge rate in EUR').fill('about 100');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toContainText('Enter an amount in EUR');
+  await expect(dialog.getByLabel('Charge rate in EUR')).toBeFocused();
   await dialog.getByLabel('Charge rate in EUR').fill('100');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toHaveCount(0);
@@ -213,7 +224,10 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
 
   await main.getByLabel('Reserve', { exact: true }).fill('250');
   await main.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(main).toContainText('Enter a percentage');
+  await expect(main).toContainText(
+    'Enter a percentage from 0 to 100 with at most two decimals.',
+  );
+  await expect(main.getByLabel('Reserve', { exact: true })).toBeFocused();
   await main.getByLabel('Reserve', { exact: true }).fill('6');
   await main.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(main.getByText('Reserve 6%')).toBeVisible();

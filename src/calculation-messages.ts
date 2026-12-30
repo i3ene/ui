@@ -128,7 +128,8 @@ export const calculationEn = {
     'The margin is not shown because costs are missing: {names}.',
   calcPriceMissing:
     'Quantity or price still open: {names}. The offer cannot be written yet.',
-  calcPercentInvalid: 'Enter a percentage with at most two decimals.',
+  calcPercentInvalid:
+    'Enter a percentage from 0 to {max} with at most two decimals.',
   calcStepInvalid: 'Enter an amount in EUR, or 0 to keep the cents.',
   calcSave: 'Save',
   calcSaving: 'Calculating …',
@@ -187,6 +188,7 @@ export const calculationEn = {
   calcMoveUp: 'Move up',
   calcTitleMissing: 'Enter a name or choose an article.',
   calcQuantityInvalid: 'Enter a quantity greater than 0.',
+  calcQuantityWhole: 'Enter a whole quantity, such as 1 or 2.',
   calcRateInvalid: 'Enter an amount in EUR, for example 110 or 87.50.',
   // Assistant
   calcAssistant: 'Assistant',
@@ -417,7 +419,8 @@ export const calculationDe: typeof calculationEn = {
   calcMarginUnknown: 'Keine Marge, weil Kosten fehlen: {names}.',
   calcPriceMissing:
     'Menge oder Preis noch offen: {names}. So lässt sich kein Angebot erzeugen.',
-  calcPercentInvalid: 'Gib einen Prozentsatz mit höchstens zwei Stellen ein.',
+  calcPercentInvalid:
+    'Gib einen Prozentsatz von 0 bis {max} mit höchstens zwei Nachkommastellen ein.',
   calcStepInvalid: 'Gib einen Betrag in EUR ein, oder 0 für genaue Cent.',
   calcSave: 'Speichern',
   calcSaving: 'Wird berechnet …',
@@ -478,6 +481,7 @@ export const calculationDe: typeof calculationEn = {
   calcMoveUp: 'Nach oben',
   calcTitleMissing: 'Gib eine Bezeichnung ein oder wähle einen Artikel.',
   calcQuantityInvalid: 'Gib eine Menge größer als 0 ein.',
+  calcQuantityWhole: 'Gib eine ganze Menge ein, zum Beispiel 1 oder 2.',
   calcRateInvalid: 'Gib einen Betrag in EUR ein, zum Beispiel 110 oder 87,50.',
   calcAssistant: 'Assistent',
   calcAssistantHelp:
