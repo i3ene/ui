@@ -409,6 +409,12 @@ test('fixture: a purchase order later than the customer date is no all-clear', a
             number: 'PO-00000042',
           },
         },
+        {
+          severity: 'at_risk',
+          key: 'sales-order.reason.late',
+          params: { due_date: '2027-01-06' },
+          text: 'Delivery date 2027-01-06 has passed',
+        },
       ],
       due: '2027-01-06',
       file: `/v1/sales/orders/${orderId}/file`,
@@ -418,6 +424,9 @@ test('fixture: a purchase order later than the customer date is no all-clear', a
   const main = page.getByRole('main');
   await expect(main.locator('#sales-order-late')).toHaveText(
     'NM-1000 comes 6 days too late (Jan 12, 2027)',
+  );
+  await expect(main.locator('#sales-order-status')).toHaveText(
+    'Status: Confirmed Late',
   );
   await expect(main).toContainText(
     'Everything is ordered or in stock, but NM-1000 comes 6 days too late (Jan 12, 2027).',

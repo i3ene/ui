@@ -487,8 +487,13 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             >
               {{ t()(salesStatus('salesOrder', saved.status).label) }}
             </nabs-status-label>
-            <p class="m-0">
-              <span class="text-muted-foreground"
+            @if (late()) {
+              <nabs-status-label state tone="error">{{
+                t()('salesOrderLate')
+              }}</nabs-status-label>
+            }
+            <p class="m-0" [class.text-destructive]="late()">
+              <span [class.text-muted-foreground]="!late()"
                 >{{ t()('salesDeliveryDate') }}:</span
               >
               {{
@@ -497,7 +502,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
                   : t()('salesNoDeliveryDate')
               }}
             </p>
-            @if (lateSupply(); as late) {
+            @if (lateSupply(); as reason) {
               <p
                 id="sales-order-late"
                 class="m-0 flex items-start gap-1.5 font-medium"
@@ -507,7 +512,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
                   class="mt-0.5 size-4 shrink-0 text-warning"
                   aria-hidden="true"
                 ></svg>
-                <span>{{ late }}</span>
+                <span>{{ reason }}</span>
               </p>
             }
             <div action class="grid gap-2 empty:hidden">
@@ -1829,6 +1834,14 @@ export class SalesOrderDetail {
   /** The order's card as Sales reports it: why it is at risk, if it is. */
   protected readonly stageItem = signal<RecordStage | null>(null);
   protected readonly risk = viewChild(OrderRisk);
+  /** The delivery date has passed, as Sales reports it. */
+  protected readonly late = computed(() => {
+    const item = this.stageItem();
+    return (
+      item?.record.id === this.order()?.id &&
+      !!item?.reasons.some(({ key }) => key === 'sales-order.reason.late')
+    );
+  });
   /** What a supplier delivers after the customer's date, as Sales reports it:
    * "PRT-1 comes 6 days too late (Jan 12, 2027)". */
   protected readonly lateSupply = computed(() => {
