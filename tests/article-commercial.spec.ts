@@ -189,17 +189,34 @@ test('Commercial facts show the owner prices and supplier and replace them at th
     .fill('1,2345678');
   await facts.getByLabel('VAT rate').selectOption('7');
   await facts.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(facts).toContainText(
+    'Sales price: a price from 0 with at most six decimals. Entered: 1.2345678.',
+  );
   await expect(
-    facts.getByText('These details were not accepted.'),
-  ).toBeVisible();
+    facts.getByLabel('Sales price in EUR per EA (optional)'),
+  ).toBeFocused();
   expect(writes).toEqual([]);
   await facts.getByLabel('Sales price in EUR per EA (optional)').fill('21,50');
   // The supplier is chosen while typing, right in the form.
   await facts.getByRole('combobox', { name: 'Preferred supplier' }).fill('ALT');
   await page.getByRole('option', { name: /ALT-SUP/ }).click();
+  const save = facts.getByRole('button', { name: 'Save', exact: true });
+  await facts.getByLabel('Lead time in days').fill('400');
+  await save.click();
+  await expect(facts).toContainText(
+    'Lead time: whole days from 0 to 365. Entered: 400.',
+  );
+  await expect(facts.getByLabel('Lead time in days')).toBeFocused();
   await facts.getByLabel('Lead time in days').fill('21');
   await facts.getByLabel('Supplier article number (optional)').fill('ALT 88/2');
-  await facts.getByLabel('Minimum stock in pieces (optional)').fill('25');
+  const minimum = facts.getByLabel('Minimum stock in pieces (optional)');
+  await minimum.fill('2.5');
+  await save.click();
+  await expect(facts).toContainText(
+    'Minimum stock: 1 to 1,000,000 whole pieces. Entered: 2.5.',
+  );
+  await expect(minimum).toBeFocused();
+  await minimum.fill('25');
   // Each unit ships with its own serial number (core#687).
   const serial = facts.getByRole('checkbox', { name: 'Serial numbers' });
   await serial.click();
@@ -209,6 +226,7 @@ test('Commercial facts show the owner prices and supplier and replace them at th
   await facts.getByLabel('Customs tariff number').fill('8501');
   await facts.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(facts).toContainText('Check the customs details');
+  await expect(facts.getByLabel('Customs tariff number')).toBeFocused();
   expect(writes).toEqual([]);
   await facts.getByLabel('Customs tariff number').fill('8501 51 00');
   await facts.getByLabel('Country of origin').fill('de');
@@ -416,6 +434,7 @@ test('Prices by quantity show from 1 EA on, are edited as rows and refused break
   await expect(
     facts.getByText('Each quantity must be above 1 and above the quantity'),
   ).toBeVisible();
+  await expect(purchaseRows.getByLabel('From quantity, row 2')).toBeFocused();
   expect(writes).toEqual([]);
   await purchaseRows.getByLabel('From quantity, row 2').fill('40');
   await save.click();

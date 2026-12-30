@@ -65,6 +65,7 @@ import { Values } from './values';
 import { shownDecimal, typedDecimal } from './typed-number';
 import { LucideChevronRight } from '@lucide/angular';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
+import { entryProblem, focusField } from './entry-problem';
 import { quantityInput, typedQuantity } from './part-quantity';
 import { readStockUnit } from './stock-unit';
 import { UnitPipe } from './unit-pipe';
@@ -72,6 +73,13 @@ import { unitName } from './values';
 
 type Supplier = Pick<PartnerReference, 'id' | 'code' | 'name'>;
 type PriceField = 'salesPrice' | 'purchasePrice';
+/** An entry that cannot be saved: its field, the part of the form where the
+ * reason shows, and the reason. */
+type Wrong = {
+  field: string;
+  part: PriceField | 'supplier' | 'minimum' | 'customs';
+  text: string;
+};
 /** One row of a price-by-quantity table; the single price is "from 1". */
 type BreakRow = { from: string; unit: string; price: CommercialPrice };
 const breakRow = () =>
@@ -344,6 +352,10 @@ const breakDetails: Record<string, Message> = {
                     autocomplete="off"
                     aria-describedby="article-commercial-price-help"
                   />
+                  <nabs-feedback
+                    tone="error"
+                    [message]="wrongIn(field.control)"
+                  />
                   @let rows = breaks[field.control].controls;
                   <div
                     class="break-editor"
@@ -403,6 +415,12 @@ const breakDetails: Record<string, Message> = {
                                 <input
                                   hlmInput
                                   class="w-24"
+                                  [id]="
+                                    'article-commercial-' +
+                                    field.control +
+                                    '-from-' +
+                                    i
+                                  "
                                   [formControl]="row.controls.from"
                                   inputmode="numeric"
                                   autocomplete="off"
@@ -419,6 +437,12 @@ const breakDetails: Record<string, Message> = {
                                 <input
                                   hlmInput
                                   class="w-28"
+                                  [id]="
+                                    'article-commercial-' +
+                                    field.control +
+                                    '-price-' +
+                                    i
+                                  "
                                   [formControl]="row.controls.price"
                                   inputmode="decimal"
                                   autocomplete="off"
@@ -538,6 +562,7 @@ const breakDetails: Record<string, Message> = {
                   class="text-muted-foreground"
                   >{{ t()('articleSupplierArticleNumberHelp') }}</small
                 >
+                <nabs-feedback tone="error" [message]="wrongIn('supplier')" />
               }
             </div>
             <div class="field">
@@ -588,6 +613,7 @@ const breakDetails: Record<string, Message> = {
                   class="text-muted-foreground"
                   >{{ t()('articleMinimumStockHelp') }}</small
                 >
+                <nabs-feedback tone="error" [message]="wrongIn('minimum')" />
               </div>
               <div class="field">
                 <label
@@ -690,6 +716,7 @@ const breakDetails: Record<string, Message> = {
                       />
                     </div>
                   </div>
+                  <nabs-feedback tone="error" [message]="wrongIn('customs')" />
                 </hlm-collapsible-content>
               </div>
             }
@@ -835,12 +862,13 @@ export class ArticleCommercialFacts {
   /** What the price fields said when editing began. */
   private untouched = '';
   protected readonly busy = signal(false);
-  protected readonly message = signal<Message | null>(null);
+  protected readonly message = signal<Message | Wrong | null>(null);
   // Master Data's reason for a refusal it did not explain in known terms.
   private readonly detail = signal<string | null>(null);
   protected readonly feedback = computed(() => {
     const message = this.message();
     if (!message) return '';
+    if (typeof message === 'object') return '';
     const detail = this.detail();
     return detail
       ? `${this.t()(message)} ${this.t()('articleCommercialReason')}: ${detail}`
@@ -1206,35 +1234,80 @@ export class ArticleCommercialFacts {
     field: PriceField,
     price: CommercialPrice | null,
     stored: PriceBreak[],
-  ): PriceBreak[] | undefined | Message {
+  ): PriceBreak[] | undefined | Wrong {
     if (this.kept()[field]) return undefined;
     const rows = this.breaks[field]
       .getRawValue()
-      .map((row) => ({ from: row.from.trim(), price: row.price.trim() }))
+      .map((row, index) => ({
+        index,
+        from: row.from.trim(),
+        price: row.price.trim(),
+      }))
       .filter((row) => row.from || row.price);
     if (!rows.length) return stored.length ? [] : undefined;
-    if (!price) return 'articleBreaksNeedPrice';
-    if (rows.length > maxPriceBreaks) return 'articleBreaksMax';
+    if (!price)
+      return {
+        field,
+        part: field,
+        text: this.t()('articleBreaksNeedPrice'),
+      };
     const { unit } = price.per;
     let previous = 1;
     const steps: PriceBreak[] = [];
     for (const row of rows) {
+      const wrong = (cell: 'from' | 'price', text: Message): Wrong => ({
+        field: `${field}-${cell}-${row.index}`,
+        part: field,
+        text: this.t()(text),
+      });
       const from = /^[1-9]\d{0,8}$/.test(row.from)
         ? row.from
         : unit === this.stockUnit() && !this.service()
           ? typedQuantity(row.from, unit, this.preferences.locale())
           : null;
-      if (!from) return 'articleBreakFromInvalid';
-      if (Number(from) <= previous) return 'articleBreaksAscend';
+      if (!from) return wrong('from', 'articleBreakFromInvalid');
+      if (Number(from) <= previous) return wrong('from', 'articleBreaksAscend');
       const stepPrice = eurPerEach(row.price, this.preferences.german(), unit);
-      if (!stepPrice) return 'articleBreakPriceInvalid';
+      if (!stepPrice) return wrong('price', 'articleBreakPriceInvalid');
       previous = Number(from);
       steps.push({ from: { value: from, unit }, price: stepPrice });
     }
     return steps;
   }
 
-  private input(facts: ArticleCommercial | null): CommercialInput | Message {
+  /** The reason to show in this part of the form, if any. */
+  protected wrongIn(part: Wrong['part']) {
+    const message = this.message();
+    return message && typeof message === 'object' && message.part === part
+      ? message.text
+      : '';
+  }
+
+  /** Names a wrong entry, what is allowed there and what was typed. */
+  private wrong(
+    field: string,
+    part: Wrong['part'],
+    label: Message,
+    allowed: Message,
+    typed: string,
+  ): Wrong {
+    return {
+      field,
+      part,
+      text: entryProblem(
+        this.t(),
+        this.preferences.german(),
+        this.format(),
+        this.t()(label),
+        this.t()(allowed).replace('{max}', () =>
+          this.format().quantity('1000000'),
+        ),
+        typed,
+      ),
+    };
+  }
+
+  private input(facts: ArticleCommercial | null): CommercialInput | Wrong {
     const value = this.form.getRawValue();
     const priced = (
       control: 'salesPrice' | 'purchasePrice',
@@ -1254,20 +1327,34 @@ export class ArticleCommercialFacts {
     };
     const sales = priced('salesPrice');
     const purchase = priced('purchasePrice');
-    if (sales === 'invalid' || purchase === 'invalid')
-      return 'articleCommercialInvalid';
+    if (sales === 'invalid')
+      return this.wrong(
+        'salesPrice',
+        'salesPrice',
+        'articleSalesPrice',
+        'entryPrice',
+        value.salesPrice,
+      );
+    if (purchase === 'invalid')
+      return this.wrong(
+        'purchasePrice',
+        'purchasePrice',
+        'articlePurchasePrice',
+        'entryPrice',
+        value.purchasePrice,
+      );
     const salesSteps = this.steps(
       'salesPrice',
       sales,
       facts?.salesPriceBreaks ?? [],
     );
-    if (typeof salesSteps === 'string') return salesSteps;
+    if (salesSteps && 'text' in salesSteps) return salesSteps;
     const purchaseSteps = this.steps(
       'purchasePrice',
       purchase,
       facts?.purchasePriceBreaks ?? [],
     );
-    if (typeof purchaseSteps === 'string') return purchaseSteps;
+    if (purchaseSteps && 'text' in purchaseSteps) return purchaseSteps;
     const partnerId =
       this.chosen()?.id.toLowerCase() ??
       (this.keepRecorded() ? facts?.preferredSupplier?.partnerId : undefined);
@@ -1275,25 +1362,45 @@ export class ArticleCommercialFacts {
     if (partnerId && value.kind !== 'service') {
       const days = value.leadTime.trim();
       if (!/^(?:\d|[1-9]\d|[12]\d\d|3[0-5]\d|36[0-5])$/.test(days))
-        return 'articleCommercialInvalid';
+        return this.wrong(
+          'lead-time',
+          'supplier',
+          'articleLeadTime',
+          'entryDays',
+          days,
+        );
       const number = value.supplierNumber.trim();
       if (number && !isSupplierArticleNumber(number))
-        return 'articleCommercialInvalid';
+        return {
+          field: 'supplier-number',
+          part: 'supplier',
+          text: this.t()('articleCommercialInvalid'),
+        };
       supplier = {
         partner_id: partnerId,
         lead_time_days: Number(days),
         ...(number ? { supplier_article_number: number } : {}),
       };
     }
-    // Empty clears the minimum; a service is never stocked.
-    const typed = value.kind === 'service' ? '' : value.minimumStock.trim();
+    // Empty or 0 clears the minimum; a service is never stocked.
+    const typed =
+      value.kind === 'service'
+        ? ''
+        : value.minimumStock.trim().replace(/^0$/, '');
     const unit = this.stockUnit();
-    const minimum = /^(?:0|[1-9]\d{0,8})$/.test(typed)
+    const minimum = /^[1-9]\d{0,8}$/.test(typed)
       ? typed
       : typedQuantity(typed, unit, this.preferences.locale());
-    if (typed && !minimum) return 'articleCommercialInvalid';
+    if (typed && !(minimum && Number(minimum) <= 1_000_000))
+      return this.wrong(
+        'minimum',
+        'minimum',
+        'articleMinimumStock',
+        unit === 'EA' ? 'entryPieces' : 'entryMeasure',
+        typed,
+      );
     const customs = this.customs(facts);
-    if (typeof customs === 'string') return customs;
+    if ('text' in customs) return customs;
     return {
       kind: value.kind,
       vat_percent: value.vatPercent,
@@ -1318,7 +1425,7 @@ export class ArticleCommercialFacts {
         CommercialInput,
         'tariff_number' | 'origin_country' | 'net_weight_kg'
       >
-    | Message {
+    | Wrong {
     const value = this.form.getRawValue();
     const typed = (text: string) =>
       value.kind === 'service' ? null : text.trim() || null;
@@ -1327,12 +1434,19 @@ export class ArticleCommercialFacts {
     const typedWeight = typed(value.netWeight);
     const weight =
       typedWeight && typedDecimal(typedWeight, this.preferences.german(), 3);
-    if (
-      (tariff && !customsPatterns.tariffNumber.test(tariff)) ||
-      (origin && !customsPatterns.originCountry.test(origin)) ||
-      (typedWeight && !(weight && customsPatterns.netWeightKg.test(weight)))
-    )
-      return 'articleCustomsInvalid';
+    const wrong = [
+      tariff && !customsPatterns.tariffNumber.test(tariff) && 'tariff',
+      origin && !customsPatterns.originCountry.test(origin) && 'origin',
+      typedWeight &&
+        !(weight && customsPatterns.netWeightKg.test(weight)) &&
+        'weight',
+    ].find((field) => !!field);
+    if (wrong)
+      return {
+        field: wrong,
+        part: 'customs',
+        text: this.t()('articleCustomsInvalid'),
+      };
     return {
       ...(tariff === (facts?.tariffNumber ?? null)
         ? {}
@@ -1365,8 +1479,9 @@ export class ArticleCommercialFacts {
       return;
     }
     const input = this.canPrice() ? this.input(this.facts()) : null;
-    if (typeof input === 'string') {
+    if (input && 'text' in input) {
       this.message.set(input);
+      focusField(`article-commercial-${input.field}`);
       return;
     }
     const priced =
