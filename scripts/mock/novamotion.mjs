@@ -82,6 +82,7 @@ const permissions = [
   'manufacturing.settings.write',
   'registry.working-time.record',
   'registry.working-time.read',
+  'registry.working-time.correct',
   'master-data.import.check',
   'master-data.import.apply',
   'documents.mail.read',

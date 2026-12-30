@@ -23,7 +23,7 @@ import { Values } from './values';
 import {
   reportStandstill,
   workProblem,
-  workloadGrants,
+  mayReportWork,
   type Standstill,
   type Workload,
 } from './workload-api';
@@ -184,8 +184,8 @@ export class MachineStandstill {
   private readonly api = inject(ArticleApi);
   protected readonly t = inject(Preferences).t;
   private readonly format = inject(Values).format;
-  protected readonly mayWrite = computed(
-    () => !!this.api.grant()?.permissions.includes(workloadGrants.write),
+  protected readonly mayWrite = computed(() =>
+    mayReportWork(this.api.grant()?.permissions),
   );
   protected readonly today = isoDay(new Date());
   private readonly dialog = viewChild(HlmDialog);

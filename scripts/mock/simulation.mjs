@@ -1001,6 +1001,7 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
       });
     if (
       path === '/v1/registry/functions' ||
+      path === '/v1/workspace/order-checks' ||
       path.startsWith('/v1/workspace/working-time')
     )
       return scoped([], async () => {

@@ -101,6 +101,8 @@ export interface Job {
   delivery_date?: string;
   ready?: string;
   late: boolean;
+  /** Working days it may still slip; known for orders in the queue. */
+  spare_days?: number;
   /** The machine group where it waits longest for the orders in front. */
   waits_at?: string;
   /** Some of its work falls in a week over 100 percent, and nobody saved the
@@ -180,6 +182,7 @@ const job = (row: Fields) =>
     (key) => row[key] === undefined || day(row[key]),
   ) &&
   typeof row['late'] === 'boolean' &&
+  (row['spare_days'] === undefined || count(row['spare_days'])) &&
   typeof row['full_week'] === 'boolean' &&
   ['calculation', 'person', 'missing', 'none'].includes(
     row['steps_from'] as string,
@@ -204,6 +207,18 @@ const standstill = (row: Fields) =>
   day(row['since']) &&
   day(row['until']) &&
   maybe(row['reason']);
+
+/** "2 days to spare", or nothing where that is not known. */
+export function spareDays(t: (key: Message) => string, days?: number) {
+  if (days === undefined) return '';
+  const key =
+    days === 0
+      ? 'workloadSpareNone'
+      : days === 1
+        ? 'workloadSpareDay'
+        : 'workloadSpareDays';
+  return t(key).replace('{count}', String(days));
+}
 
 function decodeWorkload(value: unknown): Workload | null {
   if (!object(value) || !Array.isArray(value['weeks'])) return null;

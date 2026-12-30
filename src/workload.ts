@@ -21,6 +21,7 @@ import { calculationsRoute } from './calculation-list-api';
 import { MachineGroupDialog } from './machine-group-dialog';
 import { MachineStandstill } from './machine-standstill';
 import type { Message } from './messages';
+import { OrderChecks } from './order-checks';
 import { Preferences } from './preferences';
 import { RecordLink } from './record-link';
 import { recordScopeQuery } from './record-links';
@@ -33,6 +34,7 @@ import {
   readWorkload,
   stepDone,
   mayReportWork,
+  spareDays,
   workloadGrants,
   workloadTryRoute,
   type GroupWeek,
@@ -76,6 +78,7 @@ function savedView(): View {
     ListPanel,
     MachineGroupDialog,
     MachineStandstill,
+    OrderChecks,
     PageHeading,
     RecordLink,
     RouterLink,
@@ -188,6 +191,8 @@ export class WorkloadPage {
     this.toPlan().filter(is[this.shown()]),
   );
   protected readonly full = is.full;
+  protected readonly spare = ({ spare_days, steps }: Job) =>
+    steps.every(stepDone) ? '' : spareDays(this.t(), spare_days);
   protected readonly finished = ({ steps }: Job) =>
     steps.length > 0 && steps.every(stepDone);
 

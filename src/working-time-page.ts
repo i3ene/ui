@@ -169,7 +169,7 @@ const monday = (day: Date) => plus(day, -((day.getDay() + 6) % 7));
                 nabsCell="actions"
                 let-item
               >
-                @if (!item.person) {
+                @if (!item.person || work.mayCorrect()) {
                   <button
                     hlmBtn
                     type="button"
@@ -287,7 +287,7 @@ export class WorkingTimePage {
           key: 'about',
           label: t('workingTimeAbout'),
           value: (row) =>
-            [workAbout(row.subject), row.note ?? '']
+            [workAbout(row.subject), row.note ?? '', this.work.history(row)]
               .filter(Boolean)
               .join(' · ') || '–',
           summary: 'title',
@@ -318,7 +318,7 @@ export class WorkingTimePage {
           sort: (row) => row.minutes ?? 0,
           summary: 'figure',
         },
-        ...(this.all()
+        ...(this.all() && !this.work.mayCorrect()
           ? []
           : [
               {

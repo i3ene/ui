@@ -14,6 +14,7 @@ import { isoDay } from './date-field';
 import type { Message } from './messages';
 import type { OwnerWrite } from './owner-client';
 import { Preferences } from './preferences';
+import { Values } from './values';
 import {
   addWork,
   clock,
@@ -44,6 +45,7 @@ export class WorkingTime {
   private readonly api = inject(ArticleApi);
   private readonly functions = inject(CompanyFunctionsSetting);
   private readonly t = inject(Preferences).t;
+  private readonly format = inject(Values).format;
   private readonly granted = (permission: string) =>
     !!this.api.grant()?.permissions.includes(permission);
   /** The company records working time and the person may record theirs. */
@@ -54,6 +56,8 @@ export class WorkingTime {
   readonly everybody = computed(() =>
     this.granted(workingTimeGrants.everybody),
   );
+  /** Whether the person corrects the time of others, too. */
+  readonly mayCorrect = computed(() => this.granted(workingTimeGrants.correct));
   readonly running = signal<RunningWork | null>(null);
   private readonly entries = signal<readonly WorkEntry[]>([]);
   /** What the person marked, to record it with a click. */
@@ -198,6 +202,22 @@ export class WorkingTime {
       () => correctWork(item, change, this.call()),
       'workingTimeChanged',
     );
+  }
+
+  /** Who corrected an entry last and what it said before; empty if nobody. */
+  history({ changes }: WorkEntry) {
+    const last = changes.at(-1);
+    if (!last) return '';
+    const t = this.t();
+    return t('workingTimeChangedBy')
+      .replace('{name}', () => last.by ?? t('workingTimeChangedNobody'))
+      .replace('{day}', this.format().date(last.at.slice(0, 10)))
+      .replace(
+        '{minutes}',
+        last.minutes === null
+          ? t('workingTimeDurationOpen')
+          : clock(last.minutes),
+      );
   }
 
   /** Keeps work among the favourites, or no longer. */
