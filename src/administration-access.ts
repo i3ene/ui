@@ -8,7 +8,6 @@ import {
   DestroyRef,
   effect,
   inject,
-  input,
   signal,
   untracked,
   viewChild,

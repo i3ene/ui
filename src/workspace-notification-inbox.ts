@@ -585,9 +585,6 @@ export class WorkspaceNotificationInbox {
         timeStyle: 'short',
       }),
   );
-  private readonly number = computed(
-    () => new Intl.NumberFormat(this.preferences.locale()),
-  );
 
   constructor() {
     const destroy = inject(DestroyRef);

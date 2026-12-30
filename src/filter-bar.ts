@@ -153,7 +153,7 @@ export interface ListFacet {
             [disabled]="disabled()"
           >
             <nabs-action-icon action="filter" />
-            {{ t()(applyLabel()) }}
+            {{ t()('applyFilters') }}
           </button>
           <button
             #reset
@@ -293,7 +293,6 @@ export class FilterBar {
   // The central Workspace search owns the query and variables; the page lists what is applied.
   readonly chipsOnly = input(false);
   readonly disabled = input(false);
-  readonly applyLabel = input<Message>('applyFilters');
   readonly clearLabel = input<Message>('catalogClear');
   readonly active = input<readonly ActiveFilter[]>([]);
   readonly facets = input<readonly ListFacet[]>([]);

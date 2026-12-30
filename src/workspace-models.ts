@@ -152,7 +152,6 @@ type Probe = { role: ModelRole; result: ModelTestResult | { kind: 'loading' } };
       font-size: 1rem;
       font-weight: 600;
     }
-    .profile-name bdi,
     .profiles p,
     [data-slot='collapsible-trigger'] {
       font-size: 0.875rem;

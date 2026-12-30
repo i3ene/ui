@@ -257,7 +257,6 @@ export class SalesOrderFile {
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
-  protected readonly orders = salesOrdersRoute;
   protected readonly crumbs = [
     { label: 'salesOrderList' as const, route: salesOrdersRoute },
     { label: 'salesOrderBoard' as const, route: salesOrderBoardRoute },

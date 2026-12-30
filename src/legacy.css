@@ -106,23 +106,6 @@ button:where(:not([data-slot], [role='checkbox'])) {
   font-weight: 600;
   cursor: pointer;
 }
-.record-section {
-  padding-block: var(--section-gap);
-  border-block-start: var(--border-width) solid var(--edge);
-}
-.record-section > h2 {
-  margin-block-start: 0;
-}
-.record-table {
-  border-collapse: collapse;
-  inline-size: 100%;
-}
-.record-table :is(th, td) {
-  padding: var(--table-cell-block) var(--space-2);
-  border-block-end: var(--border-width) solid var(--edge);
-  text-align: start;
-  vertical-align: top;
-}
 button:where(:not([data-slot], [role='checkbox'])):hover:not(:disabled) {
   background: var(--accent-soft);
 }
@@ -489,15 +472,6 @@ form .actions {
   /* Long labels wrap instead of squeezing the values on narrow cards. */
   grid-template-columns: fit-content(45%) minmax(0, 1fr);
   gap: 0.5rem var(--space-4);
-}
-.record-provenance {
-  margin-block: var(--section-gap);
-  overflow-wrap: anywhere;
-}
-.record-provenance > [data-slot='collapsible-trigger'] {
-  color: var(--muted);
-  cursor: pointer;
-  inline-size: fit-content;
 }
 dd {
   margin: 0;

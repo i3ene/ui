@@ -8,7 +8,6 @@ import {
   createClassRoute,
 } from './article-classification-api';
 import { bomExplorerRoute } from './bom-explorer-api';
-import { BrowserIdentity } from './browser-identity';
 import { kanbanGrants, kanbanRoute } from './kanban-api';
 import { manualDraftRoute, manualDraftWrite } from './manual-purchase-api';
 import { purchaseDirectoryRoute } from './purchase-directory-api';
@@ -53,7 +52,6 @@ class LocalSearch {
 export class WorkspaceGoalNavigation {
   private readonly access = inject(SHELL_REGISTRATION).access;
   private readonly api = inject(ArticleApi);
-  private readonly identity = inject(BrowserIdentity);
   private readonly router = inject(Router);
   private readonly articleQueryEdits = new Subject<void>();
   readonly articleQueryEdited = this.articleQueryEdits.asObservable();

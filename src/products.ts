@@ -1,11 +1,8 @@
-import { HlmLabel } from '@spartan-ng/helm/label';
-import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { AssistantPanel } from './assistant-panel';
 import { RecordTags } from './record-tags';
 import { readWhereUsed } from './bom-analysis-api';
 import { ActionIcon } from './action-icon';
-import { blank, RequiredFields } from './required-fields';
 import { ActionGroup } from './action-group';
 import { WorkspaceRecords } from './workspace-records';
 import { NgTemplateOutlet } from '@angular/common';
@@ -24,7 +21,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import {
   ArticleApi,
   type Article,
@@ -72,9 +69,8 @@ import { ArticleAssignmentSection } from './article-assignment';
 import {
   classificationGlossary,
   MasterDataGlossary,
-  Term,
 } from './master-data-glossary';
-import { Feedback, PageHeading, Section, type Crumb } from './ui';
+import { Feedback, PageHeading, type Crumb } from './ui';
 import type { Message } from './messages';
 import {
   recordLinkScope,

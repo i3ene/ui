@@ -71,8 +71,6 @@ export class BusinessReferenceChoices<T extends BusinessReference> {
       [selectId]="fieldId()"
       [formControl]="control()"
       [required]="required()"
-      [aria-invalid]="errorId() ? 'true' : null"
-      [aria-describedby]="errorId()"
     >
       <option hlmNativeSelectOption value="">{{ placeholder() }}</option>
       @for (option of options(); track option.id) {
@@ -96,7 +94,6 @@ export class BusinessReferenceSelect {
   readonly placeholder = input.required<string>();
   readonly options = input<readonly BusinessReference[]>([]);
   readonly required = input(false);
-  readonly errorId = input<string | null>(null);
 
   focus() {
     this.field().nativeElement.querySelector('select')?.focus();

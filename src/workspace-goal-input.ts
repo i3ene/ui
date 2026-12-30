@@ -68,7 +68,6 @@ import { exactArticleName } from './article-query';
 import { BrowserIdentity } from './browser-identity';
 import type { Message } from './messages';
 import {
-  classificationRoute,
   listClassification,
   resolveClassification,
   validClassificationName,
@@ -1626,11 +1625,7 @@ export class WorkspaceGoalInput {
     this.closeCenter();
     this.panel.attach(file, typed);
   }
-  protected readonly searchRoute = extendedSearchRoute;
   protected readonly nameSearch = this.navigation.onArticleNameSearch;
-  protected readonly articleSearchAvailable = computed(() =>
-    this.navigation.allowsGoal('article'),
-  );
   readonly input = new FormControl('', { nonNullable: true });
   protected readonly question = toSignal(this.input.valueChanges, {
     initialValue: this.input.value,

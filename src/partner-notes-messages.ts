@@ -14,7 +14,6 @@ export const partnerNotesEn = {
   contactMail: 'E-mail',
   contactEdit: 'Edit {name}',
   contactRemove: 'Remove',
-  contactSaved: 'Contacts saved.',
   contactMailWrong: 'Check the e-mail address.',
   contactPhoneWrong: 'Check the phone number: it has no digits.',
   contactInvalid:
@@ -61,7 +60,6 @@ export const partnerNotesDe = {
   contactMail: 'E-Mail',
   contactEdit: '{name} bearbeiten',
   contactRemove: 'Entfernen',
-  contactSaved: 'Ansprechpartner gespeichert.',
   contactMailWrong: 'Prüfe die E-Mail-Adresse.',
   contactPhoneWrong: 'Prüfe die Telefonnummer: Sie enthält keine Ziffern.',
   contactInvalid:

@@ -154,12 +154,7 @@ export class PageHeading implements OnInit {
 @Component({
   selector: 'nabs-section',
   template: `<section
-    class="min-w-0"
-    [class]="
-      divided()
-        ? 'border-t py-(--content-gap)'
-        : 'rounded-lg border bg-card px-4 py-(--section-gap) text-card-foreground'
-    "
+    class="min-w-0 rounded-lg border bg-card px-4 py-(--section-gap) text-card-foreground"
   >
     <h2 class="mt-0 mb-(--section-gap) text-base font-semibold">
       {{ title() }}
@@ -169,7 +164,6 @@ export class PageHeading implements OnInit {
 })
 export class Section {
   readonly title = input.required<string>();
-  readonly divided = input(false);
 }
 
 @Component({

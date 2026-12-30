@@ -30,11 +30,6 @@ export const assemblyGrants = {
 // An assembly order is cancelled with its Sales order (manufacturing 1.9), or
 // by people before its first finished piece (1.20).
 export type AssemblyState = 'open' | 'completed' | 'cancelled';
-export const assemblyStates: readonly AssemblyState[] = [
-  'open',
-  'completed',
-  'cancelled',
-];
 const numberPattern = /^AO-[0-9]{8,}$/;
 export const isAssemblyNumber = (value: string) => numberPattern.test(value);
 const skuPattern = /^[A-Z0-9-]{1,32}$/;

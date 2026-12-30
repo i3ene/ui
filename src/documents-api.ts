@@ -1,13 +1,8 @@
 import { decodeTags, tagQuery } from './tag-values';
 import { actorName } from './actor-name';
-import { isArticleId, type Article } from './article-api';
+import { isArticleId } from './article-api';
 import { pimRequest } from './article-pim-editor';
-import {
-  articleSearchEvidence,
-  decodeArticleMatches,
-} from './article-search-api';
 import { readBoundedJson } from './bounded-json';
-import type { Message } from './messages';
 
 // Client for the Documents owner contract (documents-v1.yaml). Every call
 // carries the verified scope headers; Documents checks each reference with
