@@ -8,6 +8,7 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { focusField } from './entry-problem';
 import {
   agreeWarranty,
   readWarrantyMonths,
@@ -154,8 +155,10 @@ export class WarrantyForm {
       if (
         months !== null &&
         !(/^\d+$/.test(typed) && months >= 1 && months <= 120)
-      )
-        return this.notice.set('unitWarrantyMonthsInvalid');
+      ) {
+        this.notice.set('unitWarrantyMonthsInvalid');
+        return focusField('warranty-months');
+      }
       if (this.revision === null)
         return this.notice.set('deliveredUnitsFailed');
     }

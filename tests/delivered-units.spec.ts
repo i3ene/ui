@@ -316,8 +316,12 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Kind').selectOption('part_replaced');
     await dialog.getByLabel('Work done').fill('Motor replaced.');
+    await dialog.getByRole('button', { name: 'Record' }).click();
+    await expect(dialog).toContainText('Choose the part that was removed.');
+    const removed = dialog.getByLabel('Part', { exact: true });
+    await expect(removed).toBeFocused();
     // The motor inside the drive.
-    await dialog.getByLabel('Part', { exact: true }).selectOption('0.0');
+    await removed.selectOption('0.0');
     await expect(dialog.getByLabel('Article number')).toHaveValue(
       'NM-MOTOR-48',
     );

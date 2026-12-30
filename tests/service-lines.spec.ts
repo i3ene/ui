@@ -364,7 +364,11 @@ test('fixture: an internal order asks for its name only and has no customer or i
   );
   await page.getByRole('button', { name: 'Internal order' }).click();
   const form = page.getByRole('dialog', { name: 'New internal order' });
-  await form.getByLabel('What is it about?').fill('Synthetic gripper study');
+  const about = form.getByLabel('What is it about?');
+  await form.getByRole('button', { name: 'Create order' }).click();
+  await expect(form).toContainText('Say in a few words what it is about.');
+  await expect(about).toBeFocused();
+  await about.fill('Synthetic gripper study');
   await form.getByRole('button', { name: 'Create order' }).click();
   const main = page.getByRole('main');
   await expect(

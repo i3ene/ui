@@ -14,6 +14,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { ActionIcon } from './action-icon';
 import { isoDay } from './date-field';
+import { focusField } from './entry-problem';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { Feedback } from './ui';
@@ -164,7 +165,10 @@ export class WorkingTimeBook {
   protected save(minutes: number | null) {
     const subject = this.subject();
     if (!subject || this.busy()) return;
-    if (!minutes) return this.problem.set('workingTimeInvalid');
+    if (!minutes) {
+      this.problem.set('workingTimeInvalid');
+      return focusField('working-time-other');
+    }
     void this.send(
       this.work.add({
         id: this.id,

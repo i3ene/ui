@@ -29,6 +29,7 @@ import { HlmStepperImports } from '@spartan-ng/helm/stepper';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { focusField } from './entry-problem';
 import type { Message } from './messages';
 import {
   overlaps,
@@ -121,6 +122,12 @@ type Overlap = 'skip_exported' | 'repeat';
 const partner = 'partner';
 type Accounts = Readonly<Record<string, string>>;
 const listedInvoices = 3;
+/** The field each reason is about. */
+const wrongFields: Partial<Record<Message, string>> = {
+  taxExportInvalidPeriod: 'tax-export-from',
+  taxExportInvalidAdvisor: 'tax-export-advisor',
+  taxExportInvalidClient: 'tax-export-client',
+};
 
 // Create one export run per chosen kind of invoices (core#805). Each
 // owner logs its run; a period exported before needs the person's choice
@@ -807,7 +814,11 @@ export class TaxAdvisorExportDialog {
     if (this.busy() || this.finished()) return;
     const problem = this.problem();
     this.invalid.set(problem);
-    if (problem) return;
+    if (problem) {
+      const field = wrongFields[problem];
+      if (field) focusField(field);
+      return;
+    }
     if (this.step() < 2) this.step.update((step) => step + 1);
     else void this.start();
   }

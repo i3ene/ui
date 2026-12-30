@@ -38,6 +38,7 @@ test('A partial delivery of a long order books only what was put away', async ({
   await dialog.getByLabel('Other quantity').fill('3');
   await dialog.getByRole('button', { name: 'Put away', exact: true }).click();
   await expect(dialog).toContainText('1 to 2 whole pieces. Entered: 3.');
+  await expect(dialog.getByLabel('Other quantity')).toBeFocused();
   await dialog.getByLabel('Other quantity').fill('1');
   await dialog.getByRole('button', { name: 'Put away', exact: true }).click();
   await main

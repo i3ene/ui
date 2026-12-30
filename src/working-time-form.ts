@@ -7,6 +7,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { DateField, isoDay } from './date-field';
+import { focusField } from './entry-problem';
 import { Lookup, type LookupHit } from './lookup';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
@@ -203,10 +204,13 @@ export class WorkingTimeForm {
     const what = this.what()?.value;
     const day = this.day.value;
     const note = this.note.value.trim();
-    if (!item || !minutes || !what || !day || this.day.invalid)
-      return this.problem.set('workingTimeInvalid');
+    if (!item) return;
+    if (!what) return this.wrong('what', 'workingTimeWhatMissing');
+    if (!minutes) return this.wrong('duration', 'workingTimeInvalid');
+    if (!day || this.day.invalid)
+      return this.wrong('day', 'workingTimeInvalid');
     if (day !== item.day && day > isoDay(new Date()))
-      return this.problem.set('workingTimeFuture');
+      return this.wrong('day', 'workingTimeFuture');
     const subject = what === item.subject ? null : sameWork(what);
     const change = {
       ...(subject ? { subject } : {}),
@@ -216,6 +220,11 @@ export class WorkingTimeForm {
     };
     if (!Object.keys(change).length) return this.dialog().close();
     return void this.send(this.work.correct(item, change));
+  }
+
+  private wrong(field: string, why: Message) {
+    this.problem.set(why);
+    focusField(`working-time-${field}`);
   }
 
   protected remove() {
