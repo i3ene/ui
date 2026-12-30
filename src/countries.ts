@@ -50,6 +50,14 @@ const countryCodes: readonly string[] = [
   'ZA',
 ];
 
+/** The languages documents are printed in; another saved one stays choosable. */
+export function languageChoices(locale: string, saved = '') {
+  const names = new Intl.DisplayNames([locale], { type: 'language' });
+  return [...new Set(['de', 'en', saved])]
+    .filter((code) => /^[a-z]{2}$/u.test(code))
+    .map((code) => ({ code, name: names.of(code) ?? code }));
+}
+
 /** The countries to choose from, by name in the reader's language; a saved
  * one outside the list stays choosable. */
 export function countryChoices(locale: string, saved: string) {

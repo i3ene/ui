@@ -15,12 +15,10 @@ export const partnerPageEn = {
     'Enter the payment term as whole days from 0 to 365.',
   partnerCurrencyInvalid:
     'Enter the currency as a three-letter code such as EUR.',
-  partnerLanguageInvalid: 'Enter the language as a two-letter code such as de.',
-  partnerCountryInvalid: 'Enter the country as a two-letter code such as DE.',
   partnerBillingIncomplete:
-    'Complete the billing address: street, postal code, city and country code.',
+    'Complete the billing address: street, postal code and city.',
   partnerDeliveryIncomplete:
-    'Complete the delivery address: street, postal code, city and country code.',
+    'Complete the delivery address: street, postal code and city.',
   partnerNewCreate: 'Create partner',
   partnerNewCustomer: 'New customer',
   partnerNewSupplier: 'New supplier',
@@ -53,7 +51,8 @@ export const partnerPageEn = {
   partnerStreet: 'Street and number',
   partnerPostalCode: 'Postal code',
   partnerCity: 'City',
-  partnerCountry: 'Country code',
+  partnerCountry: 'Country',
+  partnerLanguageByCountry: 'By country',
   partnerDeliverySame: 'Deliver to the billing address',
   partnerDays: 'days',
   partnerRelated: 'Latest orders',
@@ -86,12 +85,10 @@ export const partnerPageDe: Record<keyof typeof partnerPageEn, string> = {
   partnerPaymentDaysInvalid:
     'Gib das Zahlungsziel in ganzen Tagen von 0 bis 365 ein.',
   partnerCurrencyInvalid: 'Gib die Währung mit drei Buchstaben ein, z. B. EUR.',
-  partnerLanguageInvalid: 'Gib die Sprache mit zwei Buchstaben ein, z. B. de.',
-  partnerCountryInvalid: 'Gib das Land mit zwei Buchstaben ein, z. B. DE.',
   partnerBillingIncomplete:
-    'Vervollständige die Rechnungsanschrift: Straße, Postleitzahl, Ort und Ländercode.',
+    'Vervollständige die Rechnungsanschrift: Straße, Postleitzahl und Ort.',
   partnerDeliveryIncomplete:
-    'Vervollständige die Lieferanschrift: Straße, Postleitzahl, Ort und Ländercode.',
+    'Vervollständige die Lieferanschrift: Straße, Postleitzahl und Ort.',
   partnerNewCreate: 'Partner anlegen',
   partnerNewCustomer: 'Neuer Kunde',
   partnerNewSupplier: 'Neuer Lieferant',
@@ -124,7 +121,8 @@ export const partnerPageDe: Record<keyof typeof partnerPageEn, string> = {
   partnerStreet: 'Straße und Hausnummer',
   partnerPostalCode: 'Postleitzahl',
   partnerCity: 'Ort',
-  partnerCountry: 'Ländercode',
+  partnerCountry: 'Land',
+  partnerLanguageByCountry: 'Nach Land',
   partnerDeliverySame: 'An die Rechnungsanschrift liefern',
   partnerDays: 'Tage',
   partnerRelated: 'Letzte Aufträge',

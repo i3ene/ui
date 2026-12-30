@@ -1,4 +1,5 @@
 import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { AssistantPanel } from './assistant-panel';
@@ -32,6 +33,7 @@ import {
 } from '@lucide/angular';
 import { ArticleApi, isArticleId } from './article-api';
 import { BusinessDocuments } from './business-documents';
+import { countryChoices, languageChoices } from './countries';
 import { documentReadGrant } from './documents-api';
 import type { Message } from './messages';
 import {
@@ -44,7 +46,6 @@ import {
   readPartner,
   setPartnerAddresses,
   updatePartnerDetails,
-  validAddress,
   plainVatId,
   wrongPartnerTerm,
   type Address,
@@ -92,7 +93,7 @@ const normalAddress = (address: Address): Address => ({
   street: address.street.trim(),
   postalCode: address.postalCode.trim(),
   city: address.city.trim(),
-  country: address.country.trim().toUpperCase(),
+  country: address.country,
 });
 
 function sameAddress(left: Address, right: Address): boolean {
@@ -150,6 +151,7 @@ function savedProfile(
   imports: [
     CashDiscountFields,
     HlmLabel,
+    HlmNativeSelectImports,
     HlmInput,
     HlmCheckbox,
     RecordTags,
@@ -347,12 +349,20 @@ function savedProfile(
                       <label hlmLabel for="edit-partner-language">{{
                         t()('language')
                       }}</label>
-                      <input
-                        hlmInput
-                        id="edit-partner-language"
+                      <hlm-native-select
+                        selectId="edit-partner-language"
+                        class="min-w-0 max-w-full"
                         formControlName="language"
-                        maxlength="2"
-                      />
+                      >
+                        <option hlmNativeSelectOption value="">
+                          {{ t()('partnerLanguageByCountry') }}
+                        </option>
+                        @for (option of languages(); track option.code) {
+                          <option hlmNativeSelectOption [value]="option.code">
+                            {{ option.name }}
+                          </option>
+                        }
+                      </hlm-native-select>
                     </div>
                     <div class="field">
                       <label hlmLabel for="edit-partner-payment">{{
@@ -510,15 +520,17 @@ function savedProfile(
                       <label hlmLabel [for]="kind + '-country'">{{
                         t()('partnerCountry')
                       }}</label>
-                      <input
-                        hlmInput
-                        [id]="kind + '-country'"
-                        class="country"
+                      <hlm-native-select
+                        [selectId]="kind + '-country'"
+                        class="min-w-0 max-w-full"
                         formControlName="country"
-                        maxlength="2"
-                        autocomplete="off"
-                        required
-                      />
+                      >
+                        @for (option of countries()[kind]; track option.code) {
+                          <option hlmNativeSelectOption [value]="option.code">
+                            {{ option.name }}
+                          </option>
+                        }
+                      </hlm-native-select>
                     </div>
                   </fieldset>
                 }
@@ -667,9 +679,6 @@ function savedProfile(
       margin-block-end: var(--space-2);
       font-size: 0.875rem;
     }
-    input.country {
-      text-transform: uppercase;
-    }
     .check {
       display: flex;
       align-items: center;
@@ -773,6 +782,21 @@ export class PartnerDetail {
   protected readonly partner = computed(() => {
     const result = this.result();
     return result?.kind === 'ready' ? result.partner : null;
+  });
+  protected readonly languages = computed(() =>
+    languageChoices(
+      this.preferences.locale(),
+      this.partner()?.profile?.language,
+    ),
+  );
+  protected readonly countries = computed(() => {
+    const saved = this.partner()?.addresses;
+    const choices = (country = 'DE') =>
+      countryChoices(this.preferences.locale(), country);
+    return {
+      billing: choices(saved?.billing.country),
+      delivery: choices(saved?.delivery.country),
+    };
   });
   protected readonly canEdit = computed(
     () => this.api.grant()?.permissions.includes(partnerDetailsWrite) ?? false,
@@ -1014,7 +1038,6 @@ export class PartnerDetail {
     const wrong = wrongPartnerTerm({
       paymentDays: `${paymentDays ?? ''}`,
       currency,
-      language,
       vatId,
     });
     const cashDiscount = this.cashDiscount();
@@ -1028,7 +1051,7 @@ export class PartnerDetail {
       // The contacts have their own form; left out, theirs would go.
       contact: partner.profile?.contact ?? null,
       currency: filled(currency)?.toUpperCase() ?? null,
-      language: filled(language)?.toLowerCase() ?? null,
+      language: language || null,
       paymentDays: typeof paymentDays === 'number' ? paymentDays : null,
       vatId: plainVatId(vatId),
       cashDiscount,
@@ -1106,7 +1129,7 @@ export class PartnerDetail {
   }
 
   protected editAddresses(partner: PartnerRecord) {
-    const empty = { street: '', postalCode: '', city: '', country: '' };
+    const empty = { street: '', postalCode: '', city: '', country: 'DE' };
     const addresses = partner.addresses;
     this.addressForm.reset({
       billing: addresses?.billing ?? empty,
@@ -1144,10 +1167,6 @@ export class PartnerDetail {
       billing: normalAddress(billing),
       delivery: normalAddress(same ? billing : delivery),
     };
-    if (!validAddress(addresses.billing) || !validAddress(addresses.delivery)) {
-      this.writeMessage.set('partnerCountryInvalid');
-      return;
-    }
     await this.write(
       partner,
       () => this.canEditAddresses(),
