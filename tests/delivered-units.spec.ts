@@ -529,6 +529,8 @@ test('fixture: a mail becomes a service case, and recording the work closes it',
 
   await entry.getByRole('button', { name: 'Record work and close' }).click();
   const work = page.getByRole('dialog');
+  await work.getByRole('button', { name: 'Record' }).click();
+  await expect(work.getByLabel('Work done')).toBeFocused();
   await work.getByLabel('Work done').fill('Door hinge adjusted.');
   await work.getByRole('button', { name: 'Record' }).click();
   const done = life
@@ -597,6 +599,7 @@ test('fixture: Service lists what is due first; finishing the commissioning star
   const call = page.getByRole('dialog', { name: 'New service case' });
   await call.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(call).toContainText('2 fields still missing');
+  await expect(call.getByLabel('Product')).toBeFocused();
   await call.getByLabel('Product').fill('PS-2026');
   await page.getByRole('option', { name: /PS-2026-0011/ }).click();
   await call.getByLabel('What is wrong?').fill('Display stays black.');

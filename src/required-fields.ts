@@ -14,7 +14,7 @@ type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
  * Required fields, the same in every form: a small mark at the label, an
  * orange accent on a required field that is still empty once the person left
  * it or tried to submit (red stays for invalid input), and beside the primary
- * submit button "2 fields still missing", which focuses the first one. Once
+ * submit button "2 fields still missing". Both focus the first one. Once
  * everything is there the hint goes and the form starts afresh, so a form
  * emptied after saving is not marked.
  *
@@ -27,7 +27,7 @@ type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
   selector: 'form:not([role="search"])',
   host: {
     '(focusout)': 'leave($event)',
-    '(submit)': 'attempt()',
+    '(submit)': 'focusFirst()',
     '(input)': 'refresh()',
     '(change)': 'refresh()',
   },
@@ -58,13 +58,13 @@ export class RequiredFields {
     this.refresh();
   }
 
-  protected attempt() {
+  private attempt() {
     this.attempted = true;
     this.refresh();
   }
 
   /** Mark the attempt and put the cursor in the first missing field. */
-  private focusFirst() {
+  protected focusFirst() {
     this.attempt();
     const [first] = this.missing;
     first?.focus();
