@@ -292,6 +292,20 @@ test('fixture: recorded service work becomes an order with its parts and hours',
     shipment_id: id(9301),
     shipped_at: '2026-12-04T10:30:00Z',
   };
+  const contract = {
+    id: id(9600),
+    revision: 1,
+    state: 'active',
+    title: 'Maintenance PS-7',
+    customer: { id: customer.id, code: customer.code, name: customer.name },
+    interval: 'year',
+    starts_on: '2026-12-10',
+    for_instance_ids: [unit.instance_id],
+    total: { amount: '1800.00', currency: 'EUR' },
+    billed_periods: 0,
+    due_periods: 0,
+    created: { at: '2026-12-10T08:00:00Z', by: id(9400) },
+  };
   const part = (serial: string) => ({
     article_id: id(9101),
     version_id: id(9111),
@@ -305,12 +319,18 @@ test('fixture: recorded service work becomes an order with its parts and hours',
     [
       'inventory.instance.read',
       'sales.order.read',
+      'sales.invoice.read',
       'sales.order.draft.create',
       'master-data.partner.read',
       'master-data.article.read',
     ],
     (route, url) => {
       const path = url.pathname;
+      if (
+        path === '/v1/sales/recurring-invoices' &&
+        url.searchParams.get('for_instance_id') === unit.instance_id
+      )
+        return route.fulfill({ json: { items: [contract] } });
       if (route.request().method() === 'POST') {
         if (path !== '/v1/sales/orders') return undefined;
         saved.push(route.request().postDataJSON() as Body);
@@ -408,8 +428,13 @@ test('fixture: recorded service work becomes an order with its parts and hours',
     dispatchEvent(new PopStateEvent('popstate'));
   }, `/delivered-units/${unit.instance_id}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
   const main = page.getByRole('main');
+  // The contract shows on the product, where work is recorded.
+  await expect(main.getByText('In contract', { exact: true })).toBeVisible();
   await main.getByRole('link', { name: 'Create order' }).click();
   await expect(main).toContainText('For PS-7. Check what is filled in');
+  await expect(main).toContainText(
+    'This product is in the contract “Maintenance PS-7”.',
+  );
   const hours = main.getByRole('group', { name: 'Line 2' });
   await expect(hours.getByLabel('Hours', { exact: true })).toHaveValue('2.5');
   // Nobody has a price for the hours yet.

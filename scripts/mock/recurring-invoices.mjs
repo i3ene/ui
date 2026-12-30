@@ -150,6 +150,7 @@ export function createRecurringInvoiceScenario(
           title: 'Wartungsvertrag Verpackungsstation',
           interval: 'year',
           starts_on: maintenance,
+          for_instance_ids: [id(75301)],
         },
         {
           customer_reference: 'WV-2026-118',
@@ -272,7 +273,8 @@ export function createRecurringInvoiceScenario(
   );
 
   const save = (record, body, partners) => {
-    const { title, offer, interval, starts_on, ends_on } = body ?? {};
+    const { title, offer, interval, starts_on, ends_on, for_instance_ids } =
+      body ?? {};
     const unchanged =
       record && JSON.stringify(record.offer) === JSON.stringify(offer);
     const found = unchanged ? {} : priced(offer, partners);
@@ -305,6 +307,7 @@ export function createRecurringInvoiceScenario(
       interval,
       starts_on,
       ends_on: ends_on ?? undefined,
+      for_instance_ids: for_instance_ids?.length ? for_instance_ids : undefined,
       ...(record ? { changed: step() } : {}),
     };
     records.set(saved.id, saved);
@@ -331,7 +334,12 @@ export function createRecurringInvoiceScenario(
       const all = (empty ? [] : [...records.values()])
         .reverse()
         .map((record) => view(record, partners, false))
-        .filter(({ state }) => query.get('due') !== 'true' || state === 'due');
+        .filter(({ state }) => query.get('due') !== 'true' || state === 'due')
+        .filter(
+          ({ for_instance_ids: covered }) =>
+            !query.get('for_instance_id') ||
+            covered?.includes(query.get('for_instance_id')),
+        );
       const start =
         all.findIndex((record) => record.id === query.get('after')) + 1;
       const items = all.slice(start, start + Number(query.get('limit') ?? 25));

@@ -20,6 +20,7 @@ import { ActionGroup } from './action-group';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
+import { DeliveredUnitLink } from './delivered-unit-link';
 import { FormattedText } from './formatted-text';
 import {
   InvoicePreviewView,
@@ -76,6 +77,7 @@ const today = () => new Date().toLocaleDateString('sv');
     ActionGroup,
     ActionIcon,
     DateField,
+    DeliveredUnitLink,
     Feedback,
     FormattedText,
     HlmButtonImports,
@@ -232,6 +234,14 @@ const today = () => new Date().toLocaleDateString('sv');
                 saved.customer.name
               }}</nabs-record-link>
             </dd>
+            @if (saved.units.length) {
+              <dt>{{ t()('contractUnitsIn') }}</dt>
+              <dd class="grid gap-1">
+                @for (unit of saved.units; track unit) {
+                  <span><nabs-delivered-unit-link [unitId]="unit" /></span>
+                }
+              </dd>
+            }
             <dt>{{ t()('recurringInterval') }}</dt>
             <dd>{{ every(saved) }}</dd>
             <dt>{{ t()('recurringStart') }}</dt>

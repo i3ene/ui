@@ -68,6 +68,7 @@ import { Values } from './values';
           {{ t()('unitMaintenanceNone') }}
         </p>
       }
+      <ng-content />
       @if (canChange()) {
         <button
           hlmBtn

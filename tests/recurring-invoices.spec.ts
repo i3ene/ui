@@ -354,6 +354,85 @@ test('fixture: a recurring invoice is created and changed', async ({
   });
 });
 
+test('fixture: a contract is created from a delivered product and names it', async ({
+  page,
+  baseURL,
+}) => {
+  const machine = (number: number) => ({
+    instance_id: uuid(number),
+    serial_number: `PS-${number}`,
+    sku: 'NM-PACKER',
+    customer_id: customer.id,
+    sales_order_id: uuid(111),
+    shipment_id: uuid(112),
+    shipped_at: '2026-12-04T10:30:00Z',
+  });
+  const [first, second] = [machine(801), machine(802)];
+  let saved: Json | null = null;
+  const sent = await serve(
+    page,
+    baseURL,
+    `/sales/recurring-invoices/new?unit=${first.instance_id}`,
+    (path, body, url) => {
+      if (path === '/v1/inventory/instances')
+        return url.searchParams.get('customer_id') === customer.id
+          ? { json: { items: [second, first], total: 2 } }
+          : undefined;
+      for (const unit of [first, second])
+        if (path === `/v1/inventory/instances/${unit.instance_id}`)
+          return { json: unit };
+      if (path === `/v1/partners/${customer.id}`)
+        return {
+          json: {
+            schema_version: 1,
+            revision: 1,
+            ...scope,
+            ...customer,
+            roles: ['customer'],
+          },
+        };
+      if (path === list && body) {
+        saved = { ...recurring, ...body, ends_on: undefined, revision: 1 };
+        return { status: 201, json: saved };
+      }
+      if (saved && path === `${list}/${String(saved['id'])}`) {
+        if (body) saved = { ...saved, ...body, revision: 2 };
+        return { json: saved };
+      }
+      return undefined;
+    },
+    [...grants, 'inventory.instance.read'],
+  );
+  const main = page.getByRole('main');
+  await expect(main.getByLabel('Title', { exact: true })).toHaveValue(
+    'Maintenance PS-801',
+  );
+  await expect(main.getByLabel('Interval')).toHaveValue('year');
+  const products = main.getByRole('group', { name: /Products in this/ });
+  await expect(products.getByLabel('NM-PACKER · PS-801')).toBeChecked();
+  await products.getByLabel('NM-PACKER · PS-802').click();
+  await expect(products.getByLabel('NM-PACKER · PS-802')).toBeChecked();
+  await accessible(page);
+  await main.getByRole('button', { name: 'Add free line' }).click();
+  await main.locator('#recurring-line-0-title').fill('Maintenance');
+  await main.locator('#recurring-line-0-price').fill('1800');
+  await main.getByRole('button', { name: 'Create recurring invoice' }).click();
+  await expect(main.getByRole('link', { name: /PS-802/ })).toBeVisible();
+  expect(sent[0].body).toMatchObject({
+    interval: 'year',
+    for_instance_ids: [first.instance_id, second.instance_id],
+    offer: { customer_id: customer.id },
+  });
+
+  await main.getByRole('link', { name: 'Change' }).click();
+  await products.getByLabel('NM-PACKER · PS-801').click();
+  await expect(products.getByLabel('NM-PACKER · PS-801')).not.toBeChecked();
+  await main.getByRole('button', { name: 'Save changes' }).click();
+  await expect(main.getByRole('link', { name: /PS-802/ })).toBeVisible();
+  await expect(main.getByRole('link', { name: /PS-801/ })).toHaveCount(0);
+  expect(sent[1].body['for_instance_ids']).toEqual([second.instance_id]);
+});
+
 test('fixture: due periods are billed one after the other', async ({
   page,
   baseURL,
