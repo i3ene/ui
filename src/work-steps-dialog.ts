@@ -41,6 +41,13 @@ import {
 const outside = 'outside';
 const person = 'person';
 const text = (value = '') => new FormControl(value, { nonNullable: true });
+/** What the amount of a step counts. */
+const amountLabel = (step: { where?: string; perPiece?: boolean }): Message =>
+  step.where === outside
+    ? 'workStepDays'
+    : step.perPiece
+      ? 'workStepPiece'
+      : 'workStepHours';
 const row = (
   id: string,
   title: string,
@@ -49,8 +56,8 @@ const row = (
   start = '',
   follows = '',
   setup?: string,
-) =>
-  new FormGroup({
+) => {
+  const step = new FormGroup({
     id: text(id),
     title: text(title),
     where: text(where),
@@ -62,6 +69,15 @@ const row = (
     /** The assembly order it is finished with, `person`, or empty for all. */
     follows: text(follows),
   });
+  let counts = amountLabel(step.value);
+  // 200 hours do not become 200 minutes or 200 days.
+  step.valueChanges.subscribe((value) => {
+    if (amountLabel(value) === counts) return;
+    counts = amountLabel(value);
+    step.controls.amount.setValue('');
+  });
+  return step;
+};
 
 /** All work steps of an order on one page: name, place, hours, order. */
 @Component({
@@ -99,7 +115,7 @@ const row = (
             <div
               role="group"
               [attr.aria-label]="t()('workStep') + ' ' + ($index + 1)"
-              class="grid min-w-0 gap-x-3 gap-y-2 rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_8rem_11rem_auto]"
+              class="grid min-w-0 gap-x-3 gap-y-2 rounded-lg border p-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_9rem_12rem_auto]"
               [formGroup]="step"
             >
               <div class="grid content-start gap-1.5">
@@ -138,7 +154,7 @@ const row = (
               </div>
               <div class="grid content-start gap-1.5">
                 <label hlmLabel [for]="'work-step-amount-' + $index">{{
-                  t()(amountLabel(step))
+                  t()(amountLabel(step.value))
                 }}</label>
                 <input
                   hlmInput
@@ -303,6 +319,7 @@ export class WorkStepsDialog {
   private readonly dialog = viewChild.required(HlmDialog);
   protected readonly outside = outside;
   protected readonly person = person;
+  protected readonly amountLabel = amountLabel;
   protected readonly assemblies = signal<JobAssembly[]>([]);
   protected readonly steps = new FormArray<ReturnType<typeof row>>([]);
   protected readonly groups = signal<Workload['groups']>([]);
@@ -347,14 +364,6 @@ export class WorkStepsDialog {
     const step = this.steps.at(from);
     this.steps.removeAt(from);
     this.steps.insert(from + by, step);
-  }
-
-  protected amountLabel({ value }: ReturnType<typeof row>): Message {
-    return value.where === outside
-      ? 'workStepDays'
-      : value.perPiece
-        ? 'workStepPiece'
-        : 'workStepHours';
   }
 
   /** "11.5 h for 100 pieces", as the server will work it out. */
@@ -412,7 +421,7 @@ export class WorkStepsDialog {
       if (!amount || !Number(amount) || Number(amount) > most)
         return wrong(
           'amount',
-          this.amountLabel(this.steps.at(index)),
+          amountLabel(value),
           away
             ? 'workStepDaysAllowed'
             : perPiece

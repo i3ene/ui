@@ -336,7 +336,14 @@ test('fixture: a step begins, on an earlier day too, and has a time per piece', 
   await page.getByRole('button', { name: 'Edit steps' }).click();
   const box = page.getByRole('dialog', { name: 'Work steps' });
   const milling = box.getByRole('group', { name: 'Work step 1' });
+  // The hours of before are no minutes, and no days.
+  await expect(milling.getByLabel('Hours')).not.toHaveValue('');
   await milling.getByLabel('Time per piece').click();
+  await expect(milling.getByLabel('Min. per piece')).toHaveValue('');
+  await milling.getByLabel('Min. per piece').fill('6');
+  await milling.getByLabel('Where').selectOption('outside');
+  await expect(milling.getByLabel('Working days')).toHaveValue('');
+  await milling.getByLabel('Where').selectOption('5-axis milling');
   await milling.getByLabel('Min. per piece').fill('6');
   await milling.getByLabel('Set up once').fill('90');
   await expect(milling).toContainText('3.5 h for 20 pieces');
