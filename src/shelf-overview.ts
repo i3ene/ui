@@ -13,6 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { ArticleVersionBadge } from './article-version';
 import { FilterBar } from './filter-bar';
 import type { Message } from './messages';
 import { forgetClearedSearch, PageSearch } from './page-search';
@@ -36,6 +37,7 @@ import { bookmarkSearchTerm } from './workspace-search-state';
     RecordLink,
     UnitPipe,
     ActionIcon,
+    ArticleVersionBadge,
     Feedback,
     FilterBar,
     HlmButtonImports,
@@ -100,15 +102,15 @@ import { bookmarkSearchTerm } from './workspace-search-state';
                     {{ total(shelf.articles) }}
                   </td>
                   <td hlmTd class="whitespace-normal">
-                    @for (article of shelf.articles; track article.sku) {
+                    @for (article of shelf.articles; track $index) {
                       <span class="mr-3 inline-block"
                         ><span class="font-mono"
                           ><nabs-record-link
                             kind="article"
                             [ref]="article.sku"
                             >{{ article.sku }}</nabs-record-link
-                          ></span
-                        >
+                          ><nabs-article-version [label]="article.revision"
+                        /></span>
                         {{ number(article.pieces) }}
                         {{ article.unit | nabsUnit }}</span
                       >
