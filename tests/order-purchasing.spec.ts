@@ -1492,7 +1492,9 @@ test('fixture: reorder to the minimum stock drafts, issues and mails a purchase 
     }),
   ).toHaveAttribute('href', `/purchase-orders?${scopeQuery}`);
   await created.getByRole('button', { name: 'Issue' }).click();
-  await expect(created).toContainText('PO-00000042');
+  await expect(
+    created.getByRole('link', { name: 'PO-00000042' }),
+  ).toHaveAttribute('href', `/purchase-orders/PO-00000042?${scopeQuery}`);
   await created.getByRole('button', { name: 'Send to supplier' }).click();
   const mail = page.getByRole('dialog', {
     name: 'Send purchase order PO-00000042',
