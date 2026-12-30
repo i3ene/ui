@@ -130,6 +130,7 @@ const germanDay = (date: Date) =>
     >
       <hlm-date-picker-input
         [inputId]="inputId()"
+        [parseDate]="parse"
         [placeholder]="t()('datePlaceholder')"
         [aria-label]="ariaLabel()"
         [aria-describedby]="describedby()"
@@ -224,6 +225,24 @@ export class DateField implements ControlValueAccessor, Validator {
       if (field) field.required = required;
     });
   }
+
+  /** Digits without a year mean this year, unless the field refuses that day
+   * and the one a year on or back is closer: `0501` for a delivery date in
+   * December. A day alone does the same with its month. */
+  protected readonly parse = (text: string) => {
+    const date = parseDay(text);
+    const short = /^\d\d?(\d\d)?$/.exec(text.trim());
+    if (!date || !short) return date;
+    const [min, max] = [this.minDate(), this.maxDate()];
+    const step = min && date < min ? 1 : max && date > max ? -1 : 0;
+    const other = new Date(date);
+    if (short[1]) other.setFullYear(date.getFullYear() + step);
+    else other.setMonth(date.getMonth() + step);
+    const away = (day: Date) => Math.abs(day.getTime() - Date.now());
+    return other.getDate() === date.getDate() && away(other) < away(date)
+      ? other
+      : date;
+  };
 
   // A completely typed day counts at once, not only on blur or Enter.
   protected typed(event: Event) {
