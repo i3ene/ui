@@ -615,7 +615,6 @@ const wireAddress = (address: Address) => ({
 export function wrongPartnerTerm(terms: {
   paymentDays: string;
   currency: string;
-  language: string;
   vatId: string;
 }): Message | null {
   const days = terms.paymentDays.trim();
@@ -623,14 +622,12 @@ export function wrongPartnerTerm(terms: {
     return 'partnerPaymentDaysInvalid';
   if (!/^([a-z]{3})?$/i.test(terms.currency.trim()))
     return 'partnerCurrencyInvalid';
-  if (!/^([a-z]{2})?$/i.test(terms.language.trim()))
-    return 'partnerLanguageInvalid';
   const vatId = plainVatId(terms.vatId);
   if (vatId && !isVatId(vatId)) return 'partnerVatIdInvalid';
   return null;
 }
 
-export function validAddress(address: Address) {
+function validAddress(address: Address) {
   const wire = wireAddress(address);
   return (
     label(wire.street) &&

@@ -190,7 +190,8 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
   await expect(main).toContainText('Complete the billing address');
   await main.getByLabel('Postal code').fill(address.postal_code);
   await main.getByLabel('City').fill(address.city);
-  await main.getByLabel('Country code').fill('de');
+  await main.getByLabel('Country').selectOption({ label: 'Austria' });
+  await main.getByLabel('Language').selectOption({ label: 'English' });
   await main.getByLabel('Payment term in days').fill('400');
   await next.click();
   await expect(main).toContainText('whole days from 0 to 365');
@@ -212,8 +213,9 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
       name: created.name,
       roles: ['customer'],
       profile: {
-        address,
-        delivery_address: address,
+        address: { ...address, country: 'AT' },
+        delivery_address: { ...address, country: 'AT' },
+        language: 'en',
         payment_days: 30,
         vat_id: 'ATU12345678',
         cash_discount: { percent: '2.5', days: 10 },
@@ -547,13 +549,7 @@ test('fixture: record addresses and add a missing role at the reviewed revision'
   await main.getByLabel('Street and number').fill(' Harbor Street 3 ');
   await main.getByLabel('Postal code').fill('28195');
   await main.getByLabel('City').fill('Bremen');
-  await main.getByLabel('Country code').fill('d');
-  await main.getByRole('button', { name: 'Save addresses' }).click();
-  await expect(
-    main.getByText('Enter the country as a two-letter code', { exact: false }),
-  ).toBeVisible();
-  expect(commands).toEqual([]);
-  await main.getByLabel('Country code').fill('de');
+  await expect(main.getByLabel('Country')).toHaveValue('DE');
   await main.getByRole('button', { name: 'Save addresses' }).click();
   await expect(main.getByText('Addresses saved and read back.')).toBeVisible();
   const billing = {

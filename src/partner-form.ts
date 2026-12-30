@@ -27,10 +27,12 @@ import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { debounceTime } from 'rxjs';
 import { RecordIcon } from './record-icon';
 import { ActionIcon } from './action-icon';
 import { ArticleApi, isLoopback } from './article-api';
+import { countryChoices, languageChoices } from './countries';
 import type { Message } from './messages';
 import {
   partnerRegister,
@@ -100,6 +102,7 @@ const address = () =>
     HlmInput,
     HlmInputGroupImports,
     HlmLabel,
+    HlmNativeSelectImports,
     NewRecordActions,
     NgTemplateOutlet,
     ReactiveFormsModule,
@@ -284,14 +287,20 @@ const address = () =>
               <label hlmLabel for="partner-new-language">{{
                 t()('language')
               }}</label>
-              <input
-                hlmInput
-                id="partner-new-language"
+              <hlm-native-select
+                selectId="partner-new-language"
+                class="min-w-0 max-w-full"
                 formControlName="language"
-                maxlength="2"
-                autocomplete="off"
-                placeholder="de"
-              />
+              >
+                <option hlmNativeSelectOption value="">
+                  {{ t()('partnerLanguageByCountry') }}
+                </option>
+                @for (option of languages(); track option.code) {
+                  <option hlmNativeSelectOption [value]="option.code">
+                    {{ option.name }}
+                  </option>
+                }
+              </hlm-native-select>
             </div>
           </div>
           <small>{{ t()('partnerTermsDefaults') }}</small>
@@ -339,13 +348,17 @@ const address = () =>
             <label hlmLabel [for]="'partner-new-' + prefix + '-country'">{{
               t()('partnerCountry')
             }}</label>
-            <input
-              hlmInput
-              [id]="'partner-new-' + prefix + '-country'"
+            <hlm-native-select
+              [selectId]="'partner-new-' + prefix + '-country'"
+              class="min-w-0 max-w-full"
               formControlName="country"
-              maxlength="2"
-              autocomplete="off"
-            />
+            >
+              @for (option of countries(); track option.code) {
+                <option hlmNativeSelectOption [value]="option.code">
+                  {{ option.name }}
+                </option>
+              }
+            </hlm-native-select>
           </div>
         </div>
       </ng-template>
@@ -525,6 +538,12 @@ export class PartnerForm {
   private readonly preferences = inject(Preferences);
   readonly t = this.preferences.t;
   protected readonly partnersRoute = partnersRoute;
+  protected readonly countries = computed(() =>
+    countryChoices(this.preferences.locale(), 'DE'),
+  );
+  protected readonly languages = computed(() =>
+    languageChoices(this.preferences.locale()),
+  );
   readonly status = signal<Message | null>(null);
   readonly busy = signal(false);
   protected readonly more = signal(false);
@@ -672,7 +691,7 @@ export class PartnerForm {
       street: group.street.trim(),
       postal_code: group.postalCode.trim(),
       city: group.city.trim(),
-      country: group.country.trim().toUpperCase(),
+      country: group.country,
     });
     const complete = (group: ReturnType<typeof toAddress>) =>
       Object.values(group).every((text) => text);
@@ -691,14 +710,11 @@ export class PartnerForm {
     // Master Data keeps terms only with both addresses.
     if (!complete(billing)) return 'partnerBillingIncomplete';
     if (!complete(delivery)) return 'partnerDeliveryIncomplete';
-    if (![billing, delivery].every(({ country }) => /^[A-Z]{2}$/.test(country)))
-      return 'partnerCountryInvalid';
     const wrong = wrongPartnerTerm(value.terms);
     if (wrong) return wrong;
     if (cashDiscount === undefined) return 'cashDiscountInvalid';
     const days = filled(paymentDays);
     const code = filled(currency)?.toUpperCase() ?? null;
-    const lang = filled(language)?.toLowerCase() ?? null;
     const taxId = plainVatId(vatId);
     return {
       address: billing,
@@ -706,7 +722,7 @@ export class PartnerForm {
       ...(filled(contact) ? { contact: contact.trim() } : {}),
       ...(days !== null ? { payment_days: Number(days) } : {}),
       ...(code ? { currency: code } : {}),
-      ...(lang ? { language: lang } : {}),
+      ...(language ? { language } : {}),
       ...(taxId ? { vat_id: taxId } : {}),
       ...(cashDiscount ? { cash_discount: cashDiscount } : {}),
     };
