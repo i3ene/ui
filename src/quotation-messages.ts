@@ -69,6 +69,7 @@ export const quotationEn = {
   entryFlat: '1 to 1,000 whole flat rates',
   entryPrice: 'a price from 0 with at most six decimals',
   entryDiscount: 'a discount from 0 to 100 % with at most two decimals',
+  entryDays: 'whole days from 0 to 365',
   entryArticle: 'choose an article from the list',
   quotationInvalid:
     'Sales did not accept this offer. Check customer, article versions, quantities, prices and discounts.',
@@ -263,6 +264,7 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   entryDiscount:
     'ein Rabatt von 0 bis 100 % mit höchstens zwei Nachkommastellen',
   entryArticle: 'einen Artikel aus der Liste wählen',
+  entryDays: 'ganze Tage von 0 bis 365',
   quotationInvalid:
     'Dieses Angebot wurde nicht angenommen. Kunde, Artikelversionen, Mengen, Preise und Rabatte prüfen.',
   quotationIdConflict:
