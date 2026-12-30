@@ -462,6 +462,7 @@
           }
         </section>
       }
+      <nabs-order-checks [workload]="work" />
       @if (counts().all) {
         <section
           nabsListPanel
@@ -627,6 +628,11 @@
                           icon="attention"
                           >{{ t()('workloadWeekFull') }}</nabs-status-label
                         >
+                      }
+                      @if (spare(job); as left) {
+                        <span class="block text-sm text-muted-foreground">{{
+                          left
+                        }}</span>
                       }
                       @if (waits(job); as place) {
                         <span class="block text-sm text-muted-foreground">{{

@@ -85,6 +85,49 @@ export function workingTime(records = [], person = null, jobs = () => []) {
       note,
       revision: 0,
     });
+  /** Of what registry-v1 compares only the same time twice and too much. */
+  const checks = () =>
+    jobs().flatMap((job) => {
+      const on = entries.filter(({ subject }) => subject.id === job.id);
+      const about = {
+        order_id: job.id,
+        order_number: job.number,
+        customer: job.customer,
+      };
+      const twice = on.filter(
+        (row, index) =>
+          !row.started_at &&
+          row.minutes &&
+          on.findIndex(
+            (other) =>
+              other.day === row.day &&
+              other.minutes === row.minutes &&
+              other.note === row.note &&
+              other.subject.step?.id === row.subject.step?.id,
+          ) !== index,
+      );
+      const booked = (step) =>
+        sum(on.filter(({ subject }) => subject.step?.id === step.id));
+      return [
+        ...twice.map(({ day, minutes, subject }) => ({
+          ...about,
+          kind: 'same_time_twice',
+          steps: subject.step ? [subject.step] : [],
+          day,
+          minutes,
+          person: person?.name ?? 'Sam Miller',
+        })),
+        ...job.steps
+          .filter((step) => step.hours && booked(step) > step.hours * 90)
+          .map((step) => ({
+            ...about,
+            kind: 'too_much_time',
+            steps: [{ id: step.id, title: step.title }],
+            minutes: booked(step),
+            planned_minutes: step.hours * 60,
+          })),
+      ];
+    });
   return {
     begin,
     book,
@@ -107,6 +150,13 @@ export function workingTime(records = [], person = null, jobs = () => []) {
         }
         return { status: 200, json: { ...functions } };
       }
+      if (requested === '/v1/workspace/order-checks')
+        return grant.permissions.includes('manufacturing.workload.read')
+          ? {
+              status: 200,
+              json: { items: checks(), ...{ times: true }, truncated: false },
+            }
+          : { status: 403 };
       if (!requested.startsWith(path)) return null;
       if (!grant.permissions.includes('registry.working-time.record'))
         return { status: 403 };
@@ -120,6 +170,9 @@ export function workingTime(records = [], person = null, jobs = () => []) {
             minutes: sum(on),
             own_minutes: sum(on),
             running: running?.subject.id === record[2] ? 1 : 0,
+            ...(query.get('entries') === 'true'
+              ? { entries: on.map((row) => ({ ...row, person })) }
+              : {}),
             steps: [
               ...Map.groupBy(
                 on.filter(({ subject }) => subject.step),
@@ -195,6 +248,18 @@ export function workingTime(records = [], person = null, jobs = () => []) {
         return { status: 409 };
       if (minutesOn({ ...entry, ...body }) > 1440) return { status: 422 };
       entry.revision += 1;
+      const { subject: on, day: was, minutes, note } = entry;
+      entry.changes = [
+        ...(entry.changes ?? []),
+        {
+          at: new Date().toISOString(),
+          by: person ?? { id: randomUUID(), name: 'Kim Foreman' },
+          subject: on,
+          day: was,
+          minutes,
+          note,
+        },
+      ];
       if (body.minutes === 0) {
         entries = entries.filter((row) => row !== entry);
         return left(null);

@@ -35,7 +35,7 @@ async function open(
     const grant = { permissions };
     const answer =
       plan.handle(request.method(), url.pathname, body, grant) ??
-      (/^\/v1\/(registry\/functions$|workspace\/working-time)/.test(
+      (/^\/v1\/(registry\/functions$|workspace\/(working-time|order-checks))/.test(
         url.pathname,
       )
         ? company.handle(
@@ -522,11 +522,74 @@ test('fixture: hours are recorded on a step and stand beside the planned ones', 
   ).toBeVisible();
 });
 
+test('fixture: reports that do not fit together are listed, and the foreman corrects a time', async ({
+  page,
+  baseURL,
+}) => {
+  const time = 'registry.working-time';
+  const { plan, company } = await open(page, baseURL, [
+    read,
+    'sales.order.read',
+    `${time}.record`,
+    `${time}.read`,
+    `${time}.correct`,
+  ]);
+  const list = page.getByRole('region', { name: 'Please check (2)' });
+  await expect(page.getByText('Please check')).toHaveCount(0);
+  await expect(page.getByRole('row', { name: /SO-00000022/ })).toContainText(
+    '1 day to spare',
+  );
+  const { id, number, steps } = plan.jobs()[0];
+  const today = Math.round((now.getTime() - Date.now()) / 86400000);
+  const turning = { kind: 'sales_order', id, number, label: '' };
+  company.book({ ...turning, step: steps[0] }, today, 15 * 60);
+  company.book({ ...turning, step: steps[0] }, today, 15 * 60);
+  // The page reads the list again with the workload.
+  await page
+    .getByRole('link', { name: 'Working time', exact: true })
+    .first()
+    .click();
+  await page.getByRole('link', { name: 'Manufacturing', exact: true }).click();
+  await expect(list).toContainText('Turning: The same time twice: Sam Miller');
+  await expect(list).toContainText(
+    'Turning: Much time: 30:00 h, planned 18:00 h',
+  );
+  expect(
+    (await new AxeBuilder({ page }).include('main').analyze()).violations,
+  ).toEqual([]);
+
+  if (process.env['SHOT'])
+    await page.screenshot({
+      path: `${process.env['SHOT']}checks.png`,
+      fullPage: true,
+    });
+  await list
+    .getByRole('button', { name: `Times · ${number}` })
+    .first()
+    .click();
+  const times = page.getByRole('dialog', { name: `Times on ${number}` });
+  await times
+    .getByRole('button', { name: /Correct/ })
+    .first()
+    .click();
+  const form = page.getByRole('dialog', { name: 'Correct', exact: true });
+  await form.getByLabel('Duration').fill('4:00');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(times).toContainText('Corrected by Kim Foreman');
+  await expect(times).toContainText('before: 15:00');
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}times.png` });
+  // The list is empty now; the times stay until they are closed.
+  await times.getByRole('button', { name: 'Close' }).click();
+  await expect(times).toHaveCount(0);
+  await expect(list).toHaveCount(0);
+});
+
 test('fixture: a machine stands still, its hours are missing until it runs again', async ({
   page,
   baseURL,
 }) => {
-  await open(page, baseURL, [read, write]);
+  await open(page, baseURL, [read, report]);
   const row = page.getByRole('row', { name: /^Assembly/ });
   await row
     .getByRole('button', { name: 'Machine stands still · Assembly' })

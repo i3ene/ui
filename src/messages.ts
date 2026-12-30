@@ -7,6 +7,7 @@ import { bomExplorerDe, bomExplorerEn } from './bom-explorer-messages';
 import { refusalDe, refusalEn } from './refusal-messages';
 import { stockRunDe, stockRunEn } from './stock-run-messages';
 import { workingTimeDe, workingTimeEn } from './working-time-messages';
+import { orderChecksDe, orderChecksEn } from './order-checks-messages';
 import { workloadDe, workloadEn } from './workload-messages';
 import { mcpDe, mcpEn } from './mcp-messages';
 import { assemblyDe, assemblyEn } from './assembly-order-messages';
@@ -125,6 +126,7 @@ const en = {
   ...mcpEn,
   ...workingTimeEn,
   ...workloadEn,
+  ...orderChecksEn,
   ...aiModelsEn,
   ...companyProfileEn,
   ...tagsEn,
@@ -1096,6 +1098,7 @@ const de: typeof en = {
   ...mcpDe,
   ...workingTimeDe,
   ...workloadDe,
+  ...orderChecksDe,
   ...aiModelsDe,
   ...companyProfileDe,
   ...tagsDe,

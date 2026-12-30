@@ -1,3 +1,4 @@
+import { purchaseOrderRead } from './article-api';
 import { assemblyGrants } from './assembly-order-api';
 import { mailGrants } from './mail-api';
 import type { Message } from './messages';
@@ -19,6 +20,7 @@ const needed: Record<string, string> = {
   'sales-invoice': invoiceGrants.read,
   'sales-quotation': quotationGrants.read,
   documents: mailGrants.read,
+  procurement: purchaseOrderRead,
   manufacturing: assemblyGrants.read,
 };
 

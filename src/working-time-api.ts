@@ -9,6 +9,7 @@ export const workingTimeRoute = '/working-time';
 export const workingTimeGrants = {
   record: 'registry.working-time.record',
   everybody: 'registry.working-time.read',
+  correct: 'registry.working-time.correct',
 } as const;
 const path = '/v1/workspace/working-time';
 
@@ -56,6 +57,8 @@ export interface WorkEntry {
   note: string | null;
   person: string | null;
   revision: number;
+  /** What it said before each correction, the oldest first. */
+  changes: { at: string; by: string | null; minutes: number | null }[];
 }
 export interface WorkLeft {
   running: RunningWork | null;
@@ -137,6 +140,13 @@ function decodeEntry(value: unknown): WorkEntry | null {
     note: text(value['note']),
     person: object(value['person']) ? text(value['person']['name']) : null,
     revision: revision(value),
+    changes: (Array.isArray(value['changes']) ? value['changes'] : [])
+      .filter(object)
+      .map((was) => ({
+        at: text(was['at']) ?? '',
+        by: object(was['by']) ? text(was['by']['name']) : null,
+        minutes: count(was['minutes']) ? was['minutes'] : null,
+      })),
   };
 }
 
@@ -259,6 +269,22 @@ export const readWorkOnRecord = (
               }),
           }
         : null,
+  );
+
+/** The single times on a record, the newest first. */
+export const readWorkEntries = (
+  kind: WorkRecordKind,
+  id: string,
+  call: OwnerCall,
+) =>
+  ownerRead(
+    `${path}/records/${kind}/${encodeURIComponent(id)}?entries=true`,
+    call,
+    (value) => {
+      if (!object(value) || !Array.isArray(value['entries'])) return null;
+      const entries = value['entries'].map(decodeEntry);
+      return entries.every((entry) => entry !== null) ? entries : null;
+    },
   );
 
 const numbered = [
