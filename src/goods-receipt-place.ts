@@ -18,7 +18,6 @@ import { ActionIcon } from './action-icon';
 import { entryProblem, focusField } from './entry-problem';
 import { typedQuantity } from './part-quantity';
 import { Preferences } from './preferences';
-import { typedDecimal } from './typed-number';
 import { Feedback } from './ui';
 import { UnitPipe } from './unit-pipe';
 import { Values } from './values';
@@ -235,18 +234,15 @@ export class GoodsReceiptPlace {
 
   protected counted() {
     const { left, unit } = this.question() ?? { left: 0, unit: 'EA' };
-    const german = this.preferences.german();
     const quantity = Number(
-      unit === 'EA'
-        ? typedDecimal(this.typed.value, german, 0)
-        : typedQuantity(this.typed.value, unit, this.preferences.locale()),
+      typedQuantity(this.typed.value, unit, this.preferences.locale()),
     );
     if (quantity > 0 && quantity <= left) return this.put(quantity);
     const t = this.t();
     this.problem.set(
       entryProblem(
         t,
-        german,
+        this.preferences.german(),
         this.format(),
         t('goodsReceiptOther'),
         t(unit === 'EA' ? 'entryPieces' : 'entryMeasure').replace(
