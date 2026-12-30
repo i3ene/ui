@@ -55,7 +55,8 @@ export type AssemblyNotice = {
   tone: 'neutral' | 'success' | 'error';
 };
 export type OrderAssemblyInfo =
-  { kind: 'ok'; lines: AssemblyLine[] } | { kind: 'failed' };
+  /** `settling`: Inventory does not know the order yet, so nothing can start. */
+  { kind: 'ok'; lines: AssemblyLine[]; settling: boolean } | { kind: 'failed' };
 
 type OrderLine = {
   id?: string;
@@ -129,7 +130,8 @@ export async function readOrderAssembly(
       canCreate: mayCreate && assemblable.has(line.sku) && !!stock,
     });
   }
-  return result.length ? { kind: 'ok', lines: result } : null;
+  const settling = shipments?.kind === 'missing';
+  return result.length ? { kind: 'ok', lines: result, settling } : null;
 }
 
 /** Pieces built or planned; a cancelled assembly order builds nothing more. */
