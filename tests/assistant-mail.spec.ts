@@ -78,6 +78,10 @@ test('fixture: a mail to the assistant shows where it stands and can be deleted'
               request(1, {}),
               request(2, { done_at: '2026-12-27T09:00:00Z' }),
               request(3, { state: 'ignored', reason: 'unknown_sender' }),
+              request(4, {
+                state: 'rejected',
+                reason: 'neither SPF nor DKIM passed for the sender',
+              }),
             ],
           },
         });
@@ -99,6 +103,9 @@ test('fixture: a mail to the assistant shows where it stands and can be deleted'
   );
   await expect(row('Mail 2')).toContainText('Done');
   await expect(row('Mail 3').getByRole('link')).toHaveCount(0);
+  await expect(row('Mail 4')).toContainText(
+    'neither SPF nor DKIM confirms the sender',
+  );
 
   await row('Mail 3').getByRole('button').click();
   expect(deleted).toEqual([]);
