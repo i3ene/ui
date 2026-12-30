@@ -120,11 +120,11 @@
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+.head {
+  display: grid;
+}
 .head span {
   color: var(--muted);
-}
-.head strong + span {
-  margin-inline-start: 0.4rem;
 }
 .part {
   display: flex;
