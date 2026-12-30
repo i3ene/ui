@@ -189,8 +189,6 @@ const en = {
   bomReadGrant: 'You may not see BOMs in this company.',
   bomComponentInvalid:
     'Enter up to 1,000,000: whole pieces, or at most three decimals for metres, kilograms and the like.',
-  bomDuplicate:
-    'That article no. and revision are already in use. Nothing was changed.',
   bomRejected:
     'This was not accepted. Check the articles, revisions and quantities, and that no assembly contains itself.',
   bomUnknown:
@@ -517,7 +515,6 @@ const en = {
   partnerGoal: 'Browse business partners',
   partnerDetail: 'Business partner',
   partnerContactName: 'Contact',
-  partnerContactNone: 'No contact person',
   partnerTermsDefaults:
     'Leave a field empty for the company default: 30 days, EUR and the language of the billing country.',
   partnerCurrency: 'Currency',
@@ -1162,8 +1159,6 @@ const de: typeof en = {
   bomReadGrant: 'Du darfst in dieser Firma keine Stücklisten sehen.',
   bomComponentInvalid:
     'Gib höchstens 1.000.000 ein: ganze Stück oder bei Meter, Kilogramm und Ähnlichem bis zu drei Stellen nach dem Komma.',
-  bomDuplicate:
-    'Artikelnummer und Revision sind schon belegt. Es wurde nichts geändert.',
   bomRejected:
     'Das wurde nicht angenommen. Prüfe Artikel, Revisionen und Mengen und dass keine Baugruppe sich selbst enthält.',
   bomUnknown:
@@ -1502,7 +1497,6 @@ const de: typeof en = {
   partnerGoal: 'Geschäftspartner durchsuchen',
   partnerDetail: 'Geschäftspartner',
   partnerContactName: 'Kontakt',
-  partnerContactNone: 'Keine Kontaktperson',
   partnerTermsDefaults:
     'Lass ein Feld leer, dann gilt der Standard der Firma: 30 Tage, EUR und die Sprache des Rechnungslands.',
   partnerCurrency: 'Währung',

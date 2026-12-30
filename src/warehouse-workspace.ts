@@ -79,7 +79,6 @@ import { movementLabel } from './warehouse-messages';
 import { formatInstant, Values } from './values';
 import { WarehouseReservation } from './warehouse-reservation';
 import { WarehouseVersions } from './warehouse-versions';
-import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -213,7 +212,6 @@ export class WarehouseWorkspace {
   private readonly locale = this.preferences.locale;
   protected readonly format = inject(Values).format;
   protected readonly warehouseRoute = warehouseRoute;
-  protected readonly goalNavigation = inject(WorkspaceGoalNavigation);
   protected readonly stockCorrectionRoute = stockCorrectionRoute;
   protected readonly canCorrect = computed(
     () =>

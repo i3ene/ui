@@ -19,7 +19,6 @@ export const workloadEn = {
   workloadNoSteps: 'Without hours',
   workloadNoStepsHint:
     'These orders take time too, but nobody has said how much. Add their work steps.',
-  workloadFullWeeks: 'Weeks over 100 %',
   workloadWeek: 'Week {number}',
   workloadGroup: 'Machine group',
   workloadPlace: '{count} place',
@@ -64,7 +63,6 @@ export const workloadEn = {
   workStepsNone:
     'This order has no work steps yet. They come from the calculation or you add them here.',
   workStepsClosed: 'There is no open work for this order.',
-  workStepsFromCalculation: 'From the calculation',
   workStepsEdit: 'Edit steps',
   workStepsAdd: 'Add steps',
   workStepsHint:
@@ -180,7 +178,6 @@ export const workloadDe = {
   workloadNoSteps: 'Ohne Stunden',
   workloadNoStepsHint:
     'Auch diese Aufträge kosten Zeit, aber niemand hat gesagt, wie viel. Ergänze ihre Arbeitsschritte.',
-  workloadFullWeeks: 'Wochen über 100 %',
   workloadWeek: 'KW {number}',
   workloadGroup: 'Maschinengruppe',
   workloadPlace: '{count} Platz',
@@ -225,7 +222,6 @@ export const workloadDe = {
   workStepsNone:
     'Dieser Auftrag hat noch keine Arbeitsschritte. Sie kommen aus der Kalkulation oder du ergänzt sie hier.',
   workStepsClosed: 'Für diesen Auftrag ist keine Arbeit mehr offen.',
-  workStepsFromCalculation: 'Aus der Kalkulation',
   workStepsEdit: 'Schritte bearbeiten',
   workStepsAdd: 'Schritte ergänzen',
   workStepsHint:

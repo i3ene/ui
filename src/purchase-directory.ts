@@ -37,7 +37,6 @@ import {
 import { Feedback, ListPanel, PageHeading, type Crumb } from './ui';
 import { OrderPurchaseList } from './order-purchase-list';
 import {
-  bringsGoods,
   orderPurchasingGrants,
   readOrderPurchaseOrder,
   stockOrderRoute,
@@ -46,8 +45,6 @@ import {
 import { StockPurchaseOrders } from './stock-purchase-orders';
 import { BusinessDocuments } from './business-documents';
 import { documentReadGrant } from './documents-api';
-import { goodsReceiptGrants, goodsReceiptRoute } from './goods-receipt-route';
-import { salesOrdersRoute } from './sales-api';
 import { RouterLink } from '@angular/router';
 import { DocumentTitle } from './document-title';
 import { WorkspaceRecords } from './workspace-records';
@@ -99,7 +96,6 @@ export class PurchaseDirectory {
   private readonly identity = inject(BrowserIdentity);
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
-  protected readonly directoryRoute = purchaseDirectoryRoute;
   protected readonly newOrderRoute = stockOrderRoute;
   protected readonly canDraft = computed(() =>
     (['draft', 'article', 'partner'] as const).every((name) =>

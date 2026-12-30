@@ -1651,7 +1651,6 @@ export class AssemblyOrderDetail {
 
   private async load(id: string, signal: AbortSignal) {
     const headers = this.api.requestHeaders();
-    const permissions = this.api.grant()?.permissions ?? [];
     const read = await readAssemblyOrder(id, headers, signal);
     if (signal.aborted) return;
     this.read.set(read);

@@ -306,19 +306,6 @@ export class RecordHeading {
                   }
                 }
               </tr>
-              @if (expandedKey() != null && rowKey(row) === expandedKey()) {
-                <tr hlmTr>
-                  <td hlmTd [attr.colspan]="columns().length">
-                    <ng-container
-                      [ngTemplateOutlet]="templates().get('detail') ?? null"
-                      [ngTemplateOutletContext]="{
-                        $implicit: row,
-                        index: rowIndex,
-                      }"
-                    />
-                  </td>
-                </tr>
-              }
             }
           </tbody>
           @if (templates().get('footer'); as footer) {
@@ -598,7 +585,6 @@ export class RecordList<T> {
   /** The owner's list behind these rows, with the search and filters as they
    * are now: the export icon in the rail then offers it. */
   readonly exportFrom = input<ExportSource | null>(null);
-  readonly expandedKey = input<string | null>(null);
   readonly explicitColumns = input<readonly RecordColumn<T>[] | undefined>(
     undefined,
     { alias: 'columns' },

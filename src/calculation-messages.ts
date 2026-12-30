@@ -13,7 +13,6 @@ export const calculationEn = {
   calculationsEmpty: 'There are no calculations in this company yet.',
   calculationsNoMatch: 'No calculation matches the search or the filters.',
   calculationNew: 'New calculation',
-  calculationTemplate: 'Template',
   calculationTemplates: 'Templates',
   calculationTemplatesIntro:
     'A template holds packages, costs and surcharges you need again and again, such as for a special machine or a welding cell.',
@@ -302,7 +301,6 @@ export const calculationDe: typeof calculationEn = {
   calculationsEmpty: 'In dieser Firma gibt es noch keine Kalkulationen.',
   calculationsNoMatch: 'Keine Kalkulation passt zu Suche oder Filtern.',
   calculationNew: 'Neue Kalkulation',
-  calculationTemplate: 'Vorlage',
   calculationTemplates: 'Vorlagen',
   calculationTemplatesIntro:
     'Eine Vorlage enthält Pakete, Kosten und Zuschläge, die du immer wieder brauchst, zum Beispiel für eine Sondermaschine oder eine Schweißzelle.',

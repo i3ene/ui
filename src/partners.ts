@@ -282,18 +282,6 @@ type CatalogView = PartnerSelection & {
     }
   `,
   styles: `
-    .partner-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-    }
-    .partner-filters > div {
-      min-inline-size: 0;
-      flex: 1 1 15rem;
-    }
-    .searched-query {
-      overflow-wrap: anywhere;
-    }
     .actions {
       margin-block-start: var(--space-3);
     }
@@ -652,17 +640,6 @@ export class Partners implements OnInit {
   protected browse() {
     this.searchText.reset();
     this.resetBrowse(this.view().role);
-  }
-
-  protected submitSearch(queryInput: HTMLInputElement) {
-    const query = partnerSearchQuery(this.searchText.value);
-    const { role, sort } = this.view();
-    if (!query) {
-      this.validation.set('partnerSearchInvalid');
-      queryInput.focus();
-      return;
-    }
-    this.start(role, query, sort);
   }
 
   protected changeSort(sort: string) {

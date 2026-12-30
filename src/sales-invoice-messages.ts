@@ -152,7 +152,6 @@ export const salesInvoiceEn = {
   invoiceChooseNotes: 'Bill only some of them',
   invoicePerformedOn: 'done on {date}',
   invoiceShippedOn: 'shipped {date}',
-  invoiceVatRates: 'VAT per line',
   invoicePaymentDaysInput: 'Payment terms in days',
   invoicePaymentDaysHint: 'Leave empty to use the customer’s payment terms.',
   invoicePaymentDaysKnown:
@@ -330,7 +329,6 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   invoiceChooseNotes: 'Nur einzelne davon berechnen',
   invoicePerformedOn: 'erledigt am {date}',
   invoiceShippedOn: 'versendet am {date}',
-  invoiceVatRates: 'USt. je Position',
   invoicePaymentDaysInput: 'Zahlungsziel in Tagen',
   invoicePaymentDaysHint: 'Leer lassen für das Zahlungsziel des Kunden.',
   invoicePaymentDaysKnown:

@@ -6,7 +6,7 @@ import {
   readDeliveredUnit,
   type DeliveredUnit,
 } from './delivered-unit-api';
-import { subjectLabel, subjectType } from './document-types';
+import { subjectLabel } from './document-types';
 import type { DocumentSubject } from './documents-api';
 import { DocumentsContext } from './documents-context';
 import {

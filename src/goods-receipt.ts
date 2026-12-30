@@ -13,7 +13,6 @@ import { bookmarkSearchTerm } from './workspace-search-state';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideCalendarCheck } from '@lucide/angular';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { stepBy } from './actor-name';
@@ -35,7 +34,7 @@ import {
 import { goodsReceiptGrants, goodsReceiptRoute } from './goods-receipt-route';
 import { exact } from './part-quantity';
 import { Preferences } from './preferences';
-import { purchaseDefinitions, purchaseProcess } from './process-stages';
+import { purchaseProcess } from './process-stages';
 import { ProcessStrip } from './process-strip';
 import { purchaseDirectoryRoute } from './purchase-directory-api';
 import { RecordLayout } from './record-layout';
