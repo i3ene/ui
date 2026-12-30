@@ -60,6 +60,7 @@ const facts: Readonly<Record<ProposalFact, Message>> = {
   sku: 'assistantFactSku',
   name: 'assistantFactName',
   quantity: 'assistantFactQuantity',
+  version: 'assistantFactVersion',
   keeps: 'assistantFactKeeps',
   shipped: 'supplyShipped',
   deliveryDate: 'assistantFactDeliveryDate',
@@ -325,6 +326,14 @@ const outcomeLinks: Readonly<Record<string, Message>> = {
         <nabs-supplier-terms-table [comparison]="comparison" />
       }
       @for (group of item.groups; track $index) {
+        @if (group.assembly; as assembly) {
+          <p class="group">
+            {{ t()('assistantFactAssembly') }} <bdi>{{ assembly.text }}</bdi>
+            @if (assembly.exists) {
+              · {{ t()('assistantFactExists') }}
+            }
+          </p>
+        }
         @if (group.party || group.expected || group.total) {
           <p class="group">
             @if (group.party; as party) {

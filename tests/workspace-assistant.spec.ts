@@ -1572,6 +1572,64 @@ test('fixture: a bill of materials with 100 lines shows every line before it is 
   await expect(proposal.getByRole('button', { name: 'Apply' })).toBeEnabled();
 });
 
+test('fixture: a parts list shows the assemblies proposed with it', async ({
+  page,
+}) => {
+  const line = (sku: string, value: string, more = {}) => ({
+    sku,
+    name: `Part ${sku}`,
+    quantity: { value, unit: 'EA' },
+    ...more,
+  });
+  await intercept(page, (route) =>
+    route.fulfill({
+      json: proposalAnswer({
+        answer: 'Two drafts wait for you.',
+        proposal: {
+          ...quotationProposal(),
+          command: 'bill_of_materials',
+          summary: 'Create the draft bills of materials for BENCH.',
+          permission: 'manufacturing.bom-revision.draft',
+          details: {
+            article: { sku: 'BENCH', name: 'Test bench' },
+            lines: [line('HOLDER', '2'), line('FRAME', '1')],
+            assemblies: [
+              {
+                article: { sku: 'HOLDER', name: 'Holder' },
+                exists: false,
+                lines: [
+                  line('BOLT', '3'),
+                  line('DRIVE', '1', { revision: 'v1.1' }),
+                ],
+              },
+              {
+                article: { sku: 'FRAME', name: 'Frame' },
+                exists: true,
+                lines: [line('BOLT', '8')],
+              },
+            ],
+          },
+        },
+      }),
+    }),
+  );
+  const { panel, prompt } = await open(page);
+  await ask(prompt, 'Can you draft this structure?');
+  const proposal = panel.getByRole('region', {
+    name: 'Prepared: draft bill of materials',
+  });
+  await expect(proposal.getByRole('list')).toHaveCount(3);
+  await expect(proposal).toContainText('Assembly HOLDER Holder');
+  await expect(proposal).toContainText(
+    'Assembly FRAME Frame · exists already and stays as it is',
+  );
+  await expect(
+    proposal.getByRole('listitem').filter({ hasText: 'DRIVE' }),
+  ).toContainText('Version: v1.1');
+  if (process.env['SHOT'])
+    await proposal.screenshot({ path: `${process.env['SHOT']}nested.png` });
+});
+
 test('fixture: several new articles are shown as one list to apply once', async ({
   page,
 }) => {
