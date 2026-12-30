@@ -1,5 +1,12 @@
 import { isSerialNumber } from './order-shipping-api';
-import { ownerRead, ownerWrite, type OwnerCall } from './owner-client';
+import {
+  ownerRead,
+  ownerRequest,
+  ownerWrite,
+  writeOutcome,
+  type OwnerCall,
+  type OwnerWrite,
+} from './owner-client';
 import { receiptId } from './purchase-receipt-api';
 
 // Delivered units ("as built", core#753): Inventory keeps one immutable
@@ -72,6 +79,22 @@ export interface DeliveredUnit {
   installedIn: { id: string; serial: string; sku: string } | null;
   /** Set when the unit is built here; `builtAt` once it is finished. */
   assembly: { orderId: string; builtAt: string | null } | null;
+  /** Known only when the unit is read by its ID and has an interval. */
+  maintenance: UnitMaintenance | null;
+}
+
+export interface UnitMaintenance {
+  everyMonths: number;
+  /** `YYYY-MM-DD`, counted from the last recorded maintenance or the delivery. */
+  dueOn: string;
+}
+
+function decodeMaintenance(raw: unknown): UnitMaintenance | null {
+  if (!object(raw)) return null;
+  const { every_months, due_on } = raw;
+  return Number.isSafeInteger(every_months) && day(due_on)
+    ? { everyMonths: every_months as number, dueOn: due_on }
+    : null;
 }
 
 function decodeUnit(raw: unknown, serial?: string): DeliveredUnit | null {
@@ -147,6 +170,7 @@ function decodeUnit(raw: unknown, serial?: string): DeliveredUnit | null {
           builtAt: instant(built_at) ? built_at : null,
         }
       : null,
+    maintenance: decodeMaintenance(raw['maintenance']),
   };
 }
 
@@ -504,6 +528,34 @@ export function readUnitHistory(unitId: string, call: OwnerCall, after = 0) {
         : null;
     },
   );
+}
+
+/** Sets how often a unit wants maintenance; no number ends it. */
+export async function setUnitMaintenance(
+  unitId: string,
+  everyMonths: number | null,
+  call: OwnerCall,
+): Promise<OwnerWrite<{ maintenance: UnitMaintenance | null }>> {
+  const path = `/v1/inventory/instances/${encodeURIComponent(unitId)}/maintenance`;
+  const decode = (raw: unknown) => {
+    const maintenance = decodeMaintenance(raw);
+    return maintenance && { maintenance };
+  };
+  if (everyMonths !== null)
+    return ownerWrite(
+      path,
+      { every_months: everyMonths },
+      { ...call, method: 'PUT' },
+      decode,
+    );
+  try {
+    const response = await ownerRequest(path, { ...call, method: 'DELETE' });
+    return response.ok
+      ? { kind: 'ok', value: { maintenance: null } }
+      : await writeOutcome(response, decode);
+  } catch {
+    return { kind: 'unknown' };
+  }
 }
 
 const changesPath = (unitId: string) =>

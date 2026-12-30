@@ -340,6 +340,7 @@ const icons: Record<string, ActionName> = {
   reorder: 'reorder',
   'assembly-order-complete': 'assemble',
   'service-case': 'service',
+  'maintenance-due': 'service',
 };
 
 /** The icon of a step; a new kind shows a neutral one. */

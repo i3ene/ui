@@ -25,6 +25,7 @@ export const unitTimelinePath = new RegExp(
 /** The service mail in the inbox that opened the first case. */
 export const serviceMail = id(7240);
 export const serviceMailUnit = id(75301);
+const maintenancePath = new RegExp(`^${listPath}/(${uuid})/maintenance$`);
 const historyPath = new RegExp(`^${listPath}/(${uuid})/changes$`);
 const recordPath = new RegExp(`^${listPath}/(${uuid})/parts-to-record$`);
 export const deliveredUnitRead = 'inventory.instance.read';
@@ -52,7 +53,8 @@ export const deliveredUnitPermission = (method, path) =>
     : (method === 'POST' && (path === casesPath || historyPath.test(path))) ||
         (method === 'PUT' &&
           (path === settingsPath ||
-            [casePath, warrantyPath].some((known) => known.test(path))))
+            [casePath, warrantyPath].some((known) => known.test(path)))) ||
+        maintenancePath.test(path)
       ? deliveredUnitChange
       : null;
 
@@ -123,6 +125,8 @@ function apply(parts, command) {
  * `release(articleId)` gives an article's first released version reference. */
 export function createDeliveredUnitScenario(shipments, release, actor) {
   const ids = new Map();
+  /** Months from one maintenance to the next, per unit. */
+  const intervals = new Map([[id(75302), 6]]);
   const part = (sku, quantity, extra = {}) => {
     const { article_id, version_id } = release(article(sku).id);
     return { article_id, version_id, quantity: ea(quantity), ...extra };
@@ -593,6 +597,26 @@ export function createDeliveredUnitScenario(shipments, release, actor) {
       });
     return { status: 201, json: created };
   };
+  const maintenance = (unit) => {
+    const months = intervals.get(unit.instance_id);
+    if (!months) return {};
+    const due = new Date(
+      (changes.get(unit.serial_number) ?? [])
+        .filter(({ command }) => command.kind === 'maintenance')
+        .map((item) => item.command.performed_on ?? item.changed_at)
+        .sort()
+        .at(-1) ??
+        accepted.get(unit.serial_number) ??
+        unit.shipped_at,
+    );
+    due.setUTCMonth(due.getUTCMonth() + months);
+    return {
+      maintenance: {
+        every_months: months,
+        due_on: due.toISOString().slice(0, 10),
+      },
+    };
+  };
   const facts = (body) => ({
     problem: body?.problem,
     contact: body?.contact,
@@ -697,12 +721,26 @@ export function createDeliveredUnitScenario(shipments, release, actor) {
                   }
                 : {}),
               ...found,
+              ...maintenance(found),
             },
           }
         : { status: 404, json: { code: 'not_found' } };
     }
     const wanted = recordPath.exec(path)?.[1];
     if (wanted) return { status: 200, json: { items: toRecord(wanted) } };
+    const maintained = maintenancePath.exec(path)?.[1];
+    if (maintained) {
+      const found = units().find((item) => item.instance_id === maintained);
+      if (!found) return { status: 404, json: { code: 'not_found' } };
+      if (method === 'DELETE') {
+        intervals.delete(maintained);
+        return { status: 204 };
+      }
+      if (!(body?.every_months >= 1 && body.every_months <= 120))
+        return { status: 422, json: { code: 'invalid_interval' } };
+      intervals.set(maintained, body.every_months);
+      return { status: 200, json: maintenance(found).maintenance };
+    }
     const match = historyPath.exec(path);
     const unit = units().find((item) => item.instance_id === match?.[1]);
     if (!unit) return { status: 404, json: { code: 'not_found' } };
