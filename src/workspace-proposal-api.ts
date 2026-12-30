@@ -66,6 +66,7 @@ export type ProposalFact =
   | 'sku'
   | 'name'
   | 'quantity'
+  | 'version'
   | 'keeps'
   | 'shipped'
   | 'deliveryDate'
@@ -146,6 +147,8 @@ export type SupplierComparison = {
 };
 export type ProposalParty = { role: 'customer' | 'supplier'; text: string };
 export type ProposalGroup = {
+  /** The assembly the lines belong to, below the one that is proposed. */
+  assembly?: { text: string; exists: boolean };
   party: ProposalParty | null;
   lines: ProposalLine[];
   total: string | null;
@@ -416,6 +419,8 @@ function line(value: unknown): ProposalLine | null {
     return facts;
   }
   add('quantity', quantity(value['quantity'] ?? value['ordered']));
+  // An assembly in a parts list is built from this version.
+  add('version', text(value['revision'], 32));
   // A cancelled rest: each line keeps what shipped (core#710). Only a
   // shipment's lines say what is ready.
   add('ready' in value ? 'shipped' : 'keeps', quantity(value['shipped']));
@@ -455,6 +460,28 @@ function lines(value: unknown): ProposalLine[] {
     .slice(0, 100)
     .map(line)
     .filter((entry): entry is ProposalLine => entry !== null);
+}
+
+/** The lists proposed together with the one that uses them. */
+function assemblies(value: unknown): ProposalGroup[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(record).flatMap((entry) => {
+    const article = record(entry['article']) ? entry['article'] : {};
+    const sku = text(article['sku'], 64);
+    if (!sku) return [];
+    return [
+      {
+        assembly: {
+          text: [sku, text(article['name'])].filter(Boolean).join(' '),
+          exists: entry['exists'] === true,
+        },
+        party: null,
+        lines: lines(entry['lines']),
+        total: null,
+        expected: null,
+      },
+    ];
+  });
 }
 
 function reference(details: Record<string, unknown>): string | null {
@@ -823,6 +850,9 @@ export function decodeProposal(value: unknown): Proposal | null {
               ? text(details['delivery_date'], 32)
               : null,
         },
+        ...(command === 'bill_of_materials'
+          ? assemblies(details['assemblies'])
+          : []),
       ];
   return {
     id,
@@ -950,7 +980,9 @@ function outcome(command: ProposalCommand, body: unknown): ProposalOutcome {
     case 'working_time':
       return { text: null, link: [workingTimeRoute] };
     case 'bill_of_materials': {
-      const sku = text(value['sku'], 32);
+      // Several lists at once answer with the draft of the top one.
+      const draft = record(value['draft']) ? value['draft'] : value;
+      const sku = text(draft['sku'], 32);
       return {
         text: sku,
         link: sku ? [bomExplorerRoute, sku, 'draft'] : null,
