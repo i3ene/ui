@@ -77,8 +77,9 @@ import {
 } from './record-links';
 import { PartnerTabs, partnerFileTitle } from './partner-tabs';
 import { PartnerRelated } from './partner-related';
-import { FactGrid, RecordLayout } from './record-layout';
-import { TaskNavigator, type WorkTask } from './task-navigator';
+import { FactGrid } from './record-layout';
+import { SectionLinks } from './section-links';
+import type { WorkTask } from './task-navigator';
 import { Feedback, PageHeading, StatusLabel, type Crumb } from './ui';
 import { mailAddress } from './mail-api';
 import { PartnerContacts } from './partner-contacts';
@@ -165,11 +166,10 @@ function savedProfile(
     Feedback,
     PageHeading,
     PartnerRelated,
-    RecordLayout,
     PartnerMerged,
     PartnerTabs,
     StatusLabel,
-    TaskNavigator,
+    SectionLinks,
     ReactiveFormsModule,
     HlmButton,
   ],
@@ -213,12 +213,10 @@ function savedProfile(
       <nabs-partner-merged [into]="into" />
     }
     @if (partner(); as row) {
-      <nabs-record-layout>
-        <nabs-task-navigator
-          aside
-          id="partner-tasks"
-          [label]="t()('recordTasks')"
-          [tasks]="tasks()"
+      <div class="sections">
+        <nabs-section-links
+          [label]="t()('recordSections')"
+          [sections]="tasks()"
         />
         <nabs-fact-grid>
           <section
@@ -621,11 +619,16 @@ function savedProfile(
             [scope]="documentScope()"
           />
         }
-      </nabs-record-layout>
+      </div>
     }
   `,
   styleUrl: './record-new.css',
   styles: `
+    .sections {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--section-gap);
+    }
     dd {
       overflow-wrap: anywhere;
     }
@@ -857,7 +860,7 @@ export class PartnerDetail {
         state: partner.addresses
           ? 'done'
           : this.canEditAddresses()
-            ? 'open'
+            ? 'at_risk'
             : 'optional',
       },
       {

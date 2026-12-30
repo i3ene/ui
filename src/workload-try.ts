@@ -25,6 +25,7 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { ActionIcon } from './action-icon';
+import { askedQuotation } from './workload-quotation';
 import { ArticleApi } from './article-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
@@ -120,6 +121,11 @@ export class WorkloadTry {
   protected readonly format = inject(Values).format;
   protected readonly workloadRoute = workloadRoute;
   protected readonly scope = computed(() => recordScopeQuery(this.api.grant()));
+  private readonly asked = askedQuotation();
+  protected readonly backQuery = computed(() => ({
+    ...this.scope(),
+    quotation: this.asked(),
+  }));
   private readonly may = (grant: string) =>
     !!this.api.grant()?.permissions.includes(grant);
   protected readonly mayTake = computed(() => this.may(workloadGrants.write));
@@ -147,15 +153,16 @@ export class WorkloadTry {
     });
     effect((onCleanup) => {
       this.attempt();
+      const asked = this.asked();
       this.api.scopedContext();
       if (!this.may(workloadGrants.read))
         return this.loaded.set({ kind: 'denied' });
       const controller = new AbortController();
       onCleanup(() => controller.abort());
-      void readWorkload({
-        headers: this.api.requestHeaders(),
-        signal: controller.signal,
-      }).then((read) => {
+      void readWorkload(
+        { headers: this.api.requestHeaders(), signal: controller.signal },
+        asked,
+      ).then((read) => {
         if (controller.signal.aborted) return;
         if (read.kind !== 'ok')
           return this.loaded.set({
@@ -340,6 +347,7 @@ export class WorkloadTry {
     const read = await tryWorkload(
       { moved, hours },
       { headers: this.api.requestHeaders(), signal: controller.signal },
+      this.asked(),
     );
     if (controller.signal.aborted) return;
     this.running.delete(name);
@@ -540,7 +548,7 @@ export class WorkloadTry {
     if (!problem) {
       this.takeDialog().close();
       return void this.router.navigate([workloadRoute], {
-        queryParams: this.scope(),
+        queryParams: this.backQuery(),
       });
     }
     this.takeProblem.set(problem);

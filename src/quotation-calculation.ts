@@ -69,8 +69,9 @@ import type { Message } from './messages';
 import { openPdfBlob } from './owner-pdf';
 import type { OwnerWrite } from './owner-client';
 import { Preferences } from './preferences';
-import { RecordLayout } from './record-layout';
-import { TaskNavigator, type WorkTask } from './task-navigator';
+import { ActionGroup } from './action-group';
+import { SectionLinks } from './section-links';
+import type { WorkTask } from './task-navigator';
 import { bomExplorerRoute } from './bom-explorer-api';
 import { recordScopeQuery } from './record-links';
 import { refusalText } from './refusal';
@@ -121,8 +122,8 @@ type State =
     NgTemplateOutlet,
     QuotationCustomer,
     ReactiveFormsModule,
-    RecordLayout,
-    TaskNavigator,
+    ActionGroup,
+    SectionLinks,
   ],
   template: `
     @let state = result();
@@ -166,14 +167,17 @@ type State =
       }
       @case ('ready') {
         @let saved = state.calculation;
-        <nabs-record-layout roomy>
-          <nabs-task-navigator
-            aside
-            id="calculation-tasks"
-            [label]="t()('recordTasks')"
-            [tasks]="tasks()"
-            [current]="currentTask()"
-          />
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-(--section-gap)">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <nabs-section-links
+              class="min-w-0"
+              [label]="t()('recordSections')"
+              [sections]="tasks()"
+            />
+            @if (versions(); as versions) {
+              <small class="text-muted-foreground">{{ versions }}</small>
+            }
+          </div>
           <div class="new-record">
             <div class="main-column">
               <dl
@@ -652,6 +656,9 @@ type State =
                       }}
                     </p>
                   }
+                  <small class="text-muted-foreground">{{
+                    t()('calcInternalNote')
+                  }}</small>
                   @if (openLines(saved); as open) {
                     <nabs-feedback
                       tone="error"
@@ -714,97 +721,116 @@ type State =
               }
             </aside>
 
-            <div class="action-bar" id="calculation-offer">
-              @if (saved.template) {
-                @if (mayCopy()) {
+            <div class="action-bar">
+              <nabs-action-group>
+                @if (saved.template) {
+                  @if (mayCopy()) {
+                    <button
+                      hlmBtn
+                      type="button"
+                      aria-haspopup="dialog"
+                      [disabled]="saving()"
+                      (click)="
+                        copyDialog()?.open({
+                          ...copySource(saved),
+                          template: true,
+                        })
+                      "
+                    >
+                      <nabs-action-icon action="calculate" />
+                      {{ t()('calculationStart') }}
+                    </button>
+                  }
+                } @else if (
+                  editable() && mayOffer() && !saved.offer?.pricesIncludeVat
+                ) {
                   <button
                     hlmBtn
                     type="button"
-                    aria-haspopup="dialog"
-                    [disabled]="saving()"
-                    (click)="
-                      copyDialog()?.open({
-                        ...copySource(saved),
-                        template: true,
-                      })
+                    [disabled]="
+                      saving() ||
+                      !saved.packages.length ||
+                      !!openLines(saved) ||
+                      (!!saved.offer?.matches && !settings.dirty)
                     "
+                    [attr.data-step]="
+                      saved.offer?.matches ? 'offered' : 'offer'
+                    "
+                    (click)="askOffer(saved)"
                   >
-                    <nabs-action-icon action="calculate" />
-                    {{ t()('calculationStart') }}
+                    <nabs-action-icon action="publish" />
+                    {{ t()('calcWriteOffer') }}
                   </button>
                 }
-              } @else if (
-                editable() && mayOffer() && !saved.offer?.pricesIncludeVat
-              ) {
-                <button
-                  hlmBtn
-                  type="button"
-                  [disabled]="
-                    saving() ||
-                    !saved.packages.length ||
-                    !!openLines(saved) ||
-                    (!!saved.offer?.matches && !settings.dirty)
-                  "
-                  [attr.data-step]="saved.offer?.matches ? 'offered' : 'offer'"
-                  (click)="askOffer(saved)"
-                >
-                  <nabs-action-icon action="publish" />
-                  {{ t()('calcWriteOffer') }}
-                </button>
-              }
-              <button
-                hlmBtn
-                type="button"
-                variant="outline"
-                [disabled]="pdfBusy()"
-                (click)="openPdf(saved)"
-              >
-                <nabs-action-icon action="file" />
-                {{ t()('calcPdf') }}
-              </button>
-              @if (showsWorkload() && !saved.template) {
-                <a
-                  hlmBtn
-                  variant="outline"
-                  [routerLink]="workloadRoute"
-                  [queryParams]="{ quotation: saved.quotationId }"
-                >
-                  <svg lucideFactory aria-hidden="true"></svg>
-                  {{ t()('workloadShow') }}
-                </a>
-              }
-              @if (mayCopy() && !saved.template) {
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  aria-haspopup="dialog"
-                  (click)="copyDialog()?.open(copySource(saved))"
-                >
-                  <nabs-action-icon action="copy" />
-                  {{ t()('calcCopy') }}
-                </button>
-                <button
-                  hlmBtn
-                  type="button"
-                  variant="outline"
-                  aria-haspopup="dialog"
-                  (click)="copyDialog()?.open(copySource(saved), true)"
-                >
-                  <nabs-action-icon action="save" />
-                  {{ t()('calculationSaveTemplate') }}
-                </button>
-              }
+                <ng-template #secondary>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    [disabled]="pdfBusy()"
+                    (click)="openPdf(saved)"
+                  >
+                    <nabs-action-icon action="file" />
+                    {{ t()('calcPdf') }}
+                  </button>
+                  @if (showsWorkload() && !saved.template) {
+                    <a
+                      hlmBtn
+                      variant="outline"
+                      [routerLink]="workloadRoute"
+                      [queryParams]="{ quotation: saved.quotationId }"
+                    >
+                      <svg lucideFactory aria-hidden="true"></svg>
+                      {{ t()('workloadShow') }}
+                    </a>
+                  }
+                  @if (mayCopy() && !saved.template) {
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      aria-haspopup="dialog"
+                      (click)="copyDialog()?.open(copySource(saved))"
+                    >
+                      <nabs-action-icon action="copy" />
+                      {{ t()('calcCopy') }}
+                    </button>
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="outline"
+                      aria-haspopup="dialog"
+                      (click)="copyDialog()?.open(copySource(saved), true)"
+                    >
+                      <nabs-action-icon action="save" />
+                      {{ t()('calculationSaveTemplate') }}
+                    </button>
+                  }
+                </ng-template>
+              </nabs-action-group>
               <nabs-feedback
                 [tone]="notice() ? 'error' : 'neutral'"
                 [message]="notice() ?? status(saved)"
               />
-              <small class="ms-auto max-w-prose">{{
-                t()('calcInternalNote')
-              }}</small>
+              @if (saved.packages.length) {
+                <p class="m-0 ms-auto text-sm tabular-nums" data-now>
+                  <strong>{{ eur(saved.figures.price) }}</strong>
+                  @if (saved.figures.margin; as margin) {
+                    ·
+                    <span [class.text-destructive]="margin.startsWith('-')"
+                      >{{ t()('calcMargin') }}
+                      @if (saved.figures.marginPercent; as share) {
+                        {{ percent(share) }}
+                      } @else {
+                        {{ eur(margin) }}
+                      }
+                    </span>
+                  }
+                </p>
+              }
             </div>
           </div>
-        </nabs-record-layout>
+        </div>
       }
     }
 
@@ -1520,7 +1546,17 @@ export class QuotationCalculation {
       : names.join(', ');
   }
 
-  /** The way through the calculation, read from what Sales computed. */
+  /** Which version the customer has while the next one is being written. */
+  protected readonly versions = computed(() => {
+    const { version, draft, issuance } = this.quotation();
+    return issuance && draft
+      ? this.t()('calcStepOfferVersions')
+          .replace('{version}', `${version}`)
+          .replace('{next}', `${draft.version}`)
+      : null;
+  });
+
+  /** The sections of the calculation, read from what Sales computed. */
   protected readonly tasks = computed((): WorkTask[] => {
     const state = this.result();
     if (state.kind !== 'ready') return [];
@@ -1529,8 +1565,7 @@ export class QuotationCalculation {
     const costs = this.hasCosts(saved);
     const gaps = !!this.openLines(saved);
     const noMargin = costs && !gaps && !saved.figures.margin;
-    const { version, draft, issuance } = this.quotation();
-    const tasks: WorkTask[] = [
+    return [
       {
         id: 'packages',
         label: t('calcPackages'),
@@ -1552,30 +1587,8 @@ export class QuotationCalculation {
         fragment: 'calculation-bridge',
         state: gaps || noMargin ? 'at_risk' : costs ? 'done' : undefined,
       },
-      {
-        id: 'offer',
-        label:
-          issuance && draft
-            ? t('calcStepOfferVersions')
-                .replace('{version}', `${version}`)
-                .replace('{next}', `${draft.version}`)
-            : t('calcStepOffer'),
-        icon: LucideFileText,
-        fragment: 'calculation-offer',
-        state: saved.offer?.matches
-          ? 'done'
-          : costs && !gaps
-            ? 'open'
-            : undefined,
-      },
     ];
-    return saved.template ? tasks.filter(({ id }) => id !== 'offer') : tasks;
   });
-  protected readonly currentTask = computed(
-    () =>
-      this.tasks().find(({ state }) => state === 'open' || state === 'at_risk')
-        ?.id,
-  );
 
   protected describe(line: Cost) {
     const { quantity, sku, bom_revision, note, charge_rate, cost_rate, kind } =

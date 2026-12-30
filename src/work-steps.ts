@@ -350,7 +350,7 @@ export class WorkSteps {
   }
 
   protected booked(step: PlannedStep) {
-    return bookedText(step, this.hours(), this.t(), this.format());
+    return bookedText(step, this.hours(), this.t());
   }
 
   protected here({ id }: PlannedStep) {
@@ -480,7 +480,6 @@ function bookedText(
   step: PlannedStep,
   read: WorkOnRecord | null,
   t: (message: Message) => string,
-  format: ReturnType<Values['format']>,
 ) {
   const minutes = read?.steps.find(({ id }) => id === step.id)?.minutes;
   if (!minutes) return null;
@@ -490,7 +489,7 @@ function bookedText(
     ? {
         text: t('workStepBooked')
           .replace('{time}', time)
-          .replace('{planned}', format.quantity(String(planned), 'H')),
+          .replace('{planned}', `${clock(Math.round(planned * 60))} h`),
         over: minutes > planned * 60,
       }
     : { text: t('workingTimeBooked').replace('{time}', time), over: false };
@@ -594,7 +593,7 @@ export class OrderWorkSteps {
   protected readonly past = computed(() =>
     (this.hours()?.steps ?? []).flatMap(({ id, title }) => {
       const step = this.planned().find((own) => own.id === id) ?? { id, title };
-      const own = bookedText(step, this.hours(), this.t(), this.format());
+      const own = bookedText(step, this.hours(), this.t());
       return own ? [{ id, title, ...own }] : [];
     }),
   );

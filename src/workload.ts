@@ -9,7 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { askedQuotation } from './workload-quotation';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -93,9 +94,6 @@ export class WorkloadPage {
   private readonly injector = inject(Injector);
   protected readonly t = inject(Preferences).t;
   protected readonly format = inject(Values).format;
-  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, {
-    requireSync: true,
-  });
   protected readonly scope = computed(() => recordScopeQuery(this.api.grant()));
   private readonly dialog = viewChild.required(MachineGroupDialog);
   protected readonly tryRoute = workloadTryRoute;
@@ -131,13 +129,12 @@ export class WorkloadPage {
     mayReportWork(this.api.grant()?.permissions),
   );
   protected readonly maySetUp = computed(() => this.may(workloadGrants.groups));
-  /** A calculation that is still written, to see where it would fit. */
-  private readonly asked = computed(() => {
-    const id = this.query().get('quotation');
-    return id && isArticleId(id) && this.may(calculationGrants.read)
-      ? id.toLowerCase()
-      : undefined;
-  });
+  private readonly asked = askedQuotation();
+  /** Trying out counts the same calculation. */
+  protected readonly tryQuery = computed(() => ({
+    ...this.scope(),
+    quotation: this.asked(),
+  }));
 
   constructor() {
     effect((onCleanup) => {

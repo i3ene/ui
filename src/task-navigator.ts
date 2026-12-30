@@ -73,7 +73,7 @@ type Row =
       readonly tasks: readonly WorkTask[];
     };
 
-const stateText: Record<TaskState, Message> = {
+export const taskStateText: Record<TaskState, Message> = {
   done: 'taskComplete',
   open: 'taskOpen',
   optional: 'taskOptional',
@@ -81,6 +81,19 @@ const stateText: Record<TaskState, Message> = {
   blocked: 'taskBlocked',
   unavailable: 'taskUnavailable',
 };
+
+/**
+ * The router does not scroll to fragments; move to the section and its
+ * heading so keyboard users continue there.
+ */
+export function revealSection(fragment: string) {
+  const target = document.getElementById(fragment);
+  if (!target) return;
+  target.scrollIntoView({ block: 'start' });
+  if (target.tabIndex < 0 && !target.hasAttribute('tabindex'))
+    target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+}
 
 /**
  * Vertical bar = the detail process within one page: the work steps of this
@@ -359,25 +372,16 @@ export class TaskNavigator {
       .join(' · ');
   }
 
-  // The router does not scroll to fragments; move to the section and its
-  // heading so keyboard users continue there.
   protected reveal(task: WorkTask) {
     if (task.route || !task.fragment) return;
     const fragment = task.fragment;
-    setTimeout(() => {
-      const target = document.getElementById(fragment);
-      if (!target) return;
-      target.scrollIntoView({ block: 'start' });
-      if (target.tabIndex < 0 && !target.hasAttribute('tabindex'))
-        target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-    });
+    setTimeout(() => revealSection(fragment));
   }
 
   protected readonly states = computed(() => {
     const t = this.t();
     return Object.fromEntries(
-      Object.entries(stateText).map(([key, message]) => [key, t(message)]),
+      Object.entries(taskStateText).map(([key, message]) => [key, t(message)]),
     ) as Record<TaskState, string>;
   });
 }

@@ -101,7 +101,6 @@ export const calculationEn = {
   calcStepPrice: 'Price and margin',
   calcStepPriceOnly: 'Price ready · margin open',
   calcStepOfferVersions: 'Offer · V{version} issued · V{next} draft',
-  calcStepOffer: 'Offer for the customer',
   calcMore: 'and {count} more',
   calcShared: 'Costs of the whole project',
   calcSharedHelp: 'Split over the packages, for example project management.',
@@ -391,7 +390,6 @@ export const calculationDe: typeof calculationEn = {
   calcStepPrice: 'Preis und Marge',
   calcStepPriceOnly: 'Preis steht · Marge offen',
   calcStepOfferVersions: 'Angebot · V{version} ausgegeben · V{next} Entwurf',
-  calcStepOffer: 'Kundenangebot',
   calcMore: 'und {count} weitere',
   calcShared: 'Projektweite Kosten',
   calcSharedHelp:

@@ -538,12 +538,13 @@ test('fixture: record addresses and add a missing role at the reviewed revision'
   }, scopedDetail);
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: last.name })).toBeVisible();
-  const tasks = main.getByRole('navigation', { name: 'Tasks' });
-  await expect(tasks.getByRole('listitem')).toHaveText([
-    /Partner.*Done/,
-    /Terms.*Optional/,
-    /Addresses.*Open/,
-    /Orders.*Optional/,
+  // Only the section where something is missing carries a mark.
+  const sections = main.getByRole('navigation', { name: 'Sections' });
+  await expect(sections.getByRole('link')).toHaveText([
+    /^\s*Partner\s*$/,
+    /^\s*Terms\s*$/,
+    /Addresses.*Needs a look/s,
+    /^\s*Orders\s*$/,
   ]);
   await expect(
     main.getByText('No order list is available for this partner'),
@@ -557,6 +558,9 @@ test('fixture: record addresses and add a missing role at the reviewed revision'
   await expect(main.getByLabel('Country')).toHaveValue('DE');
   await main.getByRole('button', { name: 'Save addresses' }).click();
   await expect(main.getByText('Addresses saved and read back.')).toBeVisible();
+  await expect(
+    sections.getByRole('link', { name: 'Addresses', exact: true }),
+  ).toBeVisible();
   const billing = {
     street: 'Harbor Street 3',
     postal_code: '28195',

@@ -287,9 +287,10 @@ export const stepAssemblies = (job: Job, step: PlannedStep) =>
 
 /** `quotation` also counts one that is still written. */
 export function readWorkload(call: OwnerCall, quotation?: string) {
-  const query = quotation ? `?${new URLSearchParams({ quotation })}` : '';
-  return ownerRead(`${path}${query}`, call, decodeWorkload);
+  return ownerRead(`${path}${counting(quotation)}`, call, decodeWorkload);
 }
+const counting = (quotation?: string) =>
+  quotation ? `?${new URLSearchParams({ quotation })}` : '';
 
 /** A step starts on another day; without one, as late as its date allows. */
 export interface MovedStep {
@@ -306,7 +307,9 @@ export interface TriedHours extends OtherHours {
 export const tryWorkload = (
   trial: { moved: readonly MovedStep[]; hours: readonly TriedHours[] },
   call: OwnerCall,
-) => ownerWrite(`${path}:try`, trial, call, decodeWorkload);
+  quotation?: string,
+) =>
+  ownerWrite(`${path}:try${counting(quotation)}`, trial, call, decodeWorkload);
 
 export const readMachineGroups = (call: OwnerCall) =>
   ownerRead(groupsPath, call, decodeGroups);
