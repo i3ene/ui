@@ -6,7 +6,7 @@
     hlmBtn
     variant="outline"
     [routerLink]="workloadRoute"
-    [queryParams]="scope()"
+    [queryParams]="backQuery()"
   >
     <nabs-action-icon action="back" />
     {{ t()('workload') }}

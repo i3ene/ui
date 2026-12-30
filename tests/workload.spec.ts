@@ -498,7 +498,7 @@ test('fixture: hours are recorded on a step and stand beside the planned ones', 
     .click();
   const main = page.getByRole('main');
   // Turning took longer than planned; nobody said what the half hour was for.
-  await expect(main).toContainText(/19:00 h worked of 18\sh planned/);
+  await expect(main).toContainText(/19:00 h worked of 18:00 h planned/);
   await expect(main).toContainText('Other hours on the order: 0:30 h');
 
   // Whoever works on a step has begun it.
@@ -732,4 +732,38 @@ test('fixture: ways are tried out, compared and one is taken over', async ({
     hours: '6',
     reason: 'Overtime',
   });
+});
+
+test('fixture: trying out counts the calculation the workload was opened for', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL, [read, write, setUp, 'sales.calculation.read']);
+  const quotation = '50000000-0000-4000-8000-000000000007';
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (/^\/v1\/manufacturing\/workload(:try)?$/.test(url.pathname))
+      asked.push(`${url.pathname.slice(26)}${url.search}`);
+  });
+  await page.evaluate((id) => {
+    const url = new URL(location.href);
+    url.searchParams.set('quotation', id);
+    history.pushState(null, '', url);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, quotation);
+  await page.getByRole('link', { name: 'Try out' }).click();
+  await expect(page).toHaveURL(new RegExp(`/workload/try.*${quotation}`));
+  const main = page.getByRole('main');
+  await main
+    .getByRole('button', { name: 'More hours: 5-axis milling, week 52' })
+    .click();
+  const box = page.getByRole('dialog');
+  await box.getByLabel('Hours a day, per machine').fill('6');
+  await box.getByRole('button', { name: 'Add hours' }).click();
+  await expect
+    .poll(() => asked)
+    .toContainEqual(expect.stringContaining(`:try?quotation=${quotation}`));
+  await main.getByRole('link', { name: 'Workload', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/workload\\?.*${quotation}`));
 });
