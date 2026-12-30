@@ -1406,7 +1406,6 @@ test('fixture: catalog separates unavailable, denied, missing, incompatible and 
   await connectToBookmark(page);
   const find = page.getByRole('button', { name: 'Apply filters', exact: true });
   const unavailable = page.getByText('The articles could not be loaded.');
-  await find.press('Enter');
   await expect(unavailable).toBeVisible();
   state = 'denied';
   await page.getByRole('button', { name: 'Load again' }).press('Enter');

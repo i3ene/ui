@@ -427,4 +427,6 @@ test('fixture: an installation without a service catalog or database diagnostics
   ).toHaveCount(0);
   await page.clock.runFor(20_000);
   expect(reads).toBe(1);
+  // A health check may still be on its way.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
