@@ -401,6 +401,14 @@ test('fixture: a purchase order leads to its supplier invoices', async ({
   await expect(page).toHaveURL(
     new RegExp(`/purchasing/supplier-invoices/${invoices[0].id}`),
   );
+  // Without a company in the link it opens in the selected one (core#855).
+  await page.evaluate(() => {
+    history.pushState(null, '', '/purchasing/supplier-invoices/SUP-1');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(
+    page.getByRole('heading', { level: 1, name: /SUP-1/ }),
+  ).toBeVisible();
 });
 
 test('fixture: a refused approval lists the deviations, and inbound mail shows skipped attachments', async ({
