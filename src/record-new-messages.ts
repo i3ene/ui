@@ -8,6 +8,10 @@ export const recordNewEn = {
   orderNewSaved: 'Order saved as a draft',
   orderNewAnother: 'Another order',
   orderNewDone: 'Order confirmed:',
+  orderForUnit:
+    'For {serial}. Check what is filled in, add the prices that are missing and save.',
+  orderForUnitFailed:
+    'The product could not be read. Enter the order by hand or reload the page.',
   purchaseNew: 'New purchase order',
   purchaseNewItem: 'Article or description',
   purchaseNewItemHint: 'Type the article no. or part of the name.',
@@ -45,6 +49,10 @@ export const recordNewDe: typeof recordNewEn = {
   orderNewSaved: 'Auftrag als Entwurf gespeichert',
   orderNewAnother: 'Weiterer Auftrag',
   orderNewDone: 'Auftrag bestätigt:',
+  orderForUnit:
+    'Für {serial}. Prüfe, was ausgefüllt ist, ergänze fehlende Preise und speichere.',
+  orderForUnitFailed:
+    'Das Produkt konnte nicht gelesen werden. Gib den Auftrag von Hand ein oder lade die Seite neu.',
   purchaseNew: 'Neue Bestellung',
   purchaseNewItem: 'Artikel oder Beschreibung',
   purchaseNewItemHint: 'Tippe die Artikelnr. oder einen Teil des Namens.',
