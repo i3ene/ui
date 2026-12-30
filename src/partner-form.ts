@@ -53,6 +53,14 @@ import { blank, onlyMissing, RequiredFields } from './required-fields';
 import { Feedback } from './ui';
 import type { ProposalDraft } from './workspace-proposal-api';
 
+const legalForms = ['GMBH', 'AG', 'KG', 'UG', 'CO', 'LTD'];
+/** "Müller GmbH" may already be there as "Müller AG" or just "Müller". */
+const withoutLegalForm = (name: string) =>
+  name
+    .split(/[\s&.,]+/)
+    .filter((word) => word && !legalForms.includes(word.toUpperCase()))
+    .join(' ');
+
 /** A partner number from the name: "Müller Antriebe GmbH" gives
  * "MUELLER-ANTRIEBE". The person changes it freely. */
 export function suggestedPartnerCode(name: string): string {
@@ -66,9 +74,7 @@ export function suggestedPartnerCode(name: string): string {
     .replace(/[^A-Z0-9]+/g, ' ')
     .trim()
     .split(' ')
-    .filter(
-      (word) => word && !['GMBH', 'AG', 'KG', 'UG', 'CO', 'LTD'].includes(word),
-    )
+    .filter((word) => word && !legalForms.includes(word))
     .slice(0, 2)
     .map((word) => word.slice(0, 15));
   return words.join('-').slice(0, 32);
@@ -605,7 +611,7 @@ export class PartnerForm {
         this.form.controls.code.setValue(suggestedPartnerCode(name));
     });
     effect((onCleanup) => {
-      const name = this.typedName().trim();
+      const name = withoutLegalForm(this.typedName());
       const grant = this.api.grant();
       if (
         name.length < 3 ||

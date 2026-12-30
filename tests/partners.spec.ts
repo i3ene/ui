@@ -154,9 +154,11 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
   await page.route(list, (route) =>
     route.fulfill({ json: { items: [], next_after: null } }),
   );
-  await page.route(searchRoute, (route) =>
-    route.fulfill({ json: { items: [], next_after: null } }),
-  );
+  await page.route(searchRoute, (route) => {
+    const { query } = route.request().postDataJSON() as { query: string };
+    const matches = query === 'Example Drives' ? [match] : [];
+    return route.fulfill({ json: { matches, truncated: false } });
+  });
   await page.route('**/v1/partners:register', (route) => {
     posted.push(route.request().postDataJSON());
     return route.fulfill({
@@ -175,6 +177,9 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'New partner' }).click();
   const name = main.getByLabel('Name', { exact: true });
+  // The same company may be on file with another legal form or none.
+  await name.fill('Example Drives GmbH & Co. KG');
+  await expect(main).toContainText(`Similar: ${match.code}`);
   await name.fill(created.name);
   const code = main.getByRole('textbox', { name: 'Partner code', exact: true });
   await expect(code).toHaveValue(/^SYNTHETIC/);
