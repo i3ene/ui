@@ -92,7 +92,7 @@ test('fixture: times are added, corrected and removed on one page', async ({
   // Without the right nobody sees that others exist.
   await expect(main.getByLabel('Show everybody')).toHaveCount(0);
 
-  await main.getByRole('button', { name: /^Correct Workshop on/ }).click();
+  await main.getByRole('button', { name: /^How long\? Workshop on/ }).click();
   const form = page.getByRole('dialog');
   await expect(form).toContainText('Say how long it really took');
   await form.getByLabel('Duration').fill('a while');

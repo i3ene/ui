@@ -260,7 +260,11 @@
         </section>
         <section hlmCard aria-labelledby="document-links">
           <div hlmCardHeader>
-            <h4 hlmCardTitle id="document-links">
+            <h4
+              hlmCardTitle
+              id="document-links"
+              [attr.aria-level]="embedded() ? null : 2"
+            >
               {{ t()('documentsLinkedRecords') }}
             </h4>
           </div>
@@ -379,7 +383,11 @@
         </section>
         <section hlmCard aria-labelledby="document-history">
           <div hlmCardHeader>
-            <h4 hlmCardTitle id="document-history">
+            <h4
+              hlmCardTitle
+              id="document-history"
+              [attr.aria-level]="embedded() ? null : 2"
+            >
               {{ t()('documentsHistory') }}
             </h4>
           </div>
@@ -441,7 +449,11 @@
         @if (canAudit()) {
           <section hlmCard aria-labelledby="document-activity">
             <div hlmCardHeader>
-              <h4 hlmCardTitle id="document-activity">
+              <h4
+                hlmCardTitle
+                id="document-activity"
+                [attr.aria-level]="embedded() ? null : 2"
+              >
                 {{ t()('documentsActivity') }}
               </h4>
             </div>

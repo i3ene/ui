@@ -365,7 +365,9 @@ export class WorkingTimePage {
   }
 
   protected editLabel(item: WorkEntry) {
-    return this.t()('workingTimeEditLabel')
+    return this.t()(
+      item.minutes === null ? 'workingTimeOpenLabel' : 'workingTimeEditLabel',
+    )
       .replace('{name}', workName(item.subject))
       .replace('{day}', this.format().date(item.day));
   }

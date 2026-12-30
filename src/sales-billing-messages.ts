@@ -133,7 +133,7 @@ export const salesBillingDe: Record<keyof typeof salesBillingEn, string> = {
     'Das Ergebnis ist nicht bestätigt. Stelle sie noch einmal aus; es wird nicht doppelt gutgeschrieben.',
   invoiceCreditNoCancel:
     'Eine teilweise gutgeschriebene Rechnung lässt sich nicht mehr stornieren. War sie ganz falsch, schreibe auch den Rest gut.',
-  invoiceCreditPdf: 'PDF von {number} öffnen',
+  invoiceCreditPdf: 'PDF öffnen: {number}',
   invoiceCreditXml: 'E-Rechnung (XML) von {number} herunterladen',
   invoiceXml: 'E-Rechnung (XML)',
   invoiceToRefund: 'Zurückzuzahlen',

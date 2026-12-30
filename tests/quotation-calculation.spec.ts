@@ -192,7 +192,9 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
   await steps.click();
 
   await main.getByRole('button', { name: 'Show the costs of Greifer' }).click();
-  await main.getByRole('button', { name: 'Add costs to Greifer' }).click();
+  await main
+    .getByRole('button', { name: 'Add material, labour or costs to Greifer' })
+    .click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toContainText('Enter a name or choose an article.');
@@ -389,7 +391,9 @@ async function addPackage(page: Page) {
   await main.getByRole('button', { name: 'Add package' }).click();
   await dialog.getByLabel('Title on the offer').fill('Gripper');
   await dialog.getByRole('button', { name: 'Save' }).click();
-  await main.getByRole('button', { name: 'Add costs to Gripper' }).click();
+  await main
+    .getByRole('button', { name: 'Add material, labour or costs to Gripper' })
+    .click();
   await dialog.getByLabel('Name', { exact: true }).fill('Fingers');
   await dialog.getByLabel('Quantity', { exact: true }).fill('10');
   await dialog.getByLabel('Cost rate in EUR').fill('70');
@@ -677,7 +681,7 @@ test('A template starts a calculation that sells pieces of an article', async ({
   if (process.env['SHOT'])
     await page.screenshot({ path: process.env['SHOT'] + '-templates.png' });
   await main
-    .getByRole('button', { name: 'Start a calculation from “Special machine”' })
+    .getByRole('button', { name: 'Start calculation from “Special machine”' })
     .click();
   await dialog.getByLabel('Subject (optional)').fill('Cell for Fixture');
   await dialog.getByRole('button', { name: 'Start calculation' }).click();
