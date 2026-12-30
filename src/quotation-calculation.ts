@@ -990,6 +990,11 @@ export class QuotationCalculation {
   });
 
   protected readonly result = signal<State>({ kind: 'busy' });
+  /** Other calculations start from it; it is never offered itself. */
+  readonly isTemplate = computed(() => {
+    const state = this.result();
+    return state.kind === 'ready' && state.calculation.template;
+  });
   protected readonly saving = signal(false);
   protected readonly notice = signal<string | null>(null);
   protected readonly pdfBusy = signal(false);
@@ -1524,7 +1529,7 @@ export class QuotationCalculation {
     const gaps = !!this.openLines(saved);
     const noMargin = costs && !gaps && !saved.figures.margin;
     const { version, draft, issuance } = this.quotation();
-    return [
+    const tasks: WorkTask[] = [
       {
         id: 'packages',
         label: t('calcPackages'),
@@ -1563,6 +1568,7 @@ export class QuotationCalculation {
             : undefined,
       },
     ];
+    return saved.template ? tasks.filter(({ id }) => id !== 'offer') : tasks;
   });
   protected readonly currentTask = computed(
     () =>

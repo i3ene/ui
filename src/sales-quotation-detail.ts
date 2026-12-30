@@ -142,11 +142,13 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
       [subtitle]="party()"
       [description]="t()('quotationDetailIntro')"
     />
-    <nabs-process-strip
-      [label]="t()('quotationNavigation')"
-      [stages]="stages()"
-      current="quotation"
-    />
+    @if (!isTemplate()) {
+      <nabs-process-strip
+        [label]="t()('quotationNavigation')"
+        [stages]="stages()"
+        current="quotation"
+      />
+    }
     @if (message(); as status) {
       <nabs-feedback [message]="t()(status)" />
       @if (status === 'recordScopeSelect' && scopeLabel(); as label) {
@@ -167,22 +169,24 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
           [tab]="tab()"
           (tabActivated)="tab.set($any($event))"
         >
-          <div
-            hlmTabsList
-            variant="line"
-            class="no-scrollbar w-full justify-start overflow-x-auto border-b"
-            [attr.aria-label]="t()('calcTabs')"
-          >
-            @for (item of tabs(); track item.id) {
-              <button
-                type="button"
-                class="min-h-(--control) flex-none gap-2 px-3 text-muted-foreground"
-                [hlmTabsTrigger]="item.id"
-              >
-                {{ t()(item.label) }}
-              </button>
-            }
-          </div>
+          @if (!isTemplate()) {
+            <div
+              hlmTabsList
+              variant="line"
+              class="no-scrollbar w-full justify-start overflow-x-auto border-b"
+              [attr.aria-label]="t()('calcTabs')"
+            >
+              @for (item of tabs(); track item.id) {
+                <button
+                  type="button"
+                  class="min-h-(--control) flex-none gap-2 px-3 text-muted-foreground"
+                  [hlmTabsTrigger]="item.id"
+                >
+                  {{ t()(item.label) }}
+                </button>
+              }
+            </div>
+          }
           <div hlmTabsContent="offer">
             <ng-container [ngTemplateOutlet]="offerView" />
           </div>
@@ -881,6 +885,11 @@ export class SalesQuotationDetail {
     return saved?.draft?.offer ?? saved?.offer ?? null;
   });
   protected readonly tab = signal<Tab>('offer');
+  private readonly calculation = viewChild(QuotationCalculation);
+  /** A template has no offer, so neither its tab nor the way to the invoice. */
+  protected readonly isTemplate = computed(
+    () => this.calculation()?.isTemplate() ?? false,
+  );
   // A quotation with one version and no calculation is just the offer.
   protected readonly tabs = computed(() => {
     const saved = this.quotation();

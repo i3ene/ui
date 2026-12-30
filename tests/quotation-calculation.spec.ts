@@ -682,6 +682,10 @@ test('A template starts a calculation that sells pieces of an article', async ({
   await expect(
     main.getByRole('button', { name: 'Write the offer' }),
   ).toHaveCount(0);
+  await expect(main.getByText('Offer for the customer')).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Quotation steps' }),
+  ).toHaveCount(0);
 
   await visit(page, `/sales/calculations?${scope}`);
   await expect(main.getByText('Maschinenbeladung')).toBeVisible();
