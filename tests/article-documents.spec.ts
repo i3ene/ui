@@ -333,6 +333,18 @@ test('fixture: a reader follows an empty page cursor; unsafe or corrupt download
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
   expect(audit.violations).toEqual([]);
+  // On its own page the document is the page: its parts follow the heading.
+  await page.evaluate(
+    (path) => {
+      window.history.pushState(null, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    },
+    `/documents/${documentId}${new URL(page.url()).search}`,
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Version history' }),
+  ).toHaveAttribute('aria-level', '2');
+  await page.goBack();
   await selectCompanyScope(
     page,
     automationScope.tenant_id,
