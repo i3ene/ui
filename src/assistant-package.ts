@@ -51,10 +51,11 @@ import {
 import { ConfirmDialog } from './confirm-dialog';
 import { DocumentsContext } from './documents-context';
 import { Lookup, type LookupHit, type LookupSearch } from './lookup';
+import { mailErrorText } from './mail-errors';
 import type { Message } from './messages';
 import { BomArticles } from './bom-articles';
 import { Preferences } from './preferences';
-import { RecordList, type RecordColumn } from './record-list';
+import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { RecordIcon } from './record-icon';
 import { readDocument } from './documents-api';
 import { recordScopeQuery } from './record-links';
@@ -632,11 +633,11 @@ type SenderRow = { address: string; person: LookupHit<string> | null };
     Feedback,
     HlmButtonImports,
     HlmInputImports,
-    HlmTableImports,
     ConfirmDialog,
     Lookup,
     PageHeading,
-    RouterLink,
+    RecordCell,
+    RecordList,
     Section,
     StatusLabel,
   ],
@@ -720,88 +721,42 @@ type SenderRow = { address: string; person: LookupHit<string> | null };
     }
     @if (requests(); as log) {
       <nabs-section [title]="t()('assistantRequestLog')">
-        <div class="overflow-x-auto">
-          <table hlmTable>
-            <thead hlmTHead>
-              <tr hlmTr>
-                <th hlmTh scope="col">{{ t()('assistantRequestReceived') }}</th>
-                <th hlmTh scope="col">{{ t()('assistantRequestFrom') }}</th>
-                <th hlmTh scope="col">{{ t()('mailSubject') }}</th>
-                <th hlmTh scope="col">{{ t()('assistantRequestState') }}</th>
-                <th hlmTh scope="col">{{ t()('assistantRequestPerson') }}</th>
-                <th hlmTh scope="col">{{ t()('assistantRequestReply') }}</th>
-                <th hlmTh scope="col">
-                  <span class="sr-only">{{ t()('mwDelete') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody hlmTBody>
-              @for (request of log; track request.id) {
-                <tr hlmTr>
-                  <td hlmTd>{{ format().instant(request.receivedAt) }}</td>
-                  <td hlmTd>
-                    <bdi>{{ request.from }}</bdi>
-                  </td>
-                  <td hlmTd class="whitespace-normal">
-                    @if (request.state === 'accepted') {
-                      <a
-                        [routerLink]="[requestRoute, request.id]"
-                        [queryParams]="scopeQuery()"
-                        ><bdi>{{ request.subject || '–' }}</bdi></a
-                      >
-                    } @else {
-                      <bdi>{{ request.subject }}</bdi>
-                    }
-                  </td>
-                  <td
-                    hlmTd
-                    class="whitespace-normal"
-                    [title]="request.reason ?? ''"
-                  >
-                    @let state = stateOf(request);
-                    <nabs-status-label
-                      [tone]="state.tone"
-                      [icon]="state.icon"
-                      >{{ t()(state.label) }}</nabs-status-label
-                    >
-                  </td>
-                  <td hlmTd>{{ request.userName ?? '—' }}</td>
-                  <td hlmTd>
-                    {{
-                      request.reply === null
-                        ? '—'
-                        : t()(
-                            request.reply === 'sent'
-                              ? 'assistantRequestSent'
-                              : 'assistantRequestNotSent'
-                          )
-                    }}
-                  </td>
-                  <td hlmTd class="text-end">
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      type="button"
-                      aria-haspopup="dialog"
-                      [hlmTooltip]="t()('mwDelete')"
-                      [attr.aria-label]="
-                        t()('mwDelete') + ': ' + request.subject
-                      "
-                      (click)="askDelete(request)"
-                    >
-                      <nabs-action-icon action="delete" />
-                    </button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr hlmTr>
-                  <td hlmTd colspan="7">{{ t()('assistantRequestsEmpty') }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <nabs-record-list
+          [caption]="t()('assistantRequestLog')"
+          [hideCaption]="true"
+          [columns]="columns()"
+          [rows]="log"
+          [phoneSort]="false"
+          [emptyText]="t()('assistantRequestsEmpty')"
+          key="id"
+        >
+          <ng-template [nabsCellOf]="log" nabsCell="state" let-request>
+            @let state = stateOf(request);
+            <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
+              t()(state.label)
+            }}</nabs-status-label>
+            @if (request.state === 'rejected' && request.reason) {
+              <span
+                class="block text-xs whitespace-normal text-muted-foreground"
+                >{{ mailErrorText(request.reason, t()) }}</span
+              >
+            }
+          </ng-template>
+          <ng-template [nabsCellOf]="log" nabsCell="actions" let-request>
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              type="button"
+              aria-haspopup="dialog"
+              [hlmTooltip]="t()('mwDelete')"
+              [attr.aria-label]="t()('mwDelete') + ': ' + request.subject"
+              (click)="askDelete(request)"
+            >
+              <nabs-action-icon action="delete" />
+            </button>
+          </ng-template>
+        </nabs-record-list>
       </nabs-section>
     }
     <nabs-confirm-dialog #confirm (confirmed)="deleteRequest($event)" />
@@ -840,7 +795,58 @@ export class AssistantMailPage extends ScopedPage {
   protected readonly notice = signal<Message | null>(null);
   protected readonly saving = signal(false);
   protected readonly stateOf = requestState;
-  protected readonly requestRoute = assistantRequestRoute;
+  protected readonly mailErrorText = mailErrorText;
+  protected readonly columns = computed(
+    (): RecordColumn<AssistantRequest>[] => {
+      const t = this.t();
+      return [
+        {
+          key: 'subject',
+          label: t('mailSubject'),
+          header: true,
+          wrap: true,
+          value: (row) => row.subject || '–',
+          link: (row) =>
+            row.state === 'accepted'
+              ? {
+                  route: [assistantRequestRoute, row.id],
+                  queryParams: this.scopeQuery(),
+                }
+              : null,
+        },
+        {
+          key: 'from',
+          label: t('assistantRequestFrom'),
+          value: (row) => row.from,
+        },
+        {
+          key: 'received',
+          label: t('assistantRequestReceived'),
+          value: (row) => this.format().instant(row.receivedAt),
+          sort: (row) => row.receivedAt,
+        },
+        { key: 'state', label: t('assistantRequestState') },
+        {
+          key: 'person',
+          label: t('assistantRequestPerson'),
+          value: (row) => row.userName ?? '–',
+        },
+        {
+          key: 'reply',
+          label: t('assistantRequestReply'),
+          value: (row) =>
+            row.reply
+              ? t(
+                  row.reply === 'sent'
+                    ? 'assistantRequestSent'
+                    : 'assistantRequestNotSent',
+                )
+              : '–',
+        },
+        { key: 'actions', label: t('mwDelete'), hiddenLabel: true },
+      ];
+    },
+  );
   private readonly confirm =
     viewChild.required<ConfirmDialog<AssistantRequest>>('confirm');
   private users: LookupHit<string>[] = [];

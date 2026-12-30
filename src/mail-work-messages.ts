@@ -205,6 +205,11 @@ export const mailWorkEn = {
   mailSkipEmpty: 'the file is empty',
   mailSkipTooLarge: 'the file is larger than the 10 MB attachment limit',
   mailSkipTooMany: 'a mail is processed with at most 20 attachments',
+  mailRefusedAutomatic: 'automatic reply or mailing list',
+  mailRefusedNoCheck:
+    'the mail server did not check the sender (no Authentication-Results)',
+  mailRefusedCheckFailed: 'the check of the sender failed (SPF, DKIM or DMARC)',
+  mailRefusedNotPassed: 'neither SPF nor DKIM confirms the sender',
   mbTrashFailures: 'Trash failures',
   mbTrashFailuresHelp: 'Deleted mails whose move to the trash folder failed',
   mbNone: 'No mailbox is set up for this company yet.',
@@ -491,6 +496,12 @@ export const mailWorkDe: Record<keyof typeof mailWorkEn, string> = {
   mailSkipEmpty: 'die Datei ist leer',
   mailSkipTooLarge: 'die Datei ist größer als 10 MB',
   mailSkipTooMany: 'von einer Mail werden höchstens 20 Anhänge verarbeitet',
+  mailRefusedAutomatic: 'automatische Antwort oder Mailingliste',
+  mailRefusedNoCheck:
+    'der Mailserver hat den Absender nicht geprüft (Authentication-Results fehlt)',
+  mailRefusedCheckFailed:
+    'die Prüfung des Absenders ist fehlgeschlagen (SPF, DKIM oder DMARC)',
+  mailRefusedNotPassed: 'weder SPF noch DKIM bestätigt den Absender',
   mbTrashFailures: 'Papierkorb-Fehler',
   mbTrashFailuresHelp:
     'Gelöschte Mails, deren Verschieben in den Papierkorb fehlschlug',

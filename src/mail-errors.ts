@@ -1,7 +1,8 @@
 import type { Message } from './messages';
 
 // Documents reports in English why a mailbox could not be read, a mail could
-// not be sent, an attachment was not taken or a mailbox was not saved.
+// not be sent, an attachment or a mail to the assistant was not taken or a
+// mailbox was not saved.
 const errors: Record<string, Message> = {
   'The server could not be reached; check the host name and port':
     'mbErrorUnreachable',
@@ -37,6 +38,12 @@ const errors: Record<string, Message> = {
   'the file is empty': 'mailSkipEmpty',
   'the file is larger than the 10 MB attachment limit': 'mailSkipTooLarge',
   'a mail is processed with at most 20 attachments': 'mailSkipTooMany',
+  'automatic mail (auto reply or mailing list) is not taken':
+    'mailRefusedAutomatic',
+  'the receiving server recorded no sender check (Authentication-Results)':
+    'mailRefusedNoCheck',
+  'the sender check failed (SPF, DKIM or DMARC)': 'mailRefusedCheckFailed',
+  'neither SPF nor DKIM passed for the sender': 'mailRefusedNotPassed',
   'Mailbox settings in Administration are not available on this installation; the operator sets the mailbox in the mail file on the server':
     'mbErrorOperator',
   'This mailbox is set on the server in the mail file; change it there or remove it from the file':
