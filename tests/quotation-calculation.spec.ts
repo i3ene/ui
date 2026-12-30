@@ -190,12 +190,13 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
   const main = page.getByRole('main');
   await expect(main.locator('[data-price]')).toHaveText('EUR 139,500.00');
   await expect(main.locator('[data-margin]')).toContainText('Margin');
-  // The work steps stay with the calculation: one line above the work.
-  const steps = main.locator('[aria-controls="calculation-tasks-list"]');
-  await steps.click();
+  // The sections are one click away.
   await main.getByRole('link', { name: 'Price and margin' }).click();
   await expect(main.locator('#calculation-bridge')).toBeFocused();
-  await steps.click();
+  // Price and margin stay in view with the commands.
+  await expect(main.locator('[data-now]')).toHaveText(
+    /EUR\s139,500\.00\s·\s+Margin\s+25\.8/,
+  );
 
   await main.getByRole('button', { name: 'Show the costs of Greifer' }).click();
   await main
