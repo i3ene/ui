@@ -413,10 +413,10 @@ test('fixture: recorded service work becomes an order with its parts and hours',
   const hours = main.getByRole('group', { name: 'Line 2' });
   await expect(hours.getByLabel('Hours', { exact: true })).toHaveValue('2.5');
   // Nobody has a price for the hours yet.
-  await main.getByRole('button', { name: 'Save draft' }).click();
+  await main.getByRole('button', { name: 'Save draft', exact: true }).click();
   expect(saved).toEqual([]);
   await hours.getByLabel(/price/i).fill('95');
-  await main.getByRole('button', { name: 'Save draft' }).click();
+  await main.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(main).toContainText('Order saved as a draft');
   expect(saved[0].for_instance_id).toBe(unit.instance_id);
   expect(saved[0].offer).toEqual({
@@ -449,7 +449,7 @@ test('fixture: recorded service work becomes an order with its parts and hours',
   await expect(main).toContainText('For PS-7. Check what is filled in');
   await expect(main.getByLabel('Subject')).toHaveValue('Spare parts PS-7');
   await expect(main.getByRole('group', { name: /^Line/ })).toHaveCount(1);
-  await main.getByRole('button', { name: 'Save draft' }).click();
+  await main.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(main).toContainText('Order saved as a draft');
   expect(saved[1]).toMatchObject({
     for_instance_id: unit.instance_id,
