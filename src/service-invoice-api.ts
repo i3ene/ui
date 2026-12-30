@@ -48,6 +48,8 @@ export type RecurringTerms = {
   startsOn: string;
   /** Periods that start later are not billed. */
   endsOn: string | null;
+  /** The delivered products a maintenance contract covers. */
+  units: string[];
 };
 type Step = { at: string; by: string; byName: string | null };
 export type RecurringInvoice = RecurringTerms & {
@@ -166,6 +168,11 @@ function decodeRecurring(value: unknown): RecurringInvoice | null {
     interval: interval as RecurringInterval,
     startsOn: value['starts_on'],
     endsOn: date(value['ends_on']) ? value['ends_on'] : null,
+    units: Array.isArray(value['for_instance_ids'])
+      ? value['for_instance_ids']
+          .filter(isDirectoryId)
+          .map((id) => id.toLowerCase())
+      : [],
     pricesIncludeVat: value['prices_include_vat'] === true,
     total,
     billedPeriods: value['billed_periods'],
@@ -286,6 +293,28 @@ export function listRecurringInvoices(
   );
 }
 
+/** The contracts that name a delivered product, the newest first. */
+export const readContractsFor = (
+  unitId: string,
+  headers: Headers,
+  signal: AbortSignal,
+) =>
+  ownerRead(
+    `${recurringPath}?${new URLSearchParams({ for_instance_id: unitId })}`,
+    { headers, signal },
+    (body) => {
+      if (!object(body) || !Array.isArray(body['items'])) return null;
+      const items = body['items'].map(decodeRecurring);
+      return items.every((item) => item !== null) ? items : null;
+    },
+  );
+
+/** Whether a contract covers work done on this day: it has begun, and a
+ * period is still to come or the last billed one is not over. */
+export const covers = (contract: RecurringInvoice, day: string) =>
+  contract.startsOn <= day &&
+  (contract.state !== 'ended' || (contract.billedUntil ?? '') >= day);
+
 export const readRecurringInvoice = (
   id: string,
   headers: Headers,
@@ -303,6 +332,7 @@ const termsBody = (terms: RecurringTerms, offer: ServiceOffer) => ({
   interval: terms.interval,
   starts_on: terms.startsOn,
   ends_on: terms.endsOn,
+  ...(terms.units.length ? { for_instance_ids: terms.units } : {}),
 });
 
 /** Saves what is billed every period; no invoice is issued. */

@@ -75,6 +75,7 @@ import {
   salesOrdersRoute,
   type SalesOrder,
 } from './sales-api';
+import { invoiceGrants } from './sales-invoice-api';
 import { readSalesDirectory } from './sales-directory-api';
 import {
   listServiceCases,
@@ -82,6 +83,13 @@ import {
   type ServiceCaseState,
 } from './service-case-api';
 import { ServiceCaseForm } from './service-case-form';
+import {
+  canBillServices,
+  covers,
+  readContractsFor,
+  recurringInvoicesRoute,
+  type RecurringInvoice,
+} from './service-invoice-api';
 import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
 import { UnitMaintenance } from './unit-maintenance';
 import { UnitPartsToRecord } from './unit-parts-to-record';
@@ -204,6 +212,11 @@ const localDay = (at: string) => {
           @let shown = stages[state.unit.stage];
           <nabs-status-label [tone]="shown.tone" [icon]="shown.icon">{{
             t()(shown.label)
+          }}</nabs-status-label>
+        }
+        @if (contract()) {
+          <nabs-status-label class="ms-1" icon="done">{{
+            t()('contractIn')
           }}</nabs-status-label>
         }
       </span>
@@ -629,14 +642,37 @@ const localDay = (at: string) => {
           }
           @if (unit.shippedAt) {
             @if (maintenance(); as known) {
-              @if (known.value || canRecord()) {
+              @if (known.value || canRecord() || contract()) {
                 <nabs-unit-maintenance
                   [unitId]="unit.id"
                   [label]="title()"
                   [value]="known.value"
                   [canChange]="canRecord()"
                   (changed)="maintenance.set({ value: $event })"
-                />
+                >
+                  @if (contract(); as covering) {
+                    <p class="mt-2 mb-0">
+                      {{ t()('contractIn') }}:
+                      <a
+                        [routerLink]="[recurringRoute, covering.id]"
+                        [queryParams]="scopeQuery()"
+                        >{{ covering.title }}</a
+                      >
+                    </p>
+                  } @else if (canAgree() && unit.customerId) {
+                    <a
+                      hlmBtn
+                      variant="outline"
+                      size="sm"
+                      class="me-2 mt-3"
+                      [routerLink]="[recurringRoute, 'new']"
+                      [queryParams]="{ ...scopeQuery(), unit: unit.id }"
+                    >
+                      <nabs-action-icon action="create" />
+                      {{ t()('contractNew') }}
+                    </a>
+                  }
+                </nabs-unit-maintenance>
               }
             }
             <section
@@ -999,6 +1035,15 @@ export class DeliveredUnitPage {
   /** Parts whose number or lot the file does not know yet. */
   protected readonly toRecord = signal<readonly PartToRecord[]>([]);
   private readonly assembly = signal<DeliveredUnit['assembly']>(null);
+  protected readonly recurringRoute = recurringInvoicesRoute;
+  /** The contract that covers the product today. */
+  protected readonly contract = signal<RecurringInvoice | null>(null);
+  private readonly contractRead = signal(false);
+  protected readonly canAgree = computed(
+    () =>
+      this.contractRead() &&
+      canBillServices(this.api.grant()?.permissions ?? []),
+  );
   /** null until read. */
   protected readonly maintenance = signal<{
     value: DeliveredUnit['maintenance'];
@@ -1459,6 +1504,8 @@ export class DeliveredUnitPage {
       this.toRecord.set([]);
       this.assembly.set(null);
       this.maintenance.set(null);
+      this.contract.set(null);
+      this.contractRead.set(false);
       this.noteNumber.set(null);
       this.others.set(0);
       this.showParts.set(false);
@@ -1602,6 +1649,16 @@ export class DeliveredUnitPage {
     await Promise.all([
       this.readMail(unit.id, context, signal),
       this.readUnit(unit, context, signal),
+      !!unit.shippedAt &&
+        this.has(invoiceGrants.read) &&
+        readContractsFor(unit.id, headers, signal).then((read) => {
+          if (read.kind !== 'ok' || !current()) return;
+          const today = new Date().toLocaleDateString('sv');
+          this.contract.set(
+            read.value.find((item) => covers(item, today)) ?? null,
+          );
+          this.contractRead.set(true);
+        }),
       this.api.canReadSales() &&
         readSalesOrderDetail(unit.orderId, headers, signal).then((read) => {
           if (read.kind === 'found' && current())

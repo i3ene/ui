@@ -50,6 +50,17 @@ export const serviceInvoiceEn = {
   recurringEndHelp: 'Optional. No period that begins later is billed.',
   recurringFixed:
     'Interval and start stay as they are, because an invoice was already issued.',
+  contractUnits: 'Products in this contract (optional)',
+  contractUnitsHelp:
+    'When work on one of them is recorded or billed, NABS shows that it has a contract.',
+  contractUnitsMore:
+    'The newest are listed; {count} more are not. Create the contract from the file of such a product.',
+  contractUnitsIn: 'Products',
+  contractIn: 'In contract',
+  contractNew: 'Create contract',
+  contractNewTitle: 'Maintenance {serial}',
+  contractCovered:
+    'This product is in the contract “{title}”. Check what the contract already includes before you bill it.',
   recurringDates: 'The end cannot be before the start.',
   recurringNext: 'Next period',
   recurringAmount: 'Amount net',
@@ -152,6 +163,17 @@ export const serviceInvoiceDe: Record<keyof typeof serviceInvoiceEn, string> = {
     'Freiwillig. Zeiträume, die später beginnen, werden nicht berechnet.',
   recurringFixed:
     'Rhythmus und Beginn bleiben, weil schon eine Rechnung ausgestellt ist.',
+  contractUnits: 'Produkte in diesem Vertrag (freiwillig)',
+  contractUnitsHelp:
+    'Wird Arbeit an einem davon erfasst oder berechnet, zeigt NABS, dass es einen Vertrag hat.',
+  contractUnitsMore:
+    'Die neuesten stehen hier, {count} weitere nicht. Lege den Vertrag dann aus der Akte des Produkts an.',
+  contractUnitsIn: 'Produkte',
+  contractIn: 'Im Vertrag',
+  contractNew: 'Vertrag anlegen',
+  contractNewTitle: 'Wartung {serial}',
+  contractCovered:
+    'Dieses Produkt ist im Vertrag „{title}“. Prüfe vor dem Berechnen, was der Vertrag schon enthält.',
   recurringDates: 'Das Ende kann nicht vor dem Beginn liegen.',
   recurringNext: 'Nächster Zeitraum',
   recurringAmount: 'Betrag netto',

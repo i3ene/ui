@@ -13,12 +13,18 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
-import { ArticleApi } from './article-api';
+import { ArticleApi, isArticleId } from './article-api';
+import { ContractUnits } from './contract-units';
 import { DateField } from './date-field';
+import { readDeliveredUnit } from './delivered-unit-api';
 import type { Message } from './messages';
 import type { OwnerFailure, OwnerWrite } from './owner-client';
+import { readPartner } from './partner-api';
 import { Preferences } from './preferences';
-import { QuotationOfferForm } from './quotation-offer-form';
+import {
+  QuotationOfferForm,
+  type QuotationPrefill,
+} from './quotation-offer-form';
 import { recordScopeQuery } from './record-links';
 import { refusalText, type Refusal } from './refusal';
 import type { QuotationOfferInput } from './sales-quotation-api';
@@ -47,6 +53,7 @@ const field = (value = '') => new FormControl(value, { nonNullable: true });
 /** Creates or changes what is billed every period. */
 @Component({
   imports: [
+    ContractUnits,
     DateField,
     Feedback,
     HlmInputImports,
@@ -81,6 +88,7 @@ const field = (value = '') => new FormControl(value, { nonNullable: true });
         [page]="true"
         [services]="true"
         [initial]="offer()"
+        [prefill]="prefill()"
         [title]="t()('recurringNew')"
         [submitLabel]="t()(id ? 'quotationSaveChanges' : 'recurringCreate')"
         [submitAction]="id ? 'save' : 'create'"
@@ -158,6 +166,11 @@ const field = (value = '') => new FormControl(value, { nonNullable: true });
               >{{ t()('recurringEndHelp') }}</small
             >
           </div>
+          <nabs-contract-units
+            [customerId]="customerId()"
+            [chosen]="units()"
+            (chosenChange)="chooseUnits($event)"
+          />
         </div>
       </nabs-quotation-offer-form>
     }
@@ -170,6 +183,9 @@ export class RecurringInvoiceEdit {
   /** Absent for a new one. */
   protected readonly id =
     inject(ActivatedRoute).snapshot.paramMap.get('recurringId');
+  /** The delivered product a new contract is for. */
+  private readonly unit =
+    inject(ActivatedRoute).snapshot.queryParamMap.get('unit');
   protected readonly intervals = recurringIntervals;
   protected readonly everyLabels = {
     month: 'recurringEvery_month',
@@ -205,6 +221,19 @@ export class RecurringInvoiceEdit {
     const saved = this.saved();
     return saved && editableOffer(saved);
   });
+  /** The customer of a product the contract is created for. */
+  protected readonly prefill = signal<QuotationPrefill | null>(null);
+  protected readonly customerId = computed(() => this.editor()?.customer()?.id);
+  /** The delivered products it covers, with the customer they belong to. */
+  private readonly covered = signal<{
+    customerId: string | undefined;
+    ids: readonly string[];
+    changed: boolean;
+  }>({ customerId: undefined, ids: [], changed: false });
+  protected readonly units = computed(() => {
+    const { customerId, ids } = this.covered();
+    return customerId === this.customerId() ? ids : [];
+  });
   /** Its first invoice settled when the periods begin. */
   protected readonly fixed = computed(
     () => (this.saved()?.billedPeriods ?? 0) > 0,
@@ -237,11 +266,37 @@ export class RecurringInvoiceEdit {
       onCleanup(() => controller.abort());
       if (this.id && this.canBill() && this.api.credentialStillCurrent())
         void this.read(this.id, controller.signal);
+      else if (this.unit && this.canBill() && this.api.credentialStillCurrent())
+        void this.readUnit(this.unit, controller.signal);
     });
     effect(() => {
       this.changes();
       this.message.set(null);
     });
+  }
+
+  /** Starts the contract of a delivered product with its customer. */
+  private async readUnit(id: string, signal: AbortSignal) {
+    if (!isArticleId(id)) return;
+    const headers = this.api.requestHeaders();
+    const read = await readDeliveredUnit(id, { headers, signal });
+    if (signal.aborted || read.kind !== 'ok' || !read.value.customerId) return;
+    const { customerId, serial } = read.value;
+    const found = await readPartner(headers, signal, customerId);
+    if (signal.aborted || found.kind !== 'ready') return;
+    const { code, name } = found.partner;
+    this.prefill.set({ customer: { id: customerId, code, name }, lines: [] });
+    this.covered.set({ customerId, ids: [read.value.id], changed: true });
+    if (!this.form.dirty)
+      this.form.patchValue({
+        title: this.t()('contractNewTitle').replace('{serial}', () => serial),
+        interval: 'year',
+      });
+  }
+
+  protected chooseUnits(ids: readonly string[]) {
+    this.covered.set({ customerId: this.customerId(), ids, changed: true });
+    this.message.set(null);
   }
 
   private async read(id: string, signal: AbortSignal) {
@@ -265,6 +320,11 @@ export class RecurringInvoiceEdit {
     }
     const { title, interval, startsOn, endsOn } = read.value;
     this.saved.set(read.value);
+    this.covered.set({
+      customerId: read.value.customer.id,
+      ids: read.value.units,
+      changed: false,
+    });
     this.form.reset({ title, interval, startsOn, endsOn: endsOn ?? '' });
     if (this.fixed()) {
       this.form.controls.interval.disable();
@@ -273,7 +333,12 @@ export class RecurringInvoiceEdit {
   }
 
   dirty() {
-    return !this.done && ((this.editor()?.dirty() ?? false) || this.form.dirty);
+    return (
+      !this.done &&
+      ((this.editor()?.dirty() ?? false) ||
+        this.form.dirty ||
+        this.covered().changed)
+    );
   }
 
   protected close() {
@@ -302,6 +367,7 @@ export class RecurringInvoiceEdit {
       interval,
       startsOn,
       endsOn: endsOn || null,
+      units: [...this.units()],
     };
     const key = JSON.stringify([terms, offer]);
     if (this.command?.key !== key)

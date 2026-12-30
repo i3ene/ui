@@ -30,6 +30,13 @@ import {
 } from './quotation-offer-form';
 import { recordScopeQuery } from './record-links';
 import { refusalText, type Refusal } from './refusal';
+import { invoiceGrants } from './sales-invoice-api';
+import {
+  covers,
+  readContractsFor,
+  recurringInvoicesRoute,
+  type RecurringInvoice,
+} from './service-invoice-api';
 import { readWorkOnRecord } from './working-time-api';
 import {
   createSalesOrder,
@@ -38,7 +45,7 @@ import {
 } from './sales-api';
 import { SalesOrderConfirm } from './sales-order-confirm';
 import type { QuotationOfferInput } from './sales-quotation-api';
-import { Feedback, PageHeading, type Crumb } from './ui';
+import { Feedback, PageHeading, StatusLabel, type Crumb } from './ui';
 import { Values } from './values';
 
 const crumbs = [
@@ -58,6 +65,7 @@ const crumbs = [
     QuotationOfferForm,
     RouterLink,
     SalesOrderConfirm,
+    StatusLabel,
   ],
   template: `
     <nabs-page-heading
@@ -150,6 +158,21 @@ const crumbs = [
           [message]="t()(notice.message).replace('{serial}', notice.serial)"
         />
       }
+      @if (contract(); as covering) {
+        <div
+          class="mb-(--section-gap) flex flex-wrap items-center gap-2"
+          data-contract
+        >
+          <nabs-status-label tone="warning" icon="attention">{{
+            t()('contractIn')
+          }}</nabs-status-label>
+          <a
+            [routerLink]="[contracts, covering.id]"
+            [queryParams]="scopeQuery()"
+            >{{ contractText(covering.title) }}</a
+          >
+        </div>
+      }
       <nabs-quotation-offer-form
         headingId="order-new"
         [order]="true"
@@ -187,6 +210,9 @@ export class SalesOrderNew {
   );
   private readonly savedHeading =
     viewChild<ElementRef<HTMLElement>>('savedHeading');
+  protected readonly contracts = recurringInvoicesRoute;
+  /** The contract that covers the product on the day of the work. */
+  protected readonly contract = signal<RecurringInvoice | null>(null);
   private lifetime = new AbortController();
   /** The customer of a delivered product, and what was put in or is wanted. */
   protected readonly prefill = signal<QuotationPrefill | null>(null);
@@ -263,7 +289,11 @@ export class SalesOrderNew {
           ? [{ articleId: part, pieces: '1' }]
           : [];
     const { customerId, serial } = unit.value;
-    const [found, spent, parts] = await Promise.all([
+    const day =
+      change?.performedOn ??
+      change?.changedAt.slice(0, 10) ??
+      new Date().toLocaleDateString('sv');
+    const [found, spent, parts, contracts] = await Promise.all([
       customerId ? readPartner(headers, signal, customerId) : null,
       change?.caseId
         ? readWorkOnRecord('service_case', change.caseId, { headers, signal })
@@ -274,8 +304,16 @@ export class SalesOrderNew {
           return { sku: 'article' in read ? read.article.sku : null, pieces };
         }),
       ),
+      this.api.grant()?.permissions.includes(invoiceGrants.read)
+        ? readContractsFor(unitId, headers, signal)
+        : null,
     ]);
     if (signal.aborted) return;
+    this.contract.set(
+      contracts?.kind === 'ok'
+        ? (contracts.value.find((item) => covers(item, day)) ?? null)
+        : null,
+    );
     // Sales counts hours to the hundredth.
     const hours =
       spent?.kind === 'ok' ? Math.round(spent.value.minutes / 0.6) / 100 : 0;
@@ -307,6 +345,10 @@ export class SalesOrderNew {
         ),
     });
     this.forUnit.set({ message: 'orderForUnit', id: unitId, serial });
+  }
+
+  protected contractText(title: string) {
+    return this.t()('contractCovered').replace('{title}', () => title);
   }
 
   dirty() {
@@ -356,6 +398,7 @@ export class SalesOrderNew {
     // Another order is not for the same product.
     if (this.forUnit()) {
       this.forUnit.set(null);
+      this.contract.set(null);
       this.prefill.set(null);
       void this.router.navigate([], {
         queryParams: { unit: null, work: null, part: null },
