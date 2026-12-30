@@ -697,6 +697,7 @@ test('A template starts a calculation that sells pieces of an article', async ({
   await expect(dialog).toHaveCount(0);
   const row = main.getByRole('row').filter({ hasText: /3 ×\s+Welding cell/ });
   await expect(row).toContainText('each');
+  await expect(row).toContainText(cell.sku);
   await expect(main.getByRole('list', { name: cell.name })).toContainText('3');
   if (process.env['SHOT']) {
     await row.scrollIntoViewIfNeeded();
