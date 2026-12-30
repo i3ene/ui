@@ -1441,17 +1441,29 @@ export class SalesOrderDetail {
       return;
     }
     const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    void readOrderAssembly(
-      order.id,
-      order.lines,
-      permissions,
-      this.api.requestHeaders(),
-      controller.signal,
-    ).then((info) => {
-      if (!controller.signal.aborted && this.api.credentialStillCurrent())
-        this.assemblyInfo.set(info);
+    const headers = this.api.requestHeaders();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    onCleanup(() => {
+      controller.abort();
+      clearTimeout(timer);
     });
+    // Right after the confirmation Inventory still has to hear of the order.
+    let left = 4;
+    const read = async () => {
+      const info = await readOrderAssembly(
+        order.id,
+        order.lines,
+        permissions,
+        headers,
+        controller.signal,
+      );
+      if (controller.signal.aborted || !this.api.credentialStillCurrent())
+        return;
+      this.assemblyInfo.set(info);
+      if (info?.kind === 'ok' && info.settling && left-- > 0)
+        timer = setTimeout(read, 1500);
+    };
+    void read();
   });
   // A link to a section of the order, e.g. "What is missing" from an
   // assembly order: the router does not scroll to fragments.

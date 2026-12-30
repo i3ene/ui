@@ -138,6 +138,21 @@ test('fixture: create the assembly from the order line in one click and a confir
   ).toEqual([]);
 });
 
+test('fixture: an order just confirmed offers its assembly as soon as Inventory knows it', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL);
+  let known = 0;
+  await page.route('**/v1/inventory/sales-orders/*/shipments', (route) => {
+    known ||= Date.now() + 2_000;
+    return Date.now() > known
+      ? route.fallback()
+      : route.fulfill({ status: 404 });
+  });
+  await createAssembly(page);
+});
+
 for (const built of [false, true])
   test(`fixture: when parts are missing, the card ${built ? 'builds' : 'orders'} them as its next step says`, async ({
     page,
