@@ -415,6 +415,16 @@ test('Purchase directory distinguishes missing, denied, unavailable and stale co
   await page.getByRole('button', { name: 'Retry purchase order read' }).click();
   await expect(page.getByRole('heading', { name: number })).toBeVisible();
   await expect(page.getByText('Historic Supplier').first()).toBeVisible();
+  // Without a company in the link it opens in the selected one (core#855).
+  await page.evaluate((path) => {
+    history.pushState(null, '', path);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/purchase-orders/${number}`);
+  await expect(page).not.toHaveURL(/organization=/);
+  await expect(page.getByRole('heading', { name: number })).toBeVisible();
+  await expect(page.getByText('Historic Supplier').first()).toBeVisible();
+  await open(number);
+  await expect(page.getByText('Historic Supplier').first()).toBeVisible();
   await selectCompanyScope(page, tenant, otherOrganization);
   await expect(page.getByText('Historic Supplier')).toHaveCount(0);
   await expect(

@@ -119,7 +119,8 @@ export class PurchaseDirectory {
   private readonly linkedSku = computed(() => this.query().get('sku'));
   private readonly scope = computed(() => {
     const query = this.query();
-    if (!this.reference() && !query.keys.length) return null;
+    // A link that names no company opens in the selected one (core#855).
+    if (!query.keys.length) return null;
     const view = !this.reference() && purchaseViewParam(query);
     const sku = this.linkedSku();
     if (
@@ -140,7 +141,7 @@ export class PurchaseDirectory {
     const selector = reference ? purchaseOrderReference(reference) : null;
     if (
       scope === 'invalid' ||
-      (reference && (!selector || !scope)) ||
+      (reference && !selector) ||
       this.path().some((segment) => Object.keys(segment.parameters).length)
     )
       return { error: 'recordScopeDenied' } as const;

@@ -740,16 +740,18 @@ export class SupplierInvoiceDetail {
   private readonly query = toSignal(this.route.queryParamMap, {
     requireSync: true,
   });
-  private readonly scope = computed(() =>
-    this.query().keys.length === 2 ? recordLinkScope(this.query()) : 'invalid',
-  );
+  private readonly scope = computed(() => {
+    const query = this.query();
+    // A link that names no company opens in the selected one (core#855).
+    if (!query.keys.length) return null;
+    return query.keys.length === 2 ? recordLinkScope(query) : 'invalid';
+  });
   private readonly access = computed(() => {
     const id = this.path()[2]?.path;
     const scope = this.scope();
     if (
       !id ||
       (!isArticleId(id) && !supplierInvoiceNumberLink(id)) ||
-      !scope ||
       scope === 'invalid' ||
       this.path().some((segment) => Object.keys(segment.parameters).length > 0)
     )
