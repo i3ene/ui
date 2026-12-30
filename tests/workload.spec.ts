@@ -8,11 +8,13 @@ const now = new Date('2026-12-16T09:00:00Z');
 const read = 'manufacturing.workload.read';
 const write = 'manufacturing.workload.write';
 const setUp = 'manufacturing.settings.write';
+const orderLine = '00000000-0000-4000-8000-000000000921';
 
 async function open(
   page: Page,
   origin: string | undefined,
   permissions: string[],
+  more: (path: string) => object | undefined = () => undefined,
 ) {
   await page.clock.install({ time: now });
   const plan = workloadScenario([], now.getTime());
@@ -32,9 +34,10 @@ async function open(
             grant,
           )
         : null);
+    const other = more(url.pathname);
     return answer
       ? route.fulfill({ status: answer.status, json: answer.json })
-      : undefined;
+      : other && route.fulfill({ json: other });
   });
   await page.getByRole('link', { name: 'Manufacturing', exact: true }).click();
   await page.getByRole('link', { name: 'Workload', exact: true }).click();
@@ -80,6 +83,92 @@ test('fixture: the week that is too full names its orders, and a step is reporte
   await expect(full).toBeVisible();
   await week.getByRole('link', { name: 'SO-00000021' }).click();
   await expect(page).toHaveURL(/#work-steps$/);
+});
+
+test('fixture: the order file shows its new status when a step is reported', async ({
+  page,
+  baseURL,
+}) => {
+  const number = 'SO-00000021';
+  const customer = { id: orderLine, code: 'K-1', name: 'Synthetic Customer' };
+  let ends = '2027-02-16';
+  let id = '';
+  const { plan } = await open(
+    page,
+    baseURL,
+    [read, write, 'sales.order.read'],
+    (path) => {
+      const record = { kind: 'sales-order', id, number };
+      if (path === `/v1/sales/orders/${id}/file`)
+        return { record, entries: [], links: [], incomplete: [] };
+      if (path === '/v1/sales/order-directory')
+        return {
+          items: [
+            {
+              order_number: number,
+              order: {
+                id,
+                revision: 2,
+                status: 'confirmed',
+                currency: 'EUR',
+                customer,
+                lines: [
+                  {
+                    id: orderLine,
+                    sku: 'LA-800',
+                    name: 'Linear axis',
+                    quantity: { value: '1', unit: 'EA' },
+                    unit_price: {
+                      amount: '100',
+                      currency: 'EUR',
+                      per: { value: '1', unit: 'EA' },
+                    },
+                    net: { amount: '100.00', currency: 'EUR' },
+                  },
+                ],
+                total: { amount: '100.00', currency: 'EUR' },
+              },
+            },
+          ],
+          next_after: null,
+        };
+      if (path === `/v1/sales/stage/sales-order/${id}`)
+        return {
+          stages: [{ id: 'production', key: 'x', text: 'Production' }],
+          item: {
+            record,
+            title: customer.name,
+            stage: 'production',
+            severity: 'at_risk',
+            reasons: [
+              {
+                severity: 'at_risk',
+                key: 'synthetic',
+                params: {},
+                text: `The work steps end on ${ends}`,
+              },
+            ],
+            file: `/v1/sales/orders/${id}/file`,
+          },
+          incomplete: [],
+        };
+      return undefined;
+    },
+  );
+  id = plan.jobs().find((job) => job.number === number)?.id ?? '';
+  const search = new URL(page.url()).search;
+  await page.evaluate((path) => {
+    history.pushState(null, '', path);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/sales/orders/${id}/file${search}#work-steps`);
+  const main = page.getByRole('main');
+  await expect(main).toContainText('The work steps end on 2027-02-16');
+  ends = '2027-01-28';
+  await main
+    .getByRole('button', { name: /^Report “.*” as done$/ })
+    .first()
+    .click();
+  await expect(main).toContainText('The work steps end on 2027-01-28');
 });
 
 test('fixture: full weeks, empty weeks and finished pieces are told as they are', async ({

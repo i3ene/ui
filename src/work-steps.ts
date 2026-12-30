@@ -387,7 +387,7 @@ export class WorkSteps {
       <nabs-work-steps
         [job]="own"
         [groups]="read.groups"
-        (changed)="attempt.set(attempt() + 1)"
+        (changed)="attempt.set(attempt() + 1); changed.emit()"
       />
     } @else {
       <nabs-feedback [message]="t()('workStepsClosed')" />
@@ -396,6 +396,7 @@ export class WorkSteps {
 })
 export class OrderWorkSteps {
   readonly orderId = input.required<string>();
+  readonly changed = output();
   private readonly api = inject(ArticleApi);
   protected readonly t = inject(Preferences).t;
   protected readonly attempt = signal(0);

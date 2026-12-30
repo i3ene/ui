@@ -175,7 +175,7 @@ const failure = (kind: string) =>
                 variant="outline"
                 size="sm"
                 type="button"
-                (click)="retryStage()"
+                (click)="stage.set('busy'); readStatus()"
               >
                 <nabs-action-icon action="retry" />
                 {{ t()('salesOrderFileStatusRetry') }}
@@ -239,7 +239,7 @@ const failure = (kind: string) =>
     </ng-template>
     <ng-template #workSteps>
       @if (saved(); as order) {
-        <nabs-order-work-steps [orderId]="order.id" />
+        <nabs-order-work-steps [orderId]="order.id" (changed)="readStatus()" />
       }
     </ng-template>
     <ng-template #costTable>
@@ -332,7 +332,10 @@ export class SalesOrderFile {
       const access = this.access();
       if (!('id' in access)) return;
       const controller = new AbortController();
-      onCleanup(() => controller.abort());
+      onCleanup(() => {
+        controller.abort();
+        this.stageRead?.abort();
+      });
       const call = {
         headers: this.api.requestHeaders(),
         signal: controller.signal,
@@ -392,7 +395,6 @@ export class SalesOrderFile {
     call: { headers: Record<string, string>; signal: AbortSignal },
     current: () => boolean,
   ) {
-    this.stage.set('busy');
     void readStage(salesOrderStagePath(id), call).then((result) => {
       if (current())
         this.stage.set(
@@ -402,7 +404,9 @@ export class SalesOrderFile {
   }
 
   private stageRead: AbortController | null = null;
-  protected retryStage() {
+  /** Again, after a failure or when a work step moved the dates: until it is
+   * here the page keeps what it shows. */
+  protected readStatus() {
     const access = this.access();
     if (!('id' in access)) return;
     this.stageRead?.abort();
