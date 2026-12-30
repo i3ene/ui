@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { eurPerEach } from '../src/article-commercial-api';
 import { paymentAmount } from '../src/sales-invoice-api';
 import { canonicalPercent } from '../src/sales-quotation-api';
+import { typedCount, typedQuantity } from '../src/part-quantity';
 import { shownDecimal, typedDecimal } from '../src/typed-number';
 
 // Typed text, then what it means in German and in English; null is refused.
@@ -44,4 +45,25 @@ test('typed numbers follow the number signs of the language and are never guesse
   expect(paymentAmount('5,000.00', false)).toBe('5000.00');
   expect(canonicalPercent('2,5', true)).toBe('2.5');
   expect(canonicalPercent('100,01', true)).toBeNull();
+});
+
+test('pieces take the thousands sign of the language, measures are not guessed', () => {
+  // Typed text, its unit, then what it means in German and in English.
+  const typed: [string, string, string | null, string | null][] = [
+    ['1500', 'EA', '1500', '1500'],
+    ['1.500', 'EA', '1500', null],
+    ['1,500', 'EA', null, '1500'],
+    ['1.000.000', 'EA', '1000000', null],
+    ['1.000.001', 'EA', null, null],
+    ['1.50', 'EA', null, null],
+    ['0', 'EA', null, null],
+    ['1.500', 'M', null, '1.5'],
+    ['1,500', 'M', '1.5', null],
+    ['1500,25', 'M', '1500.25', '1500.25'],
+  ];
+  for (const [text, unit, german, english] of typed) {
+    expect(typedQuantity(text, unit, 'de-DE'), `German ${text}`).toBe(german);
+    expect(typedQuantity(text, unit, 'en-US'), `English ${text}`).toBe(english);
+  }
+  expect(typedCount('0', 'EA', 'de-DE')).toBe('0');
 });

@@ -79,7 +79,7 @@ export const refusalEn = {
     'An invoice needs your company name, your address and your tax number or VAT ID; without VAT to a business abroad it needs the VAT ID. Complete the company details first.',
   refusalSalesNumbersStarted:
     'There is already an invoice. The numbers continue from there without a gap.',
-  refusalSalesNumbersInvalid: 'Enter a whole number from 1 to 99999999.',
+  refusalSalesNumbersInvalid: 'Enter a whole number from 1 to 99,999,999.',
   refusalSalesInvoicePaid:
     'Payments are recorded for this invoice, so it cannot be cancelled. Credit what the customer gets back instead.',
   refusalSalesInvoiceCancelled:
@@ -204,7 +204,7 @@ export const refusalDe: typeof refusalEn = {
     'Eine Rechnung braucht deinen Firmennamen, deine Anschrift und deine Steuernummer oder USt-IdNr.; ohne USt. an eine Firma im Ausland braucht sie die USt-IdNr. Ergänze zuerst die Firmendaten.',
   refusalSalesNumbersStarted:
     'Es gibt schon eine Rechnung. Die Nummern gehen von dort lückenlos weiter.',
-  refusalSalesNumbersInvalid: 'Gib eine ganze Zahl von 1 bis 99999999 ein.',
+  refusalSalesNumbersInvalid: 'Gib eine ganze Zahl von 1 bis 99.999.999 ein.',
   refusalSalesInvoicePaid:
     'Zu dieser Rechnung sind Zahlungen erfasst, deshalb lässt sie sich nicht stornieren. Schreibe stattdessen gut, was der Kunde zurückbekommt.',
   refusalSalesInvoiceCancelled:

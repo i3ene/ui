@@ -799,10 +799,10 @@ export class StockCountPanel {
     const { observed, reason } = this.observation.getRawValue();
     const unit = read?.value.stock.unit ?? 'EA';
     const typed = observed.trim();
+    // A bin may hold more pieces than are ever typed for one movement.
     const count =
-      unit === 'EA'
-        ? typed
-        : typedCount(typed, unit, this.preferences.locale());
+      typedCount(typed, unit, this.preferences.locale()) ??
+      (unit === 'EA' ? typed : null);
     if (!read || !snapshot || !this.expected(read.value)) return;
     // Empty required fields are marked and counted by the form.
     if (blank(typed) || blank(reason)) {

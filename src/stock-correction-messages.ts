@@ -80,7 +80,7 @@ export const stockCorrectionEn = {
   stockInvalidSku:
     'Enter the article no.: up to 32 capital letters, digits or hyphens.',
   stockInvalidRevision: 'Enter a material revision or leave it empty.',
-  stockInvalidCounted: 'Enter whole pieces from 0 to 1000000.',
+  stockInvalidCounted: 'Enter whole pieces from 0 to 1,000,000.',
   stockInvalidMeasured:
     'Enter a quantity from 0 to 1,000,000 with at most three decimals.',
   stockInvalidReason: 'Enter a reason of up to 200 characters.',
@@ -198,7 +198,7 @@ export const stockCorrectionDe: typeof stockCorrectionEn = {
   stockInvalidSku:
     'Artikelnummer eingeben: bis zu 32 Großbuchstaben, Ziffern oder Bindestriche.',
   stockInvalidRevision: 'Materialrevision eingeben oder leer lassen.',
-  stockInvalidCounted: 'Ganze Stück von 0 bis 1000000 eingeben.',
+  stockInvalidCounted: 'Gib ganze Stück von 0 bis 1.000.000 ein.',
   stockInvalidMeasured:
     'Gib eine Menge von 0 bis 1.000.000 mit höchstens drei Nachkommastellen ein.',
   stockInvalidReason: 'Einen Grund mit bis zu 200 Zeichen eingeben.',

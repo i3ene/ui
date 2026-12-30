@@ -56,22 +56,27 @@ export function partFigure(value: unknown): PartFigure | null {
 export const exact = (value: number) => Math.round(value * 1000) / 1000;
 
 /** What a person typed: whole numbers for pieces, at most three decimals for
- * anything else, up to 1,000,000; null when it is not that. "1.000" of a
- * German and "1,000" of an English reader may mean a thousand: refused
- * rather than guessed. */
+ * anything else, up to 1,000,000; null when it is not that. "1.500" of a
+ * German and "1,500" of an English reader are 1500 pieces, but may be 1500 or
+ * 1.5 metres: refused rather than guessed. */
 export function typedQuantity(
   text: string,
   unit: string,
   locale: string,
 ): string | null {
+  const german = locale.startsWith('de');
   const typed = text.trim();
-  const grouped = locale.startsWith('de') ? /\.\d{3}$/ : /,\d{3}$/;
-  if (
-    !(unit === 'EA' ? /^\d{1,7}$/ : /^\d{1,7}(?:[.,]\d{1,3})?$/).test(typed) ||
-    grouped.test(typed)
-  )
-    return null;
-  const amount = Number(typed.replace(',', '.'));
+  let amount: number;
+  if (unit === 'EA') {
+    const grouped = german ? /^\d{1,3}(?:\.\d{3})+$/ : /^\d{1,3}(?:,\d{3})+$/;
+    if (!/^\d{1,7}$/.test(typed) && !grouped.test(typed)) return null;
+    amount = Number(typed.replace(/[.,]/g, ''));
+  } else {
+    const grouped = german ? /\.\d{3}$/ : /,\d{3}$/;
+    if (!/^\d{1,7}(?:[.,]\d{1,3})?$/.test(typed) || grouped.test(typed))
+      return null;
+    amount = Number(typed.replace(',', '.'));
+  }
   return amount > 0 && amount <= 1_000_000 ? String(amount) : null;
 }
 

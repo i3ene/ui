@@ -243,7 +243,7 @@ const en = {
   manualPurchaseOpening: 'Opening the draft …',
   manualPurchaseUnavailable: 'The service is unavailable. Try again.',
   manualPurchaseInputInvalid:
-    'Check the request format and enter a whole quantity from 1 to 999999.',
+    'Check the request format and enter a whole quantity from 1 to 999,999.',
   manualPurchaseAmbiguous: 'Several articles match. Select one to preview it.',
   manualPurchaseMore: 'Only the first five matching articles are shown.',
   manualPurchaseNoMatch:
@@ -1219,7 +1219,7 @@ const de: typeof en = {
   manualPurchaseUnavailable:
     'Der Dienst ist nicht verfügbar. Versuche es erneut.',
   manualPurchaseInputInvalid:
-    'Prüfe das Anfrageformat und gib eine ganze Stückzahl von 1 bis 999999 ein.',
+    'Prüfe das Anfrageformat und gib eine ganze Stückzahl von 1 bis 999.999 ein.',
   manualPurchaseAmbiguous:
     'Mehrere Artikel passen. Wähle einen für die Vorschau aus.',
   manualPurchaseMore: 'Nur die ersten fünf passenden Artikel werden angezeigt.',

@@ -22,7 +22,7 @@ export const kanbanEn = {
   kanbanChooseVersion:
     'This article is in stock in several versions. Choose which one is refilled.',
   kanbanInvalidContainer:
-    'Enter the container size as whole pieces from 1 to 1000000.',
+    'Enter the container size as whole pieces from 1 to 1,000,000.',
   kanbanInvalidMeasure:
     'Enter what a container holds: more than 0 up to 1,000,000 with at most three decimals.',
   kanbanChooseBins: 'Choose the source bin and the destination bin.',
@@ -118,7 +118,7 @@ export const kanbanDe: Record<keyof typeof kanbanEn, string> = {
   kanbanChooseVersion:
     'Von diesem Artikel liegen mehrere Versionen im Lager. Wähle, welche nachgefüllt wird.',
   kanbanInvalidContainer:
-    'Gib die Behältergröße als ganze Stückzahl von 1 bis 1000000 ein.',
+    'Gib die Behältergröße als ganze Stückzahl von 1 bis 1.000.000 ein.',
   kanbanInvalidMeasure:
     'Gib ein, was ein Behälter fasst: mehr als 0 bis 1.000.000 mit höchstens drei Nachkommastellen.',
   kanbanChooseBins: 'Wähle den Quelllagerplatz und den Ziellagerplatz.',
