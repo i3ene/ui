@@ -30,6 +30,7 @@ export const salesFilters = {
   order_id: 'salesOrderId',
   tag: 'tags',
   to_bill: 'salesToBill',
+  for_instance_id: 'orderForProduct',
 } as const;
 export type SalesFilter = { field: keyof typeof salesFilters; value: string };
 export type SalesOrderKind = 'legacy';
@@ -66,6 +67,7 @@ export function validSalesFilter({ field, value }: SalesFilter): boolean {
       return isOrderNumber(value);
     case 'customer_id':
     case 'order_id':
+    case 'for_instance_id':
       return isDirectoryId(value);
     case 'customer_code':
       return /^[A-Z0-9-]{1,32}(?![\s\S])/.test(value);
@@ -416,6 +418,11 @@ function decodeOrder(value: unknown, listed?: string | null) {
       typeof value['customer_reference'] === 'string'
         ? value['customer_reference']
         : null,
+    // The delivered product the order is for (Sales 4.34).
+    forUnitId: isDirectoryId(value['for_instance_id'])
+      ? value['for_instance_id'].toLowerCase()
+      : null,
+    createdAt: isInstant(value['created_at']) ? value['created_at'] : null,
     deliveryPlace: deliveryPlace(customer),
     // The quotation the order was converted from, for its mail (core#858).
     quotationId: sourceQuotation(value['source_quotation']),
@@ -633,6 +640,7 @@ export function matchesSalesFilter(
     order_id: order.id.toLowerCase(),
     customer_id: order.customer.id.toLowerCase(),
     customer_code: order.customer.code,
+    for_instance_id: order.forUnitId,
   };
   if (filter.field === 'sku')
     return order.lines.some((line) => line.sku === filter.value);
@@ -701,12 +709,14 @@ export async function listSalesOrders(
 export function createSalesOrder(
   id: string,
   offer: QuotationOfferInput,
+  /** The delivered product the order is for. */
+  forUnitId: string | null,
   headers: Record<string, string>,
   signal: AbortSignal,
 ) {
   return ownerWrite(
     ordersPath,
-    { id, offer },
+    { id, offer, ...(forUnitId ? { for_instance_id: forUnitId } : {}) },
     { headers, signal, timeout: 15_000, credentials: 'omit' },
     (body) => {
       const order = decodeSalesRow(body, null);

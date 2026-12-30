@@ -159,6 +159,10 @@ export const deliveredUnitEn = {
   unitBuilt: 'Built',
   unitBuiltTo: 'Built to parts list {version}',
   unitAssemblyOrder: 'Assembly order',
+  unitWorkOrder: 'Create order',
+  unitSpareParts: 'Spare parts',
+  unitSparePartOrder: 'Order spare part: {part}',
+  unitOrderDraft: 'Order, still a draft',
   unitMailFrom: 'Mail from {from}',
   unitMailTo: 'Mail to {to}',
   unitMailFile: '1 attachment',
@@ -240,6 +244,18 @@ export const deliveredUnitEn = {
   serviceCaseFromMail: 'from a mail by {contact}',
   serviceCaseChooseUnit:
     'Which product is the mail about? Choose it to open the service case.',
+  unitMaintenance: 'Maintenance',
+  unitMaintenanceNext: 'Next on {date}',
+  unitMaintenanceDue: 'Due',
+  unitMaintenanceEvery: 'Every {months} months',
+  unitMaintenanceMonthly: 'Every month',
+  unitMaintenanceNone: 'No regular maintenance.',
+  unitMaintenanceSet: 'Set maintenance interval',
+  unitMaintenanceMonths: 'Every how many months?',
+  unitMaintenanceHint:
+    'Counts from the last recorded maintenance, before that from the acceptance or the delivery. A task reminds you 30 days before. Leave empty for no regular maintenance.',
+  unitMaintenanceInvalid: 'Enter whole months from 1 to 120.',
+  unitMaintenanceFailed: 'It is not clear whether this was saved. Save again.',
 };
 
 export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
@@ -414,6 +430,10 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   unitBuilt: 'Gebaut',
   unitBuiltTo: 'Gebaut nach Stückliste {version}',
   unitAssemblyOrder: 'Montageauftrag',
+  unitWorkOrder: 'Auftrag anlegen',
+  unitSpareParts: 'Ersatzteile',
+  unitSparePartOrder: 'Ersatzteil bestellen: {part}',
+  unitOrderDraft: 'Auftrag, noch ein Entwurf',
   unitMailFrom: 'E-Mail von {from}',
   unitMailTo: 'E-Mail an {to}',
   unitMailFile: '1 Anhang',
@@ -497,4 +517,16 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   serviceCaseFromMail: 'aus E-Mail von {contact}',
   serviceCaseChooseUnit:
     'Um welches Produkt geht es in der E-Mail? Wähle es aus, um den Servicefall anzulegen.',
+  unitMaintenance: 'Wartung',
+  unitMaintenanceNext: 'Nächste am {date}',
+  unitMaintenanceDue: 'Fällig',
+  unitMaintenanceEvery: 'Alle {months} Monate',
+  unitMaintenanceMonthly: 'Jeden Monat',
+  unitMaintenanceNone: 'Keine regelmäßige Wartung.',
+  unitMaintenanceSet: 'Wartungsintervall festlegen',
+  unitMaintenanceMonths: 'Alle wie viele Monate?',
+  unitMaintenanceHint:
+    'Zählt ab der letzten erfassten Wartung, davor ab der Abnahme oder der Lieferung. Eine Aufgabe erinnert 30 Tage vorher. Leer lassen, wenn keine regelmäßige Wartung nötig ist.',
+  unitMaintenanceInvalid: 'Gib ganze Monate von 1 bis 120 ein.',
+  unitMaintenanceFailed: 'Unklar, ob das gespeichert wurde. Speichere erneut.',
 };

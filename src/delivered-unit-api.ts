@@ -1,5 +1,12 @@
 import { isSerialNumber } from './order-shipping-api';
-import { ownerRead, ownerWrite, type OwnerCall } from './owner-client';
+import {
+  ownerRead,
+  ownerRequest,
+  ownerWrite,
+  writeOutcome,
+  type OwnerCall,
+  type OwnerWrite,
+} from './owner-client';
 import { receiptId } from './purchase-receipt-api';
 
 // Delivered units ("as built", core#753): Inventory keeps one immutable
@@ -72,6 +79,22 @@ export interface DeliveredUnit {
   installedIn: { id: string; serial: string; sku: string } | null;
   /** Set when the unit is built here; `builtAt` once it is finished. */
   assembly: { orderId: string; builtAt: string | null } | null;
+  /** Known only when the unit is read by its ID and has an interval. */
+  maintenance: UnitMaintenance | null;
+}
+
+export interface UnitMaintenance {
+  everyMonths: number;
+  /** `YYYY-MM-DD`, counted from the last recorded maintenance or the delivery. */
+  dueOn: string;
+}
+
+function decodeMaintenance(raw: unknown): UnitMaintenance | null {
+  if (!object(raw)) return null;
+  const { every_months, due_on } = raw;
+  return Number.isSafeInteger(every_months) && day(due_on)
+    ? { everyMonths: every_months as number, dueOn: due_on }
+    : null;
 }
 
 function decodeUnit(raw: unknown, serial?: string): DeliveredUnit | null {
@@ -147,6 +170,7 @@ function decodeUnit(raw: unknown, serial?: string): DeliveredUnit | null {
           builtAt: instant(built_at) ? built_at : null,
         }
       : null,
+    maintenance: decodeMaintenance(raw['maintenance']),
   };
 }
 
@@ -506,6 +530,34 @@ export function readUnitHistory(unitId: string, call: OwnerCall, after = 0) {
   );
 }
 
+/** Sets how often a unit wants maintenance; no number ends it. */
+export async function setUnitMaintenance(
+  unitId: string,
+  everyMonths: number | null,
+  call: OwnerCall,
+): Promise<OwnerWrite<{ maintenance: UnitMaintenance | null }>> {
+  const path = `/v1/inventory/instances/${encodeURIComponent(unitId)}/maintenance`;
+  const decode = (raw: unknown) => {
+    const maintenance = decodeMaintenance(raw);
+    return maintenance && { maintenance };
+  };
+  if (everyMonths !== null)
+    return ownerWrite(
+      path,
+      { every_months: everyMonths },
+      { ...call, method: 'PUT' },
+      decode,
+    );
+  try {
+    const response = await ownerRequest(path, { ...call, method: 'DELETE' });
+    return response.ok
+      ? { kind: 'ok', value: { maintenance: null } }
+      : await writeOutcome(response, decode);
+  } catch {
+    return { kind: 'unknown' };
+  }
+}
+
 const changesPath = (unitId: string) =>
   `/v1/inventory/instances/${encodeURIComponent(unitId)}/changes`;
 
@@ -658,4 +710,39 @@ export function readPartsToRecord(unitId: string, call: OwnerCall) {
       return items.every((item) => item !== null) ? items : null;
     },
   );
+}
+/** What went out and what came in. A numbered part taken out and put
+ * back with other inner parts shows only the inner parts that changed; an
+ * entry names a removed part without them, so its last known ones count. */
+export function partsMoved(change: UnitChange, history: UnitHistory) {
+  const key = (part: UnitPart) =>
+    part.serial ? `${part.articleId}/${part.serial}` : null;
+  const twin = (part: UnitPart, others: readonly UnitPart[]) =>
+    key(part) ? others.find((other) => key(other) === key(part)) : undefined;
+  const before = history.changes
+    .filter((other) => other.revision < change.revision)
+    .sort((a, b) => b.revision - a.revision)
+    .flatMap((other) => other.installed)
+    .concat(history.delivered);
+  const removed = change.removed.map((part) =>
+    part.components.length ? part : (twin(part, before) ?? part),
+  );
+  const same = (a: UnitPart, b: UnitPart) =>
+    a.articleId === b.articleId &&
+    a.versionId === b.versionId &&
+    a.serial === b.serial &&
+    a.quantity.value === b.quantity.value;
+  const moved = (parts: readonly UnitPart[], others: readonly UnitPart[]) =>
+    parts.flatMap((part) => {
+      const other = twin(part, others);
+      return other
+        ? part.components.filter(
+            (inner) => !other.components.some((known) => same(known, inner)),
+          )
+        : [part];
+    });
+  return {
+    removed: moved(removed, change.installed),
+    installed: moved(change.installed, removed),
+  };
 }

@@ -34,6 +34,7 @@ import {
   deliveredUnitsRoute,
   detailText,
   listDeliveredUnits,
+  partsMoved,
   readDeliveredUnit,
   readDeliveredUnits,
   readPartsToRecord,
@@ -69,7 +70,12 @@ import {
 } from './record-links';
 import { readTimeline, type Timeline } from './record-file-api';
 import { recordTitle } from './record-texts';
-import { readSalesOrderDetail, salesOrdersRoute } from './sales-api';
+import {
+  readSalesOrderDetail,
+  salesOrdersRoute,
+  type SalesOrder,
+} from './sales-api';
+import { readSalesDirectory } from './sales-directory-api';
 import {
   listServiceCases,
   type ServiceCase,
@@ -77,6 +83,7 @@ import {
 } from './service-case-api';
 import { ServiceCaseForm } from './service-case-form';
 import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
+import { UnitMaintenance } from './unit-maintenance';
 import { UnitPartsToRecord } from './unit-parts-to-record';
 import { WarrantyForm } from './warranty-form';
 import { statuses, Values } from './values';
@@ -128,7 +135,7 @@ interface LifeEntry {
   /** The case this entry opened or closed, for links to it. */
   caseId?: string;
   parts: { label: Message; text: string; articleId: string }[];
-  links: { text: string; route: string[] }[];
+  links: { text: string; route: string[]; query?: Record<string, string> }[];
 }
 
 /** "Jo Example" from `Jo Example <jo@example.test>`, else the address. */
@@ -180,6 +187,7 @@ const localDay = (at: string) => {
     RouterLink,
     ServiceCaseForm,
     StatusLabel,
+    UnitMaintenance,
     UnitPartsToRecord,
     WarrantyForm,
   ],
@@ -355,7 +363,7 @@ const localDay = (at: string) => {
                           }
                           <a
                             [routerLink]="link.route"
-                            [queryParams]="scopeQuery()"
+                            [queryParams]="{ ...scopeQuery(), ...link.query }"
                             ><nabs-record-icon
                               class="me-1.5 align-[-0.15em]"
                               [kind]="link.route[0]"
@@ -521,6 +529,20 @@ const localDay = (at: string) => {
                       @if (!row.serial) {
                         {{ row.quantity }}
                       }
+                      @if (canOrder()) {
+                        <a
+                          hlmBtn
+                          variant="ghost"
+                          size="icon-sm"
+                          class="-my-1.5"
+                          [routerLink]="[salesOrders, 'new']"
+                          [queryParams]="partQuery(unit.id, row.articleId)"
+                          [attr.aria-label]="orderLabel(row)"
+                          [title]="orderLabel(row)"
+                        >
+                          <nabs-action-icon action="reorder" />
+                        </a>
+                      }
                       @if (canRecord() && !row.foreign) {
                         <button
                           hlmBtn
@@ -606,6 +628,17 @@ const localDay = (at: string) => {
             </section>
           }
           @if (unit.shippedAt) {
+            @if (maintenance(); as known) {
+              @if (known.value || canRecord()) {
+                <nabs-unit-maintenance
+                  [unitId]="unit.id"
+                  [label]="title()"
+                  [value]="known.value"
+                  [canChange]="canRecord()"
+                  (changed)="maintenance.set({ value: $event })"
+                />
+              }
+            }
             <section
               class="min-w-0 rounded-lg border bg-card p-4 text-card-foreground"
               aria-labelledby="unit-customer"
@@ -705,7 +738,20 @@ const localDay = (at: string) => {
                     <nabs-article-version [label]="row.version" /></span></span
               ></ng-template>
               <ng-template [nabsCellOf]="now()" nabsCell="describe" let-row>
-                @if (!row.foreign) {
+                @if (canOrder()) {
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    [routerLink]="[salesOrders, 'new']"
+                    [queryParams]="partQuery(unit.id, row.articleId)"
+                    [attr.aria-label]="orderLabel(row)"
+                    [title]="orderLabel(row)"
+                  >
+                    <nabs-action-icon action="reorder" />
+                  </a>
+                }
+                @if (canRecord() && !row.foreign) {
                   <button
                     hlmBtn
                     type="button"
@@ -947,10 +993,16 @@ export class DeliveredUnitPage {
   private readonly timeline = signal<Timeline | null>(null);
   private readonly timelineFailed = signal(false);
   protected readonly orderNumber = signal<string | null>(null);
+  /** Later orders for this product: spare parts and work on it. */
+  private readonly orders = signal<readonly SalesOrder[]>([]);
   protected readonly assemblyNumber = signal<string | null>(null);
   /** Parts whose number or lot the file does not know yet. */
   protected readonly toRecord = signal<readonly PartToRecord[]>([]);
   private readonly assembly = signal<DeliveredUnit['assembly']>(null);
+  /** null until read. */
+  protected readonly maintenance = signal<{
+    value: DeliveredUnit['maintenance'];
+  } | null>(null);
   private readonly noteNumber = signal<string | null>(null);
   /** Further products delivered to the same customer. */
   protected readonly others = signal(0);
@@ -1124,7 +1176,20 @@ export class DeliveredUnitPage {
           recorded && change.kind !== 'details'
             ? this.partLines(change, recorded)
             : [],
-        links: [],
+        links:
+          unit.shippedAt &&
+          change.changedAt > unit.shippedAt &&
+          change.kind !== 'details' &&
+          unit.customerId &&
+          this.api.canCreateSalesDraft()
+            ? [
+                {
+                  text: t('unitWorkOrder'),
+                  route: [salesOrdersRoute, 'new'],
+                  query: { unit: unit.id, work: String(change.revision) },
+                },
+              ]
+            : [],
       });
     }
     for (const entry of this.timeline()?.entries ?? []) {
@@ -1154,6 +1219,29 @@ export class DeliveredUnitPage {
               .filter(Boolean)
               .join(' · ')
           : t('unitDocument'),
+        parts: [],
+        links: [],
+      });
+    }
+    for (const order of this.orders()) {
+      if (!order.createdAt) continue;
+      const [first, ...more] = order.lines;
+      entries.push({
+        id: `order-${order.id}`,
+        at: order.createdAt,
+        day: localDay(order.createdAt),
+        icon: 'review',
+        title: order.orderNumber
+          ? t('unitOrderNumber').replace('{number}', order.orderNumber)
+          : t('unitOrderDraft'),
+        route: [salesOrdersRoute, order.id],
+        context: [
+          (first.name ?? first.sku) + (more.length ? ` +${more.length}` : ''),
+          this.format().money(order.total, order.currency),
+          order.status === 'cancelled' ? t('salesStatusCancelled') : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
         parts: [],
         links: [],
       });
@@ -1321,7 +1409,7 @@ export class DeliveredUnitPage {
             },
           ]
         : []),
-      ...(this.canRecord()
+      ...(this.canRecord() || this.canOrder()
         ? [
             {
               key: 'describe',
@@ -1366,9 +1454,11 @@ export class DeliveredUnitPage {
       this.timeline.set(null);
       this.timelineFailed.set(false);
       this.orderNumber.set(null);
+      this.orders.set([]);
       this.assemblyNumber.set(null);
       this.toRecord.set([]);
       this.assembly.set(null);
+      this.maintenance.set(null);
       this.noteNumber.set(null);
       this.others.set(0);
       this.showParts.set(false);
@@ -1511,20 +1601,23 @@ export class DeliveredUnitPage {
     const mailId = this.mailId();
     await Promise.all([
       this.readMail(unit.id, context, signal),
-      readDeliveredUnit(unit.id, call).then((read) => {
-        if (read.kind !== 'ok' || !current()) return;
-        this.assembly.set(read.value.assembly);
-        const order = read.value.assembly?.orderId;
-        if (order && !unit.shippedAt && this.has(assemblyGrants.read))
-          void readAssemblyOrder(order, headers, signal).then((found) => {
-            if (found.kind === 'ok' && current())
-              this.assemblyNumber.set(found.value.number);
-          });
-      }),
+      this.readUnit(unit, context, signal),
       this.api.canReadSales() &&
         readSalesOrderDetail(unit.orderId, headers, signal).then((read) => {
           if (read.kind === 'found' && current())
             this.orderNumber.set(read.order.orderNumber ?? null);
+        }),
+      !!unit.shippedAt &&
+        this.api.canReadSales() &&
+        readSalesDirectory(
+          headers,
+          signal,
+          { field: 'for_instance_id', value: unit.id.toLowerCase() },
+          undefined,
+          50,
+        ).then((read) => {
+          if (read.kind === 'ready' && current())
+            this.orders.set(read.page.items.map(({ order }) => order));
         }),
       !!unit.shippedAt &&
         this.has(orderShippingGrants.read) &&
@@ -1550,6 +1643,23 @@ export class DeliveredUnitPage {
           this.openCase(unit);
         }),
     ]);
+  }
+
+  private async readUnit(
+    unit: DeliveredUnit,
+    context: unknown,
+    signal: AbortSignal,
+  ) {
+    const headers = this.api.requestHeaders();
+    const read = await readDeliveredUnit(unit.id, { headers, signal });
+    if (read.kind !== 'ok' || !this.current(context, signal)) return;
+    this.assembly.set(read.value.assembly);
+    this.maintenance.set({ value: read.value.maintenance });
+    const order = read.value.assembly?.orderId;
+    if (!order || unit.shippedAt || !this.has(assemblyGrants.read)) return;
+    const found = await readAssemblyOrder(order, headers, signal);
+    if (found.kind === 'ok' && this.current(context, signal))
+      this.assemblyNumber.set(found.value.number);
   }
 
   private async readMail(
@@ -1853,44 +1963,33 @@ export class DeliveredUnitPage {
   protected readonly skuOf = (articleId: string) =>
     this.articles().get(articleId)?.sku ?? null;
 
-  /** What went out and what came in. A numbered part taken out and put
-   * back with other inner parts shows only the inner parts that changed; an
-   * entry names a removed part without them, so its last known ones count. */
-  private partLines(change: UnitChange, history: UnitHistory) {
-    const key = (part: UnitPart) =>
-      part.serial ? `${part.articleId}/${part.serial}` : null;
-    const twin = (part: UnitPart, others: readonly UnitPart[]) =>
-      key(part) ? others.find((other) => key(other) === key(part)) : undefined;
-    const before = history.changes
-      .filter((other) => other.revision < change.revision)
-      .sort((a, b) => b.revision - a.revision)
-      .flatMap((other) => other.installed)
-      .concat(history.delivered);
-    const removed = change.removed.map((part) =>
-      part.components.length ? part : (twin(part, before) ?? part),
+  /** Spare parts are ordered for the customer who has the product. */
+  protected readonly canOrder = computed(() => {
+    const state = this.load();
+    return (
+      state.kind === 'unit' &&
+      !!state.unit.shippedAt &&
+      !!state.unit.customerId &&
+      this.api.canCreateSalesDraft()
     );
-    const same = (a: UnitPart, b: UnitPart) =>
-      a.articleId === b.articleId &&
-      a.versionId === b.versionId &&
-      a.serial === b.serial &&
-      a.quantity.value === b.quantity.value;
-    const moved = (parts: readonly UnitPart[], others: readonly UnitPart[]) =>
-      parts.flatMap((part) => {
-        const other = twin(part, others);
-        return other
-          ? part.components.filter(
-              (inner) => !other.components.some((known) => same(known, inner)),
-            )
-          : [part];
-      });
+  });
+  protected partQuery(unit: string, part: string) {
+    return { ...this.scopeQuery(), unit, part };
+  }
+  protected orderLabel(row: PartRow) {
+    return this.t()('unitSparePartOrder').replace('{part}', row.name);
+  }
+
+  private partLines(change: UnitChange, history: UnitHistory) {
+    const { removed, installed } = partsMoved(change, history);
     const line = (label: Message) => (part: UnitPart) => ({
       label,
       text: this.partName(part),
       articleId: part.articleId,
     });
     return [
-      ...moved(removed, change.installed).map(line('unitRemoved')),
-      ...moved(change.installed, removed).map(line('unitInstalled')),
+      ...removed.map(line('unitRemoved')),
+      ...installed.map(line('unitInstalled')),
     ];
   }
 
@@ -1933,6 +2032,7 @@ export class DeliveredUnitPage {
       )[why],
     );
     void this.readCases(state.unit.id, context, controller.signal);
+    void this.readUnit(state.unit, context, controller.signal);
     const history = await readWholeUnitHistory(state.unit.id, {
       headers: this.api.requestHeaders(),
       signal: controller.signal,

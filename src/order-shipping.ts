@@ -13,6 +13,7 @@ import {
   output,
   signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -41,6 +42,7 @@ import {
   type ShippingWrite,
 } from './order-shipping-api';
 import { PrintLabel } from './print-label';
+import { ShipmentParcels } from './shipment-parcels';
 import { openPdfBlob } from './owner-pdf';
 import { NgTemplateOutlet } from '@angular/common';
 import type { MailRecord, MailReference } from './mail-api';
@@ -113,6 +115,7 @@ const maxSerials = 200;
     NgTemplateOutlet,
     PrintLabel,
     RecordMail,
+    ShipmentParcels,
   ],
   template: `
     <ng-template #split let-versions>
@@ -226,6 +229,9 @@ const maxSerials = 200;
                     </li>
                   }
                 </ul>
+                @if (history().get(shipment.id); as recorded) {
+                  <nabs-shipment-parcels [shipment]="recorded" />
+                }
                 @let mail = noteMail().get(shipment.id);
                 @if (mail) {
                   <!-- The delivery note goes to the customer's contact. -->
@@ -628,6 +634,7 @@ export class OrderShipping {
   readonly recorded = input<Shipment | null>(null);
   // Per shipment: what mailing its delivery note needs. Documents prints it
   // from Sales for the mail (documents-v1 1.10).
+  private readonly parcels = viewChildren(ShipmentParcels);
   protected readonly noteMail = computed(() => {
     const order = this.order();
     const customer = order.customer?.id;
@@ -658,6 +665,10 @@ export class OrderShipping {
           fileName: `${shipment.note}.pdf`,
           read: (headers, signal) =>
             readDeliveryNote(order.id, shipment.id, headers, signal),
+          way: () =>
+            this.parcels()
+              .find((own) => own.shipment().id === shipment.id.toLowerCase())
+              ?.way() ?? '',
         },
       });
     return mails;
