@@ -36,11 +36,10 @@ export const taxCaseEn = {
   articleTariffNumber: 'Customs tariff number',
   articleTariffNumberHelp: '6 to 11 digits, for example 85015100',
   articleOrigin: 'Country of origin',
-  articleOriginHelp: 'Two letters, for example DE',
   articleNetWeight: 'Net weight per piece in kg',
   articleNetWeightShort: 'Net weight',
   articleCustomsInvalid:
-    'Check the customs details: tariff number with 6 to 11 digits, country with two letters, weight in kg with up to three decimals.',
+    'Check the customs details: tariff number with 6 to 11 digits, weight in kg with up to three decimals.',
   stockOrderFor: 'For order',
   stockOrderForHint: 'Number or customer',
   stockOrderForHelp:
@@ -84,11 +83,10 @@ export const taxCaseDe: typeof taxCaseEn = {
   articleTariffNumber: 'Zolltarifnummer',
   articleTariffNumberHelp: '6 bis 11 Ziffern, zum Beispiel 85015100',
   articleOrigin: 'Ursprungsland',
-  articleOriginHelp: 'Zwei Buchstaben, zum Beispiel DE',
   articleNetWeight: 'Nettogewicht je Stück in kg',
   articleNetWeightShort: 'Nettogewicht',
   articleCustomsInvalid:
-    'Prüfe die Zollangaben: Zolltarifnummer mit 6 bis 11 Ziffern, Land mit zwei Buchstaben, Gewicht in kg mit bis zu drei Nachkommastellen.',
+    'Prüfe die Zollangaben: Zolltarifnummer mit 6 bis 11 Ziffern, Gewicht in kg mit bis zu drei Nachkommastellen.',
   stockOrderFor: 'Für Auftrag',
   stockOrderForHint: 'Nummer oder Kunde',
   stockOrderForHelp:

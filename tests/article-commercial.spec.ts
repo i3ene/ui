@@ -229,7 +229,7 @@ test('Commercial facts show the owner prices and supplier and replace them at th
   await expect(facts.getByLabel('Customs tariff number')).toBeFocused();
   expect(writes).toEqual([]);
   await facts.getByLabel('Customs tariff number').fill('8501 51 00');
-  await facts.getByLabel('Country of origin').fill('de');
+  await facts.getByLabel('Country of origin').selectOption('Germany');
   await facts.getByLabel('Net weight per piece in kg').fill('2,5');
   await facts.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(facts.getByText('Saved.')).toBeVisible();
@@ -263,6 +263,7 @@ test('Commercial facts show the owner prices and supplier and replace them at th
 
   await setWorkspaceLanguage(page, 'de');
   await expect(facts).toContainText('Ersatzteil');
+  await expect(facts).toContainText('Deutschland');
   await expect(facts).toContainText('EUR 21,50 pro Stück');
 });
 

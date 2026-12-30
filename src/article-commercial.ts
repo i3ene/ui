@@ -57,6 +57,7 @@ import {
   type PartnerReference,
 } from './partner-api';
 import { CompanyPrices } from './company-prices';
+import { countryChoices } from './countries';
 import { Preferences } from './preferences';
 import { RecordList, type RecordColumn } from './record-list';
 import { SalesCustomerSearch } from './sales-customer-search';
@@ -235,7 +236,7 @@ const breakDetails: Record<string, Message> = {
             }
             @if (known.originCountry; as origin) {
               <dt>{{ t()('articleOrigin') }}</dt>
-              <dd>{{ origin }}</dd>
+              <dd>{{ countryName(origin) }}</dd>
             }
             @if (known.netWeightKg; as weight) {
               <dt>{{ t()('articleNetWeightShort') }}</dt>
@@ -665,7 +666,7 @@ const breakDetails: Record<string, Message> = {
                   {{ t()('articleCustoms') }}
                 </button>
                 <hlm-collapsible-content>
-                  <div class="mt-2 grid gap-3 sm:grid-cols-3">
+                  <div class="mt-2 grid items-start gap-3 sm:grid-cols-3">
                     <div class="field">
                       <label hlmLabel for="article-commercial-tariff">{{
                         t()('articleTariffNumber')
@@ -689,19 +690,20 @@ const breakDetails: Record<string, Message> = {
                       <label hlmLabel for="article-commercial-origin">{{
                         t()('articleOrigin')
                       }}</label>
-                      <input
-                        hlmInput
-                        id="article-commercial-origin"
+                      <hlm-native-select
+                        selectId="article-commercial-origin"
+                        class="min-w-0 max-w-full"
                         formControlName="originCountry"
-                        maxlength="2"
-                        autocomplete="off"
-                        aria-describedby="article-commercial-origin-help"
-                      />
-                      <small
-                        id="article-commercial-origin-help"
-                        class="text-muted-foreground"
-                        >{{ t()('articleOriginHelp') }}</small
                       >
+                        <option hlmNativeSelectOption value="">
+                          {{ t()('articleCommercialNotSet') }}
+                        </option>
+                        @for (option of countries(); track option.code) {
+                          <option hlmNativeSelectOption [value]="option.code">
+                            {{ option.name }}
+                          </option>
+                        }
+                      </hlm-native-select>
                     </div>
                     <div class="field">
                       <label hlmLabel for="article-commercial-weight">{{
@@ -850,6 +852,12 @@ export class ArticleCommercialFacts {
     const read = this.read();
     return typeof read === 'object' ? read : null;
   });
+  protected readonly countries = computed(() =>
+    countryChoices(
+      this.preferences.locale(),
+      this.facts()?.originCountry ?? '',
+    ),
+  );
   protected readonly state = computed(() => {
     const read = this.read();
     return read === null ? 'none' : typeof read === 'object' ? 'ready' : read;
@@ -1430,13 +1438,12 @@ export class ArticleCommercialFacts {
     const typed = (text: string) =>
       value.kind === 'service' ? null : text.trim() || null;
     const tariff = typed(value.tariffNumber)?.replace(/[\s.]/g, '') || null;
-    const origin = typed(value.originCountry)?.toUpperCase() ?? null;
+    const origin = typed(value.originCountry);
     const typedWeight = typed(value.netWeight);
     const weight =
       typedWeight && typedDecimal(typedWeight, this.preferences.german(), 3);
     const wrong = [
       tariff && !customsPatterns.tariffNumber.test(tariff) && 'tariff',
-      origin && !customsPatterns.originCountry.test(origin) && 'origin',
       typedWeight &&
         !(weight && customsPatterns.netWeightKg.test(weight)) &&
         'weight',
@@ -1458,6 +1465,10 @@ export class ArticleCommercialFacts {
         ? {}
         : { net_weight_kg: weight }),
     };
+  }
+
+  protected countryName(code: string) {
+    return this.countries().find((country) => country.code === code)?.name;
   }
 
   protected weightText(weight: string) {
