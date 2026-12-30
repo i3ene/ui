@@ -7,6 +7,7 @@ import { openFixtureWorkspace } from './support/fixture';
 const now = new Date('2026-12-16T09:00:00Z');
 const read = 'manufacturing.workload.read';
 const write = 'manufacturing.workload.write';
+const report = 'manufacturing.workload.report';
 const setUp = 'manufacturing.settings.write';
 const orderLine = '00000000-0000-4000-8000-000000000921';
 
@@ -83,6 +84,23 @@ test('fixture: the week that is too full names its orders, and a step is reporte
   await expect(full).toBeVisible();
   await week.getByRole('link', { name: 'SO-00000021' }).click();
   await expect(page).toHaveURL(/#work-steps$/);
+});
+
+test('fixture: whoever may only report leaves the plan as it is', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL, [read, report]);
+  await page
+    .getByRole('button', { name: 'Show the steps of SO-00000021' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Edit steps' })).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Report “5-axis milling” as done' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Done: undo “5-axis milling”' }),
+  ).toBeVisible();
 });
 
 test('fixture: the order file shows its new status when a step is reported', async ({
@@ -556,15 +574,21 @@ test('fixture: ways are tried out, compared and one is taken over', async ({
   await box.getByLabel('Hours a day, per machine').fill('30');
   await box.getByRole('button', { name: 'Add hours' }).click();
   await expect(box).toContainText('More than 0 and up to 24 hours.');
+  // The same hours for two weeks in one go; one of them is taken out again.
+  await box.getByLabel('Until').selectOption({ label: 'Week 53' });
   await box.getByLabel('Hours a day, per machine').fill('6');
   expect(
     (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
       .violations,
   ).toEqual([]);
   await box.getByRole('button', { name: 'Add hours' }).click();
+  const saturdays = main.getByRole('button', { name: /^Remove Sat 6/ });
+  await expect(saturdays).toHaveCount(2);
+  await saturdays.last().click();
+  await expect(saturdays).toHaveCount(1);
   await expect(
-    main.getByRole('button', { name: /^Remove Sat 6/ }),
-  ).toBeVisible();
+    effect.getByRole('columnheader', { name: /Way B/ }),
+  ).toContainText(/\d+ (earlier|later), \d+.+ in all/);
   await expect(effect.getByRole('columnheader')).toHaveCount(5);
   await expect(effect.getByRole('row', { name: /AN-00000031/ })).toBeVisible();
   if (process.env['SHOT'])
