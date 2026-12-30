@@ -9,6 +9,7 @@ import { ArticleApi } from './article-api';
 import type { PackageInput } from './calculation-api';
 import { DocumentTextEditor } from './document-text-editor';
 import { canonicalText, textProblem } from './document-text';
+import { focusField } from './entry-problem';
 import { Lookup, type LookupHit, type LookupSearch } from './lookup';
 import { Preferences } from './preferences';
 import { suggestArticles } from './sales-quotation-api';
@@ -224,11 +225,11 @@ export class CalculationPackageDialog {
     const title = this.title.value.trim();
     if (!title) {
       this.notice.set(this.t()('calcTitleMissing'));
-      return;
+      return focusField('calculation-package-title');
     }
     if (textProblem(this.text.value)) {
       this.notice.set(this.t()('quotationTextInvalid'));
-      return;
+      return focusField('calculation-package-text');
     }
     const text = canonicalText(this.text.value);
     const sku = this.article()?.key;
@@ -237,7 +238,7 @@ export class CalculationPackageDialog {
       : '1';
     if (!pieces || Number(pieces) < 1 || Number(pieces) > 10_000) {
       this.notice.set(this.t()('calcPackagePiecesInvalid'));
-      return;
+      return focusField('calculation-package-pieces');
     }
     this.saved.emit({
       id: this.id,

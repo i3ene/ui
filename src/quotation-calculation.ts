@@ -60,6 +60,7 @@ import { calculationsRoute } from './calculation-list-api';
 import { typedEur } from './calculation-form';
 import { RecordLink } from './record-link';
 import { firstCost } from './calculation-source';
+import { focusField } from './entry-problem';
 import {
   CalculationPackageDialog,
   type PackageFacts,
@@ -1254,21 +1255,21 @@ export class QuotationCalculation {
     const markup = typedDecimal(typed.markup, german, 2);
     const reserve = typedDecimal(typed.reserve, german, 2);
     const step = typedEur(typed.step, german);
-    if (
-      markup === null ||
-      reserve === null ||
-      Number(markup) > 1000 ||
-      Number(reserve) > 100
-    ) {
-      const reason = this.t()('calcPercentInvalid');
+    const wrong = (field: string, reason: string) => {
       this.notice.set(reason);
+      focusField(`calculation-${field}`);
       return reason;
-    }
-    if (!step) {
-      const reason = this.t()('calcStepInvalid');
-      this.notice.set(reason);
-      return reason;
-    }
+    };
+    const percent = (max: string) =>
+      this.t()('calcPercentInvalid').replace(
+        '{max}',
+        this.format().quantity(max),
+      );
+    if (markup === null || Number(markup) > 1000)
+      return wrong('markup', percent('1000'));
+    if (reserve === null || Number(reserve) > 100)
+      return wrong('reserve', percent('100'));
+    if (!step) return wrong('step', this.t()('calcStepInvalid'));
     this.settings.markAsPristine();
     const failure = await this.change((next) => {
       next.settings = {

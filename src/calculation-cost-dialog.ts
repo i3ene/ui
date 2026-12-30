@@ -20,7 +20,12 @@ import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { costVersions } from './calculation-source';
 import type { Cost, CostInput, CostKind } from './calculation-api';
-import { costFromForm, type TypedCost } from './calculation-form';
+import {
+  costFromForm,
+  type CostProblem,
+  type TypedCost,
+} from './calculation-form';
+import { focusField } from './entry-problem';
 import { Lookup, type LookupHit, type LookupSearch } from './lookup';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
@@ -36,11 +41,15 @@ interface Found {
 
 const units = ['EA', 'KG', 'M', 'M2', 'L', 'H', 'LS'];
 const goodsUnits = units.slice(0, 5);
+/** What to say about a wrong entry, and its field. */
 const problems = {
-  title: 'calcTitleMissing',
-  quantity: 'calcQuantityInvalid',
-  rate: 'calcRateInvalid',
-} as const satisfies Record<string, Message>;
+  title: ['calcTitleMissing', 'calculation-cost-title'],
+  quantity: ['calcQuantityInvalid', 'calculation-cost-quantity'],
+  whole: ['calcQuantityWhole', 'calculation-cost-quantity'],
+  amount: ['calcRateInvalid', 'calculation-cost-amount'],
+  costRate: ['calcRateInvalid', 'calculation-cost-rate'],
+  chargeRate: ['calcRateInvalid', 'calculation-charge-rate'],
+} as const satisfies Record<CostProblem, readonly [Message, string]>;
 
 /** One cost line of a calculation: material, labour or anything else. */
 @Component({
@@ -480,8 +489,9 @@ export class CalculationCostDialog {
     };
     const line = costFromForm(this.id, typed, this.german());
     if ('problem' in line) {
-      this.notice.set(this.t()(problems[line.problem]));
-      return;
+      const [message, field] = problems[line.problem];
+      this.notice.set(this.t()(message));
+      return focusField(field);
     }
     this.saved.emit(line);
   }
