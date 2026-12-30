@@ -27,7 +27,12 @@ const visit = (page: import('@playwright/test').Page, path: string) =>
 const otherWarehouse = '00000000-0000-4000-8000-000000000869';
 const outside = shelf('74', 'LAGER', 'Lager hinten');
 
-function shelves(route: Route, path: string, contents: Record<string, number>) {
+function shelves(
+  route: Route,
+  path: string,
+  contents: Record<string, number>,
+  versions: (string | null)[] = [null],
+) {
   if (path === '/v1/inventory/warehouses')
     return route.fulfill({
       json: {
@@ -68,13 +73,11 @@ function shelves(route: Route, path: string, contents: Record<string, number>) {
         shelves: [back, till, novels].map((row) => ({
           ...row,
           articles: contents[row.code]
-            ? [
-                {
-                  sku: 'BUCH-1001',
-                  product_revision: null,
-                  quantity: ea(String(contents[row.code])),
-                },
-              ]
+            ? versions.map((version) => ({
+                sku: 'BUCH-1001',
+                product_revision: version,
+                quantity: ea(String(contents[row.code])),
+              }))
             : [],
         })),
       },
@@ -430,7 +433,10 @@ test('The shelf overview lists every shelf with what lies on it', async ({
     ['inventory.warehouse.read', 'inventory.warehouse-stock.read'],
     (route, url) =>
       route.request().method() === 'GET'
-        ? shelves(route, url.pathname, { 'VR-ROMANE': 4, LAGER: 12 })
+        ? shelves(route, url.pathname, { 'VR-ROMANE': 4, LAGER: 12 }, [
+            null,
+            '2.0',
+          ])
         : undefined,
   );
   await visit(page, `/shelves?${query}`);
@@ -440,8 +446,10 @@ test('The shelf overview lists every shelf with what lies on it', async ({
     'Laden',
   ]);
   const novelsRow = main.getByRole('row', { name: /VR-ROMANE/ });
-  await expect(novelsRow).toContainText('BUCH-1001');
-  await expect(novelsRow).toContainText('4 EA');
+  // Two versions of an article are told apart.
+  await expect(novelsRow).toContainText(
+    /BUCH-1001 4 EA\s*BUCH-1001\s+2\.0 4 EA/,
+  );
   await expect(main.getByRole('row', { name: /VR-KASSE/ })).toContainText(
     'Empty',
   );
