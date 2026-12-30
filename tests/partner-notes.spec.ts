@@ -199,10 +199,15 @@ test('fixture: several contacts, the first is the main one', async ({
   const dialog = page.getByRole('dialog', { name: 'New contact' });
   await dialog.getByLabel('Name').fill('Jo Sample');
   await dialog.getByLabel('Role').fill('Site manager');
+  await dialog.getByLabel('Phone').fill('in the evening');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toContainText('Check the phone number');
+  await expect(dialog.getByLabel('Phone')).toBeFocused();
   await dialog.getByLabel('Phone').fill('+49 711 / 000-12');
   await dialog.getByLabel('E-mail').fill('jo@bakery');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toContainText('Check the e-mail address.');
+  await expect(dialog.getByLabel('E-mail')).toBeFocused();
   await dialog.getByLabel('E-mail').fill('');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toHaveCount(0);

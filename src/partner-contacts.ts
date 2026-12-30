@@ -16,6 +16,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { focusField } from './entry-problem';
 import { mailAddress } from './mail-api';
 import type { Message } from './messages';
 import {
@@ -309,8 +310,10 @@ export class PartnerContacts {
     };
     // An empty name is marked and counted by the form.
     if (this.busy() || !person.name) return;
+    if (person.phone && !/\d/.test(person.phone))
+      return this.correct('phone', 'contactPhoneWrong');
     if (person.email && mailAddress(person.email) !== person.email)
-      return this.notice.set('contactMailWrong');
+      return this.correct('email', 'contactMailWrong');
     const people = [...this.partner().contacts];
     const at = this.at() ?? people.length;
     people.splice(at, 1);
@@ -322,6 +325,11 @@ export class PartnerContacts {
     const at = this.at();
     if (this.busy() || at === null) return;
     void this.save(this.partner().contacts.filter((_, index) => index !== at));
+  }
+
+  private correct(field: 'phone' | 'email', notice: Message) {
+    this.notice.set(notice);
+    focusField(`partner-contact-${field}`);
   }
 
   private async save(people: PartnerContact[]) {
