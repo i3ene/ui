@@ -13,7 +13,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
-import { DateField } from './date-field';
+import { DateField, isoDay } from './date-field';
 import type { Message } from './messages';
 import {
   cancelOrderPurchaseOrder,
@@ -48,7 +48,11 @@ const lineOfText = /^\S(?:[^\x00-\x1f\x7f]*\S)?$/;
       </p>
       <label hlmLabel class="block">
         {{ t()('orderPurchasingConfirmedDate') }}
-        <nabs-date-field class="mt-1" [formControl]="deliveryDate()" />
+        <nabs-date-field
+          class="mt-1"
+          [formControl]="deliveryDate()"
+          [min]="issued()"
+        />
       </label>
       <label hlmLabel class="block">
         {{ t()('orderPurchasingSupplierReference') }}
@@ -100,6 +104,11 @@ export class PurchaseOrderStep {
   /** Procurement's answer: the saved order or why it refused. */
   readonly answered = output<PurchasingWrite<OrderPurchaseOrder>>();
 
+  /** Nothing arrives before it was ordered. */
+  protected readonly issued = computed(() => {
+    const at = this.order().issuedAt;
+    return at ? isoDay(new Date(at)) : null;
+  });
   // What was confirmed before is the start of a later confirmation.
   protected readonly deliveryDate = computed(
     () =>

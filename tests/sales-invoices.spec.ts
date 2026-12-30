@@ -327,6 +327,21 @@ async function serve(
   return { posted, payments, refusals, unexpected };
 }
 
+test('fixture: a payment of last December is typed without its year in January', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, ['sales.invoice.read', 'sales.payment.record']);
+  await page.clock.setFixedTime(new Date('2027-01-02T10:00:00'));
+  await visit(page, `/sales/invoices/${overdue.id}?${query}`);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Record payment' }).click();
+  const day = main.getByLabel('Payment date');
+  await day.fill('1230');
+  await day.blur();
+  await expect(day).toHaveValue('2026-12-30');
+});
+
 test('fixture: a payment someone else recorded is shown before a second one is', async ({
   page,
   baseURL,

@@ -251,6 +251,33 @@ test('fixture: in a shared area an item is taken over and the person can mark th
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a day typed without a year is the one the field takes around New Year', async ({
+  page,
+  baseURL,
+}) => {
+  const nothing = { mine: [], unowned: [], others: [], incomplete: [] };
+  await serve(page, baseURL, (route, url) =>
+    url.pathname === '/v1/workspace/tasks'
+      ? route.fulfill({ json: { ...nothing, shared: true, me: away } })
+      : undefined,
+  );
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00'));
+  await openPersonalSettings(page);
+  await page.getByRole('menuitem', { name: 'Away …' }).click();
+  const day = page.getByLabel('Last day away (optional)');
+  for (const [typed, meant] of [
+    ['0105', '2027-01-05'],
+    ['05', '2027-01-05'],
+    ['1231', '2026-12-31'],
+    // Yesterday is a slip, not the end of next year.
+    ['1229', '2026-12-29'],
+  ]) {
+    await day.fill(typed);
+    await day.blur();
+    await expect(day).toHaveValue(meant);
+  }
+});
+
 test('fixture: a mail to the assistant opens as the person’s request and is marked done', async ({
   page,
   baseURL,
