@@ -360,7 +360,8 @@ type State =
                                     <nabs-record-link
                                       kind="article"
                                       [ref]="item.sku"
-                                    />
+                                      >{{ item.sku }}</nabs-record-link
+                                    >
                                   </span>
                                 }
                               </th>
