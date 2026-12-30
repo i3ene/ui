@@ -7,6 +7,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { focusField } from './entry-problem';
 import { Preferences } from './preferences';
 import { refusalText } from './refusal';
 import {
@@ -138,7 +139,7 @@ export class CompanyInvoiceNumbers {
     this.saved.set(false);
     if (number === null) {
       this.notice.set(this.t()('refusalSalesNumbersInvalid'));
-      return;
+      return focusField('invoice-numbers-next');
     }
     this.notice.set('');
     this.busy.set(true);

@@ -380,8 +380,19 @@ test('fixture: the export lists past runs, asks about an exported period and off
     'custom',
   );
   const next = dialog.getByRole('button', { name: 'Next' });
+  await dialog.getByLabel('From', { exact: true }).fill('2026-12-01');
   await next.click();
-  await expect(dialog.getByLabel('Advisor number')).toHaveValue('1234567');
+  await expect(dialog).toContainText('start before it ends');
+  await expect(dialog.getByLabel('From', { exact: true })).toBeFocused();
+  await dialog.getByLabel('From', { exact: true }).fill('2026-11-01');
+  await next.click();
+  const advisor = dialog.getByLabel('Advisor number');
+  await expect(advisor).toHaveValue('1234567');
+  await advisor.fill('12');
+  await next.click();
+  await expect(dialog).toContainText('The advisor number has 4 to 7 digits.');
+  await expect(advisor).toBeFocused();
+  await advisor.fill('1234567');
   // The period says which invoices still lack an account; none is proposed.
   const gap = dialog.getByTestId('tax-export-gap');
   await expect(gap).toHaveText(

@@ -15,7 +15,7 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { ActionIcon } from './action-icon';
-import { entryProblem } from './entry-problem';
+import { entryProblem, focusField } from './entry-problem';
 import { typedQuantity } from './part-quantity';
 import { Preferences } from './preferences';
 import { typedDecimal } from './typed-number';
@@ -256,6 +256,7 @@ export class GoodsReceiptPlace {
         this.typed.value,
       ),
     );
+    focusField('receipt-place-pieces');
   }
 
   protected put(quantity: number) {

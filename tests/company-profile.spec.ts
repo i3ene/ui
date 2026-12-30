@@ -524,6 +524,7 @@ test('A company from another system continues its invoice numbers before the fir
   await next.fill('0');
   await save.click();
   await expect(numbers).toContainText('Enter a whole number from 1 to');
+  await expect(next).toBeFocused();
   expect(puts).toEqual([]);
   await next.fill('4712');
   await expect(numbers).toContainText(

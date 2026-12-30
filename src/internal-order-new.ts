@@ -13,6 +13,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { focusField } from './entry-problem';
 import type { Message } from './messages';
 import type { OwnerFailure, OwnerWrite } from './owner-client';
 import { Preferences } from './preferences';
@@ -115,7 +116,7 @@ export class InternalOrderNew {
     if (this.busy()) return;
     if (!title) {
       this.message.set(this.t()('internalOrderInvalid'));
-      return;
+      return focusField('internal-order-title');
     }
     if (this.command?.title !== title)
       this.command = { title, id: crypto.randomUUID() };

@@ -177,6 +177,9 @@ test('A count is checked against the expected stock and booked on request', asyn
     facts.getByRole('button', { name: 'Book correction' }),
   ).toHaveCount(0);
   await facts.getByRole('button', { name: 'Check again' }).click();
+  await facts.getByRole('button', { name: 'Change the count' }).click();
+  await expect(main.getByLabel(/^Counted pieces/)).toBeFocused();
+  await main.getByRole('button', { name: 'Check', exact: true }).click();
   await facts.getByRole('button', { name: 'Book correction' }).click();
   const booked = main.getByRole('region', { name: /^Booked correction/ });
   await expect(booked.getByText(/^\s*Booked \w{3} \d/)).toBeVisible();

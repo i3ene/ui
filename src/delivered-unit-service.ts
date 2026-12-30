@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { focusField } from './entry-problem';
 import { RequiredFields } from './required-fields';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -641,9 +642,10 @@ export class DeliveredUnitService {
     this.version.setValue(versions.value.currentId ?? released[0]?.id ?? '');
   }
 
-  private fail(message: Message) {
+  private fail(message: Message, field?: string) {
     this.noticeTone.set('error');
     this.notice.set(message);
+    if (field) focusField(`unit-service-${field}`);
   }
 
   protected async submit() {
@@ -651,26 +653,29 @@ export class DeliveredUnitService {
     this.notice.set(null);
     const reason = this.reason.value.trim();
     const day = this.day.value;
-    if (day > tomorrowUtc()) return this.fail('unitServiceNeedDay');
+    if (day > tomorrowUtc()) return this.fail('unitServiceNeedDay', 'day');
     if (!reason || !day || this.day.invalid) return;
     let removed: UnitPart[] = [];
     let installed: UnitPart[] = [];
     if (this.kind.value === 'part_replaced') {
       const part = this.removedPart();
-      if (!part) return this.fail('unitServiceNeedPart');
+      if (!part) return this.fail('unitServiceNeedPart', 'remove');
       const take = this.numbered(part)
         ? part.quantity.value
         : typedQuantity(this.removeQuantity.value, this.german());
       if (!take || scaled(take) > scaled(part.quantity.value))
-        return this.fail('unitServiceNeedRemoveQuantity');
+        return this.fail('unitServiceNeedRemoveQuantity', 'remove-quantity');
       const article = this.article();
       if (!article || !this.version.value)
-        return this.fail('unitServiceNeedInstalled');
+        return this.fail(
+          'unitServiceNeedInstalled',
+          article ? 'version' : 'sku',
+        );
       const serial = this.serial.value.trim();
       const quantity = serial
         ? '1'
         : typedQuantity(this.installQuantity.value, this.german());
-      if (!quantity) return this.fail('unitServiceNeedQuantity');
+      if (!quantity) return this.fail('unitServiceNeedQuantity', 'quantity');
       const change = replacement(this.parts(), this.remove.value, take, {
         articleId: article.id,
         versionId: this.version.value,
@@ -681,7 +686,8 @@ export class DeliveredUnitService {
         components: [],
         details: [],
       });
-      if (!change) return this.fail('unitServiceNeedRemoveQuantity');
+      if (!change)
+        return this.fail('unitServiceNeedRemoveQuantity', 'remove-quantity');
       ({ removed, installed } = change);
     }
     const open = this.commissioning() && !this.accepted.value;

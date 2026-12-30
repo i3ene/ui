@@ -284,6 +284,13 @@ test('fixture: work is dragged onto a day and kept as a favourite', async ({
   await day.fill('2026-12-18');
   await box.getByRole('button', { name: 'Save' }).click();
   await expect(box).toContainText('Choose today or an earlier day.');
+  await expect(day).toBeFocused();
+  const duration = box.getByLabel('Duration');
+  const lasted = await duration.inputValue();
+  await duration.fill('long');
+  await box.getByRole('button', { name: 'Save' }).click();
+  await expect(duration).toBeFocused();
+  await duration.fill(lasted);
   await day.fill('1331');
   await day.press('Tab');
   await expect(box).toContainText('Write the date as');

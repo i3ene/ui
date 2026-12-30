@@ -36,6 +36,7 @@ import { RecordList, RecordCell } from './record-list';
 import { ArticleApi } from './article-api';
 import { ArticleNumberField } from './article-number-field';
 import { readArticleStock, readStockedRevisions } from './article-stock-api';
+import { focusField } from './entry-problem';
 import {
   stockCorrectionGrants,
   stockImportRoute,
@@ -473,7 +474,7 @@ const text = () => new FormControl('', { nonNullable: true });
                         variant="outline"
                         type="button"
                         [disabled]="busy()"
-                        (click)="step.set(0)"
+                        (click)="recount()"
                       >
                         <nabs-action-icon action="edit" />
                         {{ t()('stockChangeCount') }}
@@ -884,6 +885,11 @@ export class StockCorrectionPage {
             ? 'stockBookDenied'
             : 'stockBookLost',
     );
+  }
+
+  protected recount() {
+    this.step.set(0);
+    focusField('correction-counted');
   }
 
   protected another() {
