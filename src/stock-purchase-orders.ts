@@ -96,9 +96,12 @@ import { statuses, Values } from './values';
             }}</nabs-status-label>
           }
           @if (order.number && !page()) {
-            <span state class="font-normal text-muted-foreground">{{
-              order.number
-            }}</span>
+            <nabs-record-link
+              state
+              kind="purchase-order"
+              [ref]="order.number"
+              >{{ order.number }}</nabs-record-link
+            >
           }
           @if (!order.cancellation) {
             <p class="m-0" [class.text-destructive]="order.overdue">
