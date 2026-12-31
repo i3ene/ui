@@ -265,11 +265,9 @@ export type DeliveryNoteMail = {
         @for (mail of history(); track mail.id; let last = $last) {
           {{ t()(stateLabel[mail.state]) }}
           {{ format().instant(mail.sentAt ?? mail.createdAt) }} ·
-          <bdi>{{ mail.to.join(', ') }}</bdi>
-          @if (isEarlier(mail)) {
-            ({{ t()('mailEarlierVersion') }})
-          }
-          {{ last ? '' : ';' }}
+          <bdi>{{ mail.to.join(', ') }}</bdi>{{
+            isEarlier(mail) ? ' (' + t()('mailEarlierVersion') + ')' : ''
+          }}{{ last ? '' : ';' }}
         }
       </p>
     }
