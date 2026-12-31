@@ -33,7 +33,7 @@ import {
 } from '@lucide/angular';
 import { ArticleApi, isArticleId } from './article-api';
 import { BusinessDocuments } from './business-documents';
-import { countryChoices, languageChoices } from './countries';
+import { countryChoices, currencyChoices, languageChoices } from './countries';
 import { documentReadGrant } from './documents-api';
 import type { Message } from './messages';
 import {
@@ -335,13 +335,20 @@ function savedProfile(
                       <label hlmLabel for="edit-partner-currency">{{
                         t()('partnerCurrency')
                       }}</label>
-                      <input
-                        hlmInput
-                        id="edit-partner-currency"
+                      <hlm-native-select
+                        selectId="edit-partner-currency"
+                        class="min-w-0 max-w-full"
                         formControlName="currency"
-                        maxlength="3"
-                        placeholder="EUR"
-                      />
+                      >
+                        <option hlmNativeSelectOption value="">
+                          {{ t()('partnerCurrencyDefault') }}
+                        </option>
+                        @for (option of currencies(); track option.code) {
+                          <option hlmNativeSelectOption [value]="option.code">
+                            {{ option.name }}
+                          </option>
+                        }
+                      </hlm-native-select>
                     </div>
                     <div class="field">
                       <label hlmLabel for="edit-partner-language">{{
@@ -792,6 +799,12 @@ export class PartnerDetail {
       this.partner()?.profile?.language,
     ),
   );
+  protected readonly currencies = computed(() =>
+    currencyChoices(
+      this.preferences.locale(),
+      this.partner()?.profile?.currency,
+    ),
+  );
   protected readonly countries = computed(() => {
     const saved = this.partner()?.addresses;
     const choices = (country = 'DE') =>
@@ -1040,7 +1053,6 @@ export class PartnerDetail {
     }
     const wrong = wrongPartnerTerm({
       paymentDays: `${paymentDays ?? ''}`,
-      currency,
       vatId,
     });
     const cashDiscount = this.cashDiscount();
@@ -1053,7 +1065,7 @@ export class PartnerDetail {
     const terms: PartnerTermsEdit = {
       // The contacts have their own form; left out, theirs would go.
       contact: partner.profile?.contact ?? null,
-      currency: filled(currency)?.toUpperCase() ?? null,
+      currency: currency || null,
       language: language || null,
       paymentDays: typeof paymentDays === 'number' ? paymentDays : null,
       vatId: plainVatId(vatId),

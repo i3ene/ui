@@ -197,6 +197,7 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
   await main.getByLabel('City').fill(address.city);
   await main.getByLabel('Country').selectOption({ label: 'Austria' });
   await main.getByLabel('Language').selectOption({ label: 'English' });
+  await main.getByLabel('Currency').selectOption('CHF · Swiss Franc');
   await main.getByLabel('Payment term in days').fill('400');
   await next.click();
   await expect(main).toContainText('whole days from 0 to 365');
@@ -220,6 +221,7 @@ test('fixture: a new customer keeps its address and terms, and Create and next s
       profile: {
         address: { ...address, country: 'AT' },
         delivery_address: { ...address, country: 'AT' },
+        currency: 'CHF',
         language: 'en',
         payment_days: 30,
         vat_id: 'ATU12345678',

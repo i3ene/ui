@@ -614,14 +614,11 @@ const wireAddress = (address: Address) => ({
 /** Which of the typed terms is wrong; empty ones take the company default. */
 export function wrongPartnerTerm(terms: {
   paymentDays: string;
-  currency: string;
   vatId: string;
 }): Message | null {
   const days = terms.paymentDays.trim();
   if (days && !(/^\d{1,3}$/.test(days) && Number(days) <= 365))
     return 'partnerPaymentDaysInvalid';
-  if (!/^([a-z]{3})?$/i.test(terms.currency.trim()))
-    return 'partnerCurrencyInvalid';
   const vatId = plainVatId(terms.vatId);
   if (vatId && !isVatId(vatId)) return 'partnerVatIdInvalid';
   return null;
