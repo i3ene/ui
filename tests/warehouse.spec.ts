@@ -637,22 +637,15 @@ test('fixture: stale, uncertain and unsupported bin reservations keep distinct r
   await expect(
     located.getByText(/No stock of this article is recorded/),
   ).toBeVisible();
-  await located.getByLabel('Requested quantity (whole EA)').fill('7');
+  await located.getByLabel('Quantity (whole pieces)').fill('7');
   await located.getByLabel('Reference').fill('SYNTHETIC-ORDER');
-  await button('Review reservation').click();
-  await expect(
-    located.getByRole('heading', { name: 'Review reservation' }),
-  ).toBeFocused();
-  // Each fact once: what is reserved where, how much and for what.
-  const review = located.getByRole('region', { name: 'Review reservation' });
-  await expect(review.getByText('SYNTHETIC-ORDER')).toContainText('7 EA');
-  await expect(review.getByText(/revision|Reservation number/)).toHaveCount(0);
   expect(posts).toHaveLength(0);
-  await button('Reserve now').click();
+  // One step: a reservation can be released again.
+  await button('Reserve').click();
   await expect(
     located.getByText(/Someone changed this warehouse in the meantime/),
   ).toBeVisible();
-  await expect(button('Review reservation')).toHaveCount(0);
+  await expect(button('Reserve')).toHaveCount(0);
   const recordDetails = page.getByText('Warehouse record details', {
     exact: true,
   });
@@ -662,8 +655,11 @@ test('fixture: stale, uncertain and unsupported bin reservations keep distinct r
   ).toBeVisible();
   await recordDetails.click();
   await reserve.click();
-  await button('Review reservation').click();
-  await button('Reserve now').click();
+  await button('Reserve').click();
+  // Unknown result: what was sent stays in view until it is settled.
+  await expect(
+    located.getByRole('region', { name: 'Reservation', exact: true }),
+  ).toContainText('SYNTHETIC-ORDER');
   await expect(
     located.getByText(
       'Inventory could not verify a fresh, consistent snapshot. Check again later.',
@@ -746,10 +742,9 @@ test('fixture: stale, uncertain and unsupported bin reservations keep distinct r
 
   await page.getByRole('link', { name: 'Back to warehouse' }).click();
   await reserve.click();
-  await located.getByLabel('Requested quantity (whole EA)').fill('1');
+  await located.getByLabel('Quantity (whole pieces)').fill('1');
   await located.getByLabel('Reference').fill('OTHER-ORDER');
-  await button('Review reservation').click();
-  await button('Reserve now').click();
+  await button('Reserve').click();
   await expect(
     located.getByText(/does not know this reservation/),
   ).toBeVisible();
