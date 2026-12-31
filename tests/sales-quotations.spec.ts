@@ -721,6 +721,18 @@ test('Quotation lifecycle sends reviewed revisions and keeps stale decisions exp
   await expect(
     main.getByText('Records that the customer accepted'),
   ).toBeVisible();
+  // A date Sales would refuse is said before the offer is accepted.
+  const date = main.getByLabel('Requested delivery date (optional)');
+  await date.fill('2000-01-01');
+  await main.getByRole('button', { name: 'Create the order' }).click();
+  await expect(
+    main.getByText('The delivery date lies in the past.'),
+  ).toBeVisible();
+  expect(calls.filter(({ path }) => path.endsWith('/accept'))).toEqual([]);
+  // Giving up the form gives up its date.
+  await main.getByRole('button', { name: 'Cancel' }).click();
+  await main.getByRole('button', { name: 'Accept and create order' }).click();
+  await expect(date).toHaveValue('');
   await main.getByRole('button', { name: 'Create the order' }).click();
   await expect(
     main

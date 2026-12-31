@@ -264,7 +264,11 @@ export type DeliveryNoteMail = {
         @for (mail of history(); track mail.id; let last = $last) {
           {{ t()(stateLabel[mail.state]) }}
           {{ format().instant(mail.sentAt ?? mail.createdAt) }} ·
-          <bdi>{{ mail.to.join(', ') }}</bdi>{{ last ? '' : ';' }}
+          <bdi>{{ mail.to.join(', ') }}</bdi>
+          @if (isEarlier(mail)) {
+            ({{ t()('mailEarlierVersion') }})
+          }
+          {{ last ? '' : ';' }}
         }
       </p>
     }
@@ -286,6 +290,12 @@ export class RecordMail {
   readonly record = input.required<MailRecord>();
   /** The issued number, such as SQ-… or PO-…. */
   readonly number = input.required<string>();
+  /** When this version was issued: an older mail carried an earlier one. */
+  readonly issuedAt = input<string | null>(null);
+  protected isEarlier({ sentAt, createdAt }: Mail) {
+    const issued = Date.parse(this.issuedAt() ?? '');
+    return Date.parse(sentAt ?? createdAt) < issued;
+  }
   readonly partnerId = input.required<string>();
   readonly audience = input.required<'customer' | 'supplier'>();
   /** The owner's PDF, opened in a new tab; omitted where the page has one. */

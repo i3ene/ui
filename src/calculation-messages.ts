@@ -81,6 +81,7 @@ export const calculationEn = {
   calcOther: 'Other',
   calcShare: 'Project share',
   calcPrice: 'Price',
+  calcListPrice: 'Calculated price',
   calcTotal: 'Total',
   calcExpand: 'Show the costs of {package}',
   calcCollapse: 'Hide the costs of {package}',
@@ -141,6 +142,10 @@ export const calculationEn = {
   calcReplaceOffer: 'Replace the lines of the offer?',
   calcReplaceOfferHelp:
     'The offer has lines that are not from this calculation. Writing it replaces all of them.',
+  calcReplaceOfferLoses:
+    'The lines are written anew from the calculation. This is lost:',
+  calcLosesDiscount: '{percent} discount on “{name}”',
+  calcLosesText: 'The text of “{name}” as the offer has it now',
   calcReplaceConfirm: 'Replace lines',
   calcInternalNote:
     'The calculation stays internal. The customer only sees packages, texts and prices.',
@@ -185,7 +190,10 @@ export const calculationEn = {
   calcRemove: 'Remove',
   calcMoveUp: 'Move up',
   calcTitleMissing: 'Enter a name or choose an article.',
-  calcQuantityInvalid: 'Enter a quantity greater than 0.',
+  calcQuantityMissing:
+    'Enter the quantity, or leave the rates blank as well while it is open.',
+  calcQuantityInvalid:
+    'Enter a quantity greater than 0; hours have at most two decimals.',
   calcQuantityWhole: 'Enter a whole quantity, such as 1 or 2.',
   calcRateInvalid: 'Enter an amount in EUR, for example 110 or 87.50.',
   // Assistant
@@ -370,6 +378,7 @@ export const calculationDe: typeof calculationEn = {
   calcOther: 'Sonstiges',
   calcShare: 'Anteil Projekt',
   calcPrice: 'Preis',
+  calcListPrice: 'Kalkulierter Preis',
   calcTotal: 'Summe',
   calcExpand: 'Kosten von {package} anzeigen',
   calcCollapse: 'Kosten von {package} ausblenden',
@@ -430,6 +439,10 @@ export const calculationDe: typeof calculationEn = {
   calcReplaceOffer: 'Positionen im Angebot ersetzen?',
   calcReplaceOfferHelp:
     'Im Angebot stehen Positionen, die nicht aus dieser Kalkulation kommen. Beim Erzeugen werden alle ersetzt.',
+  calcReplaceOfferLoses:
+    'Die Positionen werden aus der Kalkulation neu geschrieben. Das geht dabei verloren:',
+  calcLosesDiscount: '{percent} Rabatt auf „{name}“',
+  calcLosesText: 'Der Text zu „{name}“, wie er jetzt im Angebot steht',
   calcReplaceConfirm: 'Positionen ersetzen',
   calcInternalNote:
     'Die Kalkulation bleibt intern. Der Kunde sieht nur Pakete, Texte und Preise.',
@@ -476,7 +489,10 @@ export const calculationDe: typeof calculationEn = {
   calcRemove: 'Entfernen',
   calcMoveUp: 'Nach oben',
   calcTitleMissing: 'Gib eine Bezeichnung ein oder wähle einen Artikel.',
-  calcQuantityInvalid: 'Gib eine Menge größer als 0 ein.',
+  calcQuantityMissing:
+    'Gib die Menge ein oder lass auch die Sätze leer, solange sie offen ist.',
+  calcQuantityInvalid:
+    'Gib eine Menge größer als 0 ein; Stunden haben höchstens zwei Nachkommastellen.',
   calcQuantityWhole: 'Gib eine ganze Menge ein, zum Beispiel 1 oder 2.',
   calcRateInvalid: 'Gib einen Betrag in EUR ein, zum Beispiel 110 oder 87,50.',
   calcAssistant: 'Assistent',

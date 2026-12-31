@@ -44,6 +44,7 @@ const goodsUnits = units.slice(0, 5);
 /** What to say about a wrong entry, and its field. */
 const problems = {
   title: ['calcTitleMissing', 'calculation-cost-title'],
+  missing: ['calcQuantityMissing', 'calculation-cost-quantity'],
   quantity: ['calcQuantityInvalid', 'calculation-cost-quantity'],
   whole: ['calcQuantityWhole', 'calculation-cost-quantity'],
   amount: ['calcRateInvalid', 'calculation-cost-amount'],
