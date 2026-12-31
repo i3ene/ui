@@ -1,9 +1,10 @@
-import { isUnit } from './part-quantity';
+import { exact, isUnit } from './part-quantity';
 import {
   money,
   unitPrice,
   type GrossNode,
   type GrossQuantity,
+  type GrossStructure,
   type Money,
   type UnitPrice,
 } from './bom-analysis-api';
@@ -200,7 +201,7 @@ export function unmarkReference(owner: BomOwner, pin: RevisionPin) {
 
 // -- comparing two revisions -------------------------------------------------
 
-export type Change = 'added' | 'removed' | 'changed' | 'same';
+export type Change = 'added' | 'removed' | 'changed' | 'version' | 'same';
 
 export interface Difference {
   sku: string;
@@ -208,13 +209,29 @@ export interface Difference {
   change: Change;
   before?: GrossQuantity;
   after?: GrossQuantity;
+  versions?: { before: string[]; after: string[] };
 }
 
-/** Bought parts per piece of two revisions side by side, changes first. */
-export function compareParts(
-  before: readonly GrossQuantity[],
-  after: readonly GrossQuantity[],
-): Difference[] {
+type Contents = Pick<GrossStructure, 'materials' | 'assemblies'>;
+
+const versionsOf = (list: readonly GrossQuantity[], sku: string) =>
+  [
+    ...new Set(
+      list
+        .filter((part) => part.sku === sku)
+        .flatMap(({ revision, accepts }) => revision ?? accepts ?? []),
+    ),
+  ].sort();
+
+/** What one piece of two revisions consists of, side by side, changes first:
+ * bought parts with their cost and assemblies. A part that only got a new
+ * version keeps its number, and is another part all the same. */
+export function compareParts(before: Contents, after: Contents): Difference[] {
+  const list = ({ materials, assemblies }: Contents): GrossQuantity[] => [
+    ...materials,
+    // Their parts carry the cost.
+    ...assemblies.map((own) => ({ ...own, cost: undefined })),
+  ];
   const merge = (list: readonly GrossQuantity[]) => {
     const parts = new Map<string, GrossQuantity>();
     for (const part of list) {
@@ -224,7 +241,9 @@ export function compareParts(
         known
           ? {
               ...known,
-              quantity: String(BigInt(known.quantity) + BigInt(part.quantity)),
+              quantity: String(
+                exact(Number(known.quantity) + Number(part.quantity)),
+              ),
               cost: undefined,
             }
           : part,
@@ -232,32 +251,46 @@ export function compareParts(
     }
     return parts;
   };
-  const old = merge(before);
-  const now = merge(after);
+  const [listed, listedNow] = [list(before), list(after)];
+  const old = merge(listed);
+  const now = merge(listedNow);
   const rows: Difference[] = [];
   for (const sku of new Set([...old.keys(), ...now.keys()])) {
     const a = old.get(sku);
     const b = now.get(sku);
+    const versions = {
+      before: versionsOf(listed, sku),
+      after: versionsOf(listedNow, sku),
+    };
+    // A bill of materials without versions does not say that they changed.
+    const newVersion =
+      !!versions.before.length &&
+      !!versions.after.length &&
+      versions.before.join() !== versions.after.join();
     const change: Change = !a
       ? 'added'
       : !b
         ? 'removed'
-        : a.quantity === b.quantity
-          ? 'same'
-          : 'changed';
+        : a.quantity !== b.quantity
+          ? 'changed'
+          : newVersion
+            ? 'version'
+            : 'same';
     rows.push({
       sku,
       name: b?.name ?? a?.name ?? sku,
       change,
       before: a,
       after: b,
+      ...(newVersion ? { versions } : {}),
     });
   }
   const order: Record<Change, number> = {
     removed: 0,
     added: 1,
     changed: 2,
-    same: 3,
+    version: 3,
+    same: 4,
   };
   return rows.sort(
     (x, y) => order[x.change] - order[y.change] || x.sku.localeCompare(y.sku),
