@@ -161,6 +161,15 @@ export interface Workload {
   }[];
   jobs: Job[];
   truncated: boolean;
+  /** What would help the orders that wait too long, the best first. */
+  relief?: Relief[];
+}
+/** More hours at the machine group where orders wait. Nothing is saved. */
+export interface Relief {
+  group_id: string;
+  way: 'saturday' | 'second_shift';
+  fewer_late: number;
+  hours: OtherHours[];
 }
 
 type Fields = Record<string, unknown>;
@@ -278,7 +287,20 @@ function decodeWorkload(value: unknown): Workload | null {
         (row['weeks'] as unknown[]).length === weeks,
     ) &&
     list(value['jobs'], job) &&
-    typeof value['truncated'] === 'boolean'
+    typeof value['truncated'] === 'boolean' &&
+    (value['relief'] === undefined ||
+      list(
+        value['relief'],
+        (row) =>
+          text(row['group_id']) &&
+          (row['way'] === 'saturday' || row['way'] === 'second_shift') &&
+          count(row['fewer_late']) &&
+          list(
+            row['hours'],
+            (own) =>
+              day(own['from']) && day(own['through']) && hours(own['hours']),
+          ),
+      ))
     ? (value as unknown as Workload)
     : null;
 }

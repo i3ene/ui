@@ -743,6 +743,11 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
               [partnerId]="saved.customer.id"
               [attachmentPath]="orderPdfPath(saved.id)"
               [showButton]="false"
+              [alsoAbout]="
+                saved.quotationId
+                  ? [{ kind: 'sales-quotation', id: saved.quotationId }]
+                  : []
+              "
               purpose="sales"
               [references]="[
                 {

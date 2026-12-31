@@ -696,6 +696,11 @@ type State =
                           </div>
                         </div>
                       }
+                      @if (roundsSmall(saved)) {
+                        <small class="text-muted-foreground">{{
+                          roundsSmall(saved)
+                        }}</small>
+                      }
                       @if (settings.dirty) {
                         <button
                           hlmBtn
@@ -1563,6 +1568,17 @@ export class QuotationCalculation {
     const { amount } = saved.settings.rounding_step;
     return Number(amount)
       ? this.t()('calcRoundingTo').replace('{step}', this.eur(amount))
+      : '';
+  }
+
+  /** Small packages are not rounded that far, or 29.70 would become 100. */
+  protected roundsSmall(saved: Calculation) {
+    const step = Number(saved.settings.rounding_step.amount);
+    return step > 1
+      ? this.t()('calcRoundingSmall').replace(
+          '{limit}',
+          this.eur(String(step * 10)),
+        )
       : '';
   }
 

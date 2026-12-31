@@ -71,6 +71,7 @@ import {
 } from './sales-quotation-api';
 import { offerExport } from './table-export';
 import { openPdfBlob } from './owner-pdf';
+import { customerWrote, mailGrants } from './mail-api';
 import { RecordMail } from './record-mail';
 import { StepActions } from './step-actions';
 import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
@@ -754,6 +755,30 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
                 {{ t()('quotationConvertDeliveryDate') }}
                 <nabs-date-field [formControl]="deliveryDate" [min]="today()" />
               </label>
+              <div class="mb-3 grid max-w-xs gap-1.5">
+                <label hlmLabel for="quotation-convert-reference">{{
+                  t()('quotationConvertReference')
+                }}</label>
+                <input
+                  hlmInput
+                  id="quotation-convert-reference"
+                  autocomplete="off"
+                  maxlength="60"
+                  [formControl]="orderNumber"
+                  [attr.aria-describedby]="
+                    wrote() ? 'quotation-convert-reference-hint' : null
+                  "
+                />
+                @if (wrote(); as found) {
+                  <small
+                    id="quotation-convert-reference-hint"
+                    class="text-muted-foreground [overflow-wrap:anywhere]"
+                    >{{
+                      t()('mailOrderNumberFrom').replace('{from}', found.from)
+                    }}</small
+                  >
+                }
+              </div>
               <div class="flex flex-wrap gap-2">
                 <button
                   hlmBtn
@@ -955,6 +980,12 @@ export class SalesQuotationDetail {
   });
   // Optional requested delivery date for the order (core#657).
   protected readonly deliveryDate = new FormControl('', { nonNullable: true });
+  /** The customer's own number for the order. */
+  protected readonly orderNumber = new FormControl('', { nonNullable: true });
+  /** The number the field took from the customer's mail. */
+  protected readonly wrote = signal<{ number: string; from: string } | null>(
+    null,
+  );
   private conversion?: { key: string; command: string };
   private controller?: AbortController;
   private readonly now = signal(Date.now());
@@ -1217,10 +1248,27 @@ export class SalesQuotationDetail {
     else this.pending.set(id as Pending);
     // The order takes the date the customer asked for unless changed here.
     const requested = this.quotation()?.offer.deliveryDate;
+    if (id === 'convert') void this.suggestNumber();
     if (id === 'convert')
       this.deliveryDate.setValue(
         requested && requested >= this.today() ? requested : '',
       );
+  }
+  /** The number is in the customer's mail; a person checks and sends it. */
+  private async suggestNumber() {
+    this.orderNumber.reset();
+    this.wrote.set(null);
+    const id = this.quotation()?.id;
+    const controller = this.controller;
+    if (!id || !controller || !this.has(mailGrants.read)) return;
+    const { order } = await customerWrote(
+      [{ kind: 'sales-quotation', id }],
+      this.api.requestHeaders(),
+      controller.signal,
+    );
+    if (controller.signal.aborted || !order || this.orderNumber.dirty) return;
+    this.orderNumber.setValue(order.number);
+    this.wrote.set(order);
   }
   protected readonly reference = computed(() => {
     const saved = this.quotation();
@@ -1594,12 +1642,17 @@ export class SalesQuotationDetail {
     }
     // Keep the command for this reviewed revision and date so a retry returns
     // the same order; Sales requires a retry to repeat the delivery date.
-    const key = `${saved.id}:${saved.revision}:${date}`;
+    const reference = this.orderNumber.value.trim();
+    const key = `${saved.id}:${saved.revision}:${date}:${reference}`;
     if (this.conversion?.key !== key)
       this.conversion = { key, command: crypto.randomUUID() };
     const result = await convertQuotation(
       saved,
-      { command: this.conversion.command, deliveryDate: date || undefined },
+      {
+        command: this.conversion.command,
+        deliveryDate: date || undefined,
+        reference: reference || undefined,
+      },
       this.api.requestHeaders(),
       controller.signal,
     );

@@ -138,6 +138,12 @@ function decodeMail(value: unknown) {
     customerRequest:
       object(value['analysis']) &&
       value['analysis']['type'] === 'customer_request',
+    /** The customer's own order number, as the mail names it. */
+    customerOrder:
+      object(value['analysis']) &&
+      text(value['analysis']['customer_order_number'], 60)
+        ? value['analysis']['customer_order_number']
+        : null,
   };
 }
 
@@ -190,7 +196,7 @@ export function listMail(
     address?: string;
     about?: { kind: string; id: string };
     // Both directions: the conversation at one record (documents-v1 1.9).
-    reference?: { kind: string; id: string };
+    reference?: readonly { kind: string; id: string }[];
   },
   headers: Record<string, string>,
   signal: AbortSignal,
@@ -200,12 +206,50 @@ export function listMail(
   if (filter.about)
     query.set('about', `${filter.about.kind}:${filter.about.id}`);
   if (filter.reference)
-    query.set('reference', `${filter.reference.kind}:${filter.reference.id}`);
+    query.set(
+      'reference',
+      filter.reference.map(({ kind, id }) => `${kind}:${id}`).join(','),
+    );
   return ownerRead(`${root}/mail?${query}`, { headers, signal }, (body) => {
     if (!object(body) || !Array.isArray(body['items'])) return null;
     const items = body['items'].slice(0, 100).map(decodeMail);
     return items.every(Boolean) ? (items as Mail[]) : null;
   });
+}
+
+/** What the customer's mail at these records says, newest first: whom to answer
+ * and their own order number. Nothing when mail cannot be read. */
+export async function customerWrote(
+  records: readonly { kind: string; id: string }[],
+  headers: Record<string, string>,
+  signal: AbortSignal,
+): Promise<{
+  address: string | null;
+  order: { number: string; from: string } | null;
+}> {
+  const read = await listMail({ reference: records }, headers, signal);
+  const received =
+    read.kind === 'ok'
+      ? read.value.filter(
+          ({ direction, state }) =>
+            direction === 'inbound' && state === 'received',
+        )
+      : [];
+  // Nobody reads the answer to an automatic sender.
+  const people = received.filter(
+    ({ from }) => !/^no-?reply/i.test(mailAddress(from) ?? 'noreply'),
+  );
+  const asked = people.find((mail) => mail.customerRequest) ?? people[0];
+  const ordered = received.find((mail) => mail.customerOrder);
+  return {
+    address: asked ? mailAddress(asked.from) : null,
+    order: ordered?.customerOrder
+      ? {
+          number: ordered.customerOrder,
+          from: mailAddress(ordered.from) ?? ordered.from,
+        }
+      : null,
+  };
 }
 
 export const inboundMailRoute = '/documents/mail';

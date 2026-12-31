@@ -88,7 +88,7 @@ async function serve(
   baseURL: string | undefined,
   // inventory-v1 1.21 reports what was ordered and shipped; Sales' own
   // figures are the fallback for an older Inventory.
-  options: { order: object; counted: boolean },
+  options: { order: object; counted: boolean; mail?: object[] },
 ) {
   const sent: Record<string, unknown>[] = [];
   const conversation: string[] = [];
@@ -169,7 +169,7 @@ async function serve(
         });
       if (method === 'GET' && path === '/v1/documents/mail') {
         conversation.push(url.search);
-        return route.fulfill({ json: { items: [] } });
+        return route.fulfill({ json: { items: options.mail ?? [] } });
       }
       if (method === 'POST' && path === '/v1/documents/mail/outbound') {
         const body = route.request().postDataJSON();
@@ -345,6 +345,48 @@ test('fixture: a shipped order reads as fulfilled and sends its confirmation and
     'This document or the record it belongs to was not found',
   );
   expect(unexpected).toEqual([]);
+});
+
+test('fixture: whoever wrote about the order is the one who gets the confirmation', async ({
+  page,
+  baseURL,
+}) => {
+  const mail = (number: number, from: string, analysis: object) => ({
+    id: id(number),
+    direction: 'inbound',
+    state: 'received',
+    message_id: `<${number}@atlas.example>`,
+    from,
+    to: ['sales@novamotion.example'],
+    subject: 'Synthetic',
+    attachments: [],
+    size_bytes: 2048,
+    attempts: 0,
+    error: null,
+    created_at: '2026-12-18T09:00:00Z',
+    sent_at: null,
+    analysis,
+  });
+  const { main } = await serve(page, baseURL, {
+    order: { ...order, customer_reference: undefined },
+    counted: true,
+    mail: [
+      mail(5111, 'no-reply@atlas.example', { type: 'other' }),
+      mail(5112, 'Lee Asker <lee.asker@atlas.example>', {
+        type: 'customer_request',
+      }),
+    ],
+  });
+  await main.getByRole('button', { name: 'Send to customer' }).click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Send order confirmation SO-00000002',
+  });
+  const to = dialog.getByLabel('To');
+  await expect(to).toHaveValue('lee.asker@atlas.example');
+  await expect(to.getByRole('option').last()).toHaveText(
+    'lee.asker@atlas.example · wrote to you about this',
+  );
+  await expect(to.getByRole('option')).toHaveCount(3);
 });
 
 test('fixture: the supply panel reads ordered and shipped from Inventory', async ({

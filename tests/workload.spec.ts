@@ -637,7 +637,7 @@ test('fixture: ways are tried out, compared and one is taken over', async ({
   baseURL,
 }) => {
   const { plan } = await open(page, baseURL, [read, write, setUp]);
-  await page.getByRole('link', { name: 'Try out' }).click();
+  await page.getByRole('link', { name: 'Try out', exact: true }).click();
   await expect(page).toHaveURL(/\/manufacturing\/workload\/try/);
   const main = page.getByRole('main');
   const take = main.getByRole('button', { name: 'Take over' });
@@ -734,6 +734,35 @@ test('fixture: ways are tried out, compared and one is taken over', async ({
   });
 });
 
+test('fixture: a second shift that helps is offered and opens as a way to try', async ({
+  page,
+  baseURL,
+}) => {
+  const { plan } = await open(page, baseURL, [read, write, setUp]);
+  const main = page.getByRole('main');
+  const relief = main.getByRole('region', { name: 'What would help' });
+  await expect(relief).toContainText(
+    /Second shift at 5-axis milling, week \d+–\d+: 1 order fewer too late/,
+  );
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}relief.png` });
+  await relief.getByRole('link', { name: /^Try out/ }).click();
+  await expect(page).toHaveURL(/workload\/try.*way=second_shift/);
+  await expect(main.getByRole('button', { name: /^Remove .+16/ })).toHaveCount(
+    2,
+  );
+  await expect(
+    main
+      .getByRole('region', { name: 'What it means' })
+      .getByRole('columnheader', { name: /Way A/ }),
+  ).toContainText('0 too late');
+  // Offered, not decided: nothing was saved.
+  expect(plan.plant().groups[0]?.['exceptions']).toHaveLength(1);
+  expect(
+    (await new AxeBuilder({ page }).include('main').analyze()).violations,
+  ).toEqual([]);
+});
+
 test('fixture: trying out counts the calculation the workload was opened for', async ({
   page,
   baseURL,
@@ -752,7 +781,7 @@ test('fixture: trying out counts the calculation the workload was opened for', a
     history.pushState(null, '', url);
     dispatchEvent(new PopStateEvent('popstate'));
   }, quotation);
-  await page.getByRole('link', { name: 'Try out' }).click();
+  await page.getByRole('link', { name: 'Try out', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/workload/try.*${quotation}`));
   const main = page.getByRole('main');
   await main

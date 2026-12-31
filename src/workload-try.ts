@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -116,6 +116,7 @@ const later = (day: string, count: number) =>
 export class WorkloadTry {
   private readonly api = inject(ArticleApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
@@ -176,8 +177,30 @@ export class WorkloadTry {
 
   /** Ways a person has made stay when the work is read again. */
   private begin(now: Workload) {
-    if (!this.ways().length) return this.ways.set([fresh('A', now)]);
+    if (!this.ways().length) {
+      const way = { ...fresh('A', now), hours: this.reliefHours(now) };
+      this.ways.set([way]);
+      if (way.hours.length) void this.work(way);
+      return;
+    }
     for (const way of this.ways()) void this.work(way);
+  }
+
+  /** The hours a person came here to look at. */
+  private reliefHours({ relief }: Workload): TriedHours[] {
+    const query = this.route.snapshot.queryParamMap;
+    const own = relief?.find(
+      ({ group_id, way }) =>
+        group_id === query.get('group') && way === query.get('way'),
+    );
+    const reason = this.t()(
+      own?.way === 'second_shift' ? 'workloadShift' : 'workloadTryOvertime',
+    );
+    return (own?.hours ?? []).map((hours) => ({
+      ...hours,
+      group_id: own?.group_id ?? '',
+      reason,
+    }));
   }
 
   private readonly now = computed(() => {

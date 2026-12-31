@@ -3,6 +3,7 @@ import {
   computed,
   inject,
   input,
+  type OnDestroy,
   output,
   signal,
   viewChild,
@@ -21,6 +22,7 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { countryChoices } from './countries';
+import { customerWrote, mailGrants } from './mail-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { refusalText, type Refusal } from './refusal';
@@ -96,7 +98,19 @@ type DetailsOrder = Omit<
               autocomplete="off"
               maxlength="60"
               [formControl]="reference"
+              [attr.aria-describedby]="
+                wrote() ? 'order-details-reference-hint' : null
+              "
             />
+            @if (wrote(); as found) {
+              <small
+                id="order-details-reference-hint"
+                class="text-muted-foreground [overflow-wrap:anywhere]"
+                >{{
+                  t()('mailOrderNumberFrom').replace('{from}', found.from)
+                }}</small
+              >
+            }
           </div>
           <fieldset
             class="m-0 grid min-w-0 gap-3 border-0 p-0"
@@ -276,8 +290,9 @@ type DetailsOrder = Omit<
     </hlm-dialog>
   `,
 })
-export class SalesOrderDetails {
+export class SalesOrderDetails implements OnDestroy {
   private readonly api = inject(ArticleApi);
+  private readonly lifetime = new AbortController();
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
@@ -309,6 +324,10 @@ export class SalesOrderDetails {
     ),
   );
   protected readonly reference = text();
+  /** The number the field took from the customer's mail. */
+  protected readonly wrote = signal<{ number: string; from: string } | null>(
+    null,
+  );
   protected readonly place = new FormGroup({
     name: text(),
     street: text(),
@@ -350,7 +369,9 @@ export class SalesOrderDetails {
     const { customerReference, deliveryPlace } = this.order();
     const german = this.preferences.german();
     this.failure.set(null);
-    this.reference.setValue(customerReference ?? '');
+    this.reference.reset(customerReference ?? '');
+    this.wrote.set(null);
+    if (!customerReference) void this.suggestNumber();
     this.place.reset({
       name: deliveryPlace?.name ?? '',
       street: deliveryPlace?.street ?? '',
@@ -371,6 +392,27 @@ export class SalesOrderDetails {
       this.prices.setControl(line.id, field);
     }
     this.dialog().open();
+  }
+
+  ngOnDestroy() {
+    this.lifetime.abort();
+  }
+
+  private async suggestNumber() {
+    const { id, quotationId } = this.order();
+    if (!this.api.grant()?.permissions.includes(mailGrants.read)) return;
+    const { order } = await customerWrote(
+      [
+        { kind: 'sales-order', id },
+        ...(quotationId ? [{ kind: 'sales-quotation', id: quotationId }] : []),
+      ],
+      this.api.requestHeaders(),
+      this.lifetime.signal,
+    );
+    // What a person typed meanwhile stays.
+    if (!order || this.reference.dirty || this.order().id !== id) return;
+    this.reference.setValue(order.number);
+    this.wrote.set(order);
   }
 
   /** What differs from the order, or null when a price is not right. */

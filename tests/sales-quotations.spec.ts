@@ -773,7 +773,34 @@ test('Conversion retries with the same command and links the order', async ({
   page,
 }) => {
   const calls = await serveQuotations(page, { failConversion: 1 });
-  await signIn(page, allGrants);
+  await page.route('**/v1/documents/mail?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: '00000000-0000-4000-8000-000000005201',
+            direction: 'inbound',
+            state: 'received',
+            message_id: '<order@customer.example>',
+            from: 'Sam Buyer <buyer@customer.example>',
+            to: ['sales@example.com'],
+            subject: 'Our order 4500012345',
+            attachments: [],
+            size_bytes: 2048,
+            attempts: 0,
+            error: null,
+            created_at: '2026-12-18T09:00:00Z',
+            sent_at: null,
+            analysis: {
+              type: 'customer_order',
+              customer_order_number: '4500012345',
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await signIn(page, [...allGrants, 'documents.mail.read']);
   const main = page.getByRole('main');
   await visit(page, `/sales/quotations/${ids.accepted}?${scope}`);
   await main.getByRole('button', { name: 'Create order' }).click();
@@ -783,6 +810,12 @@ test('Conversion retries with the same command and links the order', async ({
   await main
     .getByLabel('Requested delivery date (optional)')
     .fill('2099-03-01');
+  // The customer's mail names their order number; a person only checks it.
+  const number = main.getByLabel('Customer’s order number (optional)');
+  await expect(number).toHaveValue('4500012345');
+  await expect(number).toHaveAccessibleDescription(
+    'From the mail of buyer@customer.example. Please check it.',
+  );
   await main.getByRole('button', { name: 'Create the order' }).click();
   await expect(main.getByText(/Request failed/)).toBeVisible();
   await main.getByRole('button', { name: 'Create the order' }).click();
@@ -796,7 +829,10 @@ test('Conversion retries with the same command and links the order', async ({
     .map(({ body }) => body as { command_id: string });
   expect(sent).toHaveLength(2);
   expect(sent[1]).toEqual(sent[0]);
-  expect(sent[0]).toMatchObject({ delivery_date: '2099-03-01' });
+  expect(sent[0]).toMatchObject({
+    delivery_date: '2099-03-01',
+    customer_reference: '4500012345',
+  });
   expect(sent[0]).not.toHaveProperty('order_id');
   await expect(
     main

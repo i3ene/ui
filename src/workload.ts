@@ -133,6 +133,35 @@ export class WorkloadPage {
   protected readonly maySetUp = computed(() => this.may(workloadGrants.groups));
   private readonly asked = askedQuotation();
   /** Trying out counts the same calculation. */
+  /** More hours that would help, with the weeks they take. */
+  protected readonly relief = computed(() => {
+    const loaded = this.loaded();
+    if (loaded.kind !== 'ok') return [];
+    const { groups, weeks, relief } = loaded.value;
+    const t = this.t();
+    const week = (day = '') =>
+      weeks.filter(({ start }) => start <= day).at(-1)?.number ?? '';
+    return (relief ?? []).map(({ group_id, way, fewer_late, hours }) => {
+      const [first, last] = [week(hours[0]?.from), week(hours.at(-1)?.from)];
+      const one = fewer_late === 1;
+      return {
+        id: `${group_id}/${way}`,
+        query: { ...this.tryQuery(), group: group_id, way },
+        does: t(
+          way === 'saturday' ? 'workloadReliefSaturday' : 'workloadReliefShift',
+        )
+          .replace(
+            '{group}',
+            groups.find(({ id }) => id === group_id)?.name ?? '',
+          )
+          .replace('{weeks}', first === last ? `${first}` : `${first}–${last}`),
+        helps: t(one ? 'workloadReliefOne' : 'workloadReliefMany').replace(
+          '{count}',
+          `${fewer_late}`,
+        ),
+      };
+    });
+  });
   protected readonly tryQuery = computed(() => ({
     ...this.scope(),
     quotation: this.asked(),
