@@ -275,7 +275,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             }
           </nabs-order-risk>
         }
-        @if (saved.status !== 'cancelled' && !saved.internal) {
+        @if (saved.status !== 'cancelled' && !saved.internal && !allBilled()) {
           <nabs-delivery-abroad [customerId]="saved.customer.id" />
         }
         <section
@@ -1775,15 +1775,19 @@ export class SalesOrderDetail {
   private readonly billed = computed(
     () => this.billable() && !this.invoiceable(),
   );
-  // The step itself is done once nothing is left to deliver, do or bill.
-  private readonly invoiced = computed(() => {
+  /** Nothing is left to deliver, do or bill. */
+  protected readonly allBilled = computed(() => {
     const fulfillment = this.order()?.fulfillment;
     return (
-      this.billed() &&
       fulfillment?.status === 'shipped' &&
-      fulfillment.services.every((service) => service.done)
+      fulfillment.services.every((service) => service.done) &&
+      !this.unbilled().length &&
+      !this.unbilledServices().length
     );
   });
+  private readonly invoiced = computed(
+    () => this.billable() && this.allBilled(),
+  );
   private readonly invoices = signal<readonly string[]>([]);
   /** The invoice of a billed order; several are listed in the order file. */
   private readonly invoiceLink = computed(() => {
