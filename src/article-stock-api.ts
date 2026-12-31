@@ -80,8 +80,13 @@ function releases(pool: Record<string, unknown>) {
     : null;
 }
 
-/** The material revisions Inventory has stock of; null stands for none. */
-export function readStockedRevisions(sku: string, call: OwnerCall) {
+/** The material revisions Inventory has stock of, or keeps even when none is
+ * left; null stands for none. */
+export function readStockedRevisions(
+  sku: string,
+  call: OwnerCall,
+  empty = false,
+) {
   return ownerRead(
     `/v1/inventory/article-stock/revisions?${new URLSearchParams({ sku })}`,
     call,
@@ -93,6 +98,7 @@ export function readStockedRevisions(sku: string, call: OwnerCall) {
         const revision = stock['product_revision'];
         if (revision !== null && typeof revision !== 'string') return null;
         if (
+          empty ||
           stock['warehouses'].some(
             (row) => object(row) && partFigure(row['in_stock'])?.value,
           )

@@ -46,6 +46,9 @@ interface Fixture {
 }
 
 async function serve(page: Page, fixture: Fixture) {
+  await page.route('**/v1/inventory/article-stock/revisions?**', (route) =>
+    route.fulfill({ status: 404 }),
+  );
   await page.route('**/v1/inventory/warehouses/**', async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -284,6 +287,55 @@ test('fixture: count a bin, record it against the snapshot and post the reviewed
   await expect(
     section.getByRole('table', { name: 'Recorded counts, newest first' }),
   ).toContainText('Adjusted');
+});
+
+test('fixture: the article is found by name and its version chosen where there are several', async ({
+  page,
+}) => {
+  const state = fixture();
+  await serve(page, state);
+  await page.route('**/v1/articles:search', (route) =>
+    route.fulfill({
+      json: { matches: [{ sku: 'NM-FERRULE', name: 'Ferrule 12 mm' }] },
+    }),
+  );
+  const kept = (product_revision: string | null, in_stock: string) => ({
+    sku: 'NM-FERRULE',
+    product_revision,
+    warehouses: [{ warehouse_id: warehouse, in_stock, available: in_stock }],
+  });
+  await page.route('**/v1/inventory/article-stock/revisions?**', (route) =>
+    route.fulfill({
+      json: {
+        sku: 'NM-FERRULE',
+        revisions: [kept(null, '12 EA'), kept('A', '0 EA')],
+      },
+    }),
+  );
+  const section = await connect(page, counter);
+  await section.getByText('Count a location').click();
+  await section
+    .getByLabel('Location to count')
+    .selectOption({ label: 'RACK-01 · Ferrule rack' });
+  await section.getByLabel('Article number').fill('ferr');
+  await page.getByRole('option', { name: /Ferrule 12 mm/ }).click();
+  await expect(section.getByLabel('Article number')).toHaveValue('NM-FERRULE');
+  await expect(section.getByLabel('Version')).toHaveCount(0);
+
+  await section.getByRole('button', { name: 'Enter count' }).click();
+  await expect(
+    section.getByText('This article is kept in several versions.'),
+  ).toBeVisible();
+  // A version with nothing left on record may still be lying there.
+  await section.getByLabel('Version').selectOption('A');
+  const read = page.waitForRequest((request) =>
+    request.url().includes(`${detail}/stock?`),
+  );
+  await section.getByRole('button', { name: 'Enter count' }).click();
+  expect(new URL((await read).url()).searchParams.get('revision')).toBe('A');
+  await expect(
+    section.getByLabel('Counted quantity (whole pieces)'),
+  ).toBeVisible();
 });
 
 test('fixture: a correction hands its article and place over to the count', async ({
