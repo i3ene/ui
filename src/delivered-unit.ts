@@ -1099,7 +1099,9 @@ export class DeliveredUnitPage {
       .sort()
       .at(-1);
     const replaced = (changes ?? []).filter(
-      (change) => change.removed.length && change.installed.length,
+      (change) =>
+        change.kind === 'part_replaced' ||
+        (change.removed.length && change.installed.length),
     ).length;
     const open = this.casesFailed()
       ? state.unit.openCases
