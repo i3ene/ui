@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { simulateBom } from '../scripts/mock/bom.mjs';
+import { compareParts } from '../src/bom-workbench-api';
 import { openWorkspaceAccess } from './support/workspace-preferences';
 
 const tenant = 'ddcae139-c1e8-47d2-8b48-349cb6f30ce5';
@@ -14,6 +15,21 @@ const withheld = (json: object) =>
       key === 'unit_price' || key === 'cost' ? undefined : value,
     ),
   );
+
+const shot = async (page: Page, name: string) => {
+  if (!process.env['SHOT']) return;
+  for (const [size, width] of [
+    ['d', 1366],
+    ['p', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 1700 });
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `${process.env['SHOT']}${name}-${size}.png`,
+      fullPage: true,
+    });
+  }
+};
 
 async function openWorkbench(
   page: Page,
@@ -454,4 +470,148 @@ test('a link to the findings opens the analysis at once', async ({ page }) => {
     dispatchEvent(new PopStateEvent('popstate'));
   }, `/manufacturing/boms/NM-PACKER/v1.0?${scope}&view=analysis`);
   await expect(analysis).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a comparison says whether a changed part is ordered, there or in work', async ({
+  page,
+}) => {
+  const pieces = (value: number) => ({ value: String(value), unit: 'EA' });
+  const id = (tail: number) =>
+    `7c1e5b20-4d3a-4f6b-8a91-${String(tail).padStart(12, '0')}`;
+  const assembly = (
+    tail: number,
+    sku: string,
+    revision: string,
+    completed: number,
+    part: string,
+  ) => ({
+    id: id(tail),
+    assembly_order_number: `AO-2026${String(tail).padStart(6, '0')}`,
+    state: 'open',
+    sales_order_id: id(90),
+    line_id: id(91),
+    sku,
+    bom_revision: revision,
+    bom_version: 1,
+    quantity: pieces(3),
+    completed: pieces(completed),
+    open: pieces(3 - completed),
+    components: [
+      {
+        sku: part,
+        revision: null,
+        name: part,
+        per_unit: pieces(1),
+        quantity: pieces(3),
+      },
+    ],
+    completions: [],
+    created_at: '2026-12-18T14:32:00Z',
+  });
+  const asked: string[] = [];
+  await page.route('**/v1/inventory/article-stock/revisions?*', (route) => {
+    const sku = new URL(route.request().url()).searchParams.get('sku') ?? '';
+    asked.push(sku);
+    return sku === 'NM-CABLE'
+      ? route.fulfill({
+          json: {
+            sku,
+            revisions: [
+              {
+                product_revision: 'v1.0',
+                warehouses: [
+                  {
+                    in_stock: pieces(12),
+                    available: pieces(2),
+                    on_order: pieces(8),
+                    purchase_orders: [
+                      {
+                        purchase_order_id: id(50),
+                        purchase_order_number: 'PO-2026-000050',
+                        open: pieces(8),
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        })
+      : route.fulfill({ status: sku === 'NM-SENSOR' ? 503 : 404 });
+  });
+  await openWorkbench(page, 'draft', [
+    'inventory.reservation.read',
+    'manufacturing.assembly-order.read',
+    'procurement.purchase-order.read',
+  ]);
+  await page.route('**/v1/manufacturing/assembly-orders?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          assembly(7, 'NM-PACKER', 'v1.0', 1, 'NM-CABLE'),
+          assembly(8, 'NM-OTHER', 'v1.0', 0, 'NM-CABLE'),
+          assembly(9, 'NM-DRIVE', 'v1.0', 0, 'NM-FERRULE'),
+        ],
+        next_after: null,
+      },
+    }),
+  );
+  const main = page.getByRole('main');
+  await main.getByRole('tab', { name: 'Compare' }).click();
+  // The order of the old version is named: it keeps its bill of materials.
+  const old = main.getByRole('note');
+  await expect(old).toContainText('Still being built to v1.0:');
+  await expect(old).toContainText('AO-2026000007 (Assembly 1 of 3)');
+  await expect(old).not.toContainText('AO-2026000009');
+
+  const cable = main.getByRole('row', { name: /NM-CABLE/ });
+  await expect(cable).toContainText('12 EA in stock');
+  await expect(cable).toContainText('8 EA ordered');
+  await expect(
+    cable.getByRole('link', { name: 'PO-2026-000050' }),
+  ).toBeVisible();
+  await expect(cable).toContainText('AO-2026000007');
+  // Another product using the part does not change with this one.
+  await expect(cable).not.toContainText('AO-2026000008');
+  await expect(main.getByRole('row', { name: /NM-SENSOR-IOL/ })).toContainText(
+    'Not ordered, none in stock',
+  );
+  // Unread is not the same as nothing.
+  await expect(main.getByRole('row', { name: /NM-SENSORInd/ })).toContainText(
+    'Stock could not be read',
+  );
+  const ferrule = main.getByRole('row', { name: /NM-FERRULE/ });
+  await expect(ferrule).toContainText('v1.0');
+  await expect(ferrule).toContainText('v1.1');
+  await expect(ferrule).toContainText('AO-2026000009 (not begun)');
+  expect(asked.sort()).toEqual([
+    'NM-CABLE',
+    'NM-FERRULE',
+    'NM-SENSOR',
+    'NM-SENSOR-IOL',
+  ]);
+  await expectAccessible(page);
+  // On a phone only the table scrolls sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tabs = main.getByRole('tabpanel', { name: 'Compare' });
+  await expect
+    .poll(() => tabs.evaluate((own) => own.clientWidth))
+    .toBeLessThan(390);
+  await shot(page, 'change');
+});
+
+test('a part with only a new version is a change', () => {
+  const part = (accepts: string) => ({
+    materials: [
+      { sku: 'NM-PLATE', name: 'Plate', accepts, quantity: '0.5', unit: 'M' },
+      { sku: 'NM-PLATE', name: 'Plate', quantity: '0.25', unit: 'M' },
+    ],
+    assemblies: [],
+  });
+  expect(compareParts(part('v1.0'), part('v1.0'))[0]?.change).toBe('same');
+  expect(compareParts(part('v1.0'), part('v2.0'))[0]).toMatchObject({
+    change: 'version',
+    after: { quantity: '0.75' },
+    versions: { before: ['v1.0'], after: ['v2.0'] },
+  });
 });

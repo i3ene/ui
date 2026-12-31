@@ -4,6 +4,7 @@
 }
 .bench {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
   padding: var(--space-4, 1rem);
   border: var(--border-width) solid var(--edge);
@@ -155,16 +156,11 @@ svg.filled {
 }
 .pick {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
   align-items: center;
   gap: var(--space-2, 0.5rem);
   font-size: 0.875rem;
-}
-.select {
-  min-block-size: 2rem;
-  padding-inline: 0.5rem;
-  border: var(--border-width) solid var(--edge-strong, var(--edge));
-  border-radius: var(--radius-md, 0.5rem);
-  color: inherit;
 }
 
 /* Tree grid */

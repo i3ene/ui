@@ -767,3 +767,78 @@ test('fixture: trying out counts the calculation the workload was opened for', a
   await main.getByRole('link', { name: 'Workload', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/workload\\?.*${quotation}`));
 });
+
+test('fixture: machines have names and report what they do beside the planned hours', async ({
+  page,
+  baseURL,
+}) => {
+  const { plan } = await open(page, baseURL, [read, write, setUp]);
+  const row = page.getByRole('row', { name: /5-axis milling/ }).first();
+  const now = row.getByRole('button', {
+    name: '1 of 1 running · 5-axis milling',
+  });
+  await now.click();
+  const popover = page.getByRole('group', { name: '1 of 1 running' });
+  await expect(popover).toContainText('Milling machine 1');
+  await expect(popover).toContainText('Runs since Dec 16, 2026');
+  await expect(popover).toContainText('SO-00000022 · 5-axis milling');
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}now.png` });
+  expect(
+    (await new AxeBuilder({ page }).include('[hlmPopoverContent]').analyze())
+      .violations,
+  ).toEqual([]);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /SO-00000022/ }).click();
+  await expect(
+    page.getByText(
+      'Machine: 0:50 h set up, 3:30 h run · 14 good · 1 scrap · running',
+    ),
+  ).toBeVisible();
+  if (process.env['SHOT'])
+    await page.screenshot({
+      path: `${process.env['SHOT']}steps.png`,
+      fullPage: true,
+    });
+  // What a machine reported is not sent back with the steps.
+  await page.getByRole('button', { name: 'Edit steps' }).click();
+  const sent = page.waitForRequest((request) => request.method() === 'PUT');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save steps' })
+    .click();
+  expect((await sent).postData()).not.toContain('run_minutes');
+
+  // A second name needs a second machine.
+  await row.getByRole('button', { name: 'Edit 5-axis milling' }).click();
+  const box = page.getByRole('dialog', { name: 'Edit machine group' });
+  const first = box.getByLabel('Name of machine 1');
+  await expect(first).toHaveValue('Milling machine 1');
+  await first.fill('Mill East');
+  await box.getByRole('button', { name: 'Name a machine' }).click();
+  const second = box.getByLabel('Name of machine 2');
+  await expect(second).toBeFocused();
+  await second.fill('mill east');
+  const save = box.getByRole('button', { name: 'Save' });
+  await save.click();
+  await expect(box).toContainText('Another machine has this name.');
+  await expect(second).toBeFocused();
+  await second.fill('Mill West');
+  await save.click();
+  await expect(box).toContainText('The group does not have so many machines.');
+  await box.getByLabel('How many').fill('2');
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}names.png` });
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await save.click();
+  await expect(box).toBeHidden();
+  const [milling] = plan.plant().groups as { units: { name: string }[] }[];
+  expect(milling.units.map(({ name }) => name)).toEqual([
+    'Mill East',
+    'Mill West',
+  ]);
+});

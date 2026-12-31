@@ -90,6 +90,9 @@ import { clock, readWorkOnRecord, type WorkOnRecord } from './working-time-api';
                     <span class="tabular-nums">{{ own.text }}</span>
                   }
                 }
+                @if (machine(step); as own) {
+                  <span class="tabular-nums">{{ own }}</span>
+                }
                 @for (own of assemblies(step); track own.id) {
                   <nabs-record-link kind="assembly-order" [ref]="own.id">{{
                     own.number
@@ -353,6 +356,10 @@ export class WorkSteps {
     return bookedText(step, this.hours(), this.t());
   }
 
+  protected machine(step: PlannedStep) {
+    return machineText(step, this.t(), this.format().plain);
+  }
+
   protected here({ id }: PlannedStep) {
     const subject = this.work.running()?.subject;
     return subject?.id === this.job().id && subject.step?.id === id;
@@ -495,6 +502,36 @@ function bookedText(
     : { text: t('workingTimeBooked').replace('{time}', time), over: false };
 }
 
+/** "Machine: 0:50 h set up, 3:30 h run · 14 good · 1 scrap" */
+function machineText(
+  { machine }: PlannedStep,
+  t: (message: Message) => string,
+  plain: (value: string) => string,
+) {
+  if (!machine) return '';
+  const { setup_minutes: setup, run_minutes: run, good, scrap } = machine;
+  const time = (message: Message, minutes: number) =>
+    minutes ? t(message).replace('{time}', clock(minutes)) : '';
+  const pieces = (message: Message, count: number) =>
+    count ? t(message).replace('{count}', plain(String(count))) : '';
+  const spent = [
+    time('machineSetupTime', setup),
+    time('machineRunTime', run),
+  ].filter(Boolean);
+  return [
+    spent.length ? t('machineTime').replace('{time}', spent.join(', ')) : '',
+    pieces('machineGood', good),
+    pieces('machineScrap', scrap),
+    machine.running
+      ? spent.length
+        ? t('machineRunning')
+        : t('machineTime').replace('{time}', t('machineRunning'))
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /** The hours recorded for an order, read again with every change. */
 function workedOn(order: () => string | null) {
   const api = inject(ArticleApi);
@@ -557,8 +594,11 @@ function workedOn(order: () => string | null) {
                 <nabs-status-label tone="warning">{{
                   own.text
                 }}</nabs-status-label>
-              } @else {
+              } @else if (own.text) {
                 <span class="tabular-nums">{{ own.text }}</span>
+              }
+              @if (own.machine) {
+                <span class="tabular-nums">{{ own.machine }}</span>
               }
             </li>
           }
@@ -584,19 +624,32 @@ export class OrderWorkSteps {
   private readonly work = inject(WorkingTime);
   /** Nothing is left to do: what remains is how long it took. */
   private readonly closedOrder = computed(() =>
-    typeof this.loaded() === 'object' && !this.job() && this.work.available()
-      ? this.orderId()
-      : null,
+    typeof this.loaded() === 'object' && !this.job() ? this.orderId() : null,
   );
-  private readonly hours = workedOn(this.closedOrder);
+  private readonly hours = workedOn(() =>
+    this.work.available() ? this.closedOrder() : null,
+  );
   private readonly planned = signal<readonly PlannedStep[]>([]);
-  protected readonly past = computed(() =>
-    (this.hours()?.steps ?? []).flatMap(({ id, title }) => {
-      const step = this.planned().find((own) => own.id === id) ?? { id, title };
+  protected readonly past = computed(() => {
+    const steps = new Map<string, PlannedStep>();
+    for (const own of [...this.planned(), ...(this.hours()?.steps ?? [])])
+      if (!steps.has(own.id)) steps.set(own.id, own);
+    return [...steps.values()].flatMap((step) => {
       const own = bookedText(step, this.hours(), this.t());
-      return own ? [{ id, title, ...own }] : [];
-    }),
-  );
+      const machine = machineText(step, this.t(), this.format().plain);
+      return own || machine
+        ? [
+            {
+              id: step.id,
+              title: step.title,
+              machine,
+              text: own?.text ?? '',
+              over: own?.over ?? false,
+            },
+          ]
+        : [];
+    });
+  });
 
   constructor() {
     effect((onCleanup) => {

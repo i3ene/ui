@@ -234,6 +234,7 @@
                         class="block text-xs font-normal text-muted-foreground"
                         >{{ places(group) }}</span
                       >
+                      <nabs-machines-now [group]="group" [jobs]="work.jobs" />
                       @for (own of group.standstills; track own.id) {
                         <nabs-machine-standstill
                           class="block"

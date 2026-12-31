@@ -83,6 +83,11 @@ import {
   type Plausibility,
   type Severity,
 } from './bom-workbench-api';
+import {
+  AssemblyProgress,
+  changeStateReader,
+  PartState,
+} from './bom-change-state';
 import { BuildReadiness, materialNeedsReader } from './material-needs';
 import type { NetStatus } from './material-needs-api';
 import { pinName, versionName, type RevisionPin } from './bom-pin';
@@ -134,6 +139,7 @@ const changeMessage: Record<Change, Message> = {
   added: 'bwChangeAdded',
   removed: 'bwChangeRemoved',
   changed: 'bwChangeChanged',
+  version: 'bwChangeVersion',
   same: 'bwChangeSame',
 };
 
@@ -157,6 +163,7 @@ function amount(value: Money | undefined) {
     UnitPipe,
     HlmNativeSelectImports,
     ActionIcon,
+    AssemblyProgress,
     BomDraftCreate,
     BuildReadiness,
     Feedback,
@@ -191,6 +198,7 @@ function amount(value: Money | undefined) {
     LucideTruck,
     LucideSigma,
     LucideWarehouse,
+    PartState,
     RouterLink,
     StatusLabel,
   ],
@@ -358,7 +366,7 @@ export class BomWorkbench {
       withoutSupplier: load.value.materials.filter(
         (part) => part.supplier === 'missing',
       ).length,
-      parts: load.value.materials.length,
+      parts: new Set(load.value.materials.map(({ sku }) => sku)).size,
       assemblies: load.value.assemblies.length,
       // Unknown is not zero: null until the needs are read.
       short:
@@ -407,7 +415,7 @@ export class BomWorkbench {
     const now = this.structure();
     const then = this.comparison();
     if (now.state !== 'done' || then.state !== 'done') return null;
-    const rows = compareParts(then.value.materials, now.value.materials);
+    const rows = compareParts(then.value, now.value);
     return {
       rows: this.onlyChanges()
         ? rows.filter((row) => row.change !== 'same')
@@ -421,6 +429,35 @@ export class BomWorkbench {
           : undefined,
     };
   });
+
+  /** Whether the parts that change are already ordered, there or in work. */
+  protected readonly state = changeStateReader(() =>
+    this.view() === 'compare'
+      ? (this.differences()
+          ?.rows.filter(({ change }) => change !== 'same')
+          .map(({ sku }) => sku) ?? null)
+      : null,
+  );
+  protected readonly builds = computed(() => {
+    const now = this.structure();
+    const then = this.comparison();
+    return new Set([
+      this.detail().sku,
+      ...[now, then]
+        .flatMap((read) => (read.state === 'done' ? read.value.assemblies : []))
+        .map(({ sku }) => sku),
+    ]);
+  });
+  /** Open assembly orders that keep the version compared with. */
+  protected readonly stillBuilt = computed(() =>
+    this.state
+      .assemblies()
+      .filter(
+        ({ order }) =>
+          order.sku === this.detail().sku &&
+          order.bomRevision === this.against(),
+      ),
+  );
 
   protected readonly sortedFindings = computed(() => {
     const check = this.check();

@@ -133,6 +133,14 @@ const partLine = (position, sku, name, pieces) => ({
   unit,
   kind: 'component',
 });
+// The version of the article a line takes.
+const ferrule = (label, pieces) => ({
+  ...partLine(3, 'NM-FERRULE', 'Cable ferrule', pieces),
+  accepts: {
+    version_id: `5e9d3f42-1c7b-4a80-9e65-0000000000${label === 'v1.0' ? 10 : 11}`,
+    label,
+  },
+});
 const driveLine = assemblyLine(1, drive, 2);
 const motorLine = partLine(1, 'NM-MOTOR-24', 'Drive motor 24 V, 250 W', 1);
 // Three levels: packaging station > drive module > gearbox.
@@ -140,7 +148,7 @@ const lines = {
   [parent.identifier]: [
     driveLine,
     partLine(2, 'NM-SENSOR', 'Inductive sensor M12', 4),
-    partLine(3, 'NM-FERRULE', 'Cable ferrule', 20),
+    ferrule('v1.0', 20),
     partLine(4, 'NM-CABLE', 'Control cable 5 m', 2),
   ],
   [drive.identifier]: [
@@ -168,11 +176,12 @@ const lines = {
     assemblyLine(2, gearbox, 1),
     partLine(3, 'NM-FERRULE', 'Cable ferrule', 6),
   ],
-  // The draft forgets the cable, takes a pricier sensor and triples the ferrules.
+  // The draft forgets the cable, takes a pricier sensor and triples the ferrules,
+  // which come in a new version.
   [draft.identifier]: [
     driveLine,
     partLine(2, 'NM-SENSOR-IOL', 'Inductive sensor M12 IO-Link', 4),
-    partLine(3, 'NM-FERRULE', 'Cable ferrule', 60),
+    ferrule('v1.1', 60),
   ],
 };
 // Purchase prices in EUR cents and whether a preferred supplier is set.
@@ -234,6 +243,11 @@ const strip = (nodes) =>
     ...node,
     children: strip(node.children),
   }));
+const withoutVersions = (nodes) =>
+  nodes.map(({ accepts: _accepts, ...node }) => ({
+    ...node,
+    children: withoutVersions(node.children),
+  }));
 function costSummary(tree) {
   const parts = totals(tree, 'component');
   const prices = parts.map((part) => purchase[part.sku] ?? []);
@@ -275,6 +289,7 @@ function explode(record, quantity, path, level) {
         level,
         pieces_per_parent: line.pieces,
         quantity_per_parent: ea(line.pieces),
+        accepts: line.accepts,
         children: [],
       };
     const child = [...released_, ...stockRunBoms].find(
@@ -302,11 +317,12 @@ function totals(tree, kind, withCost = false) {
   const walk = (nodes) => {
     for (const node of nodes) {
       if (node.kind === kind) {
-        const key = `${node.sku}/${node.revision ?? ''}`;
+        const key = `${node.sku}/${node.revision ?? node.accepts?.label ?? ''}`;
         const entry = sums.get(key) ?? {
           sku: node.sku,
           name: node.name,
           ...(node.revision ? { revision: node.revision } : {}),
+          ...(node.accepts ? { accepts: node.accepts } : {}),
           quantity: 0n,
           unit,
         };
@@ -484,7 +500,8 @@ export function simulateBom(path, query, method, mode) {
     return {
       root,
       basis: 'gross',
-      tree,
+      // The version of a component is told with the totals.
+      tree: withoutVersions(tree),
       materials: totals(tree, 'component', costs),
       assemblies: totals(tree, 'assembly'),
       unit,

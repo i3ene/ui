@@ -30,6 +30,18 @@ export interface OtherHours {
   hours: string;
   reason?: string;
 }
+export interface MachineUnit {
+  id: string;
+  name: string;
+}
+/** What machines reported on a step; it is nobody's working time. */
+export interface MachineTime {
+  setup_minutes: number;
+  run_minutes: number;
+  good: number;
+  scrap: number;
+  running: boolean;
+}
 export interface MachineGroup {
   id: string;
   name: string;
@@ -38,6 +50,8 @@ export interface MachineGroup {
   hours: string[];
   /** Services of the calculation whose hours belong here. */
   services?: string[];
+  /** The machines by name, for a company whose machines report themselves. */
+  units?: MachineUnit[];
   exceptions?: OtherHours[];
 }
 export interface MachineGroups {
@@ -84,6 +98,7 @@ export interface PlannedStep extends StepInput {
   total_hours?: string;
   /** What is still to do, once it began or some pieces are finished. */
   open_hours?: string;
+  machine?: MachineTime;
 }
 export interface JobAssembly {
   id: string;
@@ -133,6 +148,13 @@ export interface Workload {
     name: string;
     machines: number;
     standstills?: Standstill[];
+    units?: (MachineUnit & {
+      now?: {
+        kind: 'setup' | 'run';
+        since: string;
+        step: { order_id: string; step_id: string };
+      };
+    })[];
     weeks: GroupWeek[];
   }[];
   jobs: Job[];
@@ -171,6 +193,11 @@ const step = (row: Fields) =>
     (object(row['built']) &&
       count(row['built']['finished']) &&
       count(row['built']['total']))) &&
+  (row['machine'] === undefined ||
+    (object(row['machine']) &&
+      ['setup_minutes', 'run_minutes', 'good', 'scrap'].every((key) =>
+        count((row['machine'] as Fields)[key]),
+      ))) &&
   (row['done'] === undefined || object(row['done']));
 const job = (row: Fields) =>
   (row['kind'] === 'order' || row['kind'] === 'quotation') &&
@@ -200,6 +227,14 @@ const job = (row: Fields) =>
   (row['pieces'] === undefined || count(row['pieces'])) &&
   count(row['revision']) &&
   list(row['steps'], step);
+
+const unit = (row: Fields) =>
+  text(row['id']) &&
+  text(row['name']) &&
+  (row['now'] === undefined ||
+    (object(row['now']) &&
+      text(row['now']['since']) &&
+      object(row['now']['step'])));
 
 const standstill = (row: Fields) =>
   text(row['id']) &&
@@ -234,6 +269,7 @@ function decodeWorkload(value: unknown): Workload | null {
         text(row['name']) &&
         (row['standstills'] === undefined ||
           list(row['standstills'], standstill)) &&
+        (row['units'] === undefined || list(row['units'], unit)) &&
         list(row['weeks'], cell) &&
         (row['weeks'] as unknown[]).length === weeks,
     ) &&
@@ -371,6 +407,7 @@ export const stepInputs = (job: Job): StepInput[] =>
       built: _built,
       total_hours: _total,
       open_hours: _open,
+      machine: _machine,
       ...input
     } = step;
     return input;

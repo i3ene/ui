@@ -34,6 +34,7 @@ import {
   workProblem,
   type MachineGroup,
   type MachineGroups,
+  type MachineUnit,
   type OtherHours,
 } from './workload-api';
 
@@ -44,6 +45,11 @@ const period = (own?: OtherHours, hours = '0') =>
     through: text(own?.through),
     hours: text(hours),
     reason: text(own?.reason),
+  });
+const unit = (own?: MachineUnit) =>
+  new FormGroup({
+    id: text(own?.id ?? crypto.randomUUID()),
+    name: text(own?.name),
   });
 // Monday, as the owner counts the week.
 const monday = Date.UTC(2024, 0, 1);
@@ -274,6 +280,48 @@ const monday = Date.UTC(2024, 0, 1);
               {{ t()('machineGroupOtherAdd') }}
             </button>
           </div>
+          <div class="grid gap-2">
+            <div>
+              <span class="text-sm font-medium">{{ t()('machineUnits') }}</span>
+              <small class="block text-muted-foreground">{{
+                t()('machineUnitsHint')
+              }}</small>
+            </div>
+            @for (own of units.controls; track own) {
+              <div class="flex gap-2" [formGroup]="own">
+                <input
+                  hlmInput
+                  class="flex-1"
+                  [id]="'machine-group-unit-' + $index"
+                  formControlName="name"
+                  maxlength="60"
+                  autocomplete="off"
+                  [attr.aria-label]="unitLabel('machineUnitName', $index)"
+                />
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  [attr.aria-label]="unitLabel('machineUnitRemove', $index)"
+                  (click)="units.removeAt($index)"
+                >
+                  <nabs-action-icon action="delete" />
+                </button>
+              </div>
+            }
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              class="justify-self-start"
+              (click)="addUnit()"
+            >
+              <nabs-action-icon action="create" />
+              {{ t()('machineUnitAdd') }}
+            </button>
+          </div>
           <div class="grid gap-1.5 border-t pt-4">
             <label hlmLabel for="machine-group-gap">{{
               t()('machineGroupGap')
@@ -346,6 +394,7 @@ export class MachineGroupDialog {
   });
   private readonly dialog = viewChild.required(HlmDialog);
   protected readonly periods = new FormArray<ReturnType<typeof period>>([]);
+  protected readonly units = new FormArray<ReturnType<typeof unit>>([]);
   private readonly week = new FormArray(
     Array.from({ length: 7 }, () => text()),
   );
@@ -354,6 +403,7 @@ export class MachineGroupDialog {
     machines: text(),
     hours: this.week,
     periods: this.periods,
+    units: this.units,
     gap: text(),
   });
   protected readonly services = signal<string[]>([]);
@@ -385,11 +435,26 @@ export class MachineGroupDialog {
     this.periods.clear();
     for (const own of group?.exceptions ?? [])
       this.periods.push(period(own, shown(own.hours)));
+    this.units.clear();
+    for (const own of group?.units ?? []) this.units.push(unit(own));
     this.dialog().open();
   }
 
   protected addPeriod() {
     this.periods.push(period());
+  }
+
+  protected addUnit() {
+    this.units.push(unit());
+    setTimeout(() => focusField(`machine-group-unit-${this.units.length - 1}`));
+  }
+
+  protected unitLabel(message: Message, index: number) {
+    const number = String(index + 1);
+    const name = this.units.at(index).value.name?.trim();
+    return this.t()(message)
+      .replace('{number}', number)
+      .replace('{name}', () => name || number);
   }
 
   protected readonly articles: LookupSearch<string> = async (typed, signal) => {
@@ -487,12 +552,30 @@ export class MachineGroupDialog {
         ...(reason.trim() ? { reason: reason.trim() } : {}),
       });
     }
+    // A line left empty names no machine.
+    const units = this.units
+      .getRawValue()
+      .map((unit, index) => ({ id: unit.id, name: unit.name.trim(), index }))
+      .filter(({ name }) => name);
+    const taken = (this.all?.groups ?? [])
+      .filter((other) => other.id !== id)
+      .flatMap((other) => other.units ?? [])
+      .map(({ name }) => name.toLowerCase());
+    for (const { name, index } of units) {
+      if (taken.includes(name.toLowerCase()))
+        return [`unit-${index}`, this.t()('machineUnitSame')];
+      taken.push(name.toLowerCase());
+    }
+    if (units.length > count) return ['count', this.t()('machineUnitMost')];
     return {
       id,
       name: own,
       machines: count,
       hours,
       ...(this.services().length ? { services: this.services() } : {}),
+      ...(units.length
+        ? { units: units.map(({ id, name }) => ({ id, name })) }
+        : {}),
       ...(exceptions.length ? { exceptions } : {}),
     };
   }

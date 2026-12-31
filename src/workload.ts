@@ -21,6 +21,7 @@ import { calculationGrants } from './calculation-api';
 import { calculationsRoute } from './calculation-list-api';
 import { MachineGroupDialog } from './machine-group-dialog';
 import { MachineStandstill } from './machine-standstill';
+import { MachinesNow } from './machines-now';
 import type { Message } from './messages';
 import { OrderChecks } from './order-checks';
 import { Preferences } from './preferences';
@@ -79,6 +80,7 @@ function savedView(): View {
     ListPanel,
     MachineGroupDialog,
     MachineStandstill,
+    MachinesNow,
     OrderChecks,
     PageHeading,
     RecordLink,

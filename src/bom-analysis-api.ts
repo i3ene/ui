@@ -42,6 +42,8 @@ export interface GrossQuantity extends Costing {
   sku: string;
   name: string;
   revision?: string;
+  /** Of a component: the lowest version that fits, such as v1.1. */
+  accepts?: string;
   quantity: string;
   unit: string;
 }
@@ -147,6 +149,7 @@ function grossQuantity(value: unknown): GrossQuantity | null {
   const row = object(value);
   if (!row) return null;
   const { sku, name, revision, quantity, unit } = row;
+  const accepts = object(row['accepts'])?.['label'];
   const costs = costing(row);
   return validSku(sku) &&
     typeof name === 'string' &&
@@ -154,7 +157,15 @@ function grossQuantity(value: unknown): GrossQuantity | null {
     isUnit(unit) &&
     exactQuantity(quantity, unit) &&
     costs
-    ? { sku, name, revision, quantity, unit, ...costs }
+    ? {
+        sku,
+        name,
+        revision,
+        ...(typeof accepts === 'string' ? { accepts } : {}),
+        quantity,
+        unit,
+        ...costs,
+      }
     : null;
 }
 

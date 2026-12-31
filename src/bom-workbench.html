@@ -661,7 +661,7 @@
             <svg lucideGitCompareArrows aria-hidden="true"></svg>
             <span>{{ t()('bwCompareWith') }}</span>
             <hlm-native-select
-              class="mt-1 select"
+              class="max-w-full"
               [value]="against()"
               (change)="against.set($any($event.target).value)"
             >
@@ -732,6 +732,30 @@
               </div>
             </dl>
           }
+          @if (state.assembliesFailed()) {
+            <nabs-feedback [message]="t()('bwStillBuiltUnknown')" />
+          }
+          @if (stillBuilt().length) {
+            <div
+              class="my-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-4 py-3"
+              role="note"
+            >
+              <strong>
+                <nabs-action-icon class="me-1.5" action="assemble" />{{
+                  t()('bwStillBuilt').replace(
+                    '{version}',
+                    versionText(against())
+                  )
+                }}
+              </strong>
+              @for (own of stillBuilt(); track own.order.id) {
+                <nabs-assembly-progress [own]="own" />
+              }
+              <span class="w-full text-sm text-muted-foreground">{{
+                t()('bwStillBuiltHint')
+              }}</span>
+            </div>
+          }
           @if (diff.rows.length) {
             <div class="grid-wrap">
               <table hlmTable class="diff">
@@ -746,6 +770,9 @@
                       <span class="sr-only">→</span>
                     </th>
                     <th hlmTh scope="col" class="num">{{ t()('bwAfter') }}</th>
+                    @if (state.allowed()) {
+                      <th hlmTh scope="col">{{ t()('bwState') }}</th>
+                    }
                     @if (api.canSeePurchasePrices()) {
                       <th hlmTh scope="col" class="num">
                         {{ t()('bwCost') }} {{ t()('bwBefore') }}
@@ -775,6 +802,9 @@
                             @case ('removed') {
                               <svg lucideCircleMinus aria-hidden="true"></svg>
                             }
+                            @case ('version') {
+                              <nabs-action-icon action="update" />
+                            }
                             @case ('changed') {
                               <svg lucideArrowUpDown aria-hidden="true"></svg>
                             }
@@ -802,13 +832,34 @@
                         [class.gone]="row.change === 'removed'"
                       >
                         {{ row.before ? number(row.before.quantity) : '–' }}
+                        @for (version of row.versions?.before; track version) {
+                          <span hlmBadge variant="outline">{{
+                            versionText(version)
+                          }}</span>
+                        }
                       </td>
                       <td hlmTd class="icon muted">
                         <svg lucideMoveRight aria-hidden="true"></svg>
                       </td>
                       <td hlmTd class="num strong">
                         {{ row.after ? number(row.after.quantity) : '–' }}
+                        @for (version of row.versions?.after; track version) {
+                          <span hlmBadge variant="outline">{{
+                            versionText(version)
+                          }}</span>
+                        }
                       </td>
+                      @if (state.allowed()) {
+                        <td hlmTd class="min-w-52 whitespace-normal">
+                          @if (row.change !== 'same') {
+                            <nabs-part-state
+                              [state]="state"
+                              [sku]="row.sku"
+                              [builds]="builds()"
+                            />
+                          }
+                        </td>
+                      }
                       @if (api.canSeePurchasePrices()) {
                         <td hlmTd class="num muted">
                           {{ money(row.before?.cost) }}
