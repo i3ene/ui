@@ -81,6 +81,7 @@ import {
 } from './warehouse-api';
 import { movementLabel } from './warehouse-messages';
 import { formatInstant, Values } from './values';
+import { ArticleVersionBadge } from './article-version';
 import { WarehouseReservation } from './warehouse-reservation';
 import { WarehouseVersions } from './warehouse-versions';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
@@ -185,6 +186,7 @@ interface MoveCommand {
     PageHeading,
     PageTabs,
     PageStepper,
+    ArticleVersionBadge,
     WarehouseReservation,
     WarehouseVersions,
     RecordList,
@@ -474,8 +476,9 @@ export class WarehouseWorkspace {
           key: 'sku',
           label: t('warehouseStockArticle'),
           header: true,
-          // Stock rows carry no article version; the version split is
-          // shown on the opened row.
+          // The material revision; the split by article version is shown on
+          // the opened row.
+          version: (row) => row.revision,
           value: (row) => row.sku,
           sort: (row) => row.sku,
           link: (row) => articleLink(this.api.grant(), row.sku),
@@ -547,6 +550,7 @@ export class WarehouseWorkspace {
         header: true,
         value: (row) =>
           'sku' in row.item ? row.item.sku : row.item.article_id,
+        version: (row) => ('sku' in row.item ? row.item.revision : null),
         link: (row) =>
           'sku' in row.item
             ? articleLink(this.api.grant(), row.item.sku)

@@ -162,7 +162,9 @@ test('fixture: stock versions follow the exact warehouse and revision and retry 
     .getByRole('link', { name: 'Return to the requested view' })
     .click();
   const stock = page.getByRole('region', { name: 'Recorded stock' });
+  await expect(stock.getByRole('row', { name: /PACK-1 B/ })).toBeVisible();
   await stock.getByRole('button', { name: 'Show', exact: true }).click();
+  await expect(stock.locator('p', { hasText: 'PACK-1 B' })).toBeVisible();
   const toggle = stock.getByRole('button', {
     name: 'Stock by article version',
     exact: true,
