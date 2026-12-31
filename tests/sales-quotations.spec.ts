@@ -1004,6 +1004,44 @@ test('An issued quotation opens the owner PDF from memory', async ({
   ).toEqual(['GET']);
 });
 
+test('Sent mail of a quotation is listed and names the earlier version', async ({
+  page,
+}) => {
+  await serveQuotations(page);
+  // The version shown was issued on 1 December.
+  const mail = (id: string, to: string, sent_at: string) => ({
+    id,
+    direction: 'outbound',
+    state: 'sent',
+    from: 'sales@example.com',
+    to: [to],
+    subject: 'Quotation',
+    error: null,
+    created_at: sent_at,
+    sent_at,
+  });
+  await page.route('**/v1/documents/mail?*', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          mail('1', 'new@customer.example', '2026-12-02T09:00:00Z'),
+          mail('2', 'old@customer.example', '2026-11-20T09:00:00Z'),
+          mail('3', 'first@customer.example', '2026-11-10T09:00:00Z'),
+        ],
+      },
+    }),
+  );
+  await signIn(page, [
+    ...allGrants,
+    'documents.mail.read',
+    'documents.mail.send',
+  ]);
+  await visit(page, `/sales/quotations/${ids.issued}?${scope}`);
+  await expect(page.getByRole('main')).toContainText(
+    /new@customer\.example;\s+Sent .* old@customer\.example \(earlier version\);\s+Sent .* first@customer\.example \(earlier version\)/,
+  );
+});
+
 test('A lost save keeps the reviewed draft and its retry ID on the new quotation page', async ({
   page,
 }) => {
