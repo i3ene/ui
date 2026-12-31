@@ -755,7 +755,7 @@ test('fixture: a second shift that helps is offered and opens as a way to try', 
     main
       .getByRole('region', { name: 'What it means' })
       .getByRole('columnheader', { name: /Way A/ }),
-  ).toContainText('0 too late');
+  ).toContainText('0 orders too late');
   // Offered, not decided: nothing was saved.
   expect(plan.plant().groups[0]?.['exceptions']).toHaveLength(1);
   expect(

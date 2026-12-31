@@ -1908,29 +1908,33 @@ export class SalesOrderDetail {
     const item = this.stageItem();
     if (!item || item.record.id !== this.order()?.id) return '';
     const locale = this.preferences.locale();
-    return item.reasons
-      .filter(
-        ({ key }) =>
-          key === 'sales-order.reason.purchase-overdue' ||
-          key === 'sales-order.reason.supply-after-due' ||
-          key === 'sales-order.reason.draft-after-due',
-      )
-      .map((reason) => {
-        if (reason.key !== 'sales-order.reason.supply-after-due')
-          return recordTitle(locale, reason);
-        const { supply_date: date, due_date: due } = reason.params;
-        const days = (Date.parse(date) - Date.parse(due)) / 86_400_000;
-        const part =
-          this.purchasing()?.openArticle(reason.record?.id) ??
-          reason.params['purchase_order'];
-        return days > 0 && part
-          ? this.t()('orderLateSupply')
-              .replace('{part}', () => part)
-              .replace('{days}', dayCount(days, locale, this.t()))
-              .replace('{date}', this.format().date(date))
-          : recordTitle(locale, reason);
-      })
-      .join(', ');
+    return (
+      item.reasons
+        .filter(
+          ({ key }) =>
+            key === 'sales-order.reason.purchase-overdue' ||
+            key === 'sales-order.reason.supply-after-due' ||
+            key === 'sales-order.reason.draft-after-due',
+        )
+        .map((reason) => {
+          if (reason.key !== 'sales-order.reason.supply-after-due')
+            return recordTitle(locale, reason);
+          const { supply_date: date, due_date: due } = reason.params;
+          const days = (Date.parse(date) - Date.parse(due)) / 86_400_000;
+          const part =
+            this.purchasing()?.openArticle(reason.record?.id) ??
+            reason.params['purchase_order'];
+          return days > 0 && part
+            ? this.t()('orderLateSupply')
+                .replace('{part}', () => part)
+                .replace('{days}', dayCount(days, locale, this.t()))
+                .replace('{date}', this.format().date(date))
+            : recordTitle(locale, reason);
+        })
+        // Part of a sentence that brings its own full stop.
+        .map((text) => text.replace(/\.$/, ''))
+        .join(', ')
+    );
   });
   /** The purchase order the delivery hangs on, for whoever may read it. */
   protected readonly latePurchase = computed(() => {

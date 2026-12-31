@@ -33,7 +33,7 @@ import { RecordLink } from './record-link';
 import { recordScopeQuery } from './record-links';
 import { typedDecimal } from './typed-number';
 import { Feedback, ListPanel, PageHeading } from './ui';
-import { Values } from './values';
+import { dayCount, Values } from './values';
 import {
   readMachineGroups,
   readWorkload,
@@ -260,8 +260,36 @@ export class WorkloadTry {
   /** An offer that nobody took along: it fills no week. */
   protected readonly offered = (job: Job) =>
     job.kind === 'quotation' && job.steps_from !== 'person';
-  protected readonly late = (work: Workload | null) =>
-    (work?.jobs ?? []).filter((job) => job.late && !this.offered(job)).length;
+  /** "3 orders too late"; an offer that nobody took along does not count. */
+  protected lateText(work: Workload | null) {
+    const count = (work?.jobs ?? []).filter(
+      (job) => job.late && !this.offered(job),
+    ).length;
+    return this.t()(
+      count === 1 ? 'workloadTryLateOne' : 'workloadTryLate',
+    ).replace('{count}', String(count));
+  }
+  /** Why a date is still red although it moved. */
+  private notes(job: Job, before: Job) {
+    const t = this.t();
+    const days =
+      job.ready && before.ready
+        ? (Date.parse(before.ready) - Date.parse(job.ready)) / 86400000
+        : 0;
+    return [
+      ...(days
+        ? [
+            t(days > 0 ? 'workloadTryWon' : 'workloadTryLost').replace(
+              '{days}',
+              dayCount(Math.abs(days), this.preferences.locale(), t),
+            ),
+          ]
+        : []),
+      ...(job.late && job.ready === job.delivery_date
+        ? [t('workloadTryOnTheDay')]
+        : []),
+    ];
+  }
   /** How many orders are done on another day than now, and by how many days:
    * a way can help although no order gets in time by it. */
   protected gain({ result }: Way) {
@@ -318,6 +346,7 @@ export class WorkloadTry {
                 ready: own.ready,
                 late: own.late,
                 other: own.ready !== job.ready,
+                notes: this.notes(own, job),
               })),
             },
           ]

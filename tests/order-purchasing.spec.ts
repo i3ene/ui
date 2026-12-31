@@ -1682,6 +1682,84 @@ test('fixture: a purchase order for stock is confirmed and cancelled on its page
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: a purchase order says that it comes too late for the customer', async ({
+  page,
+  baseURL,
+}) => {
+  const order = '00000000-0000-4000-8000-000000006001';
+  const purchase = draft.purchase_order_id;
+  const stages = [{ id: 'procurement', key: 'x', text: 'x' }];
+  const stage = {
+    stages,
+    incomplete: [],
+    item: {
+      record: { kind: 'sales-order', id: order, number: 'SO-00000003' },
+      title: 'Synthetic Customer',
+      stage: 'procurement',
+      severity: 'at_risk',
+      due: '2027-01-12',
+      file: '/v1/x',
+      reasons: [
+        {
+          key: 'sales-order.reason.supply-after-due',
+          params: {
+            purchase_order: 'PO-00000001',
+            supply_date: '2027-01-18',
+            due_date: '2027-01-12',
+          },
+          text: 'Too late',
+          severity: 'at_risk',
+          record: {
+            kind: 'order-purchase-order',
+            id: purchase,
+            number: 'PO-00000001',
+          },
+        },
+      ],
+    },
+  };
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    [
+      'procurement.purchase-order.read',
+      'procurement.purchase-order.confirmation.write',
+      'sales.order.read',
+    ],
+    (route, url) => {
+      if (url.pathname === `/v1/sales/stage/sales-order/${order}`)
+        return route.fulfill({ json: stage });
+      if (url.pathname.endsWith(purchase))
+        return route.fulfill({
+          json: { ...issued, sales_order_id: order, overdue: false },
+        });
+      return undefined;
+    },
+  );
+  await visit(
+    page,
+    `/purchase-orders/${purchase}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`,
+  );
+  const late = page.getByRole('region', {
+    name: 'Too late for the customer by 6 days',
+  });
+  await expect(late).toContainText(
+    'Order SO-00000003 is due for delivery on Jan 12, 2027. The goods arrive on Jan 18, 2027.',
+  );
+  // Both ways out; without the right to change the order it only opens.
+  await expect(
+    late.getByRole('link', { name: 'Open sales order' }),
+  ).toHaveAttribute('href', new RegExp(`/sales/orders/${order}`));
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}po.png` });
+  const audit = await new AxeBuilder({ page }).include('main').analyze();
+  expect(audit.violations).toEqual([]);
+  await late.getByRole('button', { name: 'Settle with the supplier' }).click();
+  await expect(
+    page.getByRole('main').getByLabel('Supplier reference'),
+  ).toBeVisible();
+});
+
 test('fixture: without the Purchasing role the reorder proposal explains who creates drafts', async ({
   page,
   baseURL,

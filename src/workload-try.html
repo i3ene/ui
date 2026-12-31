@@ -79,12 +79,7 @@
                 <strong>{{
                   t()('workloadTryWay').replace('{name}', own.name)
                 }}</strong>
-                <span class="tabular-nums">{{
-                  t()('workloadTryLate').replace(
-                    '{count}',
-                    '' + late(own.result)
-                  )
-                }}</span>
+                <span class="tabular-nums">{{ lateText(own.result) }}</span>
               </button>
             }
           </hlm-toggle-group>
@@ -302,12 +297,7 @@
                     {{ t()('workloadTryNow') }}
                     <span
                       class="block text-xs font-normal text-muted-foreground"
-                      >{{
-                        t()('workloadTryLate').replace(
-                          '{count}',
-                          '' + late(state.value)
-                        )
-                      }}</span
+                      >{{ lateText(state.value) }}</span
                     >
                   </th>
                   @for (own of ways(); track own.name) {
@@ -319,12 +309,7 @@
                       {{ t()('workloadTryWay').replace('{name}', own.name) }}
                       <span
                         class="block text-xs font-normal text-muted-foreground"
-                        >{{
-                          t()('workloadTryLate').replace(
-                            '{count}',
-                            '' + late(own.result)
-                          )
-                        }}</span
+                        >{{ lateText(own.result) }}</span
                       >
                       @for (part of gain(own); track part) {
                         <span
@@ -353,6 +338,12 @@
                           <nabs-action-icon action="file" />
                           {{ name(row.job) }}
                         </span>
+                        @if (offered(row.job)) {
+                          <span
+                            class="block text-xs font-normal text-muted-foreground"
+                            >{{ t()('workloadTryOffered') }}</span
+                          >
+                        }
                       }
                       <span
                         class="block text-sm font-normal text-muted-foreground"
@@ -387,6 +378,12 @@
                           }
                           {{ own.ready ? format().date(own.ready) : '–' }}
                         </span>
+                        @for (note of own.notes; track note) {
+                          <span
+                            class="block text-xs font-normal text-muted-foreground"
+                            >{{ note }}</span
+                          >
+                        }
                       </td>
                     }
                   </tr>
