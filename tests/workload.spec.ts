@@ -790,6 +790,21 @@ test('fixture: machines have names and report what they do beside the planned ho
   ).toEqual([]);
   await page.keyboard.press('Escape');
 
+  // A machine that stands still is not running, and says why.
+  const lathe = '0 of 1 running · 1 standing still';
+  await page.getByRole('button', { name: `${lathe} · Turning` }).click();
+  const stands = page.getByRole('group', { name: lathe });
+  await expect(stands).toContainText('Stands still since Dec 16, 2026');
+  await expect(stands).toContainText('Tool broke');
+  await expect(stands.getByRole('link')).toHaveCount(0);
+  expect(
+    (await new AxeBuilder({ page }).include('[hlmPopoverContent]').analyze())
+      .violations,
+  ).toEqual([]);
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}stands.png` });
+  await page.keyboard.press('Escape');
+
   await page.getByRole('button', { name: /SO-00000022/ }).click();
   await expect(
     page.getByText(
