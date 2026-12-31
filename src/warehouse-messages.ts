@@ -13,10 +13,9 @@ export const warehouseEn = {
   locatedNoBins: 'This warehouse has no active location to reserve from.',
   locatedNoBalance:
     'No stock of this article is recorded in this bin. You can still reserve; what is missing is recorded as a shortage.',
-  locatedQuantity: 'Requested quantity (whole EA)',
-  locatedMeasure: 'Requested quantity',
-  locatedReviewReserve: 'Review reservation',
-  locatedSubmit: 'Reserve now',
+  locatedQuantity: 'Quantity (whole pieces)',
+  locatedMeasure: 'Quantity',
+  locatedReviewReserve: 'Reservation',
   locatedPartialHint:
     'If less is free in this bin, the rest is recorded as a shortage. Other bins are not used.',
   locatedId: 'Reservation number',
@@ -36,7 +35,7 @@ export const warehouseEn = {
   locatedMissing: 'Inventory does not know this reservation or this bin.',
   locatedNoReadback:
     'Whether the stock is still reserved is not known right now.',
-  locatedOwnerDetails: 'Reservation details',
+  locatedRecordedAt: 'Reserved on',
   locatedReason: 'Reason',
   locatedReviewRelease: 'Review release',
   locatedReviewConsume: 'Review consumption',
@@ -195,10 +194,9 @@ export const warehouseDe: typeof warehouseEn = {
   locatedNoBins: 'Dieses Lager hat keinen aktiven Lagerplatz zum Reservieren.',
   locatedNoBalance:
     'An diesem Lagerplatz ist kein Bestand dieses Artikels erfasst. Du kannst trotzdem reservieren; was fehlt, wird als Fehlmenge erfasst.',
-  locatedQuantity: 'Angeforderte Menge (ganze Stück)',
-  locatedMeasure: 'Angeforderte Menge',
-  locatedReviewReserve: 'Reservierung prüfen',
-  locatedSubmit: 'Jetzt reservieren',
+  locatedQuantity: 'Menge (ganze Stück)',
+  locatedMeasure: 'Menge',
+  locatedReviewReserve: 'Reservierung',
   locatedPartialHint:
     'Ist an diesem Lagerplatz weniger frei, wird der Rest als Fehlmenge erfasst. Andere Lagerplätze werden nicht herangezogen.',
   locatedId: 'Reservierungsnummer',
@@ -219,7 +217,7 @@ export const warehouseDe: typeof warehouseEn = {
     'Das Lager kennt diese Reservierung oder diesen Lagerplatz nicht.',
   locatedNoReadback:
     'Ob der Bestand noch reserviert ist, ist gerade nicht bekannt.',
-  locatedOwnerDetails: 'Reservierungsdetails',
+  locatedRecordedAt: 'Reserviert am',
   locatedReason: 'Grund',
   locatedReviewRelease: 'Freigabe prüfen',
   locatedReviewConsume: 'Verbrauch prüfen',

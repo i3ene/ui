@@ -32,7 +32,7 @@ import { debounceTime } from 'rxjs';
 import { RecordIcon } from './record-icon';
 import { ActionIcon } from './action-icon';
 import { ArticleApi, isLoopback } from './article-api';
-import { countryChoices, languageChoices } from './countries';
+import { countryChoices, currencyChoices, languageChoices } from './countries';
 import type { Message } from './messages';
 import {
   partnerRegister,
@@ -280,14 +280,20 @@ const address = () =>
               <label hlmLabel for="partner-new-currency">{{
                 t()('partnerCurrency')
               }}</label>
-              <input
-                hlmInput
-                id="partner-new-currency"
+              <hlm-native-select
+                selectId="partner-new-currency"
+                class="min-w-0 max-w-full"
                 formControlName="currency"
-                maxlength="3"
-                autocomplete="off"
-                placeholder="EUR"
-              />
+              >
+                <option hlmNativeSelectOption value="">
+                  {{ t()('partnerCurrencyDefault') }}
+                </option>
+                @for (option of currencies(); track option.code) {
+                  <option hlmNativeSelectOption [value]="option.code">
+                    {{ option.name }}
+                  </option>
+                }
+              </hlm-native-select>
             </div>
             <div class="field">
               <label hlmLabel for="partner-new-language">{{
@@ -550,6 +556,9 @@ export class PartnerForm {
   protected readonly languages = computed(() =>
     languageChoices(this.preferences.locale()),
   );
+  protected readonly currencies = computed(() =>
+    currencyChoices(this.preferences.locale()),
+  );
   readonly status = signal<Message | null>(null);
   readonly busy = signal(false);
   protected readonly more = signal(false);
@@ -720,14 +729,13 @@ export class PartnerForm {
     if (wrong) return wrong;
     if (cashDiscount === undefined) return 'cashDiscountInvalid';
     const days = filled(paymentDays);
-    const code = filled(currency)?.toUpperCase() ?? null;
     const taxId = plainVatId(vatId);
     return {
       address: billing,
       delivery_address: delivery,
       ...(filled(contact) ? { contact: contact.trim() } : {}),
       ...(days !== null ? { payment_days: Number(days) } : {}),
-      ...(code ? { currency: code } : {}),
+      ...(currency ? { currency } : {}),
       ...(language ? { language } : {}),
       ...(taxId ? { vat_id: taxId } : {}),
       ...(cashDiscount ? { cash_discount: cashDiscount } : {}),

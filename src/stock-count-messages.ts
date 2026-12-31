@@ -24,6 +24,8 @@ export const stockCountEn = {
   stockCountStart: 'Count a location',
   stockCountBinInput: 'Location to count',
   stockCountChooseBin: 'Choose a location',
+  stockCountChooseVersion:
+    'This article is kept in several versions. Choose which one you are counting.',
   stockCountEnter: 'Enter count',
   stockCountNoSnapshot:
     'No stock of this article is recorded on this location, so there is nothing to compare a count with.',
@@ -89,6 +91,8 @@ export const stockCountDe: Record<keyof typeof stockCountEn, string> = {
   stockCountStart: 'Lagerplatz zählen',
   stockCountBinInput: 'Zu zählender Lagerplatz',
   stockCountChooseBin: 'Lagerplatz wählen',
+  stockCountChooseVersion:
+    'Dieser Artikel wird in mehreren Versionen geführt. Wähle, welche du zählst.',
   stockCountEnter: 'Zählung eingeben',
   stockCountNoSnapshot:
     'Auf diesem Lagerplatz ist kein Bestand dieses Artikels erfasst, mit dem sich eine Zählung vergleichen ließe.',

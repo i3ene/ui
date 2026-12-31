@@ -353,6 +353,31 @@ test('fixture: a mail to the assistant opens as the person’s request and is ma
   expect(unexpected).toEqual([]);
 });
 
+test('fixture: without a viewpoint the start page has no empty Today', async ({
+  page,
+  baseURL,
+}) => {
+  const unexpected = await serve(page, baseURL, (route, url) => {
+    if (url.pathname === '/v1/workspace/tasks')
+      return route.fulfill({
+        json: {
+          mine: [],
+          unowned: [],
+          others: [],
+          shared: false,
+          me: away,
+          incomplete: [],
+        },
+      });
+    if (url.pathname === '/v1/workspace/today')
+      return route.fulfill({ status: 403 });
+    return undefined;
+  });
+  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Today/ })).toHaveCount(0);
+  expect(unexpected).toEqual([]);
+});
+
 test('fixture: a due reminder opens the customer and is done with one click', async ({
   page,
   baseURL,

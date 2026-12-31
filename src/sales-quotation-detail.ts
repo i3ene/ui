@@ -222,7 +222,9 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
             [tasks]="tasks()"
             [current]="nextTask()"
           />
-          <nabs-delivery-abroad [customerId]="saved.offer.customer?.id" />
+          @if (!saved.conversion && saved.status !== 'declined') {
+            <nabs-delivery-abroad [customerId]="saved.offer.customer?.id" />
+          }
           <section
             class="min-w-0 rounded-lg border bg-card p-4 text-card-foreground [overflow-wrap:anywhere]"
             id="quotation-offer"

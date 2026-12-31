@@ -13,8 +13,7 @@ export const partnerPageEn = {
   partnerNewAddressHint: 'For quotations, orders and invoices',
   partnerPaymentDaysInvalid:
     'Enter the payment term as whole days from 0 to 365.',
-  partnerCurrencyInvalid:
-    'Enter the currency as a three-letter code such as EUR.',
+  partnerCurrencyDefault: 'EUR (default)',
   partnerBillingIncomplete:
     'Complete the billing address: street, postal code and city.',
   partnerDeliveryIncomplete:
@@ -84,7 +83,7 @@ export const partnerPageDe: Record<keyof typeof partnerPageEn, string> = {
   partnerNewAddressHint: 'Für Angebote, Bestellungen und Rechnungen',
   partnerPaymentDaysInvalid:
     'Gib das Zahlungsziel in ganzen Tagen von 0 bis 365 ein.',
-  partnerCurrencyInvalid: 'Gib die Währung mit drei Buchstaben ein, z. B. EUR.',
+  partnerCurrencyDefault: 'EUR (Standard)',
   partnerBillingIncomplete:
     'Vervollständige die Rechnungsanschrift: Straße, Postleitzahl und Ort.',
   partnerDeliveryIncomplete:

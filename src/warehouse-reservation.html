@@ -48,8 +48,8 @@
         <p>{{ t()('warehouseStale') }}</p>
       }
     }
-    @if (canReview() && !allocation() && !command()) {
-      <form [formGroup]="request" (ngSubmit)="reviewReserve()">
+    @if (canReserve() && !allocation() && !command()) {
+      <form [formGroup]="request" (ngSubmit)="reserve()">
         <fieldset class="warehouse-fields located-fields" [disabled]="busy()">
           <label hlmLabel class="block">
             {{ t()(unit() === 'EA' ? 'locatedQuantity' : 'locatedMeasure') }}
@@ -79,10 +79,11 @@
             />
           </label>
           <button hlmBtn type="submit">
-            <nabs-action-icon action="review" />
-            {{ t()('locatedReviewReserve') }}
+            <nabs-action-icon action="confirm" />
+            {{ t()('warehouseStockReserve') }}
           </button>
         </fieldset>
+        <p>{{ t()('locatedPartialHint') }}</p>
       </form>
     }
   }
@@ -104,7 +105,7 @@
       <p>{{ t()('locatedNoReadback') }}</p>
     }
   </div>
-  @if (command(); as review) {
+  @if (review(); as review) {
     <section class="warehouse-review" aria-labelledby="located-review-heading">
       <h3 id="located-review-heading" tabindex="-1" #reviewHeading>
         {{
@@ -127,7 +128,6 @@
           {{ review.unit | nabsUnit }} ·
           {{ review.body.business_reference }}
         </p>
-        <p>{{ t()('locatedPartialHint') }}</p>
       } @else {
         <p>
           {{ binName(review.allocation.location_id) }} ·
@@ -164,15 +164,7 @@
           (click)="submit()"
         >
           <nabs-action-icon action="confirm" />
-          {{
-            t()(
-              uncertain()
-                ? 'locatedReplay'
-                : review.kind === 'reserve'
-                  ? 'locatedSubmit'
-                  : 'locatedConfirmSettlement'
-            )
-          }}
+          {{ t()(uncertain() ? 'locatedReplay' : 'locatedConfirmSettlement') }}
         </button>
         @if (uncertain()) {
           @if (allowed('reservation')) {
@@ -240,6 +232,8 @@
         </dd>
         <dt>{{ t()('warehouseReference') }}</dt>
         <dd>{{ saved.business_reference }}</dd>
+        <dt>{{ t()('locatedRecordedAt') }}</dt>
+        <dd>{{ format().instant(saved.recorded_at) }}</dd>
       </dl>
       @if (settlement(); as terminal) {
         <p role="status">
@@ -258,8 +252,8 @@
         <p>
           {{ t()('locatedPhysicalChange') }}:
           {{ format().plain(terminal.physical_delta) }}
-          {{ saved.unit | nabsUnit }} ·
-          {{ terminal.reason }}
+          {{ saved.unit | nabsUnit }} · {{ terminal.reason }} ·
+          {{ format().instant(terminal.recorded_at) }}
         </p>
       } @else if (record() && !holdUnknown()) {
         <p>
@@ -267,51 +261,6 @@
           {{ saved.unit | nabsUnit }}
         </p>
       }
-      <div hlmCollapsible>
-        <button hlmCollapsibleTrigger type="button" class="fold-trigger">
-          <svg lucideChevronRight aria-hidden="true"></svg
-          >{{ t()('locatedOwnerDetails') }}
-        </button>
-        <hlm-collapsible-content>
-          <dl>
-            <dt>{{ t()('locatedId') }}</dt>
-            <dd>
-              <code>{{ saved.reservation_id }}</code>
-            </dd>
-            <dt>{{ t()('warehouseLocation') }}</dt>
-            <dd>
-              <code>{{ saved.location_id }}</code>
-            </dd>
-            <dt>{{ t()('locatedAllocation') }}</dt>
-            <dd>
-              <time [attr.datetime]="saved.recorded_at">{{
-                saved.recorded_at
-              }}</time>
-            </dd>
-            <dt>{{ t()('warehouseActor') }}</dt>
-            <dd>
-              <code>{{ saved.actor }}</code>
-            </dd>
-            @if (settlement(); as terminal) {
-              <dt>
-                {{
-                  t()(
-                    terminal.action === 'release'
-                      ? 'locatedReleased'
-                      : 'locatedConsumed'
-                  )
-                }}
-              </dt>
-              <dd>
-                <time [attr.datetime]="terminal.recorded_at">{{
-                  terminal.recorded_at
-                }}</time>
-                · <code>{{ terminal.actor }}</code>
-              </dd>
-            }
-          </dl>
-        </hlm-collapsible-content>
-      </div>
       @if (canSettle() && !command()) {
         <fieldset class="warehouse-fields located-fields" [disabled]="busy()">
           <label hlmLabel class="block">

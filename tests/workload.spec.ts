@@ -549,6 +549,7 @@ test('fixture: reports that do not fit together are listed, and the foreman corr
     .getByRole('link', { name: 'Working time', exact: true })
     .first()
     .click();
+  await expect(page).toHaveURL(/\/working-time/);
   await page.getByRole('link', { name: 'Manufacturing', exact: true }).click();
   await expect(list).toContainText('Turning: The same time twice: Sam Miller');
   await expect(list).toContainText(

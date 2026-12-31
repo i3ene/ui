@@ -50,6 +50,33 @@ const countryCodes: readonly string[] = [
   'ZA',
 ];
 
+// The currencies the services know the decimals of.
+const currencyCodes = [
+  'CHF',
+  'CNY',
+  'CZK',
+  'DKK',
+  'EUR',
+  'GBP',
+  'HUF',
+  'JPY',
+  'KWD',
+  'NOK',
+  'PLN',
+  'SEK',
+  'USD',
+];
+
+/** The currencies to choose from, the code first as on documents; another
+ * saved one stays choosable. */
+export function currencyChoices(locale: string, saved = '') {
+  const names = new Intl.DisplayNames([locale], { type: 'currency' });
+  return [...new Set([...currencyCodes, saved])]
+    .filter((code) => /^[A-Z]{3}$/u.test(code))
+    .sort()
+    .map((code) => ({ code, name: `${code} · ${names.of(code)}` }));
+}
+
 /** The languages documents are printed in; another saved one stays choosable. */
 export function languageChoices(locale: string, saved = '') {
   const names = new Intl.DisplayNames([locale], { type: 'language' });

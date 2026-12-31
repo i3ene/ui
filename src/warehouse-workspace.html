@@ -387,7 +387,9 @@
           @if (stock(); as result) {
             @if (result.kind === 'ok') {
               <p>
-                <strong>{{ result.value.sku }}</strong>
+                <strong>{{ result.value.sku }}</strong><nabs-article-version
+                  [label]="result.value.revision"
+                />
                 ·
                 {{
                   result.value.location_id

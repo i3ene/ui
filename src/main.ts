@@ -507,7 +507,10 @@ const registration: ShellRegistration = {
               id: 'stock-correction',
               label: 'stockCorrectionTitle',
               route: stockCorrectionRoute,
-              permissions: [stockCorrectionGrants.read],
+              permissions: [
+                stockCorrectionGrants.read,
+                stockCorrectionGrants.write,
+              ],
             },
           ],
         },
@@ -515,7 +518,6 @@ const registration: ShellRegistration = {
       anyPermission: [
         ...warehouseReaders,
         kanbanGrants.read,
-        stockCorrectionGrants.read,
         stockCorrectionGrants.write,
       ],
     },
@@ -589,7 +591,7 @@ const registration: ShellRegistration = {
       section: 'support',
       label: 'administration',
       icon: LucideActivity,
-      route: '/administration',
+      route: systemRoute,
       groups: [
         {
           id: 'administration-tools',

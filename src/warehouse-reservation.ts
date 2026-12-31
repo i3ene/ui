@@ -2,8 +2,6 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { LucideChevronRight } from '@lucide/angular';
-import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { ActionIcon } from './action-icon';
 import { blank, failed, onlyMissing, RequiredFields } from './required-fields';
 import {
@@ -109,8 +107,6 @@ function sameAllocation(left: StockAllocation, right: StockAllocation) {
     HlmInputGroupImports,
     HlmButton,
     UnitPipe,
-    LucideChevronRight,
-    HlmCollapsibleImports,
     RequiredFields,
     ActionIcon,
     ReactiveFormsModule,
@@ -162,6 +158,12 @@ export class WarehouseReservation {
   protected readonly evidence = signal<StockEvidence | null>(null);
   protected readonly command = signal<Command | null>(null);
   protected readonly uncertain = signal(false);
+  // A reservation can be released again, so it is saved at once and shows here
+  // only while its result is unknown. Closing one is confirmed first.
+  protected readonly review = computed(() => {
+    const command = this.command();
+    return command?.kind === 'settle' || this.uncertain() ? command : null;
+  });
   protected readonly allocation = signal<StockAllocation | null>(null);
   protected readonly settlement = signal<StockSettlement | null>(null);
   protected readonly record = signal<LocatedReservation | null>(null);
@@ -173,7 +175,7 @@ export class WarehouseReservation {
       (command?.kind === 'reserve' ? command.body.reservation_id : null)
     );
   });
-  protected readonly canReview = computed(() => {
+  protected readonly canReserve = computed(() => {
     const evidence = this.evidence();
     const warehouse = this.warehouse();
     return (
@@ -343,13 +345,13 @@ export class WarehouseReservation {
     return true;
   }
 
-  protected reviewReserve() {
+  protected async reserve() {
     const evidence = this.evidence();
     const { quantity, reference } = this.request.getRawValue();
     if (
       !evidence ||
       !evidence.value.location_id ||
-      !this.canReview() ||
+      !this.canReserve() ||
       this.busy() ||
       this.command() ||
       this.allocation()
@@ -385,6 +387,7 @@ export class WarehouseReservation {
         business_reference: reference,
       },
     });
+    await this.submit();
   }
 
   protected reviewSettlement(action: SettleStock['action']) {
@@ -430,7 +433,7 @@ export class WarehouseReservation {
   protected async submit() {
     const command = this.command();
     if (!command || !this.allowed(command.kind)) return;
-    if (command.kind === 'reserve' && !this.uncertain() && !this.canReview()) {
+    if (command.kind === 'reserve' && !this.uncertain() && !this.canReserve()) {
       this.command.set(null);
       this.notice.set('warehouseStale');
       return;

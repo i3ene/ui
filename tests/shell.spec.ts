@@ -884,11 +884,14 @@ test('a menu group opens a page the person may see', async ({
   await openFixtureWorkspace(
     page,
     baseURL,
-    ['sales.quotation.read'],
+    ['sales.quotation.read', 'master-data.company-profile.read'],
     () => undefined,
   );
   const nav = page.getByRole('navigation');
   await expect(
     nav.getByRole('link', { name: 'Sales', exact: true }),
   ).toHaveAttribute('href', '/sales/quotations');
+  await expect(
+    nav.getByRole('link', { name: 'Administration', exact: true }),
+  ).toHaveAttribute('href', '/administration/company');
 });
