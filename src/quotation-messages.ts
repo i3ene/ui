@@ -96,6 +96,8 @@ export const quotationEn = {
   quotationLineGross: 'Amount incl. VAT',
   quotationSubtotal: 'Subtotal',
   quotationDocumentDiscount: 'Document discount',
+  quotationConvertPast:
+    'The delivery date lies in the past. Choose today or a later date.',
   quotationConvertRefused:
     'Sales refused the conversion. Check that the delivery date is not in the past.',
   quotationConvertDeliveryDate: 'Requested delivery date (optional)',
@@ -291,6 +293,8 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   quotationLineGross: 'Betrag inkl. USt.',
   quotationSubtotal: 'Zwischensumme',
   quotationDocumentDiscount: 'Belegrabatt',
+  quotationConvertPast:
+    'Der Liefertermin liegt in der Vergangenheit. Wähle heute oder ein späteres Datum.',
   quotationConvertRefused:
     'Die Umwandlung wurde abgelehnt. Prüfe, ob der Liefertermin in der Vergangenheit liegt.',
   quotationConvertDeliveryDate: 'Gewünschter Liefertermin (optional)',

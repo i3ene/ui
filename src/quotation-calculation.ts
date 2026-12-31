@@ -926,8 +926,23 @@ type State =
       >
         <hlm-dialog-header>
           <h2 hlmDialogTitle>{{ t()('calcReplaceOffer') }}</h2>
-          <p hlmDialogDescription>{{ t()('calcReplaceOfferHelp') }}</p>
+          <p hlmDialogDescription>
+            {{
+              t()(
+                foreignLines()
+                  ? 'calcReplaceOfferHelp'
+                  : 'calcReplaceOfferLoses'
+              )
+            }}
+          </p>
         </hlm-dialog-header>
+        @if (lostTerms().length) {
+          <ul class="m-0 grid gap-1 ps-5">
+            @for (own of lostTerms(); track own) {
+              <li class="[overflow-wrap:anywhere]">{{ own }}</li>
+            }
+          </ul>
+        }
         <hlm-dialog-footer>
           <button hlmBtn type="button" variant="outline" (click)="ctx.close()">
             <nabs-action-icon action="cancel" />
@@ -1009,6 +1024,8 @@ export class QuotationCalculation {
   private readonly costDialog = viewChild(CalculationCostDialog);
   protected readonly packageDialog = viewChild(CalculationPackageDialog);
   private readonly replaceDialog = viewChild<HlmDialog>('replaceDialog');
+  protected readonly foreignLines = signal(false);
+  protected readonly lostTerms = signal<string[]>([]);
   protected readonly copyDialog = viewChild(CalculationCopyDialog);
   protected readonly copySource = ({ quotationId, version }: Calculation) => ({
     quotationId,
@@ -1339,7 +1356,7 @@ export class QuotationCalculation {
   protected each({ figures, pieces }: CalculationPackage) {
     return this.t()('calcEach').replace(
       '{price}',
-      this.figure(String(Number(figures.price) / pieces)),
+      this.figure((Number(figures.price) / pieces).toFixed(2)),
     );
   }
 
@@ -1445,10 +1462,38 @@ export class QuotationCalculation {
     const quotation = this.quotation();
     const lines = (quotation.draft?.offer ?? quotation.offer).lines;
     const packages = new Set(saved.packages.map(({ id }) => id));
-    // Lines somebody wrote by hand would be lost.
-    if (lines.some((line) => !line.id || !packages.has(line.id)))
+    // Lines somebody wrote by hand would be lost, and so would what they gave
+    // on a line or wrote below it.
+    this.foreignLines.set(
+      lines.some((line) => !line.id || !packages.has(line.id)),
+    );
+    this.lostTerms.set(this.lost(saved, lines));
+    if (this.foreignLines() || this.lostTerms().length)
       this.replaceDialog()?.open();
     else this.offer();
+  }
+
+  /** The discounts and texts of the lines that writing the offer replaces. */
+  private lost({ packages }: Calculation, lines: Quotation['offer']['lines']) {
+    const known = new Map(packages.map((item) => [item.id, item]));
+    return lines.flatMap(({ id, name, text, discount_percent }) => {
+      const item = known.get(id ?? '');
+      const said = (key: Message) => this.t()(key).replace('{name}', name);
+      return [
+        ...(discount_percent && Number(discount_percent)
+          ? [
+              said('calcLosesDiscount').replace(
+                '{percent}',
+                this.format().percent(discount_percent),
+              ),
+            ]
+          : []),
+        // A package without a text of its own keeps the one in the offer.
+        ...(item?.text && text && text !== item.text
+          ? [said('calcLosesText')]
+          : []),
+      ];
+    });
   }
 
   protected offer() {

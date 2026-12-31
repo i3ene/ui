@@ -27,7 +27,13 @@ export interface TypedCost {
 
 /** The entry that is wrong; `whole` is a quantity that must be whole. */
 export type CostProblem =
-  'title' | 'quantity' | 'whole' | 'amount' | 'costRate' | 'chargeRate';
+  | 'title'
+  | 'missing'
+  | 'quantity'
+  | 'whole'
+  | 'amount'
+  | 'costRate'
+  | 'chargeRate';
 
 /** The cost line the form describes, or what is wrong with it. */
 export function costFromForm(
@@ -65,6 +71,7 @@ export function costFromForm(
         ? { bom_revision: typed.bom }
         : {}),
     };
+  if (!typed.quantity.trim()) return { problem: 'missing' };
   const value = typedDecimal(typed.quantity, german, unit === 'H' ? 2 : 6);
   const whole = unit === 'LS' || typed.bom !== '';
   if (value === null || !Number(value)) return { problem: 'quantity' };

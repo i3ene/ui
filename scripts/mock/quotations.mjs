@@ -989,6 +989,14 @@ export function createQuotationScenario(
       if (offer === null) return fail(400, 'invalid_offer');
       if (!offer) return fail(422, 'invalid_offer');
       if (offer.problem) return refused(offer);
+      // A line that is still about the same thing keeps its id, as in Sales.
+      const left = [...offerOf(row, working(row)).lines];
+      for (const line of offer.lines) {
+        const at = left.findIndex(
+          ({ sku, name }) => sku === line.sku && name === line.name,
+        );
+        if (at >= 0) line.id = left.splice(at, 1)[0].id;
+      }
       Object.assign(row, {
         ...writeOffer(row, offer),
         revision: row.revision + 1,

@@ -377,6 +377,7 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
                 class="mt-3 block"
                 [record]="{ kind: 'sales-quotation', id: saved.id }"
                 [number]="saved.issuance.number"
+                [issuedAt]="saved.issuance.issuedAt"
                 [partnerId]="saved.offer.customer?.id ?? ''"
                 audience="customer"
               >
@@ -1216,8 +1217,10 @@ export class SalesQuotationDetail {
     else this.pending.set(id as Pending);
     // The order takes the date the customer asked for unless changed here.
     const requested = this.quotation()?.offer.deliveryDate;
-    if (id === 'convert' && !this.deliveryDate.value && requested)
-      if (requested >= this.today()) this.deliveryDate.setValue(requested);
+    if (id === 'convert')
+      this.deliveryDate.setValue(
+        requested && requested >= this.today() ? requested : '',
+      );
   }
   protected readonly reference = computed(() => {
     const saved = this.quotation();
@@ -1560,6 +1563,11 @@ export class SalesQuotationDetail {
     const date = this.deliveryDate.value;
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       this.actionMessage.set('quotationConvertRefused');
+      return;
+    }
+    // Sales would refuse the order, but only after the offer was accepted.
+    if (date && date < this.today()) {
+      this.actionMessage.set('quotationConvertPast');
       return;
     }
     this.busy.set(true);

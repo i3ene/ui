@@ -377,8 +377,8 @@ export class QuotationVersions {
     const { draft, version } = this.quotation();
     if (draft)
       return this.t()('versionDraftNote')
-        .replace('{next}', `${draft.version}`)
-        .replace('{version}', `${version}`);
+        .replaceAll('{next}', `${draft.version}`)
+        .replaceAll('{version}', `${version}`);
     return this.mayStart() ? this.named('versionStartHelp', version) : '';
   });
 

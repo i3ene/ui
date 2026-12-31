@@ -171,6 +171,13 @@ test('typed numbers become the exact text Sales expects', () => {
   expect(costFromForm('x', { ...typed, quantity: '0' }, true)).toEqual({
     problem: 'quantity',
   });
+  expect(costFromForm('x', { ...typed, quantity: '1,255' }, true)).toEqual({
+    problem: 'quantity',
+  });
+  // A rate without a quantity would be lost.
+  expect(costFromForm('x', { ...typed, quantity: '' }, true)).toEqual({
+    problem: 'missing',
+  });
   expect(costFromForm('x', { ...typed, title: ' ' }, true)).toEqual({
     problem: 'title',
   });
@@ -259,6 +266,36 @@ test('A calculation changes, takes a suggestion, and writes version 2', async ({
   await expect(main.getByText('Fingers')).toBeVisible();
 });
 
+test('Writing the offer again asks before a discount and a text are lost', async ({
+  page,
+}) => {
+  await open(page, calculator, `/sales/quotations/${project}?${scope}`);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Edit draft' }).click();
+  const line = main.getByRole('group', { name: 'Line 1' });
+  await line.getByLabel('Line discount in % (optional)').fill('10');
+  await main.getByRole('button', { name: 'Save changes' }).click();
+  await expect(main.getByRole('button', { name: 'Edit draft' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Calculation' }).click();
+  await main.getByRole('button', { name: 'Write the offer' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('This is lost:');
+  await expect(dialog.getByRole('listitem').first()).toHaveText(
+    /^\s*10% discount on “/,
+  );
+  if (process.env['SHOT'])
+    await page.screenshot({ path: process.env['SHOT'] + '-replace.png' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(
+    main.getByText('The offer shows these packages and prices.'),
+  ).toHaveCount(0);
+  await main.getByRole('button', { name: 'Write the offer' }).click();
+  await dialog.getByRole('button', { name: 'Replace lines' }).click();
+  await expect(
+    main.getByText('The offer shows these packages and prices.'),
+  ).toBeVisible();
+});
+
 test('A net calculation is not written into an offer whose prices include VAT', async ({
   page,
 }) => {
@@ -289,6 +326,7 @@ test('Version 2 is issued under the same number and version 1 stays readable', a
   );
   const main = page.getByRole('main');
   await expect(main.getByText(/You are writing version 2/)).toBeVisible();
+  await expect(main).not.toContainText('{next}');
   const answer = main.getByRole('button', {
     name: 'Customer’s answer to version 1',
   });
@@ -720,7 +758,7 @@ test('A template starts a calculation that sells pieces of an article', async ({
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toHaveCount(0);
   const row = main.getByRole('row').filter({ hasText: /3 ×\s+Welding cell/ });
-  await expect(row).toContainText('each');
+  await expect(row).toContainText(/\d\.\d{2} each/);
   await expect(row).toContainText(cell.sku);
   await expect(main.getByRole('list', { name: cell.name })).toContainText('3');
   if (process.env['SHOT']) {

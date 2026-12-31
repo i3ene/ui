@@ -492,7 +492,7 @@ export class Calculations {
         {
           key: 'price',
           summary: 'figure',
-          label: t('calcPrice'),
+          label: t('calcListPrice'),
           numeric: true,
           value: (item) => this.format().money(item.price),
         },
