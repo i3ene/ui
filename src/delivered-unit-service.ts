@@ -15,6 +15,7 @@ import { focusField } from './entry-problem';
 import { RequiredFields } from './required-fields';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -24,6 +25,7 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { ArticleNumberField } from './article-number-field';
 import { readVersions } from './article-versions-api';
 import {
   recordServiceEntry,
@@ -135,6 +137,9 @@ export function replacement(
   };
 }
 
+/** The part that came out was never written down. */
+const unrecorded = 'unrecorded';
+
 interface Choice {
   key: string;
   part: UnitPart;
@@ -152,6 +157,7 @@ interface Choice {
     DateField,
     RequiredFields,
     ActionIcon,
+    ArticleNumberField,
     Feedback,
     HlmButton,
     HlmCheckbox,
@@ -223,6 +229,7 @@ interface Choice {
           @if (kindValue() === 'part_replaced') {
             <fieldset
               class="m-0 grid gap-3 rounded-lg border border-border p-3"
+              [hidden]="!choices().length"
             >
               <legend class="px-1 text-sm font-medium">
                 {{ t()('unitServiceRemovedPart') }}
@@ -234,6 +241,7 @@ interface Choice {
                 <hlm-native-select
                   selectId="unit-service-remove"
                   class="min-w-0 max-w-full"
+                  required
                   [formControl]="remove"
                   (change)="chooseRemoved()"
                 >
@@ -245,6 +253,9 @@ interface Choice {
                       {{ choice.inner ? ' ↳ ' : '' }}{{ label(choice.part) }}
                     </option>
                   }
+                  <option hlmNativeSelectOption [value]="unrecorded">
+                    {{ t()('unitServicePartUnrecorded') }}
+                  </option>
                 </hlm-native-select>
               </div>
               @if (removedPart(); as part) {
@@ -276,53 +287,39 @@ interface Choice {
                 <label hlmLabel for="unit-service-sku">{{
                   t()('unitServiceSku')
                 }}</label>
-                <div class="flex flex-wrap gap-2">
-                  <input
-                    hlmInput
-                    id="unit-service-sku"
-                    class="min-w-0 flex-1"
-                    autocomplete="off"
-                    [formControl]="sku"
-                    (keydown.enter)="$event.preventDefault(); lookUp()"
-                  />
-                  <button
-                    hlmBtn
-                    type="button"
-                    variant="outline"
-                    [disabled]="lookup() === 'busy'"
-                    (click)="lookUp()"
-                  >
-                    <nabs-action-icon action="search" />
-                    {{ t()('unitServiceLookUp') }}
-                  </button>
-                </div>
+                <nabs-article-number-field
+                  inputId="unit-service-sku"
+                  [control]="sku"
+                />
                 @if (article(); as found) {
                   <p class="m-0 text-sm text-muted-foreground">
-                    {{ found.sku }} · {{ found.name }}
+                    {{ found.name }}
                   </p>
-                } @else if (lookupMessage(); as message) {
+                } @else if (unreadable(); as message) {
                   <p class="m-0 text-sm text-muted-foreground">
                     {{ t()(message) }}
                   </p>
                 }
               </div>
               <div class="grid gap-3 sm:grid-cols-3">
-                <div class="grid gap-1.5">
-                  <label hlmLabel for="unit-service-version">{{
-                    t()('unitVersionLabel')
-                  }}</label>
-                  <hlm-native-select
-                    selectId="unit-service-version"
-                    class="min-w-0 max-w-full"
-                    [formControl]="version"
-                  >
-                    @for (item of versions(); track item.id) {
-                      <option hlmNativeSelectOption [value]="item.id">
-                        {{ item.label }}
-                      </option>
-                    }
-                  </hlm-native-select>
-                </div>
+                @if (article()) {
+                  <div class="grid content-start gap-1.5">
+                    <label hlmLabel for="unit-service-version">{{
+                      t()('unitVersionLabel')
+                    }}</label>
+                    <hlm-native-select
+                      selectId="unit-service-version"
+                      class="min-w-0 max-w-full"
+                      [formControl]="version"
+                    >
+                      @for (item of versions(); track item.id) {
+                        <option hlmNativeSelectOption [value]="item.id">
+                          {{ item.label }}
+                        </option>
+                      }
+                    </hlm-native-select>
+                  </div>
+                }
                 <div class="grid gap-1.5">
                   <label hlmLabel for="unit-service-serial">{{
                     t()('unitServiceSerial')
@@ -338,7 +335,9 @@ interface Choice {
                 @if (!serialValue().trim()) {
                   <div class="grid gap-1.5">
                     <label hlmLabel for="unit-service-quantity"
-                      >{{ t()('unitQuantity') }} ({{ installUnit() }})</label
+                      >{{ t()('unitQuantity') }} ({{
+                        installUnit() | nabsUnit
+                      }})</label
                     >
                     <input
                       hlmInput
@@ -480,13 +479,12 @@ export class DeliveredUnitService {
   protected readonly busy = signal(false);
   protected readonly notice = signal<Message | null>(null);
   protected readonly noticeTone = signal<'neutral' | 'error'>('neutral');
-  protected readonly lookup = signal<
-    'idle' | 'busy' | 'missing' | 'denied' | 'unavailable'
-  >('idle');
+  /** Why the article behind the number could not be read. */
+  protected readonly unreadable = signal<Message | null>(null);
   protected readonly article = signal<{
     id: string;
-    sku: string;
     name: string;
+    unit: string;
   } | null>(null);
   protected readonly versions = signal<{ id: string; label: string }[]>([]);
   protected readonly latestDay = signal(tomorrowUtc());
@@ -497,6 +495,12 @@ export class DeliveredUnitService {
     this.kind.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.accepted.setValue(false));
+    this.sku.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.article.set(null));
+    this.sku.valueChanges
+      .pipe(debounceTime(300), takeUntilDestroyed())
+      .subscribe((sku) => void this.readArticle(sku));
   }
 
   protected readonly heading = computed(() => {
@@ -517,26 +521,15 @@ export class DeliveredUnitService {
       })),
     ]),
   );
+  protected readonly unrecorded = unrecorded;
   protected readonly removedPart = computed(
     () =>
       this.choices().find((choice) => choice.key === this.removeValue())
         ?.part ?? null,
   );
   protected readonly installUnit = computed(
-    () => this.removedPart()?.quantity.unit ?? 'EA',
+    () => this.article()?.unit ?? this.removedPart()?.quantity.unit ?? 'EA',
   );
-  protected readonly lookupMessage = computed<Message | null>(() => {
-    const state = this.lookup();
-    return state === 'busy'
-      ? 'busy'
-      : state === 'missing'
-        ? 'unitServiceSkuMissing'
-        : state === 'denied'
-          ? 'unitServiceSkuDenied'
-          : state === 'unavailable'
-            ? 'unitServiceSkuUnavailable'
-            : null;
-  });
 
   protected kindLabel(kind: ServiceKind): Message {
     return unitKindLabel(kind);
@@ -578,12 +571,8 @@ export class DeliveredUnitService {
   private clearInstalled() {
     this.sku.setValue('');
     this.serial.setValue('');
-    this.version.setValue('');
     this.installQuantity.setValue('1');
     this.removeQuantity.setValue('1');
-    this.article.set(null);
-    this.versions.set([]);
-    this.lookup.set('idle');
   }
 
   // Most replacements put in the same article; start from it.
@@ -597,49 +586,40 @@ export class DeliveredUnitService {
     this.installQuantity.setValue(
       this.numbered(part) ? '1' : part.quantity.value,
     );
-    const sku = this.skuOf()(part.articleId);
-    if (sku) {
-      this.sku.setValue(sku);
-      void this.lookUp();
-    }
+    this.sku.setValue(this.skuOf()(part.articleId) ?? '');
   }
 
-  protected async lookUp() {
-    const sku = this.sku.value.trim();
-    this.article.set(null);
-    this.versions.set([]);
-    this.version.setValue('');
+  /** The article behind the typed number and its released versions. */
+  private async readArticle(sku: string) {
+    this.unreadable.set(null);
     if (!sku) return;
-    this.lookup.set('busy');
     const signal = AbortSignal.timeout(10_000);
     const headers = this.api.requestHeaders();
     const found = await findArticleBySku(sku, headers, signal);
-    if (this.sku.value.trim() !== sku) return;
-    if (found.kind !== 'found') {
-      this.lookup.set(
-        found.kind === 'denied'
-          ? 'denied'
-          : found.kind === 'unavailable'
-            ? 'unavailable'
-            : 'missing',
+    if (this.sku.value !== sku) return;
+    // The field itself says that no article fits.
+    if (found.kind === 'missing' || found.kind === 'invalid') return;
+    const read =
+      found.kind === 'found'
+        ? await readVersions(found.article.id, headers, signal)
+        : found;
+    if (this.sku.value !== sku) return;
+    if (found.kind !== 'found' || read.kind !== 'ok') {
+      this.unreadable.set(
+        read.kind === 'denied'
+          ? 'unitServiceSkuDenied'
+          : 'unitServiceSkuUnavailable',
       );
       return;
     }
-    const versions = await readVersions(found.article.id, headers, signal);
-    if (this.sku.value.trim() !== sku) return;
-    if (versions.kind !== 'ok') {
-      this.lookup.set(versions.kind === 'denied' ? 'denied' : 'unavailable');
-      return;
-    }
-    const released = versions.value.items.flatMap((item) =>
+    const released = read.value.items.flatMap((item) =>
       item.state === 'released' && item.label
         ? [{ id: item.id, label: item.label }]
         : [],
     );
-    this.lookup.set('idle');
-    this.article.set(found.article);
     this.versions.set(released);
-    this.version.setValue(versions.value.currentId ?? released[0]?.id ?? '');
+    this.version.setValue(read.value.currentId ?? released[0]?.id ?? '');
+    this.article.set({ ...found.article, unit: read.value.unit });
   }
 
   private fail(message: Message, field?: string) {
@@ -659,11 +639,13 @@ export class DeliveredUnitService {
     let installed: UnitPart[] = [];
     if (this.kind.value === 'part_replaced') {
       const part = this.removedPart();
-      if (!part) return this.fail('unitServiceNeedPart', 'remove');
-      const take = this.numbered(part)
-        ? part.quantity.value
-        : typedQuantity(this.removeQuantity.value, this.german());
-      if (!take || scaled(take) > scaled(part.quantity.value))
+      if (!part && this.choices().length && this.remove.value !== unrecorded)
+        return this.fail('unitServiceNeedPart', 'remove');
+      const take =
+        !part || this.numbered(part)
+          ? part?.quantity.value
+          : typedQuantity(this.removeQuantity.value, this.german());
+      if (part && (!take || scaled(take) > scaled(part.quantity.value)))
         return this.fail('unitServiceNeedRemoveQuantity', 'remove-quantity');
       const article = this.article();
       if (!article || !this.version.value)
@@ -676,16 +658,19 @@ export class DeliveredUnitService {
         ? '1'
         : typedQuantity(this.installQuantity.value, this.german());
       if (!quantity) return this.fail('unitServiceNeedQuantity', 'quantity');
-      const change = replacement(this.parts(), this.remove.value, take, {
+      const fresh: UnitPart = {
         articleId: article.id,
         versionId: this.version.value,
-        quantity: { value: quantity, unit: serial ? 'EA' : part.quantity.unit },
+        quantity: { value: quantity, unit: serial ? 'EA' : article.unit },
         unitId: null,
         serial: serial || null,
         lot: null,
         components: [],
         details: [],
-      });
+      };
+      const change = take
+        ? replacement(this.parts(), this.remove.value, take, fresh)
+        : { removed: [], installed: [fresh] };
       if (!change)
         return this.fail('unitServiceNeedRemoveQuantity', 'remove-quantity');
       ({ removed, installed } = change);

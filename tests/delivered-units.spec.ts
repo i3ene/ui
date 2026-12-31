@@ -273,6 +273,10 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
           },
         });
       }
+      if (path === '/v1/articles:search')
+        return route.fulfill({
+          json: { matches: [{ id: id(9104), ...articles[id(9104)] }] },
+        });
       if (path === '/v1/articles:find-by-sku')
         return route.fulfill({
           json: { id: id(9104), ...articles[id(9104)] },
@@ -322,12 +326,16 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
     await expect(removed).toBeFocused();
     // The motor inside the drive.
     await removed.selectOption('0.0');
-    await expect(dialog.getByLabel('Article number')).toHaveValue(
-      'NM-MOTOR-48',
-    );
-    await expect(
-      dialog.getByText('NM-MOTOR-48 · Servo motor', { exact: true }),
-    ).toBeVisible();
+    // Mostly the same article goes in again; another one is found by its name.
+    const article = dialog.getByLabel('Article number');
+    await expect(article).toHaveValue('NM-MOTOR-48');
+    await article.fill('servo');
+    await page
+      .getByRole('listbox')
+      .getByRole('option', { name: /Servo motor/ })
+      .click();
+    await expect(article).toHaveValue('NM-MOTOR-48');
+    await expect(dialog.getByLabel('Version')).toHaveValue(id(9114));
     await dialog.getByLabel('Serial number').fill('M-6');
     await dialog.locator('#unit-service-files').setInputFiles({
       name: 'motor.png',
@@ -380,6 +388,88 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
   });
   expect(recorded['removed']).not.toHaveProperty('0.components');
   expect(recorded['command_id']).not.toBe(stale['command_id']);
+});
+
+test('fixture: a part is replaced on a product whose parts were never recorded', async ({
+  page,
+  baseURL,
+}) => {
+  const posts: object[] = [];
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    [
+      'inventory.instance.read',
+      'inventory.instance.change',
+      'master-data.article.read',
+    ],
+    (route, url) => {
+      const { pathname: path } = url;
+      if (path === '/v1/inventory/instances')
+        return route.fulfill({ json: { items: [unit] } });
+      if (path === `/v1/inventory/instances/${unit.instance_id}/changes`) {
+        const write = route.request().method() === 'POST';
+        if (write) posts.push(route.request().postDataJSON());
+        return write
+          ? route.fulfill({ status: 503, json: {} })
+          : route.fulfill({
+              json: {
+                revision: 0,
+                delivered_components: [],
+                units: [],
+                current_components: [],
+                items: [],
+                next_after_revision: null,
+              },
+            });
+      }
+      if (path === '/v1/articles:find-by-sku')
+        return route.fulfill({
+          json: { id: id(9104), ...articles[id(9104)] },
+        });
+      if (path === `/v1/articles/${id(9104)}/versions`)
+        return route.fulfill({
+          json: {
+            article_id: id(9104),
+            current_version_id: id(9114),
+            stock: { unit: 'M' },
+            items: [
+              {
+                id: id(9114),
+                article_id: id(9104),
+                label: 'v1.0',
+                state: 'released',
+                files: [],
+                revision: 1,
+                created_at: '2026-10-01T08:00:00Z',
+              },
+            ],
+          },
+        });
+      return undefined;
+    },
+  );
+  await page.evaluate((url) => {
+    history.pushState({}, '', url);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, `/delivered-units/PS-7?tenant=${scope.tenant_id}&organization=${scope.organization_id}`);
+  await page.getByRole('button', { name: 'Record work' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Kind').selectOption('part_replaced');
+  await dialog.getByLabel('Work done').fill('Belt replaced.');
+  await expect(dialog.getByRole('group', { name: 'Part removed' })).toHaveCount(
+    0,
+  );
+  await dialog.getByLabel('Article number').fill('NM-MOTOR-48');
+  await dialog.getByLabel('Quantity (M)').fill('2.5');
+  await dialog.getByRole('button', { name: 'Record' }).click();
+  await expect.poll(() => posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({
+    kind: 'part_replaced',
+    installed: [
+      { article_id: id(9104), quantity: { value: '2.5', unit: 'M' } },
+    ],
+  });
 });
 
 test('fixture: an article lists the delivered machines it is installed in', async ({

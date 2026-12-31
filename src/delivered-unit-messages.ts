@@ -82,9 +82,9 @@ export const deliveredUnitEn = {
   unitServiceInstalledPart: 'Part installed',
   unitServicePart: 'Part',
   unitServiceChoosePart: 'Choose a part',
+  unitServicePartUnrecorded: 'It was never recorded',
   unitServiceRemoveQuantity: 'Quantity removed',
   unitServiceSku: 'Article number',
-  unitServiceLookUp: 'Look up',
   unitServiceSerial: 'Serial number',
   unitServiceFilesHint: 'Photos or files of the work (optional)',
   unitServiceFilesAdd: 'Add photo or file',
@@ -98,15 +98,13 @@ export const deliveredUnitEn = {
     'This closes the commissioning, and the warranty starts on the date of the work.',
   unitServiceNotAcceptedHelp:
     'Without acceptance the commissioning stays open and no warranty starts.',
-  unitServiceSkuMissing: 'No article has this number.',
   unitServiceSkuDenied: 'You may not view this article.',
   unitServiceSkuUnavailable: 'The article could not be read. Try again.',
   unitServiceNeedDay: 'Enter the date of the work; it cannot be in the future.',
   unitServiceNeedPart: 'Choose the part that was removed.',
   unitServiceNeedRemoveQuantity:
     'Enter how many were removed; at most what is installed.',
-  unitServiceNeedInstalled:
-    'Look up the installed article and choose its version.',
+  unitServiceNeedInstalled: 'Choose the installed article and its version.',
   unitServiceNeedQuantity: 'Enter the installed quantity.',
   unitServiceUnknown:
     'It is not clear whether the entry was recorded. Record again; it will not be added twice.',
@@ -345,9 +343,9 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   unitServiceInstalledPart: 'Eingebautes Teil',
   unitServicePart: 'Teil',
   unitServiceChoosePart: 'Teil wählen',
+  unitServicePartUnrecorded: 'War nie erfasst',
   unitServiceRemoveQuantity: 'Ausgebaute Menge',
   unitServiceSku: 'Artikelnummer',
-  unitServiceLookUp: 'Nachschlagen',
   unitServiceSerial: 'Seriennummer',
   unitServiceFilesHint: 'Fotos oder Dateien zur Arbeit (freiwillig)',
   unitServiceFilesAdd: 'Foto oder Datei hinzufügen',
@@ -361,7 +359,6 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
     'Damit ist die Inbetriebnahme erledigt, und die Gewährleistung beginnt am Datum der Arbeit.',
   unitServiceNotAcceptedHelp:
     'Ohne Abnahme bleibt die Inbetriebnahme offen, und es beginnt keine Gewährleistung.',
-  unitServiceSkuMissing: 'Kein Artikel hat diese Nummer.',
   unitServiceSkuDenied: 'Du darfst diesen Artikel nicht ansehen.',
   unitServiceSkuUnavailable:
     'Der Artikel konnte nicht gelesen werden. Versuch es erneut.',
@@ -370,8 +367,7 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   unitServiceNeedPart: 'Wähle das ausgebaute Teil.',
   unitServiceNeedRemoveQuantity:
     'Gib die ausgebaute Menge an, höchstens die verbaute.',
-  unitServiceNeedInstalled:
-    'Schlage den eingebauten Artikel nach und wähle seine Version.',
+  unitServiceNeedInstalled: 'Wähle den eingebauten Artikel und seine Version.',
   unitServiceNeedQuantity: 'Gib die eingebaute Menge an.',
   unitServiceUnknown:
     'Unklar, ob der Eintrag erfasst wurde. Erfasse erneut; er wird nicht doppelt angelegt.',
