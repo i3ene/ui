@@ -90,6 +90,8 @@ export const recordFileEn = {
   salesOrderFileRetry: 'Read the order file again',
   salesOrderProgressParts: 'Parts ready',
   salesOrderBoardDue: 'Delivery date',
+  salesOrderBoardUnchecked:
+    'Whether delivery dates hold is not checked here: you lack the right to see purchase orders.',
   salesOrderBoardDueAll: 'All',
   orderFlowHeldUpBy: 'Held up by',
   orderFlowHeldUpByAll: 'Anyone',
@@ -202,6 +204,8 @@ export const recordFileDe: Record<keyof typeof recordFileEn, string> = {
   salesOrderFileStatusRetry: 'Status erneut prüfen',
   salesOrderProgressParts: 'Teile bereit',
   salesOrderBoardDue: 'Liefertermin',
+  salesOrderBoardUnchecked:
+    'Ob Liefertermine halten, ist hier nicht geprüft: Dir fehlt das Recht, Bestellungen zu sehen.',
   salesOrderBoardDueAll: 'Alle',
   orderFlowHeldUpBy: 'Hängt bei',
   orderFlowHeldUpByAll: 'Allen',

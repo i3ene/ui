@@ -168,12 +168,13 @@ async function serve(
   page: Page,
   baseURL: string | undefined,
   items: object[] = board.items,
+  permissions: string[] = ['procurement.purchase-order.read'],
 ) {
   const reads: string[] = [];
   const unexpected = await openFixtureWorkspace(
     page,
     baseURL,
-    ['sales.order.read', 'documents.mail.read'],
+    ['sales.order.read', 'documents.mail.read', ...permissions],
     (route, url) => {
       if (route.request().method() !== 'GET') return undefined;
       const path = url.pathname;
@@ -199,6 +200,19 @@ const visit = (page: Page, path: string) =>
     history.pushState(null, '', target);
     dispatchEvent(new PopStateEvent('popstate'));
   }, path);
+
+test('fixture: whoever may not see purchase orders reads that no date was checked', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, board.items, []);
+  await visit(page, '/order-flow');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('you lack the right to see purchase orders');
+  await expect(
+    main.getByRole('button', { name: /with unchecked date/ }),
+  ).toHaveCount(0);
+});
 
 test('fixture: the order board shows the owner columns and opens the order file', async ({
   page,
