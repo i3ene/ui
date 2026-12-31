@@ -9,6 +9,7 @@ import { openFixtureWorkspace, scope } from './support/fixture';
 const orderId = '00000000-0000-4000-8000-000000000111';
 const lineId = '00000000-0000-4000-8000-000000000311';
 const customerId = '00000000-0000-4000-8000-000000000201';
+const shipmentId = '00000000-0000-4000-8000-000000000411';
 const query = `tenant=${scope.tenant_id}&organization=${scope.organization_id}`;
 const eur = (amount: string) => ({ amount, currency: 'EUR' });
 const ea = (value: string) => ({ value, unit: 'EA' });
@@ -44,7 +45,7 @@ const order = {
     ],
     shipments: [
       {
-        shipment_id: '00000000-0000-4000-8000-000000000411',
+        shipment_id: shipmentId,
         delivery_note_number: 'DN-00000041',
         shipped_at: '2026-12-10T10:00:00Z',
         lines: [
@@ -141,6 +142,7 @@ async function serve(
   page: Page,
   baseURL: string | undefined,
   grants: string[],
+  more = {},
 ) {
   const reads: URL[] = [];
   const posted: Record<string, unknown>[] = [];
@@ -183,7 +185,7 @@ async function serve(
                 kind: 'legacy',
                 late: false,
                 order_number: 'SO-00000111',
-                order,
+                order: { ...order, ...more },
               },
             ],
             next_after: null,
@@ -322,6 +324,19 @@ test('fixture: an invoice to another EU country takes the suggested case', async
   expect(posted[0]).toMatchObject({
     vat_rates: [{ line_id: lineId, percent: '0', tax_case: 'eu_delivery' }],
   });
+});
+
+test('fixture: an order that is all billed no longer says how to bill it', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, ['sales.order.read'], {
+    billed_shipment_ids: [shipmentId],
+  });
+  await visit(page, `/sales/orders/${orderId}?${query}`);
+  const main = page.getByRole('main');
+  await expect(main).toContainText('DN-00000041');
+  await expect(main.locator('nabs-delivery-abroad')).toHaveCount(0);
 });
 
 test('fixture: the order file shows the work steps of the order', async ({

@@ -19,7 +19,7 @@ import {
   type TaxCase,
 } from './tax-case';
 
-/** Says while a quotation or an order is written that the customer is
+/** Says as long as something is left to bill that the customer is
  * supplied abroad and how that will be billed. Nothing for customers at
  * home, and nothing when it cannot be told. */
 @Component({
