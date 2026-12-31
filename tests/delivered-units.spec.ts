@@ -273,6 +273,10 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
           },
         });
       }
+      if (path === '/v1/articles:search')
+        return route.fulfill({
+          json: { matches: [{ id: id(9104), ...articles[id(9104)] }] },
+        });
       if (path === '/v1/articles:find-by-sku')
         return route.fulfill({
           json: { id: id(9104), ...articles[id(9104)] },
@@ -322,12 +326,16 @@ test('fixture: a part replacement goes to Inventory; a stale revision reloads th
     await expect(removed).toBeFocused();
     // The motor inside the drive.
     await removed.selectOption('0.0');
-    await expect(dialog.getByLabel('Article number')).toHaveValue(
-      'NM-MOTOR-48',
-    );
-    await expect(
-      dialog.getByText('NM-MOTOR-48 · Servo motor', { exact: true }),
-    ).toBeVisible();
+    // Mostly the same article goes in again; another one is found by its name.
+    const article = dialog.getByLabel('Article number');
+    await expect(article).toHaveValue('NM-MOTOR-48');
+    await article.fill('servo');
+    await page
+      .getByRole('listbox')
+      .getByRole('option', { name: /Servo motor/ })
+      .click();
+    await expect(article).toHaveValue('NM-MOTOR-48');
+    await expect(dialog.getByLabel('Version')).toHaveValue(id(9114));
     await dialog.getByLabel('Serial number').fill('M-6');
     await dialog.locator('#unit-service-files').setInputFiles({
       name: 'motor.png',

@@ -15,6 +15,7 @@ import { focusField } from './entry-problem';
 import { RequiredFields } from './required-fields';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -24,6 +25,7 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
+import { ArticleNumberField } from './article-number-field';
 import { readVersions } from './article-versions-api';
 import {
   recordServiceEntry,
@@ -152,6 +154,7 @@ interface Choice {
     DateField,
     RequiredFields,
     ActionIcon,
+    ArticleNumberField,
     Feedback,
     HlmButton,
     HlmCheckbox,
@@ -234,6 +237,7 @@ interface Choice {
                 <hlm-native-select
                   selectId="unit-service-remove"
                   class="min-w-0 max-w-full"
+                  required
                   [formControl]="remove"
                   (change)="chooseRemoved()"
                 >
@@ -276,53 +280,39 @@ interface Choice {
                 <label hlmLabel for="unit-service-sku">{{
                   t()('unitServiceSku')
                 }}</label>
-                <div class="flex flex-wrap gap-2">
-                  <input
-                    hlmInput
-                    id="unit-service-sku"
-                    class="min-w-0 flex-1"
-                    autocomplete="off"
-                    [formControl]="sku"
-                    (keydown.enter)="$event.preventDefault(); lookUp()"
-                  />
-                  <button
-                    hlmBtn
-                    type="button"
-                    variant="outline"
-                    [disabled]="lookup() === 'busy'"
-                    (click)="lookUp()"
-                  >
-                    <nabs-action-icon action="search" />
-                    {{ t()('unitServiceLookUp') }}
-                  </button>
-                </div>
+                <nabs-article-number-field
+                  inputId="unit-service-sku"
+                  [control]="sku"
+                />
                 @if (article(); as found) {
                   <p class="m-0 text-sm text-muted-foreground">
-                    {{ found.sku }} · {{ found.name }}
+                    {{ found.name }}
                   </p>
-                } @else if (lookupMessage(); as message) {
+                } @else if (unreadable(); as message) {
                   <p class="m-0 text-sm text-muted-foreground">
                     {{ t()(message) }}
                   </p>
                 }
               </div>
               <div class="grid gap-3 sm:grid-cols-3">
-                <div class="grid gap-1.5">
-                  <label hlmLabel for="unit-service-version">{{
-                    t()('unitVersionLabel')
-                  }}</label>
-                  <hlm-native-select
-                    selectId="unit-service-version"
-                    class="min-w-0 max-w-full"
-                    [formControl]="version"
-                  >
-                    @for (item of versions(); track item.id) {
-                      <option hlmNativeSelectOption [value]="item.id">
-                        {{ item.label }}
-                      </option>
-                    }
-                  </hlm-native-select>
-                </div>
+                @if (article()) {
+                  <div class="grid content-start gap-1.5">
+                    <label hlmLabel for="unit-service-version">{{
+                      t()('unitVersionLabel')
+                    }}</label>
+                    <hlm-native-select
+                      selectId="unit-service-version"
+                      class="min-w-0 max-w-full"
+                      [formControl]="version"
+                    >
+                      @for (item of versions(); track item.id) {
+                        <option hlmNativeSelectOption [value]="item.id">
+                          {{ item.label }}
+                        </option>
+                      }
+                    </hlm-native-select>
+                  </div>
+                }
                 <div class="grid gap-1.5">
                   <label hlmLabel for="unit-service-serial">{{
                     t()('unitServiceSerial')
@@ -480,14 +470,11 @@ export class DeliveredUnitService {
   protected readonly busy = signal(false);
   protected readonly notice = signal<Message | null>(null);
   protected readonly noticeTone = signal<'neutral' | 'error'>('neutral');
-  protected readonly lookup = signal<
-    'idle' | 'busy' | 'missing' | 'denied' | 'unavailable'
-  >('idle');
-  protected readonly article = signal<{
-    id: string;
-    sku: string;
-    name: string;
-  } | null>(null);
+  /** Why the article behind the number could not be read. */
+  protected readonly unreadable = signal<Message | null>(null);
+  protected readonly article = signal<{ id: string; name: string } | null>(
+    null,
+  );
   protected readonly versions = signal<{ id: string; label: string }[]>([]);
   protected readonly latestDay = signal(tomorrowUtc());
   private commandId = crypto.randomUUID();
@@ -497,6 +484,12 @@ export class DeliveredUnitService {
     this.kind.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.accepted.setValue(false));
+    this.sku.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.article.set(null));
+    this.sku.valueChanges
+      .pipe(debounceTime(300), takeUntilDestroyed())
+      .subscribe((sku) => void this.readArticle(sku));
   }
 
   protected readonly heading = computed(() => {
@@ -525,18 +518,6 @@ export class DeliveredUnitService {
   protected readonly installUnit = computed(
     () => this.removedPart()?.quantity.unit ?? 'EA',
   );
-  protected readonly lookupMessage = computed<Message | null>(() => {
-    const state = this.lookup();
-    return state === 'busy'
-      ? 'busy'
-      : state === 'missing'
-        ? 'unitServiceSkuMissing'
-        : state === 'denied'
-          ? 'unitServiceSkuDenied'
-          : state === 'unavailable'
-            ? 'unitServiceSkuUnavailable'
-            : null;
-  });
 
   protected kindLabel(kind: ServiceKind): Message {
     return unitKindLabel(kind);
@@ -578,12 +559,8 @@ export class DeliveredUnitService {
   private clearInstalled() {
     this.sku.setValue('');
     this.serial.setValue('');
-    this.version.setValue('');
     this.installQuantity.setValue('1');
     this.removeQuantity.setValue('1');
-    this.article.set(null);
-    this.versions.set([]);
-    this.lookup.set('idle');
   }
 
   // Most replacements put in the same article; start from it.
@@ -597,49 +574,40 @@ export class DeliveredUnitService {
     this.installQuantity.setValue(
       this.numbered(part) ? '1' : part.quantity.value,
     );
-    const sku = this.skuOf()(part.articleId);
-    if (sku) {
-      this.sku.setValue(sku);
-      void this.lookUp();
-    }
+    this.sku.setValue(this.skuOf()(part.articleId) ?? '');
   }
 
-  protected async lookUp() {
-    const sku = this.sku.value.trim();
-    this.article.set(null);
-    this.versions.set([]);
-    this.version.setValue('');
+  /** The article behind the typed number and its released versions. */
+  private async readArticle(sku: string) {
+    this.unreadable.set(null);
     if (!sku) return;
-    this.lookup.set('busy');
     const signal = AbortSignal.timeout(10_000);
     const headers = this.api.requestHeaders();
     const found = await findArticleBySku(sku, headers, signal);
-    if (this.sku.value.trim() !== sku) return;
-    if (found.kind !== 'found') {
-      this.lookup.set(
-        found.kind === 'denied'
-          ? 'denied'
-          : found.kind === 'unavailable'
-            ? 'unavailable'
-            : 'missing',
+    if (this.sku.value !== sku) return;
+    // The field itself says that no article fits.
+    if (found.kind === 'missing' || found.kind === 'invalid') return;
+    const read =
+      found.kind === 'found'
+        ? await readVersions(found.article.id, headers, signal)
+        : found;
+    if (this.sku.value !== sku) return;
+    if (found.kind !== 'found' || read.kind !== 'ok') {
+      this.unreadable.set(
+        read.kind === 'denied'
+          ? 'unitServiceSkuDenied'
+          : 'unitServiceSkuUnavailable',
       );
       return;
     }
-    const versions = await readVersions(found.article.id, headers, signal);
-    if (this.sku.value.trim() !== sku) return;
-    if (versions.kind !== 'ok') {
-      this.lookup.set(versions.kind === 'denied' ? 'denied' : 'unavailable');
-      return;
-    }
-    const released = versions.value.items.flatMap((item) =>
+    const released = read.value.items.flatMap((item) =>
       item.state === 'released' && item.label
         ? [{ id: item.id, label: item.label }]
         : [],
     );
-    this.lookup.set('idle');
-    this.article.set(found.article);
     this.versions.set(released);
-    this.version.setValue(versions.value.currentId ?? released[0]?.id ?? '');
+    this.version.setValue(read.value.currentId ?? released[0]?.id ?? '');
+    this.article.set(found.article);
   }
 
   private fail(message: Message, field?: string) {
