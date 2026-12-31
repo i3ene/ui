@@ -446,7 +446,7 @@ export class WorkSteps {
         String(step.external_days),
       );
     const hours = stepHours(step);
-    return hours ? this.format().quantity(hours, 'H') : '';
+    return hours ? `${clock(Math.round(Number(hours) * 60))} h` : '';
   }
 
   protected when(step: PlannedStep) {

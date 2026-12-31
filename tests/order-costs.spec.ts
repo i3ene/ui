@@ -336,7 +336,7 @@ test('fixture: the order file shows the work steps of the order', async ({
   const main = page.getByRole('main');
   await main.getByRole('tab', { name: 'Work steps' }).click();
   await expect(main.getByText('5-axis milling').first()).toBeVisible();
-  await expect(main).toContainText('44 h');
+  await expect(main).toContainText('44:00 h');
   // Without the right to change them, there is nothing to report or edit.
   await expect(
     main.getByRole('button', { name: 'Report as done' }),

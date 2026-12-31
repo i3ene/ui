@@ -109,11 +109,18 @@ const dueDays: Record<Exclude<Due, 'all'>, number> = {
       @if (state.incomplete.length || state.truncated) {
         <nabs-feedback [message]="notice(state)" />
       }
+      @if (unchecked(state)) {
+        <p class="mb-3 text-sm text-muted-foreground">
+          {{ t()('salesOrderBoardUnchecked') }}
+        </p>
+      }
       <nabs-board
         [label]="t()('salesOrderBoard')"
         [columns]="columns()"
         [cards]="cards()"
-        [summary]="state.summary"
+        [summary]="
+          unchecked(state) ? { ...state.summary, unchecked: 0 } : state.summary
+        "
         [(view)]="view"
       >
         <div filters class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -280,6 +287,10 @@ export class SalesOrderBoard {
 
   protected retry() {
     this.attempt.update((value) => value + 1);
+  }
+  /** Dates nobody checked, for lack of the right: "0 at risk" would sound like an all-clear. */
+  protected unchecked(board: Board) {
+    return !!board.summary.unchecked && !this.api.canReadPurchaseOrders();
   }
   protected notice(board: Board) {
     const t = this.t();
