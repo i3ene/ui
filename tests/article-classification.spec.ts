@@ -707,6 +707,7 @@ const matchingArticle = {
   sku: 'NM-SCREW',
   name: 'Stainless screw',
   revision: 1,
+  kind: 'bought_in_part',
   assignment_revision: 3,
 };
 
