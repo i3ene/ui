@@ -1898,7 +1898,8 @@ export class SalesOrderDetail {
     );
   });
   /** What a supplier delivers after the customer's date, as Sales reports it:
-   * "PRT-1 comes 6 days too late (Jan 12, 2027)". */
+   * "PRT-1 comes 6 days too late (Jan 12, 2027)", without a full stop: it is
+   * also part of "Everything is ordered or in stock, but …". */
   protected readonly lateSupply = computed(() => {
     const item = this.stageItem();
     if (!item || item.record.id !== this.order()?.id) return '';
@@ -1925,6 +1926,7 @@ export class SalesOrderDetail {
               .replace('{date}', this.format().date(date))
           : recordTitle(locale, reason);
       })
+      .map((late) => late.replace(/\.$/, ''))
       .join(', ');
   });
   /** The purchase order the delivery hangs on, for whoever may read it. */

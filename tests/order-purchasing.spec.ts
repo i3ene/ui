@@ -411,6 +411,15 @@ test('fixture: a purchase order later than the customer date is no all-clear', a
         },
         {
           severity: 'at_risk',
+          key: 'sales-order.reason.purchase-overdue',
+          params: {
+            purchase_order: 'PO-00000041',
+            supply_date: '2027-01-02',
+          },
+          text: 'Purchase order PO-00000041 is overdue',
+        },
+        {
+          severity: 'at_risk',
           key: 'sales-order.reason.late',
           params: { due_date: '2027-01-06' },
           text: 'Delivery date 2027-01-06 has passed',
@@ -423,13 +432,13 @@ test('fixture: a purchase order later than the customer date is no all-clear', a
   await visit(page, detail);
   const main = page.getByRole('main');
   await expect(main.locator('#sales-order-late')).toHaveText(
-    'NM-1000 comes 6 days too late (Jan 12, 2027)',
+    'NM-1000 comes 6 days too late (Jan 12, 2027), Purchase order PO-00000041 has been overdue since Jan 2, 2027',
   );
   await expect(main.locator('#sales-order-status')).toHaveText(
     'Status: Confirmed Late',
   );
   await expect(main).toContainText(
-    'Everything is ordered or in stock, but NM-1000 comes 6 days too late (Jan 12, 2027).',
+    'Everything is ordered or in stock, but NM-1000 comes 6 days too late (Jan 12, 2027), Purchase order PO-00000041 has been overdue since Jan 2, 2027.',
   );
   await expect(main).not.toContainText(
     'Nothing has to be ordered for this order.',
