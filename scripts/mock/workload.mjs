@@ -33,6 +33,7 @@ export function workloadScenario(orders = [], now = Date.now()) {
         id: ids.milling,
         name: '5-axis milling',
         machines: 1,
+        units: [{ id: id(71101), name: 'Milling machine 1' }],
         hours: ['8', '8', '8', '8', '6', '0', '0'],
         exceptions: [
           { from: at(3, 0), through: at(3, 4), hours: '0', reason: 'Service' },
@@ -103,10 +104,19 @@ export function workloadScenario(orders = [], now = Date.now()) {
       revision: 2,
       pieces: 20,
       steps: [
-        step(73011, '5-axis milling', ids.milling, at(1, 2), at(2, 4), {
-          [week(1)]: '14',
-          [week(2)]: '30',
-        }),
+        {
+          ...step(73011, '5-axis milling', ids.milling, at(1, 2), at(2, 4), {
+            [week(1)]: '14',
+            [week(2)]: '30',
+          }),
+          machine: {
+            setup_minutes: 50,
+            run_minutes: 210,
+            good: 14,
+            scrap: 1,
+            running: true,
+          },
+        },
         {
           id: id(73012),
           title: 'Hardening by a supplier',
@@ -269,6 +279,19 @@ export function workloadScenario(orders = [], now = Date.now()) {
       id: group.id,
       name: group.name,
       machines: group.machines,
+      units: group.units?.map((unit) => ({
+        ...unit,
+        ...(unit.id === id(71101)
+          ? {
+              now: {
+                report_id: id(71201),
+                kind: 'run',
+                since: new Date(now - 3.5 * 3600000).toISOString(),
+                step: { order_id: jobs[1].id, step_id: id(73011) },
+              },
+            }
+          : {}),
+      })),
       standstills: standing
         .filter((own) => own.group === group.id && !own.ended)
         .map(({ group: _, ...own }) => own),
