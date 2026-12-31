@@ -76,6 +76,34 @@
           </a>
         </div>
       }
+      @if (relief().length) {
+        <section
+          class="grid gap-2 rounded-lg border bg-card px-4 py-3"
+          aria-labelledby="workload-relief"
+        >
+          <h2 id="workload-relief" class="m-0 text-base font-semibold">
+            {{ t()('workloadRelief') }}
+          </h2>
+          @for (own of relief(); track own.id) {
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span class="min-w-0 flex-1 basis-60">
+                {{ own.does }}: <strong>{{ own.helps }}</strong>
+              </span>
+              <a
+                hlmBtn
+                variant="outline"
+                size="sm"
+                [routerLink]="tryRoute"
+                [queryParams]="own.query"
+                [attr.aria-label]="t()('workloadTry') + ': ' + own.does"
+              >
+                <nabs-action-icon action="move" />
+                {{ t()('workloadTry') }}
+              </a>
+            </div>
+          }
+        </section>
+      }
       @if (work.truncated) {
         <nabs-feedback [message]="t()('workloadTruncated')" />
       }

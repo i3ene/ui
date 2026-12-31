@@ -249,8 +249,10 @@ export class TaskActions {
         class="flex flex-wrap items-center gap-x-3 gap-y-2 ps-12 pe-3 pb-3 text-sm"
         [attr.data-exception]="task().kind"
       >
-        <span class="text-muted-foreground">
-          {{ t()('orderRiskEvidence') }}:
+        <span class="text-muted-foreground empty:hidden">
+          @if (more.evidence.length) {
+            {{ t()('orderRiskEvidence') }}:
+          }
           @for (ref of more.evidence; track ref.key) {
             @if (!$first) {
               ·
@@ -271,19 +273,6 @@ export class TaskActions {
           }
         </span>
         <span class="flex flex-wrap gap-2">
-          @if (more.propose; as target) {
-            <a
-              hlmBtn
-              size="sm"
-              class="no-underline"
-              [routerLink]="target.route"
-              [queryParams]="target.queryParams"
-              fragment="sales-order-delivery-date"
-            >
-              <nabs-action-icon action="deliveryDate" />
-              {{ t()('orderRiskPropose') }}
-            </a>
-          }
           @if (more.purchase; as target) {
             <a
               hlmBtn
@@ -293,8 +282,22 @@ export class TaskActions {
               [routerLink]="target.route"
               [queryParams]="target.queryParams"
             >
-              <nabs-action-icon action="open" />
-              {{ t()('orderRiskOpenPurchase') }}
+              <nabs-action-icon action="late" />
+              {{ t()('orderRiskAskSupplier') }}: {{ target.number }}
+            </a>
+          }
+          @if (more.propose; as target) {
+            <a
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="no-underline"
+              [routerLink]="target.route"
+              [queryParams]="target.queryParams"
+              fragment="sales-order-delivery-date"
+            >
+              <nabs-action-icon action="deliveryDate" />
+              {{ t()('orderRiskMoveCustomer') }}
             </a>
           }
         </span>
@@ -321,15 +324,19 @@ export class TaskException {
     const purchase = task.refs.find(
       (ref) => ref.kind === 'order-purchase-order',
     );
+    const target = purchase && evidenceLink(purchase, scope);
     return {
-      evidence: task.refs.map((ref) => ({
-        key: `${ref.kind}:${ref.id}`,
-        label: mailRecordLabel(t, {
-          kind: ref.kind,
-          number: ref.number ?? null,
-        }),
-        link: evidenceLink(ref, scope),
-      })),
+      // The purchase order has its own button.
+      evidence: task.refs
+        .filter((ref) => !target || ref !== purchase)
+        .map((ref) => ({
+          key: `${ref.kind}:${ref.id}`,
+          label: mailRecordLabel(t, {
+            kind: ref.kind,
+            number: ref.number ?? null,
+          }),
+          link: evidenceLink(ref, scope),
+        })),
       propose:
         task.kind === 'sales-order-at-risk' &&
         scope &&
@@ -337,7 +344,7 @@ export class TaskException {
         deliveryDateGrants.every((grant) => permissions.includes(grant))
           ? { route: [salesOrdersRoute, task.record.id], queryParams: scope }
           : null,
-      purchase: purchase ? evidenceLink(purchase, scope) : null,
+      purchase: target ? { ...target, number: purchase.number ?? '' } : null,
     };
   });
 }

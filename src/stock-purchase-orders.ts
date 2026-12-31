@@ -32,6 +32,11 @@ import {
 } from './order-purchasing-api';
 import { Preferences } from './preferences';
 import { ActionGroup } from './action-group';
+import { OrderRisk, reasonEvidence } from './order-risk';
+import type { RecordStage } from './record-file-api';
+import { recordTitle } from './record-texts';
+import { salesOrderChangeGrant } from './sales-order-command-api';
+import { deliveryDateGrants } from './delivery-date-api';
 import { RecordHead } from './record-head';
 import { RecordIcon } from './record-icon';
 import { RecordTags } from './record-tags';
@@ -40,7 +45,7 @@ import { RecordLink } from './record-link';
 import { RecordCell, RecordList } from './record-list';
 import { Feedback, StatusLabel } from './ui';
 import { RecordMail } from './record-mail';
-import { statuses, Values } from './values';
+import { dayCount, statuses, Values } from './values';
 
 // Purchase orders with their facts, lines and the steps on them:
 // the purchase-order detail, and the drafts just made for stock or a reorder.
@@ -48,6 +53,7 @@ import { statuses, Values } from './values';
 @Component({
   selector: 'nabs-stock-purchase-orders',
   imports: [
+    OrderRisk,
     RecordIcon,
     RecordTags,
     ActionGroup,
@@ -174,6 +180,64 @@ import { statuses, Values } from './values';
             </nabs-action-group>
           }
         </nabs-record-head>
+        @if (page() && arriving && salesOrderOf(order); as id) {
+          <!-- What the customer's order says about this purchase. -->
+          <nabs-order-risk
+            [silent]="true"
+            [orderId]="id"
+            [revision]="order.revision"
+            (found)="customer.set($event)"
+          />
+        }
+        @if (arriving && lateFor(order); as late) {
+          <section
+            class="grid gap-2 rounded-lg border border-warning/50 bg-warning/5 p-4"
+            [attr.aria-labelledby]="'purchase-late-' + order.id"
+          >
+            <h3
+              class="m-0 flex items-center gap-2 text-base font-semibold"
+              [id]="'purchase-late-' + order.id"
+            >
+              <nabs-action-icon class="text-warning" action="warning" />
+              {{ late.title }}
+            </h3>
+            <p class="m-0">{{ late.text }}</p>
+            <div class="flex flex-wrap gap-2">
+              @if (canConfirm()) {
+                <button
+                  hlmBtn
+                  size="sm"
+                  type="button"
+                  [attr.aria-expanded]="isOpen(order, 'confirm')"
+                  (click)="toggle(order, 'confirm')"
+                >
+                  <nabs-action-icon action="confirm" />
+                  {{ t()('orderRiskAskSupplier') }}
+                </button>
+              }
+              <a
+                hlmBtn
+                variant="outline"
+                size="sm"
+                class="no-underline"
+                [routerLink]="[salesOrdersRoute, late.order]"
+                [queryParams]="scopeQuery()"
+                [fragment]="mayMoveDate() ? 'sales-order-delivery-date' : ''"
+              >
+                <nabs-action-icon
+                  [action]="mayMoveDate() ? 'deliveryDate' : 'open'"
+                />
+                {{
+                  t()(
+                    mayMoveDate()
+                      ? 'orderRiskMoveCustomer'
+                      : 'orderPurchaseListOpenSalesOrder'
+                  )
+                }}
+              </a>
+            </div>
+          </section>
+        }
         @if (order.state === 'draft' || arriving) {
           @if (open()?.id === order.id) {
             <nabs-purchase-order-step
@@ -374,7 +438,8 @@ import { statuses, Values } from './values';
 })
 export class StockPurchaseOrders {
   private readonly api = inject(ArticleApi);
-  protected readonly t = inject(Preferences).t;
+  private readonly preferences = inject(Preferences);
+  protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
   protected readonly orderedVersions = orderedVersions;
   protected readonly purchaseStatus = statuses.purchaseOrder;
@@ -412,8 +477,51 @@ export class StockPurchaseOrders {
       goodsReceiptGrants.every((grant) => this.may(grant))
     );
   }
-  /** The one highlighted step: a date that has passed is settled first. */
+  /** The customer's order as Sales sees it, once read. */
+  protected readonly customer = signal<RecordStage | null>(null);
+  protected readonly mayMoveDate = computed(() =>
+    [salesOrderChangeGrant, ...deliveryDateGrants].every((grant) =>
+      this.api.grant()?.permissions.includes(grant),
+    ),
+  );
+  /** The supplier may keep the date and the customer's order is late all the
+   * same: what Sales says about this very purchase order. */
+  protected lateFor(order: OrderPurchaseOrder) {
+    const customer = this.customer();
+    if (!customer || customer.record.id !== this.salesOrderOf(order))
+      return null;
+    const reason = customer.reasons.find(
+      (own) =>
+        (own.key === 'sales-order.reason.supply-after-due' ||
+          own.key === 'sales-order.reason.assembly-after-due') &&
+        own.severity !== 'ok' &&
+        reasonEvidence(own).some(({ id }) => id === order.id),
+    );
+    if (!reason) return null;
+    const t = this.t();
+    const { supply_date: arrives, due_date: due } = reason.params;
+    const locale = this.preferences.locale();
+    const direct = reason.key === 'sales-order.reason.supply-after-due';
+    const ready = direct ? arrives : reason.params['ready_date'];
+    const days = Math.round((Date.parse(ready) - Date.parse(due)) / 86_400_000);
+    return {
+      order: customer.record.id,
+      title:
+        days > 0
+          ? t('orderLateFor').replace('{days}', dayCount(days, locale, t))
+          : t('recordHintAtRisk'),
+      text: direct
+        ? t('orderLateForText')
+            .replace('{order}', () => customer.record.number ?? '')
+            .replace('{due}', this.format().date(due))
+            .replace('{date}', this.format().date(arrives))
+        : recordTitle(locale, reason),
+    };
+  }
+  /** The one highlighted step: a date that has passed, or that comes too late
+   * for the customer, is settled first; its own notice has the button. */
   protected mainStep(order: OrderPurchaseOrder) {
+    if (this.lateFor(order)) return null;
     if (this.canConfirm() && (order.overdue || !this.canReceive(order)))
       return order.overdue || !order.confirmation ? 'confirm' : null;
     return this.canReceive(order) ? 'receive' : null;

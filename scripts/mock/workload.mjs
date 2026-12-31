@@ -234,8 +234,19 @@ export function workloadScenario(orders = [], now = Date.now()) {
     }, 0);
   };
   /** A trial moves the weeks and the end of a job; nothing is kept. */
-  const tried = ({ moved = [] }) =>
+  const tried = ({ moved = [], hours = [] }) =>
     jobs.map((job) => {
+      // A second shift where it waits, and the job is done in time.
+      if (
+        job.late &&
+        hours.some((own) => own.group_id === job.waits_at && own.hours === '16')
+      )
+        return {
+          ...job,
+          ready: iso(Date.parse(job.delivery_date) - day),
+          late: false,
+          waits_at: undefined,
+        };
       const own = moved.filter(({ id }) => id === job.id);
       if (!own.length) return job;
       let ready = job.ready;
@@ -338,6 +349,22 @@ export function workloadScenario(orders = [], now = Date.now()) {
     })),
     jobs,
     truncated: false,
+    ...(plan === plant && jobs.some(({ late }) => late)
+      ? {
+          relief: [
+            {
+              group_id: ids.milling,
+              way: 'second_shift',
+              fewer_late: 1,
+              hours: [0, 1].map((index) => ({
+                from: index ? at(index, 0) : iso(today),
+                through: at(index, 4),
+                hours: '16',
+              })),
+            },
+          ],
+        }
+      : {}),
   });
   const view = (job) => ({
     order_id: job.id,

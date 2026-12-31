@@ -175,7 +175,8 @@ export function calculate({ settings, packages = [], shared = [] }) {
   const priced = rows.map((item, index) => {
     const before = subtotals[index] + reserves[index];
     const pieces = item.pieces ?? 1;
-    const by = pieces > 1 ? Math.max(step, 1) * pieces : step;
+    const fitting = before / pieces < 10 * step ? Math.min(step, 100) : step;
+    const by = pieces > 1 ? Math.max(fitting, 1) * pieces : fitting;
     const price =
       !by || !before
         ? before

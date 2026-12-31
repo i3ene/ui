@@ -349,8 +349,19 @@ function conversation(day) {
         in_reply_to: '<sq-00000001@novamotion.example>',
         references: [ref(quotation, 'thread'), ref(atlas, 'sender', 'medium')],
         work: work('assigned', 'normal', 'sales'),
+        analysis: {
+          ...analysis(
+            'customer_order',
+            'sales-orders',
+            'sales',
+            'sales',
+            'Atlas bestellt die 12 Motoren, möglichst zum 15.01.',
+            'normal',
+          ),
+          customer_order_number: '4500081273',
+        },
         purposes: ['sales', 'invoices_out', 'general'],
-        text: 'Hallo,\n\nkönnen Sie die 12 Motoren auch schon zum 15.01. liefern? Dann geben wir das Angebot frei.\n\nViele Grüße\nMara Lind',
+        text: 'Hallo,\n\nwir bestellen die 12 Motoren unter unserer Nummer 4500081273. Können Sie auch schon zum 15.01. liefern?\n\nViele Grüße\nMara Lind',
       },
     ),
   ];
@@ -715,7 +726,7 @@ export function createMailWork(mail, today) {
         query.has('include_deleted') ||
         query.get('direction') === 'inbound')
     ) {
-      const reference = query.get('reference');
+      const reference = query.get('reference')?.split(',');
       const number = query.get('number');
       const direction = query.get('direction');
       const before = query.get('before');
@@ -724,9 +735,9 @@ export function createMailWork(mail, today) {
         (!reference && !number) ||
         (reference &&
           ((entry.about &&
-            `${entry.about.kind}:${entry.about.id}` === reference) ||
-            (entry.references ?? []).some(
-              (item) => `${item.kind}:${item.id}` === reference,
+            reference.includes(`${entry.about.kind}:${entry.about.id}`)) ||
+            (entry.references ?? []).some((item) =>
+              reference.includes(`${item.kind}:${item.id}`),
             ))) ||
         (number &&
           [...(entry.references ?? []), ...(entry.candidates ?? [])].some(

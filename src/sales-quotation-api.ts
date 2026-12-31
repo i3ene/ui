@@ -736,7 +736,7 @@ export function decideQuotation(
 // a lost response returns the order Sales already created and confirmed.
 export async function convertQuotation(
   quotation: Quotation,
-  conversion: { command: string; deliveryDate?: string },
+  conversion: { command: string; deliveryDate?: string; reference?: string },
   headers: Record<string, string>,
   signal: AbortSignal,
 ): Promise<QuotationConversion> {
@@ -748,6 +748,9 @@ export async function convertQuotation(
       command_id: conversion.command,
       ...(conversion.deliveryDate
         ? { delivery_date: conversion.deliveryDate }
+        : {}),
+      ...(conversion.reference
+        ? { customer_reference: conversion.reference }
         : {}),
     },
     call(headers, signal),

@@ -128,7 +128,13 @@ export function todayStep(
   scope: Record<string, string> | null,
 ): TodayStep | null {
   if (!scope) return null;
-  const step = steps[task.kind] ?? { label: 'todayStep_open', icon: 'open' };
+  // What a late purchase leaves to do stands below, one button for each way.
+  const kind =
+    task.kind === 'sales-order-at-risk' &&
+    task.refs.some(({ kind }) => kind.endsWith('purchase-order'))
+      ? 'sales-order-blocked'
+      : task.kind;
+  const step = steps[kind] ?? { label: 'todayStep_open', icon: 'open' };
   const { id } = task.record;
   switch (task.kind) {
     case 'sales-order-ship':

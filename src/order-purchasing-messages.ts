@@ -28,6 +28,9 @@ export const orderPurchasingEn = {
     'Not ordered yet, only drafted: {parts}. Issue the purchase order and send it to the supplier.',
   orderLatePurchase: 'Open purchase order {number}',
   orderLateSupply: '{part} comes {days} too late ({date})',
+  orderLateFor: 'Too late for the customer by {days}',
+  orderLateForText:
+    'Order {order} is due for delivery on {due}. The goods arrive on {date}.',
   orderPurchasingReservedOf: '{all} reserved, {own} of them for this order',
   orderPurchasingBlocked:
     'Inventory has a later change of this order that it could not apply yet. The figures show the last applied state.',
@@ -220,6 +223,9 @@ export const orderPurchasingDe: Record<keyof typeof orderPurchasingEn, string> =
       'Noch nicht bestellt, nur im Entwurf: {parts}. Stelle die Bestellung aus und schicke sie an den Lieferanten.',
     orderLatePurchase: 'Bestellung {number} öffnen',
     orderLateSupply: '{part} kommt {days} zu spät ({date})',
+    orderLateFor: '{days} zu spät für den Kunden',
+    orderLateForText:
+      'Auftrag {order} soll am {due} geliefert werden. Die Ware kommt erst am {date}.',
     orderPurchasingReservedOf:
       '{all} reserviert, davon {own} für diesen Auftrag',
     orderPurchasingBlocked:

@@ -21,6 +21,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ArticleApi } from './article-api';
 import {
+  customerWrote,
   listMail,
   mailRecipients,
   mailGrants,
@@ -321,6 +322,8 @@ export class RecordMail {
   /** Offer the sales invoice's EN 16931 XML as a second attachment, on by
    * default when Sales renders it (documents-v1 1.10). */
   readonly eInvoice = input(false);
+  /** Records whose mail belongs here too, such as the order's quotation. */
+  readonly alsoAbout = input<readonly { kind: string; id: string }[]>([]);
   /** Article versions the record orders; their drawings go with the PDF. */
   readonly articleVersions = input<{ articleId: string; versionId: string }[]>(
     [],
@@ -532,13 +535,36 @@ export class RecordMail {
     }
     const from = await this.sender(signal);
     if (signal.aborted) return;
-    this.busy.set(false);
     if (from === false) {
+      this.busy.set(false);
       this.notice.set({ key: 'mailSendNoMailbox', tone: 'error' });
       return;
     }
     const { partner } = result;
     const people = mailRecipients(partner);
+    let to = people[0]?.address;
+    // Who wrote about the quotation or order gets the answer, not whoever is
+    // the main contact. Invoices keep going to the partner's own address.
+    if (
+      (record.kind === 'sales-quotation' || record.kind === 'sales-order') &&
+      this.permissions().includes(mailGrants.read)
+    ) {
+      const { address } = await customerWrote(
+        [record, ...this.alsoAbout()],
+        this.api.requestHeaders(),
+        signal,
+      );
+      if (signal.aborted) return;
+      if (address) {
+        const same = (known: string) =>
+          known.toLowerCase() === address.toLowerCase();
+        let person = people.find((known) => same(known.address));
+        if (!person) people.push((person = { address, label: address }));
+        person.label += ` · ${this.t()('mailAsked')}`;
+        to = person.address;
+      }
+    }
+    this.busy.set(false);
     if (!people.length) {
       this.notice.set({ key: 'mailNoRecipient', tone: 'error' });
       return;
@@ -554,7 +580,7 @@ export class RecordMail {
     this.text.setValue(template.text);
     this.notice.set(null);
     this.withXml.set(xml === 'ready');
-    this.to.setValue(people[0].address);
+    this.to.setValue(to ?? people[0].address);
     this.draft.set({ from, people, files, xml });
     this.dialog()?.open();
   }

@@ -179,7 +179,7 @@ test('fixture: a late part is one exception on Today; two clicks reschedule the 
   // The evidence and the next permitted actions.
   await expect(
     mine.getByRole('link', { name: 'Purchase order PO-00000031', exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     mine.getByRole('link', { name: 'Assembly order AO-00000001', exact: true }),
   ).toHaveAttribute(
@@ -187,13 +187,13 @@ test('fixture: a late part is one exception on Today; two clicks reschedule the 
     `/manufacturing/assembly-orders/${lateAssemblyId}?${query}`,
   );
   await expect(
-    mine.getByRole('link', { name: 'Open purchase order' }),
+    mine.getByRole('link', { name: 'Settle with the supplier: PO-00000031' }),
   ).toBeVisible();
   const audit = await new AxeBuilder({ page }).include('main').analyze();
   expect(audit.violations).toEqual([]);
 
   // Click 1: the order opens with the proposal for the later date.
-  await mine.getByRole('link', { name: 'Propose delivery date' }).click();
+  await mine.getByRole('link', { name: 'Change the customer’s date' }).click();
   await expect(page).toHaveURL(
     new RegExp(
       `/sales/orders/${assemblyOrderId}\\?${query}#sales-order-delivery-date$`,
