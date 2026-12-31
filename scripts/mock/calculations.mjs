@@ -356,13 +356,29 @@ export function createCalculations(actor) {
       updated_at: new Date().toISOString(),
       updated_by: actor,
       ...((template ?? old?.template) ? { template: true } : {}),
+      ...(old?.offered ? { offered: old.offered } : {}),
       state,
     };
     kept.set(key(id, version), saved);
     return saved;
   };
   const view = (id, version, offer) => {
-    const { state, ...saved } = get(id, version);
+    const { state, offered, ...saved } = get(id, version);
+    const changed = (offer?.lines ?? []).filter((line) => {
+      const item = state.packages.find((own) => own.id === line.id);
+      const own = offered
+        ? offered[line.id]
+        : item && {
+            price: Number(item.figures.price.amount) / (item.pieces ?? 1),
+            pieces: item.pieces ?? 1,
+          };
+      return (
+        item &&
+        own &&
+        (Number(line.unit_price.amount) !== own.price ||
+          Number(line.quantity.value) !== own.pieces)
+      );
+    });
     return {
       quotation_id: id,
       version,
@@ -378,6 +394,9 @@ export function createCalculations(actor) {
                     offer.lines[index].name === item.title &&
                     offer.lines[index].net.amount === item.figures.price.amount,
                 ),
+              ...(changed.length
+                ? { changed_by_hand: changed.map((line) => line.id) }
+                : {}),
             },
           }
         : {}),
@@ -388,6 +407,18 @@ export function createCalculations(actor) {
     get,
     save,
     view,
+    /** What the lines said when they were written. */
+    offered: (id, version, { lines }) => {
+      get(id, version).offered = Object.fromEntries(
+        lines.map((line) => [
+          line.id,
+          {
+            price: Number(line.unit_price.amount),
+            pieces: Number(line.quantity.value),
+          },
+        ]),
+      );
+    },
     freeze: (id, version) => {
       const saved = get(id, version);
       if (saved) saved.frozen_at = new Date().toISOString();

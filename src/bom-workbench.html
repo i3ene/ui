@@ -831,7 +831,14 @@
                         class="num"
                         [class.gone]="row.change === 'removed'"
                       >
-                        {{ row.before ? number(row.before.quantity) : '–' }}
+                        {{
+                          row.before
+                            ? format().quantity(
+                                row.before.quantity,
+                                row.before.unit
+                              )
+                            : '–'
+                        }}
                         @for (version of row.versions?.before; track version) {
                           <span hlmBadge variant="outline">{{
                             versionText(version)
@@ -842,7 +849,14 @@
                         <svg lucideMoveRight aria-hidden="true"></svg>
                       </td>
                       <td hlmTd class="num strong">
-                        {{ row.after ? number(row.after.quantity) : '–' }}
+                        {{
+                          row.after
+                            ? format().quantity(
+                                row.after.quantity,
+                                row.after.unit
+                              )
+                            : '–'
+                        }}
                         @for (version of row.versions?.after; track version) {
                           <span hlmBadge variant="outline">{{
                             versionText(version)

@@ -20,6 +20,8 @@ import { ArticleApi, isArticleId } from './article-api';
 import { calculationGrants } from './calculation-api';
 import { calculationsRoute } from './calculation-list-api';
 import { MachineGroupDialog } from './machine-group-dialog';
+import { ShiftDialog } from './shift-dialog';
+import { inOrder, usualShifts } from './shifts';
 import { MachineStandstill } from './machine-standstill';
 import { MachinesNow } from './machines-now';
 import type { Message } from './messages';
@@ -33,6 +35,7 @@ import { WorkSteps } from './work-steps';
 import {
   openHours,
   readMachineGroups,
+  type MachineGroups,
   readWorkload,
   stepDone,
   mayReportWork,
@@ -79,6 +82,7 @@ function savedView(): View {
     HlmToggleGroupImports,
     ListPanel,
     MachineGroupDialog,
+    ShiftDialog,
     MachineStandstill,
     MachinesNow,
     OrderChecks,
@@ -98,6 +102,7 @@ export class WorkloadPage {
   protected readonly format = inject(Values).format;
   protected readonly scope = computed(() => recordScopeQuery(this.api.grant()));
   private readonly dialog = viewChild.required(MachineGroupDialog);
+  private readonly shiftDialog = viewChild.required(ShiftDialog);
   protected readonly tryRoute = workloadTryRoute;
   protected readonly loaded = signal<Loaded>({ kind: 'busy' });
   private readonly attempt = signal(0);
@@ -141,15 +146,20 @@ export class WorkloadPage {
     const t = this.t();
     const week = (day = '') =>
       weeks.filter(({ start }) => start <= day).at(-1)?.number ?? '';
-    return (relief ?? []).map(({ group_id, way, fewer_late, hours }) => {
+    return (relief ?? []).map(({ group_id, way, shift, fewer_late, hours }) => {
       const [first, last] = [week(hours[0]?.from), week(hours.at(-1)?.from)];
       const one = fewer_late === 1;
       return {
         id: `${group_id}/${way}`,
         query: { ...this.tryQuery(), group: group_id, way },
         does: t(
-          way === 'saturday' ? 'workloadReliefSaturday' : 'workloadReliefShift',
+          way === 'saturday'
+            ? 'workloadReliefSaturday'
+            : shift
+              ? 'workloadReliefShiftNamed'
+              : 'workloadReliefShift',
         )
+          .replace('{shift}', () => shift ?? '')
           .replace(
             '{group}',
             groups.find(({ id }) => id === group_id)?.name ?? '',
@@ -279,6 +289,14 @@ export class WorkloadPage {
       : places;
   }
 
+  /** "Early, Late" */
+  protected works({ shifts }: Workload['groups'][number]) {
+    const own = this.work()?.shifts ?? [];
+    return inOrder(own, usualShifts(own, shifts))
+      .map(({ name }) => name)
+      .join(', ');
+  }
+
   protected withQuotations(cell: GroupWeek) {
     const { percent, percent_with_quotations: more } = cell;
     return more !== undefined && more !== percent
@@ -399,13 +417,21 @@ export class WorkloadPage {
     this.attempt.update((value) => value + 1);
   }
 
-  protected async edit(id?: string) {
+  protected edit(id?: string) {
+    return this.groups((all) => this.dialog().open(all, id));
+  }
+
+  protected editShifts() {
+    return this.groups((all) => this.shiftDialog().open(all));
+  }
+
+  private async groups(open: (all: MachineGroups) => void) {
     this.problem.set(null);
     const read = await readMachineGroups({
       headers: this.api.requestHeaders(),
       signal: new AbortController().signal,
     });
-    if (read.kind === 'ok') this.dialog().open(read.value, id);
+    if (read.kind === 'ok') open(read.value);
     else this.problem.set('workFailed');
   }
 }

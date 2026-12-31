@@ -540,6 +540,7 @@ function initialScenario(mode) {
       customer: customer.name,
     })),
   );
+  workload.inShifts();
   return {
     mode,
     catalog,

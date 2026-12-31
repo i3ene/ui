@@ -364,6 +364,7 @@ export function createQuotationScenario(
     ),
     subject: 'Maschinenbeladung',
   });
+  calculations.offered(project, 2, calculatedOffer(2));
   records.set(project, {
     id: project,
     revision: 5,
@@ -646,6 +647,7 @@ export function createQuotationScenario(
         ),
         ...(subject ? { subject } : {}),
       };
+      calculations.offered(row.id, wanted, offer);
       Object.assign(row, {
         ...writeOffer(row, offer),
         revision: row.revision + 1,

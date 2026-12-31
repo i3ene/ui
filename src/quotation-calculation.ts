@@ -311,15 +311,27 @@ type State =
                             <th hlmTh scope="col">{{ t()('calcPackage') }}</th>
                             <th hlmTh scope="col" class="wide-only text-end">
                               {{ t()('calcMaterial') }}
+                              <span class="font-normal text-muted-foreground"
+                                >EUR</span
+                              >
                             </th>
                             <th hlmTh scope="col" class="wide-only text-end">
                               {{ t()('calcLabour') }}
+                              <span class="font-normal text-muted-foreground"
+                                >EUR</span
+                              >
                             </th>
                             <th hlmTh scope="col" class="wide-only text-end">
                               {{ t()('calcShare') }}
+                              <span class="font-normal text-muted-foreground"
+                                >EUR</span
+                              >
                             </th>
                             <th hlmTh scope="col" class="text-end">
                               {{ t()('calcPrice') }}
+                              <span class="font-normal text-muted-foreground"
+                                >EUR</span
+                              >
                             </th>
                           </tr>
                         </thead>
@@ -588,6 +600,9 @@ type State =
                 <div hlmCardHeader>
                   <h2 hlmCardTitle id="calculation-bridge">
                     {{ t()('calcBridge') }}
+                    <span class="text-sm font-normal text-muted-foreground">{{
+                      t()('calcInEuro')
+                    }}</span>
                   </h2>
                 </div>
                 <div hlmCardContent class="grid gap-3">
@@ -1479,12 +1494,35 @@ export class QuotationCalculation {
   }
 
   /** The discounts and texts of the lines that writing the offer replaces. */
-  private lost({ packages }: Calculation, lines: Quotation['offer']['lines']) {
+  private lost(
+    { packages, offer }: Calculation,
+    lines: Quotation['offer']['lines'],
+  ) {
     const known = new Map(packages.map((item) => [item.id, item]));
-    return lines.flatMap(({ id, name, text, discount_percent }) => {
+    return lines.flatMap((line) => {
+      const { id, name, text, discount_percent, unit } = line;
       const item = known.get(id ?? '');
       const said = (key: Message) => this.t()(key).replace('{name}', name);
       return [
+        ...(id && offer?.changedByHand.includes(id)
+          ? [
+              said('calcLosesPrice')
+                .replace(
+                  '{quantity}',
+                  this.format().quantity(String(line.pieces), unit),
+                )
+                .replace(
+                  '{price}',
+                  this.format().unitPrice(
+                    line.unit_price,
+                    String(line.price_per),
+                    // "1 flat rate" says it already.
+                    unit === 'LS' ? 'EA' : unit,
+                    'EUR',
+                  ),
+                ),
+            ]
+          : []),
         ...(discount_percent && Number(discount_percent)
           ? [
               said('calcLosesDiscount').replace(
@@ -1515,6 +1553,7 @@ export class QuotationCalculation {
             offer: {
               total: (quotation.draft?.offer ?? quotation.offer).total,
               pricesIncludeVat: false,
+              changedByHand: [],
               matches: true,
             },
           },
@@ -1549,7 +1588,7 @@ export class QuotationCalculation {
   protected readonly asCosts = (lines: unknown) => lines as Cost[];
   protected readonly eur = (amount: string) => this.format().money(amount);
   protected figure(amount: string) {
-    // The column says what it is; the currency would only repeat.
+    // The head of the column names the currency once.
     return this.format()
       .money(amount)
       .replace(/^EUR\u00a0/, '');

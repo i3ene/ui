@@ -16,9 +16,11 @@ async function open(
   origin: string | undefined,
   permissions: string[],
   more: (path: string) => object | undefined = () => undefined,
+  shifts = false,
 ) {
   await page.clock.install({ time: now });
   const plan = workloadScenario([], now.getTime());
+  if (shifts) plan.inShifts();
   const company = workingTime(
     plan.jobs().map(({ id, number }) => ({
       kind: 'sales_order',
@@ -886,4 +888,148 @@ test('fixture: machines have names and report what they do beside the planned ho
     'Mill East',
     'Mill West',
   ]);
+});
+
+test('fixture: a company names its shifts and taps in which one a group works', async ({
+  page,
+  baseURL,
+}) => {
+  const { plan } = await open(page, baseURL, [read, write, setUp]);
+  const shot = (name: string) =>
+    process.env['SHOT']
+      ? page.screenshot({ path: `${process.env['SHOT']}${name}.png` })
+      : undefined;
+  await page.getByRole('button', { name: 'Shifts', exact: true }).click();
+  const box = page.getByRole('dialog', { name: 'Shifts' });
+  await shot('shifts-start');
+  // Two shifts with one tap, and everything can still be changed.
+  await box.getByRole('button', { name: /^2 shifts/ }).click();
+  const late = box.getByRole('group', { name: 'Late' });
+  await expect(late).toContainText('7.5 h');
+  await late.getByLabel('To').fill('630');
+  await late.getByLabel('To').blur();
+  await expect(late.getByLabel('To')).toHaveValue('06:30');
+  await expect(late).toContainText('until the next day');
+  await late.getByLabel('To').fill('21:');
+  await box.getByRole('button', { name: 'Save' }).click();
+  await expect(box).toContainText('Enter from and to');
+  await expect(late.getByLabel('To')).toBeFocused();
+  await late.getByLabel('To').fill('21');
+  await expect(late).toContainText('6.5 h');
+  await shot('shifts');
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await box.getByRole('button', { name: 'Save' }).click();
+  await expect(box).toBeHidden();
+  expect(plan.plant().shifts).toMatchObject([
+    { name: 'Early', from: '06:00', to: '14:00', break_minutes: 30 },
+    { name: 'Late', from: '14:00', to: '21:00', break_minutes: 30 },
+  ]);
+
+  // The group keeps its hours until somebody taps its shifts.
+  await page.getByRole('button', { name: 'Edit 5-axis milling' }).click();
+  const group = page.getByRole('dialog', { name: 'Edit machine group' });
+  await expect(group.getByLabel('Thu')).toHaveValue('8');
+  await group.getByRole('button', { name: 'Shifts', exact: true }).click();
+  await expect(
+    group.getByRole('button', { name: 'Early, Mon', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await group.getByRole('button', { name: /^Late: Monday to Friday/ }).click();
+  await group.getByRole('button', { name: 'Late, Fri', exact: true }).click();
+  await expect(group.locator('nabs-shift-week tfoot')).toContainText('14');
+  await group.getByRole('button', { name: 'Add period' }).click();
+  await expect(group.getByLabel('From', { exact: true })).toHaveCount(2);
+  await group.getByLabel('From', { exact: true }).last().fill('2027-02-01');
+  await group.getByLabel('Through', { exact: true }).last().fill('2027-02-05');
+  const period = group.getByRole('group', { name: 'Shifts', exact: true });
+  await expect(period.last()).toContainText('does not work');
+  await period.last().getByRole('button', { name: 'Early' }).click();
+  await expect(period.last()).toContainText('7.5 h');
+  await shot('shift-week');
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await group.getByRole('button', { name: 'Save' }).click();
+  await expect(group).toBeHidden();
+  const [early, other] = plan.plant().shifts?.map(({ id }) => id) ?? [];
+  const [milling] = plan.plant().groups;
+  expect(milling).toMatchObject({
+    hours: ['14', '14', '14', '14', '7.5', '0', '0'],
+    shifts: [
+      ...Array.from({ length: 4 }, () => [early, other]),
+      [early],
+      [],
+      [],
+    ],
+  });
+  expect((milling?.['exceptions'] as object[]).at(-1)).toMatchObject({
+    from: '2027-02-01',
+    hours: '7.5',
+    shifts: [early],
+  });
+  await expect(page.getByRole('main')).toContainText('Early, Late');
+  await shot('shift-page');
+
+  // A shift in use stays.
+  await page.getByRole('button', { name: 'Shifts', exact: true }).click();
+  await box.getByRole('button', { name: 'Remove Late' }).click();
+  await expect(box).toContainText('5-axis milling still works in the shift');
+  await expect(box.getByRole('group', { name: 'Late' })).toBeVisible();
+});
+
+test('fixture: where people work in shifts, the next one is offered and tried', async ({
+  page,
+  baseURL,
+}) => {
+  const { plan } = await open(
+    page,
+    baseURL,
+    [read, write, setUp],
+    undefined,
+    true,
+  );
+  const main = page.getByRole('main');
+  const relief = main.getByRole('region', { name: 'What would help' });
+  await expect(relief).toContainText('Shift "Late" on top at 5-axis milling');
+  await relief.getByRole('link', { name: /^Try out/ }).click();
+  await expect(
+    main.getByRole('button', { name: /^Remove .+Early \+ Late/ }),
+  ).toHaveCount(2);
+  await main
+    .getByRole('button', { name: 'More hours: 5-axis milling, week 53' })
+    .click();
+  const box = page.getByRole('dialog');
+  const picker = box.getByRole('group', { name: 'Shifts', exact: true });
+  await expect(picker).toContainText('7.5 h');
+  await box.getByLabel('When').selectOption({ index: 1 });
+  await expect(picker).toContainText('15 h');
+  await expect(picker.getByRole('button', { name: 'Late' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  if (process.env['SHOT'])
+    await page.screenshot({ path: `${process.env['SHOT']}shift-try.png` });
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await box.getByRole('button', { name: 'Add hours' }).click();
+  await expect(box).toBeHidden();
+  await main.getByRole('button', { name: 'Take over' }).click();
+  await box.getByRole('button', { name: 'Take over' }).click();
+  await expect(page).toHaveURL(/workload(\?|$)/);
+  // The company's shifts are still there, and the period names its own.
+  expect(plan.plant().shifts).toHaveLength(3);
+  expect(plan.plant().groups[0]?.['exceptions']).toContainEqual(
+    expect.objectContaining({
+      hours: '15',
+      shifts: plan
+        .plant()
+        .shifts?.slice(0, 2)
+        .map(({ id }) => id),
+    }),
+  );
 });

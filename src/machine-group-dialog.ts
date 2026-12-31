@@ -18,6 +18,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import { DateField } from './date-field';
@@ -26,6 +27,7 @@ import { Lookup, type LookupHit, type LookupSearch } from './lookup';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { RequiredFields } from './required-fields';
+import { shiftHours, ShiftPicker, ShiftWeek } from './shifts';
 import { suggestArticles } from './sales-quotation-api';
 import { shownDecimal, typedDecimal } from './typed-number';
 import { Feedback } from './ui';
@@ -36,6 +38,7 @@ import {
   type MachineGroups,
   type MachineUnit,
   type OtherHours,
+  type Shift,
 } from './workload-api';
 
 const text = (value = '') => new FormControl(value, { nonNullable: true });
@@ -44,6 +47,8 @@ const period = (own?: OtherHours, hours = '0') =>
     from: text(own?.from),
     through: text(own?.through),
     hours: text(hours),
+    /** Which shifts instead of how many hours. */
+    shifts: new FormControl<string[] | null>(own?.shifts ?? null),
     reason: text(own?.reason),
   });
 const unit = (own?: MachineUnit) =>
@@ -66,9 +71,12 @@ const monday = Date.UTC(2024, 0, 1);
     HlmDialogImports,
     HlmInput,
     HlmLabel,
+    HlmToggleGroupImports,
     Lookup,
     ReactiveFormsModule,
     RequiredFields,
+    ShiftPicker,
+    ShiftWeek,
   ],
   template: `
     <hlm-dialog>
@@ -123,37 +131,77 @@ const monday = Date.UTC(2024, 0, 1);
             aria-describedby="machine-group-hours-hint"
           >
             <legend class="mb-2 p-0 text-sm font-medium">
-              {{ t()('machineGroupHours') }}
+              {{
+                t()(shifts().length ? 'machineGroupWorks' : 'machineGroupHours')
+              }}
             </legend>
-            <div
-              class="grid grid-cols-4 gap-2 sm:grid-cols-7"
-              formArrayName="hours"
-            >
-              @for (day of days(); track $index) {
-                <div class="grid gap-1.5">
-                  <label
-                    hlmLabel
-                    class="justify-center text-muted-foreground"
-                    [for]="'machine-group-day-' + $index"
-                    >{{ day }}</label
-                  >
-                  <input
-                    hlmInput
-                    class="text-center"
-                    [id]="'machine-group-day-' + $index"
-                    [formControlName]="$index"
-                    inputmode="decimal"
-                    maxlength="5"
-                    autocomplete="off"
-                  />
-                </div>
+            @if (shifts().length) {
+              <hlm-toggle-group
+                type="single"
+                variant="outline"
+                size="sm"
+                [nullable]="false"
+                [value]="byShifts() ? 'shifts' : 'hours'"
+                [attr.aria-label]="t()('machineGroupWorks')"
+                (valueChange)="workBy($event === 'shifts')"
+              >
+                <button hlmToggleGroupItem value="shifts">
+                  <nabs-action-icon action="timer" />
+                  {{ t()('machineGroupByShifts') }}
+                </button>
+                <button hlmToggleGroupItem value="hours">
+                  <nabs-action-icon action="edit" />
+                  {{ t()('machineGroupByHours') }}
+                </button>
+              </hlm-toggle-group>
+            }
+            @if (byShifts()) {
+              <nabs-shift-week
+                id="machine-group-shifts"
+                tabindex="-1"
+                [shifts]="shifts()"
+                [days]="days()"
+                [week]="plan()"
+                (weekChange)="plan.set($event)"
+              />
+            } @else {
+              <div
+                class="grid grid-cols-4 gap-2 sm:grid-cols-7"
+                formArrayName="hours"
+              >
+                @for (day of days(); track $index) {
+                  <div class="grid gap-1.5">
+                    <label
+                      hlmLabel
+                      class="justify-center text-muted-foreground"
+                      [for]="'machine-group-day-' + $index"
+                      >{{ day }}</label
+                    >
+                    <input
+                      hlmInput
+                      class="text-center"
+                      [id]="'machine-group-day-' + $index"
+                      [formControlName]="$index"
+                      inputmode="decimal"
+                      maxlength="5"
+                      autocomplete="off"
+                    />
+                  </div>
+                }
+              </div>
+            }
+            <small id="machine-group-hours-hint" class="text-muted-foreground">
+              {{
+                t()(
+                  byShifts()
+                    ? 'machineGroupShiftsHint'
+                    : 'machineGroupHoursHint'
+                )
+              }}
+              @if (!shifts().length) {
+                {{ t()('machineGroupShiftsNone') }}
               }
-            </div>
-            <small
-              id="machine-group-hours-hint"
-              class="text-muted-foreground"
-              >{{ t()('machineGroupHoursHint') }}</small
-            >
+            </small>
           </fieldset>
           <div class="grid gap-1.5">
             <label hlmLabel for="machine-group-service">{{
@@ -228,20 +276,35 @@ const monday = Date.UTC(2024, 0, 1);
                     formControlName="through"
                   />
                 </div>
-                <div class="grid gap-1.5">
-                  <label hlmLabel [for]="'machine-group-other-' + $index">{{
-                    t()('machineGroupOtherHours')
-                  }}</label>
-                  <input
-                    hlmInput
-                    [id]="'machine-group-other-' + $index"
-                    formControlName="hours"
-                    inputmode="decimal"
-                    maxlength="5"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="flex items-end gap-2">
+                @if (own.value.shifts; as chosen) {
+                  <div class="grid gap-1.5 sm:col-span-2">
+                    <span class="text-sm font-medium">{{ t()('shifts') }}</span>
+                    <nabs-shift-picker
+                      [attr.aria-label]="t()('shifts')"
+                      [shifts]="shifts()"
+                      [chosen]="chosen"
+                      (chosenChange)="own.controls.shifts.setValue($event)"
+                    />
+                  </div>
+                } @else {
+                  <div class="grid gap-1.5">
+                    <label hlmLabel [for]="'machine-group-other-' + $index">{{
+                      t()('machineGroupOtherHours')
+                    }}</label>
+                    <input
+                      hlmInput
+                      [id]="'machine-group-other-' + $index"
+                      formControlName="hours"
+                      inputmode="decimal"
+                      maxlength="5"
+                      autocomplete="off"
+                    />
+                  </div>
+                }
+                <div
+                  class="flex items-end gap-2"
+                  [class.sm:col-span-2]="own.value.shifts"
+                >
                   <div class="grid flex-1 gap-1.5">
                     <label hlmLabel [for]="'machine-group-reason-' + $index">{{
                       t()('machineGroupOtherReason')
@@ -406,6 +469,11 @@ export class MachineGroupDialog {
     units: this.units,
     gap: text(),
   });
+  protected readonly shifts = signal<Shift[]>([]);
+  /** It works in shifts, not only for so many hours. */
+  protected readonly byShifts = signal(false);
+  /** The shifts from Monday to Sunday. */
+  protected readonly plan = signal<string[][]>([]);
   protected readonly services = signal<string[]>([]);
   protected readonly chosen = signal<LookupHit<string> | null>(null);
   protected readonly known = signal<MachineGroup | null>(null);
@@ -426,6 +494,9 @@ export class MachineGroupDialog {
     this.problem.set('');
     this.chosen.set(null);
     this.services.set([...(group?.services ?? [])]);
+    this.shifts.set(all.shifts ?? []);
+    this.byShifts.set(!!all.shifts?.length && (!group || !!group.shifts));
+    this.plan.set(group?.shifts ?? this.firstShift());
     this.form.patchValue({
       name: group?.name ?? '',
       machines: String(group?.machines ?? 1),
@@ -440,8 +511,35 @@ export class MachineGroupDialog {
     this.dialog().open();
   }
 
+  /** Where a group starts: the first shift from Monday to Friday. */
+  private firstShift() {
+    const first = this.shifts()[0]?.id;
+    return Array.from({ length: 7 }, (_, day) =>
+      first && day < 5 ? [first] : [],
+    );
+  }
+
+  /** Either way it goes on with what was entered before. */
+  protected workBy(shifts: boolean) {
+    if (shifts === this.byShifts()) return;
+    this.byShifts.set(shifts);
+    const shown = (ids: string[]) =>
+      shownDecimal(shiftHours(this.shifts(), ids), this.german());
+    if (!shifts) this.week.setValue(this.plan().map(shown));
+    for (const { controls } of this.periods.controls) {
+      const own = controls.shifts.value;
+      if (!shifts && own) {
+        controls.hours.setValue(shown(own));
+        controls.shifts.setValue(null);
+      } else if (shifts && this.hours(controls.hours.value) === '0')
+        controls.shifts.setValue([]);
+    }
+  }
+
   protected addPeriod() {
-    this.periods.push(period());
+    const own = period();
+    if (this.byShifts()) own.controls.shifts.setValue([]);
+    this.periods.push(own);
   }
 
   protected addUnit() {
@@ -516,12 +614,26 @@ export class MachineGroupDialog {
     if (!own) return ['name', ''];
     if (!Number.isInteger(count) || count < 1 || count > 99)
       return ['count', `${this.t()('machineGroupCount')}: 1–99`];
-    const hours: string[] = [];
-    for (const [day, { value }] of this.week.controls.entries()) {
-      const read = this.hours(value);
-      if (read === null) return [`day-${day}`, `${this.days()[day]}: 0–24 h`];
-      hours.push(read);
-    }
+    let hours: string[] = [];
+    if (this.byShifts()) {
+      hours = this.plan().map((ids) => shiftHours(this.shifts(), ids));
+      const long = hours.findIndex((own) => Number(own) > 24);
+      if (long >= 0)
+        return [
+          'shifts',
+          this.t()('machineGroupTooLong').replace(
+            '{day}',
+            this.days()[long] ?? '',
+          ),
+        ];
+      if (!this.plan().some((ids) => ids.length))
+        return ['shifts', this.t()('machineGroupShiftsNeeded')];
+    } else
+      for (const [day, { value }] of this.week.controls.entries()) {
+        const read = this.hours(value);
+        if (read === null) return [`day-${day}`, `${this.days()[day]}: 0–24 h`];
+        hours.push(read);
+      }
     const id = this.known()?.id ?? crypto.randomUUID();
     if (
       this.all?.groups.some(
@@ -536,7 +648,10 @@ export class MachineGroupDialog {
       { controls, value },
     ] of this.periods.controls.entries()) {
       const { from = '', through = '', reason = '' } = value;
-      const other = this.hours(value.hours);
+      const own = value.shifts;
+      const other = own
+        ? shiftHours(this.shifts(), own)
+        : this.hours(value.hours);
       const wrong =
         !from || controls.from.invalid
           ? 'from'
@@ -549,6 +664,7 @@ export class MachineGroupDialog {
         from,
         through,
         hours: other,
+        ...(own ? { shifts: own } : {}),
         ...(reason.trim() ? { reason: reason.trim() } : {}),
       });
     }
@@ -572,6 +688,7 @@ export class MachineGroupDialog {
       name: own,
       machines: count,
       hours,
+      ...(this.byShifts() ? { shifts: this.plan() } : {}),
       ...(this.services().length ? { services: this.services() } : {}),
       ...(units.length
         ? { units: units.map(({ id, name }) => ({ id, name })) }
@@ -615,7 +732,7 @@ export class MachineGroupDialog {
     this.problem.set('');
     const written = await saveMachineGroups(
       {
-        revision: all.revision,
+        ...all,
         groups: change(all.groups),
         gap_days: gap ?? all.gap_days,
       },

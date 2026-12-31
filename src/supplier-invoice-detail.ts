@@ -500,7 +500,10 @@ const marks: Record<string, readonly string[]> = {
             <ng-template [nabsCellOf]="rows" nabsCell="invoicedBefore" let-row>
               <span [class]="mark(row, 'invoicedBefore')">{{
                 row.check?.invoicedBefore
-                  ? format().decimal(row.check!.invoicedBefore!)
+                  ? matched({
+                      value: row.check!.invoicedBefore!,
+                      unit: row.unit,
+                    })
                   : '–'
               }}</span>
             </ng-template>

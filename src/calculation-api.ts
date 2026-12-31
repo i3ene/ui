@@ -120,6 +120,8 @@ export interface Calculation {
   offer: {
     total: string;
     pricesIncludeVat: boolean;
+    /** Packages whose line has another price or quantity than was written. */
+    changedByHand: string[];
     matches: boolean;
   } | null;
   settings: CalculationSettings;
@@ -325,6 +327,9 @@ export const decodeCalculation = decoded((value): Calculation => {
       ? {
           total: amount(offer['total']),
           pricesIncludeVat: offer['prices_include_vat'] === true,
+          changedByHand: Array.isArray(offer['changed_by_hand'])
+            ? offer['changed_by_hand'].filter(text)
+            : [],
           matches: offer['matches'] === true,
         }
       : null,
