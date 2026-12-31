@@ -96,6 +96,11 @@ async function signIn(page: Page, grants: string[]) {
   await page.getByLabel('Demo token').fill('synthetic-stock-demo');
   await page.getByRole('button', { name: 'Use for this session' }).click();
   await selectCompanyScope(page, tenant, organization);
+  // The menu names no step the person cannot do.
+  if (!grants.includes(write))
+    return expect(
+      page.getByRole('link', { name: 'Warehouses', exact: true }),
+    ).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'Modules' })
     .getByRole('link', { name: 'Warehouses' })
@@ -505,7 +510,10 @@ test('Reading stock without the booking grant checks counts but books nothing', 
   await expect(
     page.getByRole('link', { name: 'Import', exact: true }),
   ).toHaveCount(0);
-  await page.getByRole('link', { name: 'Correct stock', exact: true }).click();
+  await page.evaluate(() => {
+    history.pushState(null, '', '/stock/corrections');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
   const main = page.getByRole('main');
   await main.getByLabel('Article no.').fill('NM-1000');
   await main.getByLabel('Counted pieces (EA)').fill('3');
