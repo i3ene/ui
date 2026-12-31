@@ -668,9 +668,11 @@ function decodePage<T extends { id: string }>(
   return { items, next: next ?? null };
 }
 
-function decodeClassifiedArticle(value: unknown): ClassifiedArticle | null {
+function decodeClassifiedArticle(raw: unknown): ClassifiedArticle | null {
+  if (raw === null || typeof raw !== 'object') return null;
+  // An article may say more about itself, such as its kind.
+  const value: Partial<Record<string, unknown>> = { ...raw };
   if (
-    !hasFields(value, 'id', 'sku', 'name', 'revision', 'assignment_revision') ||
     !isId(value.id) ||
     typeof value.sku !== 'string' ||
     !/^[A-Z0-9-]{1,32}(?![\s\S])/u.test(value.sku) ||
