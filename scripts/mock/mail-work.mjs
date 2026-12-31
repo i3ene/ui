@@ -352,7 +352,7 @@ function conversation(day) {
         analysis: {
           ...analysis(
             'customer_order',
-            'orders',
+            'sales-orders',
             'sales',
             'sales',
             'Atlas bestellt die 12 Motoren, möglichst zum 15.01.',
