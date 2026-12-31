@@ -589,7 +589,7 @@ const registration: ShellRegistration = {
       section: 'support',
       label: 'administration',
       icon: LucideActivity,
-      route: '/administration',
+      route: systemRoute,
       groups: [
         {
           id: 'administration-tools',
