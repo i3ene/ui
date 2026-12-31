@@ -64,7 +64,7 @@ import { WorkingTimeForm } from './working-time-form';
                 <span class="pt-1 tabular-nums">{{
                   entry.minutes === null
                     ? t()('workingTimeDurationOpen')
-                    : clock(entry.minutes)
+                    : clock(entry.minutes) + ' h'
                 }}</span>
                 @if (work.mayCorrect()) {
                   <button

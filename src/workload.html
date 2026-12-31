@@ -19,6 +19,16 @@
       type="button"
       variant="outline"
       aria-haspopup="dialog"
+      (click)="editShifts()"
+    >
+      <nabs-action-icon action="timer" />
+      {{ t()('shifts') }}
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      aria-haspopup="dialog"
       (click)="edit()"
     >
       <nabs-action-icon action="create" />
@@ -262,6 +272,15 @@
                         class="block text-xs font-normal text-muted-foreground"
                         >{{ places(group) }}</span
                       >
+                      @if (works(group); as shifts) {
+                        <span
+                          class="flex items-center gap-1 text-xs font-normal text-muted-foreground"
+                        >
+                          <nabs-action-icon action="timer" />
+                          <span class="sr-only">{{ t()('shifts') }}:</span>
+                          {{ shifts }}
+                        </span>
+                      }
                       <nabs-machines-now [group]="group" [jobs]="work.jobs" />
                       @for (own of group.standstills; track own.id) {
                         <nabs-machine-standstill
@@ -716,3 +735,4 @@
   }
 }
 <nabs-machine-group-dialog (saved)="again($event)" />
+<nabs-shift-dialog (saved)="again($event)" />

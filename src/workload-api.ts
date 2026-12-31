@@ -24,10 +24,20 @@ export const mayReportWork = (permissions: readonly string[] = []) =>
 const path = '/v1/manufacturing/workload';
 const groupsPath = '/v1/manufacturing/machine-groups';
 
+/** When people work; `to` before `from` ends the next day. */
+export interface Shift {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  break_minutes?: number;
+}
 export interface OtherHours {
   from: string;
   through: string;
   hours: string;
+  /** Instead of the hours, which then follow from them. */
+  shifts?: string[];
   reason?: string;
 }
 export interface MachineUnit {
@@ -48,6 +58,8 @@ export interface MachineGroup {
   machines: number;
   /** Usable hours of one machine from Monday to Sunday. */
   hours: string[];
+  /** The shifts it works in from Monday to Sunday; the hours follow. */
+  shifts?: string[][];
   /** Services of the calculation whose hours belong here. */
   services?: string[];
   /** The machines by name, for a company whose machines report themselves. */
@@ -56,6 +68,7 @@ export interface MachineGroup {
 }
 export interface MachineGroups {
   revision: number;
+  shifts?: Shift[];
   groups: MachineGroup[];
   /** Working days between two steps. */
   gap_days: number;
@@ -143,10 +156,13 @@ export interface Standstill {
 export interface Workload {
   today: string;
   weeks: { start: string; number: number }[];
+  /** Of the company, when it names any. */
+  shifts?: Shift[];
   groups: {
     id: string;
     name: string;
     machines: number;
+    shifts?: string[][];
     standstills?: Standstill[];
     units?: (MachineUnit & {
       now?: {
@@ -168,6 +184,8 @@ export interface Workload {
 export interface Relief {
   group_id: string;
   way: 'saturday' | 'second_shift';
+  /** The name of the shift on top, where the group works in shifts. */
+  shift?: string;
   fewer_late: number;
   hours: OtherHours[];
 }
@@ -268,6 +286,19 @@ export function spareDays(t: (key: Message) => string, days?: number) {
   return t(key).replace('{count}', String(days));
 }
 
+const shift = (row: Fields) =>
+  text(row['id']) &&
+  text(row['name']) &&
+  [row['from'], row['to']].every(
+    (own) => typeof own === 'string' && /^\d{2}:\d{2}$/.test(own),
+  );
+const shiftList = (value: unknown) => value === undefined || list(value, shift);
+const shiftWeek = (value: unknown) =>
+  value === undefined ||
+  (Array.isArray(value) &&
+    value.length === 7 &&
+    value.every((day) => Array.isArray(day) && day.every(text)));
+
 function decodeWorkload(value: unknown): Workload | null {
   if (!object(value) || !Array.isArray(value['weeks'])) return null;
   const weeks = value['weeks'].length;
@@ -275,11 +306,13 @@ function decodeWorkload(value: unknown): Workload | null {
     ['capacity', 'orders', 'quotations'].every((key) => hours(row[key]));
   return day(value['today']) &&
     list(value['weeks'], (row) => day(row['start']) && count(row['number'])) &&
+    shiftList(value['shifts']) &&
     list(
       value['groups'],
       (row) =>
         text(row['id']) &&
         text(row['name']) &&
+        shiftWeek(row['shifts']) &&
         (row['standstills'] === undefined ||
           list(row['standstills'], standstill)) &&
         (row['units'] === undefined || list(row['units'], unit)) &&
@@ -309,12 +342,14 @@ function decodeGroups(value: unknown): MachineGroups | null {
   return object(value) &&
     count(value['revision']) &&
     count(value['gap_days']) &&
+    shiftList(value['shifts']) &&
     list(
       value['groups'],
       (row) =>
         text(row['id']) &&
         text(row['name']) &&
         count(row['machines']) &&
+        shiftWeek(row['shifts']) &&
         Array.isArray(row['hours']) &&
         row['hours'].length === 7 &&
         row['hours'].every(hours),
@@ -377,12 +412,17 @@ export const readMachineGroups = (call: OwnerCall) =>
   ownerRead(groupsPath, call, decodeGroups);
 
 export const saveMachineGroups = (
-  { revision, groups, gap_days }: MachineGroups,
+  { revision, shifts, groups, gap_days }: MachineGroups,
   call: OwnerCall,
 ): Promise<OwnerWrite<MachineGroups>> =>
   ownerWrite(
     groupsPath,
-    { expected_revision: revision, groups, gap_days },
+    {
+      expected_revision: revision,
+      ...(shifts?.length ? { shifts } : {}),
+      groups,
+      gap_days,
+    },
     { ...call, method: 'PUT' },
     decodeGroups,
   );

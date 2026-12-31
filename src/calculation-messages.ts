@@ -114,6 +114,7 @@ export const calculationEn = {
     'No package has hours, so the costs are split {basis}.',
   calcQuantity: 'Quantity',
   calcBridge: 'From cost to price',
+  calcInEuro: 'in EUR',
   calcMarkup: 'Material markup',
   calcReserve: 'Reserve',
   calcRounding: 'Rounding per package',
@@ -145,6 +146,7 @@ export const calculationEn = {
     'The offer has lines that are not from this calculation. Writing it replaces all of them.',
   calcReplaceOfferLoses:
     'The lines are written anew from the calculation. This is lost:',
+  calcLosesPrice: '“{name}”: {quantity} at {price}',
   calcLosesDiscount: '{percent} discount on “{name}”',
   calcLosesText: 'The text of “{name}” as the offer has it now',
   calcReplaceConfirm: 'Replace lines',
@@ -413,6 +415,7 @@ export const calculationDe: typeof calculationEn = {
     'Kein Paket hat Stunden, deshalb sind die Kosten {basis} verteilt.',
   calcQuantity: 'Menge',
   calcBridge: 'Vom Einkauf zum Preis',
+  calcInEuro: 'in EUR',
   calcMarkup: 'Materialaufschlag',
   calcReserve: 'Reserve',
   calcRounding: 'Rundung je Paket',
@@ -443,6 +446,7 @@ export const calculationDe: typeof calculationEn = {
     'Im Angebot stehen Positionen, die nicht aus dieser Kalkulation kommen. Beim Erzeugen werden alle ersetzt.',
   calcReplaceOfferLoses:
     'Die Positionen werden aus der Kalkulation neu geschrieben. Das geht dabei verloren:',
+  calcLosesPrice: '„{name}“: {quantity} zu {price}',
   calcLosesDiscount: '{percent} Rabatt auf „{name}“',
   calcLosesText: 'Der Text zu „{name}“, wie er jetzt im Angebot steht',
   calcReplaceConfirm: 'Positionen ersetzen',

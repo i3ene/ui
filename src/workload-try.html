@@ -480,7 +480,9 @@
               .replace('{number}', '' + own.week.number)
           }}
         </h2>
-        <p hlmDialogDescription>{{ t()('workloadTryPerDayHint') }}</p>
+        @if (!extraShifts()) {
+          <p hlmDialogDescription>{{ t()('workloadTryPerDayHint') }}</p>
+        }
       </hlm-dialog-header>
       <form
         class="grid gap-4"
@@ -494,6 +496,7 @@
           <hlm-native-select
             selectId="workload-try-when"
             formControlName="when"
+            (change)="suggestShifts()"
           >
             <option hlmNativeSelectOption value="saturday">
               {{
@@ -532,19 +535,31 @@
             }
           </hlm-native-select>
         </div>
-        <div class="grid gap-1.5">
-          <label hlmLabel for="workload-try-hours">{{
-            t()('workloadTryPerDay')
-          }}</label>
-          <input
-            hlmInput
-            id="workload-try-hours"
-            inputmode="decimal"
-            autocomplete="off"
-            class="max-w-24"
-            formControlName="hours"
-          />
-        </div>
+        @if (extraShifts(); as chosen) {
+          <div class="grid gap-1.5">
+            <span class="text-sm font-medium">{{ t()('shifts') }}</span>
+            <nabs-shift-picker
+              [attr.aria-label]="t()('shifts')"
+              [shifts]="companyShifts()"
+              [chosen]="chosen"
+              (chosenChange)="extraShifts.set($event)"
+            />
+          </div>
+        } @else {
+          <div class="grid gap-1.5">
+            <label hlmLabel for="workload-try-hours">{{
+              t()('workloadTryPerDay')
+            }}</label>
+            <input
+              hlmInput
+              id="workload-try-hours"
+              inputmode="decimal"
+              autocomplete="off"
+              class="max-w-24"
+              formControlName="hours"
+            />
+          </div>
+        }
         <nabs-feedback
           tone="error"
           [message]="extraProblem() ? t()(extraProblem()!) : ''"

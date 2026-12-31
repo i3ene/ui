@@ -29,6 +29,13 @@ import { askedQuotation } from './workload-quotation';
 import { ArticleApi } from './article-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
+import {
+  inOrder,
+  nextShift,
+  shiftHours,
+  ShiftPicker,
+  usualShifts,
+} from './shifts';
 import { RecordLink } from './record-link';
 import { recordScopeQuery } from './record-links';
 import { typedDecimal } from './typed-number';
@@ -109,6 +116,7 @@ const later = (day: string, count: number) =>
     ReactiveFormsModule,
     RecordLink,
     RouterLink,
+    ShiftPicker,
   ],
   templateUrl: './workload-try.html',
   styleUrl: './workload-try.css',
@@ -194,8 +202,12 @@ export class WorkloadTry {
         group_id === query.get('group') && way === query.get('way'),
     );
     const reason = this.t()(
-      own?.way === 'second_shift' ? 'workloadShift' : 'workloadTryOvertime',
-    );
+      own?.shift
+        ? 'workloadShiftNamed'
+        : own?.way === 'second_shift'
+          ? 'workloadShift'
+          : 'workloadTryOvertime',
+    ).replace('{shift}', () => own?.shift ?? '');
     return (own?.hours ?? []).map((hours) => ({
       ...hours,
       group_id: own?.group_id ?? '',
@@ -486,6 +498,8 @@ export class WorkloadTry {
     until: text(),
     hours: text(),
   });
+  /** Which shifts instead of how many hours, where the group has shifts. */
+  protected readonly extraShifts = signal<string[] | null>(null);
   protected readonly extraProblem = signal<Message | null>(null);
   protected readonly later = later;
 
@@ -496,13 +510,33 @@ export class WorkloadTry {
     this.place.set({ group, week });
     this.extraProblem.set(null);
     this.extra.reset({ when: 'saturday', until: week.start, hours: '8' });
+    this.suggestShifts();
     this.hoursDialog().open();
+  }
+
+  protected readonly companyShifts = computed(() => this.now()?.shifts ?? []);
+
+  /** On a Saturday as on other days, on weekdays one shift more. */
+  protected suggestShifts() {
+    const all = this.companyShifts();
+    const week = this.place()?.group.shifts;
+    const usual = usualShifts(all, week);
+    const more =
+      this.extra.controls.when.value === 'saturday'
+        ? undefined
+        : nextShift(all, usual);
+    this.extraShifts.set(
+      week && all.length ? [...usual, ...(more ? [more.id] : [])] : null,
+    );
   }
 
   protected addHours() {
     const place = this.place();
     const { when, until, hours } = this.extra.getRawValue();
-    const typed = typedDecimal(hours, this.preferences.german(), 2);
+    const shifts = this.extraShifts();
+    const typed = shifts
+      ? shiftHours(this.companyShifts(), shifts)
+      : typedDecimal(hours, this.preferences.german(), 2);
     const amount = Number(typed);
     if (!place || !typed || !(amount > 0 && amount <= 24))
       return this.extraProblem.set('workloadTryHoursInvalid');
@@ -515,6 +549,7 @@ export class WorkloadTry {
           from: later(start, first),
           through: later(start, last),
           hours: typed,
+          ...(shifts ? { shifts } : {}),
           reason: this.t()('workloadTryOvertime'),
         };
       });
@@ -534,8 +569,8 @@ export class WorkloadTry {
   protected readonly weeksFrom = (first: string) =>
     (this.shown()?.weeks ?? []).filter(({ start }) => start >= first);
 
-  /** "Sat 8 h", "Mon–Fri 10 h". */
-  protected hoursText({ from, through, hours }: TriedHours) {
+  /** "Sat 8 h", "Mon–Fri 10 h", "Mon–Fri Early + Late". */
+  protected hoursText({ from, through, hours, shifts }: TriedHours) {
     const day = new Intl.DateTimeFormat(this.preferences.locale(), {
       weekday: 'short',
       timeZone: 'UTC',
@@ -544,7 +579,10 @@ export class WorkloadTry {
       day.format(new Date(`${own}T00:00:00Z`)),
     );
     const days = from === through ? first : `${first}–${last}`;
-    return `${days} ${this.format().quantity(hours, 'H')}`;
+    const names = inOrder(this.companyShifts(), shifts ?? []);
+    return names.length
+      ? `${days} ${names.map(({ name }) => name).join(' + ')}`
+      : `${days} ${this.format().quantity(hours, 'H')}`;
   }
 
   protected dropHours(own: TriedHours) {

@@ -274,6 +274,8 @@ test('Writing the offer again asks before a discount and a text are lost', async
   await main.getByRole('button', { name: 'Edit draft' }).click();
   const line = main.getByRole('group', { name: 'Line 1' });
   await line.getByLabel('Line discount in % (optional)').fill('10');
+  // A price somebody agreed on is named too.
+  await line.getByLabel(/^Unit price in EUR/).fill('20999');
   await main.getByRole('button', { name: 'Save changes' }).click();
   await expect(main.getByRole('button', { name: 'Edit draft' })).toBeVisible();
   await page.getByRole('tab', { name: 'Calculation' }).click();
@@ -281,6 +283,9 @@ test('Writing the offer again asks before a discount and a text are lost', async
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('This is lost:');
   await expect(dialog.getByRole('listitem').first()).toHaveText(
+    /: 1\sflat rate at EUR\s20,999\.00\s*$/,
+  );
+  await expect(dialog.getByRole('listitem').nth(1)).toHaveText(
     /^\s*10% discount on “/,
   );
   if (process.env['SHOT'])

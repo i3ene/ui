@@ -19,6 +19,46 @@ const isoWeek = (monday) => {
   return Math.ceil(((thursday - first) / day + 1) / 7);
 };
 
+/** The company's shifts; a scenario starts without any. */
+export const mockShifts = [
+  ['Early', '06:00', '14:00'],
+  ['Late', '14:00', '22:00'],
+  ['Night', '22:00', '06:00'],
+].map(([name, from, to], index) => ({
+  id: id(71301 + index),
+  name,
+  from,
+  to,
+  break_minutes: 30,
+}));
+const minute = (clock) => {
+  const [hours, minutes] = clock.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+/** The hours follow from the shifts, as the owner counts them. */
+const settled = (plan) => {
+  const hours = (ids) =>
+    String(
+      (plan.shifts ?? [])
+        .filter(({ id }) => ids.includes(id))
+        .reduce(
+          (sum, { from, to, break_minutes = 0 }) =>
+            sum + ((minute(to) - minute(from) + 1440) % 1440) - break_minutes,
+          0,
+        ) / 60,
+    );
+  const own = (row) =>
+    row.shifts ? { ...row, hours: hours(row.shifts) } : row;
+  return {
+    ...plan,
+    groups: plan.groups.map((group) => ({
+      ...group,
+      ...(group.shifts ? { hours: group.shifts.map(hours) } : {}),
+      ...(group.exceptions ? { exceptions: group.exceptions.map(own) } : {}),
+    })),
+  };
+};
+
 /** `orders` are the first and second order: `{id, number, customer}`. */
 export function workloadScenario(orders = [], now = Date.now()) {
   const today = Date.parse(iso(now));
@@ -239,7 +279,11 @@ export function workloadScenario(orders = [], now = Date.now()) {
       // A second shift where it waits, and the job is done in time.
       if (
         job.late &&
-        hours.some((own) => own.group_id === job.waits_at && own.hours === '16')
+        hours.some(
+          (own) =>
+            own.group_id === job.waits_at &&
+            (own.hours === '16' || own.shifts?.length === 2),
+        )
       )
         return {
           ...job,
@@ -287,10 +331,12 @@ export function workloadScenario(orders = [], now = Date.now()) {
       start: week(index),
       number: isoWeek(monday + index * 7 * day),
     })),
+    ...(plant.shifts ? { shifts: plant.shifts } : {}),
     groups: plan.groups.map((group) => ({
       id: group.id,
       name: group.name,
       machines: group.machines,
+      ...(group.shifts ? { shifts: group.shifts } : {}),
       units: group.units?.map((unit) => ({
         ...unit,
         ...(unit.id === id(71101)
@@ -355,11 +401,17 @@ export function workloadScenario(orders = [], now = Date.now()) {
             {
               group_id: ids.milling,
               way: 'second_shift',
+              ...(plant.groups[0].shifts ? { shift: 'Late' } : {}),
               fewer_late: 1,
               hours: [0, 1].map((index) => ({
                 from: index ? at(index, 0) : iso(today),
                 through: at(index, 4),
-                hours: '16',
+                ...(plant.groups[0].shifts
+                  ? {
+                      hours: '15',
+                      shifts: plant.shifts.slice(0, 2).map(({ id }) => id),
+                    }
+                  : { hours: '16' }),
               })),
             },
           ],
@@ -381,6 +433,21 @@ export function workloadScenario(orders = [], now = Date.now()) {
   return {
     jobs: () => jobs,
     plant: () => plant,
+    /** The company names its shifts, and milling and turning work in them. */
+    inShifts() {
+      const [early, late] = mockShifts.map(({ id }) => id);
+      const week = (...own) =>
+        Array.from({ length: 7 }, (_, day) => (day < 5 ? own : []));
+      plant = settled({
+        ...plant,
+        shifts: mockShifts,
+        groups: plant.groups.map((group, index) =>
+          index < 2
+            ? { ...group, shifts: index ? week(early, late) : week(early) }
+            : group,
+        ),
+      });
+    },
     /** The answer to one request, or null when it is not ours. */
     handle(method, path, body, grant, name = 'Demo Person') {
       const may = (permission) =>
@@ -390,11 +457,12 @@ export function workloadScenario(orders = [], now = Date.now()) {
           if (!may('settings.write')) return { status: 403 };
           if (body?.expected_revision !== plant.revision)
             return { status: 409 };
-          plant = {
+          plant = settled({
             revision: plant.revision + 1,
+            ...(body.shifts?.length ? { shifts: body.shifts } : {}),
             groups: body.groups,
             gap_days: body.gap_days,
-          };
+          });
         }
         return may('settings.write') || may('workload.read')
           ? { status: 200, json: plant }
@@ -404,17 +472,21 @@ export function workloadScenario(orders = [], now = Date.now()) {
         return may('workload.read')
           ? {
               status: 200,
-              json: load(tried(body), {
-                groups: plant.groups.map((group) => ({
-                  ...group,
-                  exceptions: [
-                    ...(body.hours ?? []).filter(
-                      ({ group_id }) => group_id === group.id,
-                    ),
-                    ...(group.exceptions ?? []),
-                  ],
-                })),
-              }),
+              json: load(
+                tried(body),
+                settled({
+                  shifts: plant.shifts,
+                  groups: plant.groups.map((group) => ({
+                    ...group,
+                    exceptions: [
+                      ...(body.hours ?? []).filter(
+                        ({ group_id }) => group_id === group.id,
+                      ),
+                      ...(group.exceptions ?? []),
+                    ],
+                  })),
+                }),
+              ),
             }
           : { status: 403 };
       const [, group, still] =

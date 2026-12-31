@@ -26,7 +26,7 @@
             ><span class="date"> {{ item.date }}</span></span
           >
           <span class="sum">{{
-            item.minutes ? clock(item.minutes) : '–'
+            item.minutes ? clock(item.minutes) + ' h' : '–'
           }}</span>
         </button>
         <div class="blocks">

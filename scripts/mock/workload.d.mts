@@ -11,7 +11,12 @@ export function workloadScenario(
     revision: number;
     steps: ({ id: string; title: string } & Record<string, unknown>)[];
   }[];
-  plant(): { revision: number; groups: Record<string, unknown>[] };
+  plant(): {
+    revision: number;
+    shifts?: { id: string; name: string }[];
+    groups: Record<string, unknown>[];
+  };
+  inShifts(): void;
   handle(
     method: string,
     path: string,
