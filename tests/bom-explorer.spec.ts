@@ -291,6 +291,18 @@ test('BOM navigation respects scope and shows incomplete usage separately from a
         },
       });
     }
+    if (url.pathname === '/v1/manufacturing/where-used/FRAME') {
+      expect(url.searchParams.get('revision')).toBe('A');
+      return route.fulfill({
+        json: {
+          mode: 'paths',
+          component: 'FRAME/A',
+          complete: true,
+          items: [],
+          next_after: null,
+        },
+      });
+    }
     expect(url.pathname).toBe('/v1/manufacturing/where-used/SCREW');
     whereReads++;
     expect(url.searchParams.get('limit')).toBe('25');
@@ -344,14 +356,26 @@ test('BOM navigation respects scope and shows incomplete usage separately from a
     .analyze();
   expect(accessibility.violations).toEqual([]);
 
-  const selection = new URLSearchParams({
-    tenant,
-    organization: 'd4cda379-d0c5-457d-aa95-d16c3066ac99',
-  });
-  await page.evaluate((target) => {
-    window.history.pushState(null, '', target);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }, `/manufacturing/boms/where-used/SCREW?${selection}`);
+  const open = (path: string, scope: string) =>
+    page.evaluate(
+      (target) => {
+        window.history.pushState(null, '', target);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      },
+      `${path}?${new URLSearchParams({ tenant, organization: scope })}`,
+    );
+  const assembly = page.waitForResponse(/where-used\/FRAME\?/);
+  await open('/manufacturing/boms/where-used/FRAME/A', organization);
+  await assembly;
+  await expect(page.getByRole('main')).toContainText('FRAME A');
+  await expect(
+    page.getByText('Not used anywhere in this selection.'),
+  ).toBeVisible();
+
+  await open(
+    '/manufacturing/boms/where-used/SCREW',
+    'd4cda379-d0c5-457d-aa95-d16c3066ac99',
+  );
   await expect(
     page.getByText(
       /This link belongs to a company where you may not open this/,

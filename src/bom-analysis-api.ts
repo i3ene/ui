@@ -358,6 +358,8 @@ export function readWhereUsed(
   if (subject.revision) query.set('revision', subject.revision);
   if (asOf) query.set('as_of', asOf);
   if (after) query.set('after', after);
+  // A revision is answered as FRAME/A, an article without one as SCREW.
+  const component = [subject.sku, subject.revision].filter(Boolean).join('/');
   return bomRequest<UsagePage>(
     owner,
     `/v1/manufacturing/where-used/${encodeURIComponent(subject.sku)}?${query}`,
@@ -365,7 +367,7 @@ export function readWhereUsed(
       const row = object(value);
       if (
         !row ||
-        row['component'] !== subject.sku ||
+        row['component'] !== component ||
         row['mode'] !== mode ||
         row['as_of'] !== (asOf || undefined)
       )
