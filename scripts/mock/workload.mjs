@@ -42,6 +42,7 @@ export function workloadScenario(orders = [], now = Date.now()) {
       {
         id: ids.turning,
         name: 'Turning',
+        units: [{ id: id(71102), name: 'Lathe 1' }],
         machines: 1,
         hours: ['7.5', '7.5', '7.5', '7.5', '6', '0', '0'],
       },
@@ -288,6 +289,16 @@ export function workloadScenario(orders = [], now = Date.now()) {
                 kind: 'run',
                 since: new Date(now - 3.5 * 3600000).toISOString(),
                 step: { order_id: jobs[1].id, step_id: id(73011) },
+              },
+            }
+          : {}),
+        ...(unit.id === id(71102)
+          ? {
+              now: {
+                report_id: id(71202),
+                kind: 'standstill',
+                since: new Date(now - 73 * 60000).toISOString(),
+                reason: 'Tool broke',
               },
             }
           : {}),

@@ -80,6 +80,8 @@ export const workloadEn = {
   workloadTryTakeQuotations:
     'Quotations stay quotations. Move the order once the quotation is accepted.',
   machinesBusy: '{busy} of {count} running',
+  machinesStanding: '{count} standing still',
+  machineStandsSince: 'Stands still since {time}',
   machineRunSince: 'Runs since {time}',
   machineSetupSince: 'Being set up since {time}',
   machineQuiet: 'Reports nothing right now',
@@ -320,6 +322,8 @@ export const workloadDe = {
   workloadTryTakeQuotations:
     'Angebote bleiben Angebote. Verschieb den Auftrag, sobald das Angebot angenommen ist.',
   machinesBusy: '{busy} von {count} in Betrieb',
+  machinesStanding: '{count} im Stillstand',
+  machineStandsSince: 'Steht seit {time}',
   machineRunSince: 'Läuft seit {time}',
   machineSetupSince: 'Wird gerüstet seit {time}',
   machineQuiet: 'Meldet gerade nichts',

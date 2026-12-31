@@ -20,10 +20,12 @@ import type { Job, Workload } from './workload-api';
           hlmPopoverTrigger
           type="button"
           variant="link"
-          class="h-auto min-h-6 justify-start p-0 text-xs font-normal whitespace-normal"
+          class="h-auto min-h-6 justify-start p-0 text-start text-xs font-normal whitespace-normal"
           [attr.aria-label]="label() + ' · ' + group().name"
         >
-          <nabs-action-icon [action]="busy() ? 'play' : 'pause'" />
+          <nabs-action-icon
+            [action]="standing() ? 'warning' : busy() ? 'play' : 'pause'"
+          />
           {{ label() }}
         </button>
         <div
@@ -41,6 +43,11 @@ import type { Job, Workload } from './workload-api';
                 }}</span>
                 @if (own.text) {
                   <span class="tabular-nums">{{ own.text }}</span>
+                  @if (own.reason) {
+                    <span class="[overflow-wrap:anywhere]">{{
+                      own.reason
+                    }}</span>
+                  }
                   @if (own.job; as job) {
                     <span class="[overflow-wrap:anywhere]">
                       <nabs-record-link kind="sales-order" [ref]="job.id">{{
@@ -69,26 +76,41 @@ export class MachinesNow {
   readonly jobs = input.required<readonly Job[]>();
   protected readonly t = inject(Preferences).t;
   private readonly format = inject(Values).format;
+  protected readonly standing = computed(
+    () =>
+      (this.group().units ?? []).filter(({ now }) => now?.kind === 'standstill')
+        .length,
+  );
   protected readonly busy = computed(
-    () => (this.group().units ?? []).filter(({ now }) => now).length,
+    () =>
+      (this.group().units ?? []).filter(({ now }) => now).length -
+      this.standing(),
   );
-  protected readonly label = computed(() =>
-    this.t()('machinesBusy')
+  protected readonly label = computed(() => {
+    const running = this.t()('machinesBusy')
       .replace('{busy}', String(this.busy()))
-      .replace('{count}', String(this.group().units?.length)),
-  );
+      .replace('{count}', String(this.group().units?.length));
+    if (!this.standing()) return running;
+    const standing = this.t()('machinesStanding');
+    return `${running} · ${standing.replace('{count}', String(this.standing()))}`;
+  });
   protected readonly machines = computed(() =>
     (this.group().units ?? []).map(({ id, name, now }) => {
       if (!now) return { id, name };
-      const job = this.jobs().find((own) => own.id === now.step.order_id);
+      const job = this.jobs().find((own) => own.id === now.step?.order_id);
       return {
         id,
         name,
         text: this.t()(
-          now.kind === 'setup' ? 'machineSetupSince' : 'machineRunSince',
+          now.kind === 'standstill'
+            ? 'machineStandsSince'
+            : now.kind === 'setup'
+              ? 'machineSetupSince'
+              : 'machineRunSince',
         ).replace('{time}', this.format().instant(now.since)),
+        reason: now.reason,
         job,
-        step: job?.steps.find((own) => own.id === now.step.step_id)?.title,
+        step: job?.steps.find((own) => own.id === now.step?.step_id)?.title,
       };
     }),
   );

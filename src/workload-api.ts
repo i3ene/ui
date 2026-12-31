@@ -150,9 +150,11 @@ export interface Workload {
     standstills?: Standstill[];
     units?: (MachineUnit & {
       now?: {
-        kind: 'setup' | 'run';
+        kind: 'setup' | 'run' | 'standstill';
         since: string;
-        step: { order_id: string; step_id: string };
+        /** Absent when it stands still; then it says why. */
+        step?: { order_id: string; step_id: string };
+        reason?: string;
       };
     })[];
     weeks: GroupWeek[];
@@ -234,7 +236,9 @@ const unit = (row: Fields) =>
   (row['now'] === undefined ||
     (object(row['now']) &&
       text(row['now']['since']) &&
-      object(row['now']['step'])));
+      (row['now']['kind'] === 'standstill'
+        ? text(row['now']['reason'])
+        : object(row['now']['step']))));
 
 const standstill = (row: Fields) =>
   text(row['id']) &&
