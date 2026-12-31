@@ -321,7 +321,7 @@ test('fixture: a missing localized route never widens the search or automaticall
     });
   });
   await page.goto(catalog);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   // Without a term the page lists the canonical names.
@@ -347,7 +347,7 @@ test('fixture: a missing localized route never widens the search or automaticall
   expect(paths.slice(1)).toEqual(Array<string>(3).fill('/classes/resolve'));
 
   await page.goto(localizedBookmark);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   await expect(
@@ -588,7 +588,7 @@ test('fixture: a bookmark waits for the linked scope and cancels pending definit
   });
   await page.goto(localizedBookmark);
   await expect(page.getByText(/Sign in to see article classes/)).toBeVisible();
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await chooseScope(page, '1');
   await openReturnLink(page);
@@ -618,7 +618,7 @@ test('fixture: a bookmark waits for the linked scope and cancels pending definit
   expect(reads).toEqual([localizedClass, localizedSlot]);
 
   await page.goto(localizedBookmark.replace(tenant, otherTenant));
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   await expect(
@@ -648,7 +648,7 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
     return route.fulfill({ json: definitions[thread] });
   });
   await page.goto(catalog);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   await expect(
@@ -663,7 +663,7 @@ test('fixture: unverified permission, old routes, owner denial and missing defin
 
   await openSession(page);
   await page.goto(bookmark);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   const unavailable = page.getByText('The class data could not be loaded.');
@@ -743,7 +743,7 @@ async function catalogFixture(
 
 async function connectToBookmark(page: Page) {
   await page.goto(bookmark);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await openReturnLink(page);
   await expect(page).toHaveURL(bookmark);
