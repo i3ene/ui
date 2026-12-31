@@ -61,7 +61,7 @@ async function connect(page: Page, permissions = reader) {
       },
     }),
   );
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await page.getByLabel('Demo token').fill('synthetic-warehouse-reader');
   await page.getByRole('button', { name: 'Use for this session' }).click();
   await chooseScope(page, { label: 'Synthetic Works / Operations' });

@@ -358,7 +358,7 @@ test('fixture: page by role and open the scoped profile by keyboard', async ({
   await expect(heading).toBeVisible();
   await page.reload();
   await expect(heading).toHaveCount(0);
-  await openWorkspaceAccess(page);
+  await openWorkspaceAccess(page, { returning: true });
   await page.locator('#credential').fill('synthetic-partner-reader');
   await page.locator('#credential').press('Enter');
   await page
