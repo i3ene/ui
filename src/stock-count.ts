@@ -7,6 +7,8 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { ArticleVersionBadge } from './article-version';
 import { ActionIcon } from './action-icon';
+import { ArticleNumberField } from './article-number-field';
+import { readStockedRevisions } from './article-stock-api';
 import { RecordLink } from './record-link';
 import { blank, RequiredFields } from './required-fields';
 import {
@@ -46,7 +48,6 @@ import { RecordList, RecordCell } from './record-list';
 import { Feedback } from './ui';
 import {
   warehouseGrants,
-  warehouseItemRevision,
   warehouseText,
   type Location,
   type Warehouse,
@@ -85,6 +86,7 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
 @Component({
   selector: 'nabs-stock-count',
   imports: [
+    ArticleNumberField,
     ArticleVersionBadge,
     RecordLink,
     HlmLabel,
@@ -466,26 +468,30 @@ type Notice = { message: Message; tone: 'neutral' | 'success' | 'error' };
                     }
                   </hlm-native-select>
                 </label>
-                <label hlmLabel class="block"
-                  >{{ t()('warehouseSku')
-                  }}<input
-                    class="mt-1"
-                    hlmInput
-                    formControlName="sku"
-                    maxlength="32"
-                    autocomplete="off"
-                    required
-                /></label>
-                <label hlmLabel class="block"
-                  >{{ t()('stockRevision')
-                  }}<input
-                    class="mt-1"
-                    hlmInput
-                    formControlName="revision"
-                    maxlength="32"
-                    autocomplete="off"
-                    [placeholder]="t()('stockNoRevision')"
-                /></label>
+                <div>
+                  <label hlmLabel class="mb-1 block" for="stock-count-sku">{{
+                    t()('warehouseSku')
+                  }}</label>
+                  <nabs-article-number-field
+                    inputId="stock-count-sku"
+                    [control]="selection.controls.sku"
+                  />
+                </div>
+                @if (versions(); as kept) {
+                  <label hlmLabel class="block"
+                    >{{ t()('articleVersionColumn') }}
+                    <hlm-native-select
+                      class="mt-1 block"
+                      formControlName="revision"
+                    >
+                      @for (version of kept; track version) {
+                        <option hlmNativeSelectOption [value]="version ?? ''">
+                          {{ version ?? t()('kanbanNoVersion') }}
+                        </option>
+                      }
+                    </hlm-native-select>
+                  </label>
+                }
               </div>
               <div class="warehouse-toolbar">
                 <button hlmBtn type="submit" [disabled]="busy()">
@@ -624,6 +630,9 @@ export class StockCountPanel {
     sku: field(),
     revision: field(),
   });
+  /** Offered only when the article is kept in several versions, or one was
+   * brought along. */
+  protected readonly versions = signal<(string | null)[] | null>(null);
   protected readonly observation = new FormGroup({
     observed: field(),
     reason: field(),
@@ -661,7 +670,7 @@ export class StockCountPanel {
       untracked(() => {
         // A count being written is not replaced.
         if (this.command()) return;
-        this.selection.reset(article);
+        this.choose(article);
         this.countOpen.set(true);
       });
     });
@@ -671,11 +680,22 @@ export class StockCountPanel {
     this.selection.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.basis.set(null));
+    this.selection.controls.sku.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.versions.set(null);
+        this.selection.controls.revision.setValue('');
+      });
     inject(DestroyRef).onDestroy(() => this.lifetime.abort());
   }
 
   private allowed(permission: string) {
     return this.api.grant()?.permissions.includes(permission) ?? false;
+  }
+
+  private choose(article: ReturnType<typeof this.article>) {
+    this.selection.reset(article ?? undefined);
+    this.versions.set(article?.revision ? [article.revision] : null);
   }
 
   private enter(context: ReturnType<typeof this.context>) {
@@ -685,7 +705,7 @@ export class StockCountPanel {
     this.busy.set(false);
     this.notice.set(null);
     const article = this.article();
-    this.selection.reset(article ?? undefined);
+    this.choose(article);
     this.observation.reset();
     this.basis.set(null);
     this.command.set(null);
@@ -766,10 +786,32 @@ export class StockCountPanel {
     });
   }
 
+  /** The version that is counted; undefined when the person has to choose
+   * between several, or nothing could be read. */
+  private async version(sku: string, signal: AbortSignal) {
+    const { revision } = this.selection.controls;
+    if (this.versions()) return revision.value || null;
+    const read = await readStockedRevisions(
+      sku,
+      { headers: this.api.requestHeaders(), signal },
+      true,
+    );
+    if (!this.valid(signal)) return undefined;
+    if (read.kind === 'unavailable') {
+      this.notice.set({ message: 'unavailable', tone: 'error' });
+      return undefined;
+    }
+    const kept = read.kind === 'ok' ? read.value : [];
+    if (kept.length < 2) return kept[0] ?? null;
+    revision.setValue(kept[0] ?? '');
+    this.versions.set(kept);
+    this.notice.set({ message: 'stockCountChooseVersion', tone: 'neutral' });
+    return undefined;
+  }
+
   protected async readBasis() {
-    const { bin, sku, revision } = this.selection.getRawValue();
+    const { bin, sku } = this.selection.getRawValue();
     const item = sku.trim();
-    const version = revision.trim();
     // Empty required fields are marked and counted by the form.
     if (blank(bin) || blank(item)) {
       this.notice.set(null);
@@ -777,8 +819,7 @@ export class StockCountPanel {
     }
     if (
       !this.activeLocations().some(({ id }) => id === bin) ||
-      !countSku.test(item) ||
-      (version && !warehouseItemRevision.test(version))
+      !countSku.test(item)
     ) {
       this.notice.set({ message: 'warehouseInvalid', tone: 'error' });
       return;
@@ -786,9 +827,11 @@ export class StockCountPanel {
     await this.run(async (signal) => {
       this.notice.set(null);
       this.basis.set(null);
+      const revision = await this.version(item, signal);
+      if (revision === undefined) return;
       const result = await readCountBasis(
         this.warehouseId(),
-        { sku: item, revision: version || null, location_id: bin },
+        { sku: item, revision, location_id: bin },
         this.api.requestHeaders(),
         signal,
       );
