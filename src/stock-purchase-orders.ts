@@ -519,9 +519,10 @@ export class StockPurchaseOrders {
     };
   }
   /** The one highlighted step: a date that has passed, or that comes too late
-   * for the customer, is settled first; its own notice has the button. */
+   * for the customer, is settled first; its own notice has the button for who
+   * may confirm. */
   protected mainStep(order: OrderPurchaseOrder) {
-    if (this.lateFor(order)) return null;
+    if (this.canConfirm() && this.lateFor(order)) return null;
     if (this.canConfirm() && (order.overdue || !this.canReceive(order)))
       return order.overdue || !order.confirmation ? 'confirm' : null;
     return this.canReceive(order) ? 'receive' : null;

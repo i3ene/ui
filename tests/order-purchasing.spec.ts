@@ -1682,10 +1682,12 @@ test('fixture: a purchase order for stock is confirmed and cancelled on its page
   expect(unexpected).toEqual([]);
 });
 
-test('fixture: a purchase order says that it comes too late for the customer', async ({
-  page,
-  baseURL,
-}) => {
+/** A purchase order whose goods arrive after the customer's delivery date. */
+async function openLatePurchase(
+  page: Page,
+  baseURL: string | undefined,
+  permissions: string[],
+) {
   const order = '00000000-0000-4000-8000-000000006001';
   const purchase = draft.purchase_order_id;
   const stages = [{ id: 'procurement', key: 'x', text: 'x' }];
@@ -1721,11 +1723,7 @@ test('fixture: a purchase order says that it comes too late for the customer', a
   await openFixtureWorkspace(
     page,
     baseURL,
-    [
-      'procurement.purchase-order.read',
-      'procurement.purchase-order.confirmation.write',
-      'sales.order.read',
-    ],
+    ['procurement.purchase-order.read', 'sales.order.read', ...permissions],
     (route, url) => {
       if (url.pathname === `/v1/sales/stage/sales-order/${order}`)
         return route.fulfill({ json: stage });
@@ -1740,16 +1738,25 @@ test('fixture: a purchase order says that it comes too late for the customer', a
     page,
     `/purchase-orders/${purchase}?tenant=${scope.tenant_id}&organization=${scope.organization_id}`,
   );
-  const late = page.getByRole('region', {
+  return page.getByRole('region', {
     name: 'Too late for the customer by 6 days',
   });
+}
+
+test('fixture: a purchase order says that it comes too late for the customer', async ({
+  page,
+  baseURL,
+}) => {
+  const late = await openLatePurchase(page, baseURL, [
+    'procurement.purchase-order.confirmation.write',
+  ]);
   await expect(late).toContainText(
     'Order SO-00000003 is due for delivery on Jan 12, 2027. The goods arrive on Jan 18, 2027.',
   );
   // Both ways out; without the right to change the order it only opens.
   await expect(
     late.getByRole('link', { name: 'Open sales order' }),
-  ).toHaveAttribute('href', new RegExp(`/sales/orders/${order}`));
+  ).toHaveAttribute('href', /\/sales\/orders\/.*6001/);
   if (process.env['SHOT'])
     await page.screenshot({ path: `${process.env['SHOT']}po.png` });
   const audit = await new AxeBuilder({ page }).include('main').analyze();
@@ -1758,6 +1765,24 @@ test('fixture: a purchase order says that it comes too late for the customer', a
   await expect(
     page.getByRole('main').getByLabel('Supplier reference'),
   ).toBeVisible();
+});
+
+test('fixture: goods that come too late are still the next step for the warehouse', async ({
+  page,
+  baseURL,
+}) => {
+  const late = await openLatePurchase(page, baseURL, [
+    'inventory.reservation.read',
+    'inventory.purchase-receipt.write',
+  ]);
+  await expect(late).toBeVisible();
+  // Only the purchasing role settles the date, so nothing else is highlighted.
+  await expect(
+    late.getByRole('button', { name: 'Settle with the supplier' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: 'Book goods receipt' }),
+  ).toHaveClass(/bg-primary/);
 });
 
 test('fixture: without the Purchasing role the reorder proposal explains who creates drafts', async ({
