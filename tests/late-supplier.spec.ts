@@ -40,7 +40,11 @@ type Card = {
   };
 };
 
-async function serve(page: Page, baseURL: string | undefined) {
+async function serve(
+  page: Page,
+  baseURL: string | undefined,
+  more: string[] = [],
+) {
   const scenario = createAssemblyScenario(actor, 'Sam Example', {
     late: true,
   });
@@ -56,6 +60,7 @@ async function serve(page: Page, baseURL: string | undefined) {
       'master-data.article.read',
       'master-data.partner.read',
       ...assemblyPermissions,
+      ...more,
     ],
     async (route, url) => {
       const request = route.request();
@@ -186,8 +191,9 @@ test('fixture: a late part is one exception on Today; two clicks reschedule the 
     'href',
     `/manufacturing/assembly-orders/${lateAssemblyId}?${query}`,
   );
+  // Settling a date with the supplier is Purchasing's step.
   await expect(
-    mine.getByRole('link', { name: 'Settle with the supplier: PO-00000031' }),
+    mine.getByRole('link', { name: 'Open purchase order: PO-00000031' }),
   ).toBeVisible();
   const audit = await new AxeBuilder({ page }).include('main').analyze();
   expect(audit.violations).toEqual([]);
@@ -222,6 +228,16 @@ test('fixture: a late part is one exception on Today; two clicks reschedule the 
   await expect(
     page.locator('nabs-process-strip li[data-state="at_risk"]'),
   ).toHaveCount(0);
+});
+
+test('fixture: who may confirm dates is asked to settle the late part with the supplier', async ({
+  page,
+  baseURL,
+}) => {
+  await serve(page, baseURL, ['procurement.purchase-order.confirmation.write']);
+  await expect(
+    page.getByRole('link', { name: 'Settle with the supplier: PO-00000031' }),
+  ).toHaveAttribute('href', /^\/purchase-orders\//);
 });
 
 test('fixture: the assembly order shows the late part that holds it up', async ({
