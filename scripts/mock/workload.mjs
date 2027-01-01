@@ -37,16 +37,21 @@ const minute = (clock) => {
 };
 /** The hours follow from the shifts, as the owner counts them. */
 const settled = (plan) => {
-  const hours = (ids) =>
-    String(
-      (plan.shifts ?? [])
-        .filter(({ id }) => ids.includes(id))
-        .reduce(
-          (sum, { from, to, break_minutes = 0 }) =>
-            sum + ((minute(to) - minute(from) + 1440) % 1440) - break_minutes,
-          0,
-        ) / 60,
+  const around = (from, to) => (to - from + 1440) % 1440;
+  // Time that two shifts share counts once.
+  const hours = (ids) => {
+    const own = (plan.shifts ?? []).filter(({ id }) => ids.includes(id));
+    const worked = Array.from({ length: 1440 }, (_, at) => at).filter((at) =>
+      own.some(
+        ({ from, to }) =>
+          around(minute(from), at) < around(minute(from), minute(to)),
+      ),
+    ).length;
+    return String(
+      own.reduce((sum, { break_minutes = 0 }) => sum - break_minutes, worked) /
+        60,
     );
+  };
   const own = (row) =>
     row.shifts ? { ...row, hours: hours(row.shifts) } : row;
   return {
@@ -459,7 +464,9 @@ export function workloadScenario(orders = [], now = Date.now()) {
             return { status: 409 };
           plant = settled({
             revision: plant.revision + 1,
-            ...(body.shifts?.length ? { shifts: body.shifts } : {}),
+            ...((body.shifts ?? plant.shifts)?.length
+              ? { shifts: body.shifts ?? plant.shifts }
+              : {}),
             groups: body.groups,
             gap_days: body.gap_days,
           });

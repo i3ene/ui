@@ -239,7 +239,6 @@ export const workloadEn = {
   machineGroupShiftsNone:
     'Do you work in shifts? Name them once under "Shifts" at the top of the page.',
   machineGroupShiftsNeeded: 'Tap at least one day on which the group works.',
-  machineGroupTooLong: '{day}: the shifts have more than 24 hours together.',
   workloadReliefShiftNamed: 'Shift "{shift}" on top at {group}, week {weeks}',
   workloadShiftNamed: 'Shift "{shift}" on top',
   machineGroupAdd: 'Machine group',
@@ -533,8 +532,6 @@ export const workloadDe = {
     'Ihr arbeitet in Schichten? Leg sie oben auf der Seite unter „Schichten“ einmal an.',
   machineGroupShiftsNeeded:
     'Tipp mindestens einen Tag an, an dem die Gruppe arbeitet.',
-  machineGroupTooLong:
-    '{day}: Die Schichten haben zusammen mehr als 24 Stunden.',
   workloadReliefShiftNamed: 'Schicht „{shift}“ dazu an {group}, KW {weeks}',
   workloadShiftNamed: 'Schicht „{shift}“ dazu',
   machineGroupAdd: 'Maschinengruppe',

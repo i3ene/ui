@@ -419,7 +419,8 @@ export const saveMachineGroups = (
     groupsPath,
     {
       expected_revision: revision,
-      ...(shifts?.length ? { shifts } : {}),
+      // Left out, the owner would keep the ones it has.
+      shifts: shifts ?? [],
       groups,
       gap_days,
     },

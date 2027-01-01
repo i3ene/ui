@@ -916,6 +916,9 @@ test('fixture: a company names its shifts and taps in which one a group works', 
   await expect(late.getByLabel('To')).toBeFocused();
   await late.getByLabel('To').fill('21');
   await expect(late).toContainText('6.5 h');
+  // Half an hour to hand over, which the group does not work twice.
+  await late.getByLabel('From').fill('1330');
+  await expect(late).toContainText('7 h');
   await shot('shifts');
   expect(
     (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
@@ -925,7 +928,7 @@ test('fixture: a company names its shifts and taps in which one a group works', 
   await expect(box).toBeHidden();
   expect(plan.plant().shifts).toMatchObject([
     { name: 'Early', from: '06:00', to: '14:00', break_minutes: 30 },
-    { name: 'Late', from: '14:00', to: '21:00', break_minutes: 30 },
+    { name: 'Late', from: '13:30', to: '21:00', break_minutes: 30 },
   ]);
 
   // The group keeps its hours until somebody taps its shifts.
