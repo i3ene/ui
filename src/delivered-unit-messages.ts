@@ -347,7 +347,7 @@ export const deliveredUnitDe: Record<keyof typeof deliveredUnitEn, string> = {
   unitServiceRemoveQuantity: 'Ausgebaute Menge',
   unitServiceSku: 'Artikelnummer',
   unitServiceSerial: 'Seriennummer',
-  unitServiceFilesHint: 'Fotos oder Dateien zur Arbeit (freiwillig)',
+  unitServiceFilesHint: 'Fotos oder Dateien zur Arbeit (optional)',
   unitServiceFilesAdd: 'Foto oder Datei hinzufügen',
   unitServiceFilesWait: 'wird beim Erfassen beim Produkt abgelegt',
   unitServiceFileFailed:

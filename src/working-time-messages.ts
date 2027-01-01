@@ -190,7 +190,7 @@ export const workingTimeDe: Record<keyof typeof workingTimeEn, string> = {
   workingTimeDragHint:
     'Zieh es auf einen Tag oder klick es an für den gewählten Tag.',
   workingTimeTapHint: 'Wähl oben den Tag und tipp dann deine Arbeit an.',
-  workingTimeStep: 'Arbeitsschritt (freiwillig)',
+  workingTimeStep: 'Arbeitsschritt (optional)',
   workingTimeStepNone: 'Der ganze Auftrag',
   workingTimeOther: 'Andere Dauer, z. B. 1:30',
   workingTimeFromNow: 'Ab jetzt arbeite ich daran',

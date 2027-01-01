@@ -31,7 +31,7 @@
             <dd>{{ draft.description }}</dd>
             @if (draft.quantity !== null) {
               <dt>{{ t()('manualPurchaseQuantity') }}</dt>
-              <dd>{{ draft.quantity }} {{ draft.unit ?? '' }}</dd>
+              <dd>{{ draft.quantity }} {{ draft.unit ?? '' | nabsUnit }}</dd>
             } @else if (draft.unit !== null) {
               <dt>{{ t()('manualPurchaseUnit') }}</dt>
               <dd>{{ draft.unit | nabsUnit }}</dd>
@@ -52,8 +52,8 @@
         </div>
       </section>
     </div>
-    <div class="side-column">
-      @if (draft.missing.length) {
+    @if (draft.missing.length) {
+      <div class="side-column">
         <section hlmCard aria-labelledby="draft-missing">
           <div hlmCardHeader>
             <h2 hlmCardTitle id="draft-missing">
@@ -68,23 +68,8 @@
             </ul>
           </div>
         </section>
-      }
-      <section hlmCard aria-labelledby="draft-record">
-        <div hlmCardHeader>
-          <h2 hlmCardTitle id="draft-record">
-            {{ t()('manualPurchaseRecord') }}
-          </h2>
-        </div>
-        <div hlmCardContent>
-          <dl class="facts">
-            <dt>{{ t()('manualPurchaseId') }}</dt>
-            <dd>{{ draft.id }}</dd>
-            <dt>{{ t()('revision') }}</dt>
-            <dd>{{ draft.revision }}</dd>
-          </dl>
-        </div>
-      </section>
-    </div>
+      </div>
+    }
     <div class="action-bar">
       @if (!draftId()) {
         @if (canRead()) {
