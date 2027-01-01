@@ -166,7 +166,7 @@ export type QuotationOfferInput = {
   discount_percent?: string;
   delivery_date?: string;
   subject?: string;
-  /** Only for an invoice without an order. */
+  /** Only for an order or an invoice without one. */
   customer_reference?: string;
 };
 
