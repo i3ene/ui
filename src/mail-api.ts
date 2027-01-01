@@ -218,11 +218,13 @@ export function listMail(
 }
 
 /** What the customer's mail at these records says, newest first: whom to answer
- * and their own order number. Nothing when mail cannot be read. */
+ * and their own order number. Nothing when mail cannot be read. A colleague who
+ * forwarded the mail to `ours` is not the one to answer. */
 export async function customerWrote(
   records: readonly { kind: string; id: string }[],
   headers: Record<string, string>,
   signal: AbortSignal,
+  ours: string | null = null,
 ): Promise<{
   address: string | null;
   order: { number: string; from: string } | null;
@@ -235,10 +237,16 @@ export async function customerWrote(
             direction === 'inbound' && state === 'received',
         )
       : [];
+  const domain = (address: string | null) =>
+    address?.split('@')[1]?.toLowerCase();
   // Nobody reads the answer to an automatic sender.
-  const people = received.filter(
-    ({ from }) => !/^no-?reply/i.test(mailAddress(from) ?? 'noreply'),
-  );
+  const people = received.filter(({ from }) => {
+    const address = mailAddress(from) ?? 'noreply';
+    return (
+      !/^no-?reply/i.test(address) &&
+      !(ours && domain(address) === domain(ours))
+    );
+  });
   const asked = people.find((mail) => mail.customerRequest) ?? people[0];
   const ordered = received.find((mail) => mail.customerOrder);
   return {

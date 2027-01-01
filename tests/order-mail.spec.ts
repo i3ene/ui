@@ -372,6 +372,10 @@ test('fixture: whoever wrote about the order is the one who gets the confirmatio
     counted: true,
     mail: [
       mail(5111, 'no-reply@atlas.example', { type: 'other' }),
+      // A colleague passed the request on.
+      mail(5113, 'Kit Colleague <kit@NovaMotion.example>', {
+        type: 'customer_request',
+      }),
       mail(5112, 'Lee Asker <lee.asker@atlas.example>', {
         type: 'customer_request',
       }),
