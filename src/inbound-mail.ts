@@ -48,7 +48,6 @@ import { MailPrepare } from './mail-prepare';
 import { MailAssignDialog } from './mail-dialogs';
 import { mailRecordLabel, mailRecordLink } from './mail-work-links';
 import { saveBlob } from './sales-invoice-api';
-import { quotationGrants, salesQuotationsRoute } from './sales-quotation-api';
 import {
   readFile,
   receiveFromMail,
@@ -518,7 +517,7 @@ type Row = MailAttachment & { index: number };
             [message]="t()('mwAssignSaved').replace('{record}', label)"
           />
         }
-        @if (quotation() || preparable() || assignable() || serviceCase()) {
+        @if (creation() || preparable() || assignable() || serviceCase()) {
           <div class="flex flex-wrap gap-2">
             @if (preparable(); as work) {
               <!-- The assistant prepares what the mail asks for, e.g. the
@@ -533,16 +532,16 @@ type Row = MailAttachment & { index: number };
                 {{ t()('mwPrepare') }}
               </button>
             }
-            @if (quotation()) {
+            @if (creation(); as target) {
               <a
                 hlmBtn
                 [variant]="preparable() ? 'outline' : 'default'"
                 class="no-underline"
-                [routerLink]="quotationRoute"
-                [queryParams]="{ mail: current.id }"
+                [routerLink]="target.route"
+                [queryParams]="target.queryParams"
               >
                 <nabs-action-icon action="create" />
-                {{ t()('mwCreateQuotation') }}
+                {{ t()(target.label) }}
               </a>
             }
             @if (serviceCase(); as target) {
@@ -778,22 +777,14 @@ export class InboundMailDetail {
     const work = this.work();
     return work && this.prepares.can(work) ? work : null;
   });
-  /** A customer's request becomes a quotation the person checks and saves. */
-  protected readonly quotationRoute = [salesQuotationsRoute];
+  /** A request becomes a quotation, an order an order the person checks. */
+  protected readonly creation = computed(() => {
+    const work = this.work();
+    return work ? this.prepares.create(work) : null;
+  });
   protected readonly serviceCase = computed(() => {
     const work = this.work();
     return work ? this.prepares.serviceCase(work) : null;
-  });
-  protected readonly quotation = computed(() => {
-    const mail = this.mail();
-    const permissions = this.api.grant()?.permissions ?? [];
-    return (
-      !!mail?.customerRequest &&
-      mail.direction === 'inbound' &&
-      mail.state === 'received' &&
-      permissions.includes(quotationGrants.read) &&
-      permissions.includes(quotationGrants.draft)
-    );
   });
   protected readonly message = computed<Message | null>(() => {
     const error = this.access().error;

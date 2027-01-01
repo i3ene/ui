@@ -86,6 +86,8 @@ export type QuotationPrefill = {
     title?: string;
   }[];
   subject?: string;
+  /** The customer's own number, for an order. */
+  reference?: string;
 };
 
 // Typing pauses this long before the owner is asked.
@@ -496,6 +498,20 @@ const freeLine = () => {
             >
           </div>
         } @else {
+          @if (order()) {
+            <div class="grid max-w-md gap-2">
+              <label hlmLabel [for]="headingId() + '-reference'">{{
+                t()('quotationConvertReference')
+              }}</label>
+              <input
+                hlmInput
+                [id]="headingId() + '-reference'"
+                formControlName="reference"
+                maxlength="60"
+                autocomplete="off"
+              />
+            </div>
+          }
           <div class="grid max-w-md gap-2">
             <label hlmLabel [for]="headingId() + '-subject'">{{
               t()('quotationSubject')
@@ -1061,6 +1077,8 @@ export class QuotationOfferForm {
         if (prefill.customer) this.customer.set(prefill.customer);
         if (prefill.subject)
           this.form.controls.subject.setValue(prefill.subject);
+        if (this.order() && prefill.reference)
+          this.form.controls.reference.setValue(prefill.reference);
         if (!prefill.lines.length) return;
         this.lines.clear();
         for (const { sku, pieces, title } of prefill.lines) {
@@ -1307,19 +1325,19 @@ export class QuotationOfferForm {
    * the quotation, so an empty one gets a name of its own. */
   private head() {
     const customer = this.customer();
-    if (this.services()) {
-      const reference = this.form.controls.reference.value.trim();
-      return {
-        ...(customer ? { customer_id: customer.id } : {}),
-        ...(reference ? { customer_reference: reference } : {}),
-      };
-    }
+    // A quotation has no field for it.
+    const reference = this.form.controls.reference.value.trim();
+    const common = {
+      ...(customer ? { customer_id: customer.id } : {}),
+      ...(reference ? { customer_reference: reference } : {}),
+    };
+    if (this.services()) return common;
     const date = this.form.controls.deliveryDate.value;
     const subject =
       this.form.controls.subject.value.trim() ||
       (this.unnamed() ? this.defaultSubject() : '');
     return {
-      ...(customer ? { customer_id: customer.id } : {}),
+      ...common,
       ...(date ? { delivery_date: date } : {}),
       ...(subject ? { subject } : {}),
     };

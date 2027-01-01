@@ -551,6 +551,7 @@ export class RecordMail {
         [record, ...this.alsoAbout()],
         this.api.requestHeaders(),
         signal,
+        from,
       );
       if (signal.aborted) return;
       if (address) {

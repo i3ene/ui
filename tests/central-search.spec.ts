@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createSupplierInvoiceScenario } from '../scripts/mock/supplier-invoices.mjs';
 import { openFixtureWorkspace, scope } from './support/fixture';
 import {
   closeWorkspaceSearch,
@@ -273,6 +274,149 @@ test('fixture: a delivery note number opens the order it was shipped for', async
   await goal.fill('DN-00000008');
   await goal.press('Enter');
   await expect(page).toHaveURL(/\/sales\/orders\/SO-00000013/);
+});
+
+test("fixture: the customer's own order number opens the order", async ({
+  page,
+  baseURL,
+}) => {
+  const asked: string[] = [];
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['sales.order.read'],
+    (route, url) => {
+      if (url.pathname !== '/v1/sales/order-directory/combined')
+        return undefined;
+      const reference = url.searchParams.get('customer_reference');
+      if (reference) asked.push(reference);
+      return route.fulfill({
+        json: {
+          items:
+            reference && 'BE-4500012345' === reference.toUpperCase()
+              ? [
+                  {
+                    kind: 'legacy',
+                    order_number: 'SO-00000012',
+                    late: false,
+                    order: {
+                      id: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e50',
+                      status: 'confirmed',
+                      revision: 2,
+                      created_at: '2026-12-20T09:00:00Z',
+                      customer_reference: 'BE-4500012345',
+                      customer: {
+                        id: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e51',
+                        code: 'BAKERY',
+                        name: 'Synthetic Bakery',
+                      },
+                      currency: 'EUR',
+                      total: { amount: '22.00', currency: 'EUR' },
+                      lines: [
+                        {
+                          id: '7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e52',
+                          sku: 'BOOK-1',
+                          name: 'Synthetic novel',
+                          quantity: { value: '1', unit: 'EA' },
+                          unit_price: {
+                            amount: '22',
+                            currency: 'EUR',
+                            per: { value: '1', unit: 'EA' },
+                          },
+                          net: { amount: '22.00', currency: 'EUR' },
+                        },
+                      ],
+                    },
+                  },
+                ]
+              : [],
+          next_after: null,
+        },
+      });
+    },
+  );
+  let goal = await openWorkspaceSearch(page);
+  await goal.fill('be-4500012345');
+  const hit = workspaceSearchDialog(page)
+    .getByRole('group', { name: 'Sales orders' })
+    .getByRole('option');
+  await expect(hit).toContainText('SO-00000012');
+  await expect(hit).toContainText('BE-4500012345 · Synthetic Bakery');
+  await goal.press('Enter');
+  await expect(page).toHaveURL(/\/sales\/orders\/SO-00000012/);
+  // A word without a digit is no order number.
+  goal = await openWorkspaceSearch(page);
+  await goal.fill('bakery');
+  await expect(hit).toHaveCount(0);
+  await page.waitForTimeout(400);
+  expect(asked).toEqual(['be-4500012345']);
+});
+
+test("fixture: a supplier's own number opens the purchase order or the invoice", async ({
+  page,
+  baseURL,
+}) => {
+  const invoices = createSupplierInvoiceScenario(
+    '2026-12-20',
+    { id: purchaseOrder.supplier.id, code: 'SUP', name: 'Synthetic Supplier' },
+    { name: 'End plate', sku: 'FIX-A' },
+    { actor_id: purchaseOrder.supplier.id, display_name: 'Sam Example' },
+  );
+  const list = '/v1/procurement/supplier-invoices';
+  const received = invoices.handle('GET', list, new URLSearchParams()).json as {
+    items: { id: string; invoice: { number: string } }[];
+  };
+  const invoice = received.items[0];
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    ['procurement.purchase-order.read', 'procurement.supplier-invoice.read'],
+    (route, url) => {
+      if (url.pathname === '/v1/procurement/order-purchase-orders')
+        return route.fulfill({
+          json: {
+            items:
+              url.searchParams.get('supplier_reference') === 'ab-7781'
+                ? [
+                    {
+                      ...purchaseOrder,
+                      confirmation: {
+                        delivery_date: '2027-01-12',
+                        supplier_reference: 'AB-7781',
+                        lines: [],
+                        confirmed_at: '2026-12-17T09:00:00Z',
+                      },
+                    },
+                  ]
+                : [],
+            next_cursor: null,
+          },
+        });
+      if (url.pathname.startsWith(`${list}/by-number/`))
+        return url.pathname.endsWith(`/${invoice?.invoice.number}`)
+          ? route.fulfill({ json: invoice })
+          : route.fulfill({ status: 404 });
+      return undefined;
+    },
+  );
+  const goal = await openWorkspaceSearch(page);
+  const dialog = workspaceSearchDialog(page);
+  await goal.fill('ab-7781');
+  const order = dialog
+    .getByRole('group', { name: 'Purchase orders' })
+    .getByRole('option', { name: /AB-7781/ });
+  await expect(order).toContainText(number);
+  await goal.fill(invoice?.invoice.number ?? '');
+  await expect(
+    dialog
+      .getByRole('group', { name: 'Supplier invoices' })
+      .getByRole('option'),
+  ).toContainText(invoice?.invoice.number ?? '-');
+  await expect(order).toHaveCount(0);
+  await goal.press('Enter');
+  await expect(page).toHaveURL(
+    new RegExp(`/purchasing/supplier-invoices/${invoice?.id}`),
+  );
 });
 
 test('fixture: searching warehouses by name from the header keeps the scoped link', async ({

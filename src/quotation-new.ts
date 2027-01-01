@@ -11,16 +11,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ArticleApi, isArticleId } from './article-api';
-import { assignMail, readWorkMail, type WorkMail } from './mail-work-api';
+import { readMailPrefill, type MailPrefill } from './mail-prefill';
+import { assignMail } from './mail-work-api';
 import { calculationGrants } from './calculation-api';
 import { calculationsRoute, startCalculation } from './calculation-list-api';
 import type { Message } from './messages';
-import { readPartner } from './partner-api';
 import { Preferences } from './preferences';
-import {
-  QuotationOfferForm,
-  type QuotationPrefill,
-} from './quotation-offer-form';
+import { QuotationOfferForm } from './quotation-offer-form';
 import { recordScopeQuery } from './record-links';
 import { refusalText, type Refusal } from './refusal';
 import {
@@ -31,7 +28,6 @@ import {
   type QuotationCommand,
   type QuotationOfferInput,
 } from './sales-quotation-api';
-import { mailLines } from './sales-quotations';
 import { Feedback, PageHeading, type Crumb } from './ui';
 
 const crumbs = [
@@ -58,10 +54,10 @@ const crumbs = [
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
-      @if (sourceMail(); as mail) {
+      @if (source(); as from) {
         <nabs-feedback
           class="mb-(--section-gap) block"
-          [message]="t()(fromMailNotice()).replace('{subject}', mail.subject)"
+          [message]="t()(from.notice).replace('{subject}', from.mail.subject)"
         />
       }
       <nabs-quotation-offer-form
@@ -72,7 +68,7 @@ const crumbs = [
         [busy]="saving()"
         [status]="formMessage()"
         [detail]="formDetail()"
-        [prefill]="prefill()"
+        [prefill]="source()?.prefill ?? null"
         [calculable]="canCalculate()"
         (submitted)="create($event)"
         (calculate)="create($event, true)"
@@ -111,18 +107,7 @@ export class QuotationNew {
   );
   private command?: { identity: string; id: string };
   /** The customer's mail the new quotation is filled in from and tied to. */
-  protected readonly sourceMail = signal<WorkMail | null>(null);
-  protected readonly prefill = signal<QuotationPrefill | null>(null);
-  /** Says "filled in" only for what the mail really gave. */
-  protected readonly fromMailNotice = computed(() => {
-    const prefill = this.prefill();
-    const known = [!!prefill?.customer, !!prefill?.lines.length];
-    return known.every(Boolean)
-      ? 'quotationFromMail'
-      : known.some(Boolean)
-        ? 'quotationFromMailPartly'
-        : 'quotationFromMailNone';
-  });
+  protected readonly source = signal<MailPrefill | null>(null);
 
   constructor() {
     const link = toSignal(inject(ActivatedRoute).queryParamMap, {
@@ -154,27 +139,8 @@ export class QuotationNew {
   /** Fills in what the mail asks for; the person checks it and saves. */
   private async fromMail(id: string, signal: AbortSignal) {
     if (!this.canWrite() || !this.api.credentialStillCurrent()) return;
-    const headers = this.api.requestHeaders();
-    const read = await readWorkMail(id, headers, signal);
-    if (signal.aborted || read.kind !== 'ok') return;
-    const mail = read.value;
-    const partner = mail.references.find(
-      (ref) => ref.kind === 'partner' && ref.id,
-    )?.id;
-    const found = partner ? await readPartner(headers, signal, partner) : null;
-    if (signal.aborted) return;
-    this.sourceMail.set(mail);
-    this.prefill.set({
-      customer:
-        found?.kind === 'ready'
-          ? {
-              id: found.partner.id,
-              code: found.partner.code,
-              name: found.partner.name,
-            }
-          : null,
-      lines: mailLines(mail),
-    });
+    const read = await readMailPrefill(id, this.api.requestHeaders(), signal);
+    if (!signal.aborted) this.source.set(read);
   }
 
   protected close() {
@@ -247,7 +213,7 @@ export class QuotationNew {
     this.command = undefined;
     const quotation = result.quotation;
     // The mail belongs to the quotation from now on.
-    const mail = this.sourceMail();
+    const mail = this.source()?.mail;
     if (mail) {
       const linked = await assignMail(
         mail.id,
@@ -278,8 +244,7 @@ export class QuotationNew {
       { action: { label: this.t()('articleNewOpen'), onClick: open } },
     );
     if (mail) {
-      this.sourceMail.set(null);
-      this.prefill.set(null);
+      this.source.set(null);
       void this.router.navigate([], {
         queryParams: { mail: null },
         queryParamsHandling: 'merge',

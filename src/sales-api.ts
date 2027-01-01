@@ -25,6 +25,7 @@ export const salesDirectoryPageSize = 25;
 export const salesFilters = {
   order_number: 'salesOrderNumber',
   customer_code: 'salesCustomerCode',
+  customer_reference: 'customerReference',
   customer_id: 'salesCustomerId',
   sku: 'sku',
   order_id: 'salesOrderId',
@@ -71,6 +72,8 @@ export function validSalesFilter({ field, value }: SalesFilter): boolean {
       return isDirectoryId(value);
     case 'customer_code':
       return /^[A-Z0-9-]{1,32}(?![\s\S])/.test(value);
+    case 'customer_reference':
+      return /^[^\p{Cc}]{1,60}$/u.test(value);
     case 'sku':
       return /^[A-Z0-9-]{1,64}(?![\s\S])/.test(value);
     case 'tag':
@@ -644,6 +647,11 @@ export function matchesSalesFilter(
   };
   if (filter.field === 'sku')
     return order.lines.some((line) => line.sku === filter.value);
+  // Sales finds PO-77 for po-77 too.
+  if (filter.field === 'customer_reference')
+    return [filter.value, filter.value.toUpperCase()].includes(
+      order.customerReference ?? '',
+    );
   if (filter.field === 'tag')
     return order.tags.some((tag) => sameTag(tag, filter.value));
   // Sales knows what is delivered and not billed yet.
@@ -708,7 +716,7 @@ export async function listSalesOrders(
  * client-generated ID makes an exact retry return the saved draft. */
 export function createSalesOrder(
   id: string,
-  offer: QuotationOfferInput,
+  { customer_reference, ...offer }: QuotationOfferInput,
   /** The delivered product the order is for. */
   forUnitId: string | null,
   headers: Record<string, string>,
@@ -716,7 +724,12 @@ export function createSalesOrder(
 ) {
   return ownerWrite(
     ordersPath,
-    { id, offer, ...(forUnitId ? { for_instance_id: forUnitId } : {}) },
+    {
+      id,
+      offer,
+      ...(forUnitId ? { for_instance_id: forUnitId } : {}),
+      ...(customer_reference ? { customer_reference } : {}),
+    },
     { headers, signal, timeout: 15_000, credentials: 'omit' },
     (body) => {
       const order = decodeSalesRow(body, null);

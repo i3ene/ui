@@ -802,6 +802,7 @@ export function createOrderPurchasingScenario(
       const awaiting = query.get('unconfirmed') === 'true';
       const salesOrder = query.get('sales_order_id');
       const sku = query.get('sku');
+      const reference = query.get('supplier_reference')?.toUpperCase();
       const after = query.get('after') ?? '';
       const items = purchaseOrders
         .map(view)
@@ -811,6 +812,8 @@ export function createOrderPurchasingScenario(
             (!overdue || entry.overdue) &&
             (!awaiting || unconfirmed(entry)) &&
             (!salesOrder || entry.sales_order_id === salesOrder) &&
+            (!reference ||
+              entry.confirmation?.supplier_reference === reference) &&
             (!sku || entry.lines.some((row) => row.sku === sku)),
         )
         .sort((a, b) => a.purchase_order_id.localeCompare(b.purchase_order_id));

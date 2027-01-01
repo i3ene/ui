@@ -21,6 +21,8 @@ import {
   readDeliveredUnit,
   readWholeUnitHistory,
 } from './delivered-unit-api';
+import { readMailPrefill, type MailPrefill } from './mail-prefill';
+import { assignMail } from './mail-work-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { readPartner } from './partner-api';
@@ -152,6 +154,12 @@ const crumbs = [
         </div>
       </section>
     } @else {
+      @if (source(); as from) {
+        <nabs-feedback
+          class="mb-(--section-gap) block"
+          [message]="t()(from.notice).replace('{subject}', from.mail.subject)"
+        />
+      }
       @if (forUnit(); as notice) {
         <nabs-feedback
           class="mb-(--section-gap) block"
@@ -182,7 +190,7 @@ const crumbs = [
         [busy]="busy()"
         [status]="message()"
         [detail]="detail()"
-        [prefill]="prefill()"
+        [prefill]="source()?.prefill ?? prefill()"
         (submitted)="save($event)"
         (cancelled)="close()"
       />
@@ -214,6 +222,8 @@ export class SalesOrderNew {
   /** The contract that covers the product on the day of the work. */
   protected readonly contract = signal<RecurringInvoice | null>(null);
   private lifetime = new AbortController();
+  /** The customer's mail the new order is filled in from and tied to. */
+  protected readonly source = signal<MailPrefill | null>(null);
   /** The customer of a delivered product, and what was put in or is wanted. */
   protected readonly prefill = signal<QuotationPrefill | null>(null);
   protected readonly forUnit = signal<{
@@ -239,6 +249,13 @@ export class SalesOrderNew {
         () => void this.readUnit(unit, { work, part }, controller.signal),
       );
     });
+    effect((onCleanup) => {
+      const mail = link().get('mail');
+      if (!mail || !isArticleId(mail)) return;
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      untracked(() => void this.fromMail(mail, controller.signal));
+    });
     // A company change drops the pending save; the page starts over.
     effect((onCleanup) => {
       this.api.scopedContext();
@@ -252,6 +269,14 @@ export class SalesOrderNew {
     });
     // The saved order replaces the form; the focus follows it.
     effect(() => this.savedHeading()?.nativeElement.focus());
+  }
+
+  /** Fills in what the mail orders; the person checks it and saves. */
+  private async fromMail(id: string, signal: AbortSignal) {
+    if (!this.api.canCreateSalesDraft() || !this.api.credentialStillCurrent())
+      return;
+    const read = await readMailPrefill(id, this.api.requestHeaders(), signal);
+    if (!signal.aborted) this.source.set(read);
   }
 
   /** Fills in the order for a delivered product: what was done on it, or a
@@ -395,6 +420,24 @@ export class SalesOrderNew {
     this.message.set(null);
     this.command = undefined;
     const order = result.value;
+    // The mail belongs to this order from now on; another one is not from it.
+    const mail = this.source()?.mail;
+    if (mail) {
+      const linked = await assignMail(
+        mail.id,
+        { references: [{ kind: 'sales-order', id: order.id }] },
+        this.api.requestHeaders(),
+        signal,
+      );
+      if (signal.aborted) return;
+      if (linked.kind !== 'ok') toast.error(this.t()('orderMailNotLinked'));
+      this.source.set(null);
+      void this.router.navigate([], {
+        queryParams: { mail: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
     // Another order is not for the same product.
     if (this.forUnit()) {
       this.forUnit.set(null);

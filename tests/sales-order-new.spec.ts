@@ -181,6 +181,9 @@ test('fixture: a sales person orders an article and a service, confirms and star
   );
   const save = form.getByRole('button', { name: 'Save draft', exact: true });
   await fillLines(form);
+  await form
+    .getByLabel('Customer’s order number (optional)')
+    .fill(' 4500012345 ');
   await form.getByLabel('Document discount in % (optional)').fill('10');
   // A date nobody can read is far above the button: the cursor goes there.
   const day = form.getByLabel(/delivery date/i);
@@ -212,6 +215,7 @@ test('fixture: a sales person orders an article and a service, confirms and star
         ],
         discount_percent: '10',
       },
+      customer_reference: '4500012345',
     },
   });
   await expect(form).toContainText('EUR 281.50');
