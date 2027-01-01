@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -61,6 +62,7 @@ interface Draft {
     HlmCheckbox,
     HlmLabel,
     HlmStepperImports,
+    NgTemplateOutlet,
     PageHeading,
     RouterLink,
     StatusLabel,
@@ -71,27 +73,7 @@ interface Draft {
       [description]="t()('classTemplatesIntro')"
     >
       @if (!access.accessError() && !created()) {
-        @if (step() === 0) {
-          <button
-            hlmBtn
-            type="button"
-            [disabled]="busy() || !picked().length"
-            (click)="check()"
-          >
-            <nabs-action-icon action="next" />
-            {{ counted('classTemplatesNext', picked().length) }}
-          </button>
-        } @else {
-          <button
-            hlmBtn
-            type="button"
-            [disabled]="busy() || !wanted().length || incomplete()"
-            (click)="create()"
-          >
-            <nabs-action-icon action="create" />
-            {{ counted('classTemplatesCreate', wanted().length) }}
-          </button>
-        }
+        <ng-container [ngTemplateOutlet]="next" />
       }
     </nabs-page-heading>
     @if (access.accessError(); as error) {
@@ -124,7 +106,7 @@ interface Draft {
           </ul>
           <button hlmBtn type="button" variant="outline" (click)="again()">
             <nabs-action-icon action="copy" />
-            {{ t()('classTemplates') }}
+            {{ t()('classTemplatesMore') }}
           </button>
         </div>
       </section>
@@ -146,10 +128,11 @@ interface Draft {
           @if (picked().length >= most) {
             <nabs-feedback [message]="t()('classTemplatesMost')" />
           }
-          <div class="grid items-start gap-(--section-gap) lg:grid-cols-2">
+          <div class="gap-(--section-gap) lg:columns-2">
             @for (group of groups(); track group.field) {
               <section
                 hlmCard
+                class="mb-(--section-gap) break-inside-avoid"
                 [attr.aria-labelledby]="'class-templates-' + $index"
               >
                 <div hlmCardHeader>
@@ -282,7 +265,34 @@ interface Draft {
           }
         </hlm-step>
       </hlm-stepper>
+      @if (groups().length) {
+        <!-- The list is long: nobody has to scroll back up. -->
+        <div><ng-container [ngTemplateOutlet]="next" /></div>
+      }
     }
+    <ng-template #next>
+      @if (step() === 0) {
+        <button
+          hlmBtn
+          type="button"
+          [disabled]="busy() || !picked().length"
+          (click)="check()"
+        >
+          <nabs-action-icon action="next" />
+          {{ counted('classTemplatesNext', picked().length) }}
+        </button>
+      } @else {
+        <button
+          hlmBtn
+          type="button"
+          [disabled]="busy() || !wanted().length || incomplete()"
+          (click)="create()"
+        >
+          <nabs-action-icon action="create" />
+          {{ counted('classTemplatesCreate', wanted().length) }}
+        </button>
+      }
+    </ng-template>
   `,
 })
 export class ClassTemplates {

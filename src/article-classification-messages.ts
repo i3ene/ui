@@ -14,11 +14,10 @@ export const classificationEn = {
   classTemplatesUnavailable: 'The templates could not be loaded.',
   classTemplatesKeep:
     'Remove what you do not need. Mark as required only what you always know when you create an article. An attribute cannot be changed later.',
-  classTemplatesTake: 'Take over',
+  classTemplatesMore: 'More classes from templates',
   classTemplatesExists:
     'Your company already has this class. It stays as it is.',
   classTemplatesOwn: 'yours',
-  classTemplatesNew: 'new',
   classTemplatesCreate: 'Create {count} classes',
   classTemplatesCreateOne: 'Create 1 class',
   classTemplatesCreated: 'Created. You can now assign articles.',
@@ -281,10 +280,9 @@ export const classificationDe: typeof classificationEn = {
   classTemplatesUnavailable: 'Die Vorlagen konnten nicht geladen werden.',
   classTemplatesKeep:
     'Nimm heraus, was du nicht brauchst. Mach nur zur Pflicht, was du beim Anlegen eines Artikels immer weißt. Ein Attribut lässt sich später nicht mehr ändern.',
-  classTemplatesTake: 'Übernehmen',
+  classTemplatesMore: 'Weitere Klassen aus Vorlagen',
   classTemplatesExists: 'Diese Klasse habt ihr schon. Sie bleibt, wie sie ist.',
   classTemplatesOwn: 'von euch',
-  classTemplatesNew: 'neu',
   classTemplatesCreate: '{count} Klassen anlegen',
   classTemplatesCreateOne: '1 Klasse anlegen',
   classTemplatesCreated: 'Angelegt. Du kannst jetzt Artikel zuordnen.',

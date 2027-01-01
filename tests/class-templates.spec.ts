@@ -45,7 +45,7 @@ test('fixture: ready-made classes are picked, trimmed and created', async ({
   await page.getByRole('link', { name: 'From template' }).click();
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Mechanics' })).toBeVisible();
-  const check = main.getByRole('button', { name: /^Check \d class/ });
+  const check = main.getByRole('button', { name: /^Check \d class/ }).first();
   await expect(check).toBeDisabled();
   await main.getByRole('checkbox', { name: /^Circuit breaker/ }).click();
   await main.getByRole('checkbox', { name: /^Electric motor/ }).click();
@@ -80,7 +80,7 @@ test('fixture: ready-made classes are picked, trimmed and created', async ({
 
   // A class without attributes cannot be created.
   const motor = main.getByRole('region', { name: 'Electric motor' });
-  const create = main.getByRole('button', { name: 'Create 2 classes' });
+  const create = main.getByRole('button', { name: 'Create 2 classes' }).first();
   const taken = motor
     .getByRole('listitem')
     .getByRole('checkbox', { name: /^(?!.*Required$)/ });
@@ -139,12 +139,14 @@ test('fixture: ready-made classes are picked, trimmed and created', async ({
   expect(unexpected).toEqual([]);
 
   // What the company has by now is left alone.
-  await main.getByRole('button', { name: 'From template' }).click();
+  await main
+    .getByRole('button', { name: 'More classes from templates' })
+    .click();
   await main.getByRole('checkbox', { name: /^Circuit breaker/ }).click();
   await main.getByRole('checkbox', { name: /^Power supply/ }).click();
   await check.click();
   await expect(breaker).toContainText('Your company already has this class.');
   await expect(
-    main.getByRole('button', { name: 'Create 1 class' }),
+    main.getByRole('button', { name: 'Create 1 class' }).first(),
   ).toBeEnabled();
 });
