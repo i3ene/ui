@@ -88,12 +88,14 @@ import {
   type MailHit,
 } from './mail-api';
 import {
+  readPartnerNumberHits,
   readRecordHits,
   recordNumberQuery,
   recordNumberTitles,
   type RecordHit,
 } from './record-number-search';
 import { quotationGrants } from './sales-quotation-api';
+import { supplierInvoiceGrants } from './supplier-invoice-api';
 import { ArticleKindIcon } from './article-kind';
 import { RecordIcon } from './record-icon';
 import { WorkspaceAttentionFeed } from './workspace-attention';
@@ -1947,7 +1949,9 @@ export class WorkspaceGoalInput {
     if (
       !this.busy() &&
       !(this.pageSearch() && this.pageScoped()) &&
-      (recordNumberQuery(text) || this.serialTerm(text)) &&
+      (recordNumberQuery(text) ||
+        this.serialTerm(text) ||
+        this.partnerNumber(text)) &&
       this.live()?.query !== text
     ) {
       this.stopLive();
@@ -1993,6 +1997,23 @@ export class WorkspaceGoalInput {
     return this.api.grant()?.permissions.includes(deliveredUnitRead)
       ? serialSearchTerm(text)
       : null;
+  }
+
+  private canReadSupplierInvoices() {
+    return (
+      this.api.grant()?.permissions.includes(supplierInvoiceGrants.read) ??
+      false
+    );
+  }
+
+  /** A customer's or supplier's own number: one word with a digit. */
+  private partnerNumber(text: string) {
+    return (
+      !!serialSearchTerm(text) &&
+      (this.api.canReadSales() ||
+        this.api.canReadPurchaseOrders() ||
+        this.canReadSupplierInvoices())
+    );
   }
 
   private namesRecord() {
@@ -2241,7 +2262,7 @@ export class WorkspaceGoalInput {
     }
     const caseNumber = serviceCaseNumber(query);
     const serial = this.serialTerm(query);
-    const [articles, partners, classes, listed, units, cases, mails] =
+    const [articles, partners, classes, listed, units, cases, named, mails] =
       await Promise.all([
         this.api.canSearchArticles()
           ? readArticleCatalog(
@@ -2297,6 +2318,21 @@ export class WorkspaceGoalInput {
               { headers, signal: request.signal },
             )
           : null,
+        // A customer or supplier names a number of their own.
+        this.partnerNumber(query)
+          ? readPartnerNumberHits(
+              query,
+              {
+                'sales-order': this.api.canReadSales(),
+                'purchase-order': this.api.canReadPurchaseOrders(),
+                'supplier-invoice': this.canReadSupplierInvoices(),
+              },
+              this.t()('salesUnnumberedDraft'),
+              recordScopeQuery(this.api.grant()) ?? {},
+              headers,
+              request.signal,
+            )
+          : [],
         // A reference such as SIM-663AD5F5 finds the received mail naming it.
         this.canSearchMail() && mailReference.test(query)
           ? searchMails(query, headers, request.signal).catch(() => [])
@@ -2360,7 +2396,7 @@ export class WorkspaceGoalInput {
       articlesMore: articleItems.length > 4,
       partners: partnerItems.slice(0, 4),
       partnersMore: partnerItems.length > 4,
-      records: unitHits,
+      records: [...named, ...unitHits],
       recordsMore: found.length > 4,
       classes: [
         ...exactClasses,

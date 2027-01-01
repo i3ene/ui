@@ -2190,6 +2190,7 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
             order_id: order.id,
             customer_code: order.customer.code,
             customer_id: order.customer.id,
+            customer_reference: order.customer_reference,
           };
           const lines = order.lines ?? [order.line];
           return (
