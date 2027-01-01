@@ -27,6 +27,7 @@ import {
   mailGrants,
   mailsSent,
   mailTemplate,
+  reminderTemplate,
   sendRecordMail,
   type Mail,
   type MailLetter,
@@ -34,6 +35,7 @@ import {
   type MailPurpose,
   type MailRecord,
   type MailReference,
+  type OpenPayment,
 } from './mail-api';
 import { mailErrorText } from './mail-errors';
 import { readMailboxStatus, type MailboxPurpose } from './mail-work-api';
@@ -107,6 +109,19 @@ export type DeliveryNoteMail = {
           <nabs-action-icon action="mail" />
           {{ sendLabel() }}
         </button>
+        @if (overdue()) {
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            aria-haspopup="dialog"
+            [disabled]="busy()"
+            (click)="prepare(true)"
+          >
+            <nabs-action-icon action="mail" />
+            {{ t()('mailSendReminder') }}
+          </button>
+        }
       }
       <ng-content select="[mailRowEnd]" />
     </div>
@@ -320,6 +335,10 @@ export class RecordMail {
   /** Offer the sales invoice's EN 16931 XML as a second attachment, on by
    * default when Sales renders it (documents-v1 1.10). */
   readonly eInvoice = input(false);
+  /** The invoice is overdue: also offer to remind the customer of it. */
+  readonly overdue = input<OpenPayment | null>(null);
+  /** The open dialog is the reminder, not the invoice itself. */
+  private readonly reminding = signal(false);
   /** Records whose mail belongs here too, such as the order's quotation. */
   readonly alsoAbout = input<readonly { kind: string; id: string }[]>([]);
   /** Article versions the record orders; their drawings go with the PDF. */
@@ -364,7 +383,10 @@ export class RecordMail {
         'invoice-credit': 'mailTitleCredit',
       } as const satisfies Record<MailLetter, Message>
     )[letter];
-    return this.t()(key).replace('{number}', this.number());
+    return this.t()(this.reminding() ? 'mailTitleReminder' : key).replace(
+      '{number}',
+      this.number(),
+    );
   });
   protected readonly attachmentName = computed(
     () => this.deliveryNote()?.fileName ?? `${this.number()}.pdf`,
@@ -492,8 +514,10 @@ export class RecordMail {
     return mailbox ? mailbox.address : false;
   }
 
-  async prepare() {
+  async prepare(remind = false) {
     if (!this.canSend() || this.busy()) return;
+    const overdue = remind ? this.overdue() : null;
+    this.reminding.set(!!overdue);
     const signal = this.lifetime.signal;
     this.busy.set(true);
     this.notice.set({ key: 'busy', tone: 'neutral' });
@@ -516,10 +540,11 @@ export class RecordMail {
       4,
     );
     if (signal.aborted) return;
-    // The e-invoice is offered when Sales renders it for this invoice.
+    // The e-invoice is offered when Sales renders it for this invoice. A
+    // reminder goes without: the customer books an e-invoice only once.
     const record = this.record();
     let xml: 'off' | 'ready' | 'missing' = 'off';
-    if (this.eInvoice() && record.kind === 'sales-invoice') {
+    if (this.eInvoice() && !overdue && record.kind === 'sales-invoice') {
       const credit = this.creditId();
       const probe = await readInvoiceXml(
         record.id,
@@ -567,13 +592,16 @@ export class RecordMail {
       this.notice.set({ key: 'mailNoRecipient', tone: 'error' });
       return;
     }
-    const template = mailTemplate(
-      this.letter() ?? this.record().kind,
-      partner.profile?.language ?? 'en',
-      this.number(),
-      partner.name,
-      this.deliveryNote()?.way(),
-    );
+    const language = partner.profile?.language ?? 'en';
+    const template = overdue
+      ? reminderTemplate(language, this.number(), overdue)
+      : mailTemplate(
+          this.letter() ?? this.record().kind,
+          language,
+          this.number(),
+          partner.name,
+          this.deliveryNote()?.way(),
+        );
     this.subject.setValue(template.subject);
     this.text.setValue(template.text);
     this.notice.set(null);
