@@ -25,12 +25,9 @@ import { PageSearch, type PageSearchContext } from './page-search';
 import { PageStepper, type PageSize } from './page-stepper';
 import { Preferences } from './preferences';
 import { status, statuses, Values } from './values';
-import type { QuotationPrefill } from './quotation-offer-form';
-import type { WorkMail } from './mail-work-api';
 import { recordScopeQuery } from './record-links';
 import { salesArticle } from './sales-api';
 import {
-  isQuotationSku,
   listQuotations,
   quotationExpiringSoon,
   quotationGrants,
@@ -45,26 +42,6 @@ import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
-
-/** Articles and quantities a customer's mail asks for: Documents' reading
- * of it, else "2 x MCH-1001" or "2 Stück MCH-1001" in its text. */
-export function mailLines(mail: WorkMail): QuotationPrefill['lines'] {
-  const lines = new Map<string, string>();
-  for (const line of mail.analysis?.lines ?? []) {
-    const sku = line.article.toUpperCase();
-    if (isQuotationSku(sku) && /\d/.test(sku) && !lines.has(sku))
-      lines.set(sku, String(line.quantity));
-  }
-  if (!lines.size)
-    for (const match of (mail.text ?? '').matchAll(
-      /(?:^|[\s|·])(\d{1,4})\s*(?:x|×|stk\.?|stück|pcs\.?|st\.|ea)?(?:\s*[|·:])?\s+([A-Za-z0-9]+-[A-Za-z0-9-]+)/giu,
-    )) {
-      const sku = match[2].toUpperCase();
-      if (/\d/.test(sku) && Number(match[1]) > 0 && !lines.has(sku))
-        lines.set(sku, String(Number(match[1])));
-    }
-  return [...lines].slice(0, 50).map(([sku, pieces]) => ({ sku, pieces }));
-}
 
 type Loaded =
   | { kind: 'ready'; items: Quotation[]; next: string | null }

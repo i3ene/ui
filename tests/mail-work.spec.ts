@@ -509,3 +509,138 @@ test('fixture: a customer request opens a quotation with its customer, articles 
   expect(writes).toEqual([]);
   expect(unexpected).toEqual([]);
 });
+
+test('fixture: a customer order without a quotation opens a new order and is tied to it', async ({
+  page,
+  baseURL,
+}) => {
+  const mail = createMailScenario(new Date().toISOString().slice(0, 10));
+  const writes: { path: string; body: Record<string, unknown> }[] = [];
+  await openFixtureWorkspace(
+    page,
+    baseURL,
+    [
+      'documents.mail.read',
+      'documents.mail.process',
+      'sales.order.read',
+      'sales.order.draft.create',
+      'master-data.partner.read',
+      'master-data.article.read',
+    ],
+    (route, url) => {
+      const request = route.request();
+      const method = request.method();
+      const path = url.pathname;
+      const body =
+        method === 'GET'
+          ? undefined
+          : (request.postDataJSON() as Record<string, unknown>);
+      if (mailPermission(method, path)) {
+        if (body) writes.push({ path, body });
+        const { status, json } = mail(method, path, url.searchParams, body);
+        // The same mail, read as an order instead of a request.
+        return route.fulfill({
+          status,
+          body: JSON.stringify(json).replaceAll(
+            '"customer_request"',
+            '"customer_order"',
+          ),
+          contentType: 'application/json',
+        });
+      }
+      if (path === `/v1/partners/${id(10)}`)
+        return route.fulfill({
+          json: {
+            id: id(10),
+            code: 'ATLAS',
+            name: 'Atlas Handling Technologies GmbH',
+            roles: ['customer'],
+            ...scope,
+            schema_version: 1,
+            revision: 1,
+          },
+        });
+      if (path === '/v1/articles:find-by-sku')
+        return route.fulfill({
+          json: {
+            id: id(48),
+            sku: url.searchParams.get('sku'),
+            name: 'Drive motor 48 V',
+            revision: 1,
+            commercial: {
+              kind: 'bought_in_part',
+              sales_price: {
+                amount: '269',
+                currency: 'EUR',
+                per: { value: '1', unit: 'EA' },
+              },
+            },
+          },
+        });
+      if (path === '/v1/sales/orders' && body) {
+        writes.push({ path, body });
+        return route.fulfill({
+          status: 201,
+          json: {
+            id: body['id'],
+            status: 'draft',
+            revision: 1,
+            created_at: '2026-12-20T09:00:00Z',
+            customer: {
+              id: id(10),
+              code: 'ATLAS',
+              name: 'Atlas Handling Technologies GmbH',
+            },
+            currency: 'EUR',
+            total: { amount: '5380.00', currency: 'EUR' },
+            lines: [
+              {
+                id: id(61),
+                sku: 'NM-MOTOR-48',
+                name: 'Drive motor 48 V',
+                quantity: { value: '20', unit: 'EA' },
+                unit_price: {
+                  amount: '269',
+                  currency: 'EUR',
+                  per: { value: '1', unit: 'EA' },
+                },
+                net: { amount: '5380.00', currency: 'EUR' },
+              },
+            ],
+          },
+        });
+      }
+      return undefined;
+    },
+  );
+  const main = page.getByRole('main');
+  await visit(page, `/documents/mail/${id(7203)}?${query}`);
+  await main.getByRole('link', { name: 'Create order' }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/sales/orders/new\\?mail=${id(7203)}`),
+  );
+  await expect(main).toContainText('Anfrage: 20 Antriebsmotoren NM-MOTOR-48');
+  await expect(main.getByRole('textbox', { name: 'Pieces' })).toHaveValue('20');
+  await expect(
+    main.getByRole('combobox', { name: 'Article and version' }),
+  ).toHaveValue(/^NM-MOTOR-48 · Drive motor 48 V/);
+  // Nothing is saved until the person checks and saves it.
+  expect(writes).toEqual([]);
+  await main.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await expect(
+    main.getByRole('heading', { name: 'Order saved as a draft' }),
+  ).toBeVisible();
+  const order = writes[0]?.body;
+  expect(order?.['offer']).toMatchObject({
+    customer_id: id(10),
+    lines: [{ sku: 'NM-MOTOR-48', quantity: { value: '20', unit: 'EA' } }],
+  });
+  await expect
+    .poll(() => writes[1])
+    .toEqual({
+      path: `/v1/documents/mail/${id(7203)}/assign`,
+      body: { references: [{ kind: 'sales-order', id: order?.['id'] }] },
+    });
+  // The mail belongs to this order now; a reload starts an empty one.
+  await expect(page).not.toHaveURL(/mail=/);
+});

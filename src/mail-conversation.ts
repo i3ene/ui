@@ -334,7 +334,7 @@ const priorities: MailPriority[] = ['high', 'normal', 'low'];
                                 {{ t()('mwPrepare') }}
                               </button>
                             }
-                            @if (prepares.quotation(mail); as target) {
+                            @if (prepares.create(mail); as target) {
                               <a
                                 hlmBtn
                                 variant="outline"
@@ -344,7 +344,7 @@ const priorities: MailPriority[] = ['high', 'normal', 'low'];
                                 [queryParams]="target.queryParams"
                               >
                                 <nabs-action-icon action="create" />
-                                {{ t()('mwCreateQuotation') }}
+                                {{ t()(target.label) }}
                               </a>
                             }
                             @if (canProcess() && actionable(mail)) {

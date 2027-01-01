@@ -7,8 +7,10 @@ import {
   deliveredUnitsRoute,
 } from './delivered-unit-api';
 import { mailWorkGrants, type WorkMail } from './mail-work-api';
+import type { Message } from './messages';
 import { Preferences } from './preferences';
 import { SearchCenter } from './search-center';
+import { salesOrdersRoute } from './sales-api';
 import { quotationGrants, salesQuotationsRoute } from './sales-quotation-api';
 
 // What the assistant can prepare from a received mail (core#827), by
@@ -53,21 +55,46 @@ export class MailPrepare {
     );
   }
 
-  /** A customer's request opens a new quotation with the customer, articles
-   * and quantities of the mail filled in; the person checks and saves. */
-  quotation(mail: WorkMail) {
-    return mail.analysis?.type === 'customer_request' &&
+  /** A customer's request opens a new quotation, an order without one of our
+   * quotations a new order, with the customer, articles and quantities of the
+   * mail filled in; the person checks and saves. */
+  create(mail: WorkMail): {
+    label: Message;
+    route: string[];
+    queryParams: { mail: string };
+  } | null {
+    if (
+      mail.direction !== 'inbound' ||
+      mail.state !== 'received' ||
+      mail.work?.state === 'done' ||
+      mail.work?.state === 'deleted'
+    )
+      return null;
+    const queryParams = { mail: mail.id };
+    const type = mail.analysis?.type;
+    if (
+      type === 'customer_request' &&
       this.permissions().includes(quotationGrants.read) &&
-      this.permissions().includes(quotationGrants.draft) &&
-      mail.direction === 'inbound' &&
-      mail.state === 'received' &&
-      mail.work?.state !== 'done' &&
-      mail.work?.state !== 'deleted'
-      ? {
-          route: [salesQuotationsRoute, 'new'],
-          queryParams: { mail: mail.id },
-        }
-      : null;
+      this.permissions().includes(quotationGrants.draft)
+    )
+      return {
+        label: 'mwCreateQuotation',
+        route: [salesQuotationsRoute, 'new'],
+        queryParams,
+      };
+    if (
+      type === 'customer_order' &&
+      this.api.canCreateSalesDraft() &&
+      !mail.references.some(
+        ({ kind }) => kind === 'sales-quotation' || kind === 'sales-order',
+      )
+    )
+      return {
+        label: 'mwCreateOrder',
+        route: [salesOrdersRoute, 'new'],
+        queryParams,
+      };
+    return null;
   }
 
   /** A customer reports a fault: choose the product, the rest is filled in. */

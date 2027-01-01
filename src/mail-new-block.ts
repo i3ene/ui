@@ -208,17 +208,15 @@ const rank: Record<MailPriority, number> = { high: 0, normal: 1, low: 2 };
                     <nabs-action-icon action="prepare" />
                   </button>
                 }
-                @if (prepares.quotation(mail); as target) {
+                @if (prepares.create(mail); as target) {
                   <a
                     hlmBtn
                     variant="ghost"
                     size="icon-sm"
                     [routerLink]="target.route"
                     [queryParams]="target.queryParams"
-                    [attr.aria-label]="
-                      t()('mwCreateQuotation') + ': ' + mail.subject
-                    "
-                    [hlmTooltip]="t()('mwCreateQuotation')"
+                    [attr.aria-label]="t()(target.label) + ': ' + mail.subject"
+                    [hlmTooltip]="t()(target.label)"
                   >
                     <nabs-action-icon action="create" />
                   </a>
