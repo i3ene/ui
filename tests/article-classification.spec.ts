@@ -591,10 +591,6 @@ test('fixture: a bookmark waits for the linked scope and cancels pending definit
   await openWorkspaceAccess(page, { returning: true });
   await connect(page);
   await chooseScope(page, '1');
-  await openReturnLink(page);
-  await expect(
-    page.getByText(/This link belongs to another company/),
-  ).toBeVisible();
   expect(reads).toEqual([]);
   const requested = page.waitForRequest(
     (request) => new URL(request.url()).pathname === slotPath,
@@ -604,7 +600,8 @@ test('fixture: a bookmark waits for the linked scope and cancels pending definit
     (request) => new URL(request.url()).pathname === slotPath,
   );
   try {
-    await chooseScope(page, '0');
+    // The link opens in its own company.
+    await openReturnLink(page);
     await requested;
     await chooseScope(page, '1');
     await aborted;

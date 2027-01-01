@@ -986,6 +986,7 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
       });
     if (
       path.startsWith('/v1/manufacturing/machine-groups') ||
+      path === '/v1/manufacturing/holiday-calendars' ||
       path.startsWith('/v1/manufacturing/workload')
     )
       return scoped([], async () => {

@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
+  GuardsCheckEnd,
   NavigationEnd,
   NavigationStart,
   Router,
@@ -56,6 +57,7 @@ import { ArticleApi } from './article-api';
 import { classificationRoute } from './article-classification-api';
 import { authCallbackPath, BrowserIdentity } from './browser-identity';
 import { manualDraftRoute } from './manual-purchase-api';
+import { recordLinkScope } from './record-links';
 import { WorkspaceGoalInput } from './workspace-goal-input';
 import { AssistantSheet } from './assistant-sheet';
 import { WorkspaceGoalNavigation } from './workspace-goal-navigation';
@@ -335,6 +337,11 @@ export class Shell {
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe((event) => {
         if (event instanceof NavigationStart) this.leave(event);
+        // Before the page opens, and only when the one before may be left.
+        if (event instanceof GuardsCheckEnd && event.shouldActivate) {
+          const scope = recordLinkScope(event.state.root.queryParamMap);
+          this.api.followLink(scope === 'invalid' ? null : scope);
+        }
         if (!(event instanceof NavigationEnd)) return;
         let route = this.router.routerState.snapshot.root;
         let data = route.data;

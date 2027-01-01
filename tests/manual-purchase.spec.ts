@@ -195,14 +195,15 @@ test('fixture: review by keyboard, retry the same save after a lost response and
 
 /** Opens the link of a saved draft signed out, on a phone. `owner` is what
  * the session and Procurement answer from now on. */
-async function openSavedDraftLink(page: Page) {
+async function openSavedDraftLink(page: Page, status = 200) {
   const id = 'a0405c65-051a-41f0-8049-d63d3d9addbf';
   const target = `/purchase-drafts/${id}?tenant=${tenant}&organization=${organization}`;
   const otherTenant = '7ce39b13-bd32-46be-8cf5-e2f2341dd853';
-  const owner = { permitted: true, status: 200 };
+  const owner = { permitted: true, status };
   await page.route('**/v1/session', (route) =>
     route.fulfill({
       json: {
+        actor_id: actor,
         grants: [
           {
             tenant_id: otherTenant,
@@ -274,10 +275,7 @@ test('fixture: a saved draft link restores scope after sign-in and history, with
 }) => {
   const { target, operations, main, description, signInFromDraft } =
     await openSavedDraftLink(page);
-  await expect(main).toContainText('This link belongs to another company');
-  await expect(main).toContainText('Company (2)');
-  expect(operations).toEqual([]);
-  await chooseScope(page, '1');
+  // The link opens in its own company.
   await expect(description).toBeVisible();
   await expect(workspaceSearchTrigger(page)).toBeVisible();
   await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 320);
@@ -301,6 +299,9 @@ test('fixture: a saved draft link restores scope after sign-in and history, with
   await page.reload();
   await expect(main).toContainText('Sign in to open this purchase draft.');
   await signInFromDraft();
+  // Whoever chose another company stays there.
+  await expect(main).toContainText('This link belongs to another company');
+  await expect(main).toContainText('Company (2)');
   await chooseScope(page, '1');
   await expect(description).toBeVisible();
   expect(operations).toEqual(['GET', 'GET', 'GET', 'GET']);
@@ -310,9 +311,7 @@ test('fixture: a saved draft link names an unavailable, missing or denied draft'
   page,
 }) => {
   const { owner, operations, main, description, signInFromDraft } =
-    await openSavedDraftLink(page);
-  owner.status = 503;
-  await chooseScope(page, '1');
+    await openSavedDraftLink(page, 503);
   await expect(main).toContainText('The service is unavailable');
   await expect(description).toHaveCount(0);
   owner.status = 404;

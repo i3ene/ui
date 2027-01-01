@@ -218,13 +218,8 @@ test('a direct reservation link waits for its verified company and organization 
   expect(reads).toEqual([]);
   await signInFromRecord(page);
   await expect(page).toHaveURL(reservation);
-  await expect(page.getByRole('main')).toContainText(
-    'This link belongs to another company',
-  );
-  expect(reads).toEqual([]);
-  await expect(await chosenScope(page)).toBe(0);
-  await chooseScope(page, '1');
   await expect(heading).toBeVisible();
+  expect(await chosenScope(page)).toBe(1);
   await expect.poll(() => reads).toEqual([ownerReservation]);
 
   await chooseScope(page, '0');

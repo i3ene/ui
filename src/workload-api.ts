@@ -66,8 +66,23 @@ export interface MachineGroup {
   units?: MachineUnit[];
   exceptions?: OtherHours[];
 }
+/** A time the whole company is closed. */
+export interface ClosedDays {
+  name: string;
+  from: string;
+  through: string;
+}
+export interface HolidayCountry {
+  /** Such as DE; with one of its regions the calendar is DE-BW. */
+  code: string;
+  regions?: { code: string; name: string }[];
+  /** Of the next twelve months; with regions only there. */
+  days: { day: string; name: string; regions?: string[] }[];
+}
 export interface MachineGroups {
   revision: number;
+  /** Left out when it is saved, the days stay as they are. */
+  holidays?: { calendar?: string; closed?: ClosedDays[] };
   shifts?: Shift[];
   groups: MachineGroup[];
   /** Working days between two steps. */
@@ -155,7 +170,12 @@ export interface Standstill {
 }
 export interface Workload {
   today: string;
-  weeks: { start: string; number: number }[];
+  weeks: {
+    start: string;
+    number: number;
+    /** The days of it on which the company is closed. */
+    holidays?: { day: string; name: string }[];
+  }[];
   /** Of the company, when it names any. */
   shifts?: Shift[];
   groups: {
@@ -299,13 +319,34 @@ const shiftWeek = (value: unknown) =>
     value.length === 7 &&
     value.every((day) => Array.isArray(day) && day.every(text)));
 
+const namedDay = (row: Fields) => day(row['day']) && text(row['name']);
+
+const decodeCountries = (value: unknown) =>
+  object(value) &&
+  list(
+    value['countries'],
+    (row) =>
+      text(row['code']) &&
+      list(row['days'], namedDay) &&
+      (row['regions'] === undefined ||
+        list(row['regions'], (own) => text(own['code']) && text(own['name']))),
+  )
+    ? (value['countries'] as HolidayCountry[])
+    : null;
+
 function decodeWorkload(value: unknown): Workload | null {
   if (!object(value) || !Array.isArray(value['weeks'])) return null;
   const weeks = value['weeks'].length;
   const cell = (row: Fields) =>
     ['capacity', 'orders', 'quotations'].every((key) => hours(row[key]));
   return day(value['today']) &&
-    list(value['weeks'], (row) => day(row['start']) && count(row['number'])) &&
+    list(
+      value['weeks'],
+      (row) =>
+        day(row['start']) &&
+        count(row['number']) &&
+        (row['holidays'] === undefined || list(row['holidays'], namedDay)),
+    ) &&
     shiftList(value['shifts']) &&
     list(
       value['groups'],
@@ -411,8 +452,12 @@ export const tryWorkload = (
 export const readMachineGroups = (call: OwnerCall) =>
   ownerRead(groupsPath, call, decodeGroups);
 
+/** The countries whose public holidays are known. */
+export const readHolidayCountries = (call: OwnerCall) =>
+  ownerRead('/v1/manufacturing/holiday-calendars', call, decodeCountries);
+
 export const saveMachineGroups = (
-  { revision, shifts, groups, gap_days }: MachineGroups,
+  { revision, shifts, groups, gap_days, holidays }: MachineGroups,
   call: OwnerCall,
 ): Promise<OwnerWrite<MachineGroups>> =>
   ownerWrite(
@@ -423,6 +468,7 @@ export const saveMachineGroups = (
       shifts: shifts ?? [],
       groups,
       gap_days,
+      ...(holidays ? { holidays } : {}),
     },
     { ...call, method: 'PUT' },
     decodeGroups,

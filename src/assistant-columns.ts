@@ -14,6 +14,7 @@ const german: Readonly<Record<string, string>> = {
   'Too late': 'Zu spät',
   'Waits at': 'Wartet vor',
   'Standing still': 'Steht still',
+  'Company closed': 'Betrieb geschlossen',
   Amount: 'Betrag',
   Article: 'Artikel',
   'At delivery': 'Bei Lieferung',
