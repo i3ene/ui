@@ -30,6 +30,19 @@ export const shiftMinutes = (shift: Omit<Shift, 'id' | 'name'>) =>
   (overnight(shift) ? 1440 : 0) -
   (shift.break_minutes ?? 0);
 
+/** The minutes of a day in these shifts; time that two share counts once. */
+const covered = (shifts: readonly Shift[]) => {
+  const length = ({ from, to }: Shift) =>
+    (minute(to) - minute(from) + 1440) % 1440;
+  let minutes = 0;
+  for (let at = 0; at < 1440; at++)
+    if (
+      shifts.some((own) => (at - minute(own.from) + 1440) % 1440 < length(own))
+    )
+      minutes++;
+  return minutes;
+};
+
 /** The hours of these shifts together, as the owner counts them: time that two
  * share, to hand over, counts once. */
 export const shiftHours = (
@@ -37,14 +50,7 @@ export const shiftHours = (
   ids: readonly string[],
 ) => {
   const chosen = shifts.filter(({ id }) => ids.includes(id));
-  const length = ({ from, to }: Shift) =>
-    (minute(to) - minute(from) + 1440) % 1440;
-  let minutes = 0;
-  for (let at = 0; at < 1440; at++)
-    if (
-      chosen.some((own) => (at - minute(own.from) + 1440) % 1440 < length(own))
-    )
-      minutes++;
+  let minutes = covered(chosen);
   for (const own of chosen) minutes -= own.break_minutes ?? 0;
   return String(Math.floor((Math.max(0, minutes) * 100) / 60) / 100);
 };
@@ -66,13 +72,25 @@ export const usualShifts = (
     [],
   );
 
-/** The shift that would come after these. */
+/** So many minutes two shifts may share, to hand over. */
+const handOver = 60;
+
+/** The shift that would come after these. One that mostly runs beside them, as
+ * a day shift does beside the early one, is none, as for the owner. */
 export function nextShift(shifts: readonly Shift[], used: readonly string[]) {
-  const starts = inOrder(shifts, used).map(({ from }) => minute(from));
+  const worked = inOrder(shifts, used);
+  const shared = (a: Shift, b: Shift) =>
+    covered([a]) + covered([b]) - covered([a, b]);
   const after = ({ from }: Shift) =>
-    Math.min(...starts.map((start) => (minute(from) - start + 1440) % 1440));
+    Math.min(
+      ...worked.map((own) => (minute(from) - minute(own.from) + 1440) % 1440),
+    );
   return shifts
-    .filter(({ id }) => !used.includes(id))
+    .filter(
+      (own) =>
+        !used.includes(own.id) &&
+        worked.every((other) => shared(own, other) <= handOver),
+    )
     .sort((a, b) => after(a) - after(b))[0];
 }
 

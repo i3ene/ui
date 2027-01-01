@@ -994,6 +994,19 @@ test('fixture: where people work in shifts, the next one is offered and tried', 
     undefined,
     true,
   );
+  // A day shift beside the early one is none that comes after it.
+  const { shifts = [], ...rest } = plan.plant();
+  const day = { id: crypto.randomUUID(), name: 'Day' };
+  plan.handle(
+    'PUT',
+    '/v1/manufacturing/machine-groups',
+    {
+      ...rest,
+      expected_revision: rest.revision,
+      shifts: [...shifts, { ...day, from: '07:00', to: '15:30' }],
+    },
+    { permissions: [setUp] },
+  );
   const main = page.getByRole('main');
   const relief = main.getByRole('region', { name: 'What would help' });
   await expect(relief).toContainText('Shift "Late" on top at 5-axis milling');
@@ -1025,7 +1038,7 @@ test('fixture: where people work in shifts, the next one is offered and tried', 
   await box.getByRole('button', { name: 'Take over' }).click();
   await expect(page).toHaveURL(/workload(\?|$)/);
   // The company's shifts are still there, and the period names its own.
-  expect(plan.plant().shifts).toHaveLength(3);
+  expect(plan.plant().shifts).toHaveLength(4);
   expect(plan.plant().groups[0]?.['exceptions']).toContainEqual(
     expect.objectContaining({
       hours: '15',
