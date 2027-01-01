@@ -648,6 +648,8 @@ export function listOrderPurchaseOrders(
     supplierId?: string;
     /** Only the issued order with this number. */
     number?: string;
+    /** Only orders the supplier confirmed with this number of its own. */
+    supplierReference?: string;
     /** Only orders with a line of this article. */
     sku?: string;
     state?: OrderPurchaseState;
@@ -665,6 +667,8 @@ export function listOrderPurchaseOrders(
   if (filter.salesOrderId) query.set('sales_order_id', filter.salesOrderId);
   if (filter.supplierId) query.set('supplier_id', filter.supplierId);
   if (filter.number) query.set('purchase_order_number', filter.number);
+  if (filter.supplierReference)
+    query.set('supplier_reference', filter.supplierReference);
   if (filter.sku) query.set('sku', filter.sku);
   if (filter.state) query.set('state', filter.state);
   if (filter.overdue) query.set('overdue', 'true');

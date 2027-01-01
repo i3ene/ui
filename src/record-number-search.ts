@@ -24,6 +24,10 @@ import {
   salesInvoicesRoute,
 } from './sales-invoice-api';
 import {
+  readSupplierInvoice,
+  supplierInvoicesRoute,
+} from './supplier-invoice-api';
+import {
   isQuotationNumber,
   listQuotations,
   salesQuotationsRoute,
@@ -38,7 +42,8 @@ type NumberKind =
   | 'sales-invoice'
   | 'assembly-order';
 /** Hits by business number, and delivered units by exact serial number. */
-export type RecordNumberKind = NumberKind | 'delivered-unit';
+export type RecordNumberKind =
+  NumberKind | 'delivered-unit' | 'supplier-invoice';
 
 export interface RecordNumberQuery {
   kind: NumberKind;
@@ -77,6 +82,7 @@ export const recordNumberTitles: Record<RecordNumberKind, Message> = {
   'sales-invoice': 'salesInvoiceList',
   'assembly-order': 'assemblyOrders',
   'delivered-unit': 'deliveredUnits',
+  'supplier-invoice': 'supplierInvoiceList',
 };
 
 // Business numbers typed into the Workspace search: SQ-, SO-, PO-, DN-, INV- or
@@ -99,6 +105,69 @@ export function recordNumberQuery(text: string): RecordNumberQuery | null {
 }
 
 const shown = 4;
+
+/** Records by the number a customer or supplier gave them: the customer's order
+ * number, the number of an order confirmation or a supplier's invoice. */
+export async function readPartnerNumberHits(
+  text: string,
+  can: Partial<Record<RecordNumberKind, boolean>>,
+  draft: string,
+  scope: Record<string, string>,
+  headers: Record<string, string>,
+  signal: AbortSignal,
+): Promise<RecordHit[]> {
+  const [orders, purchases, invoice] = await Promise.all([
+    can['sales-order']
+      ? readSalesDirectory(
+          headers,
+          signal,
+          { field: 'customer_reference', value: text },
+          undefined,
+          shown,
+        )
+      : null,
+    can['purchase-order']
+      ? listOrderPurchaseOrders(
+          { supplierReference: text, limit: shown },
+          headers,
+          signal,
+        )
+      : null,
+    can['supplier-invoice'] ? readSupplierInvoice(text, headers, signal) : null,
+  ]);
+  const hits: RecordHit[] = [];
+  for (const { kind, order } of orders?.kind === 'ready'
+    ? orders.page.items
+    : [])
+    hits.push({
+      kind: 'sales-order',
+      number: order.orderNumber ?? draft,
+      id: order.id,
+      detail: `${order.customerReference} · ${order.customer.name}`,
+      route: [salesOrdersRoute, order.orderNumber ?? order.id],
+      query: { ...scope, kind },
+    });
+  for (const order of purchases?.kind === 'ok' ? purchases.value.items : [])
+    if (order.number)
+      hits.push({
+        kind: 'purchase-order',
+        number: order.number,
+        id: order.id,
+        detail: `${order.confirmation?.supplierReference} · ${order.supplier.name}`,
+        route: [purchaseDirectoryRoute, order.number],
+        query: scope,
+      });
+  if (invoice?.kind === 'ok')
+    hits.push({
+      kind: 'supplier-invoice',
+      number: invoice.value.invoice.number,
+      id: invoice.value.id,
+      detail: invoice.value.invoice.seller.name,
+      route: [supplierInvoicesRoute, invoice.value.id],
+      query: scope,
+    });
+  return hits;
+}
 
 // Sales quotations filter by number prefix. Orders list numbers only exactly,
 // so a prefix narrows their first page and the padded number is read exactly.

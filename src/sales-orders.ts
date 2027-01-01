@@ -591,6 +591,7 @@ export class SalesOrders {
   protected readonly searchFields = [
     'customer',
     'order_number',
+    'customer_reference',
     'customer_code',
     'sku',
   ] as const;
