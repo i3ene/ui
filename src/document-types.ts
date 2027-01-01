@@ -158,7 +158,7 @@ export const documentSubjectTypes: readonly DocumentSubjectType[] = [
     kind: 'article',
     status: 'available',
     read: ['master-data.article.read'],
-    attach: ['master-data.article.read', 'master-data.article.rename'],
+    attach: ['master-data.article.read', 'master-data.article.register'],
     route: (id) => ['/products', id],
   },
   // Customers and suppliers are both partners in Master Data.

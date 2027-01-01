@@ -89,7 +89,7 @@ test('fixture: recover a lost declaration, upload and publication without duplic
   const unexpected = await openFixtureWorkspace(
     page,
     baseURL,
-    [...permissions, 'documents.upload', 'master-data.article.rename'],
+    [...permissions, 'documents.upload', 'master-data.article.register'],
     async (route, url) => {
       const request = route.request();
       const method = request.method();
@@ -378,7 +378,7 @@ test('fixture: a competing release closes the stale upload and refreshes the his
   const unexpected = await openFixtureWorkspace(
     page,
     baseURL,
-    [...permissions, 'documents.upload', 'master-data.article.rename'],
+    [...permissions, 'documents.upload', 'master-data.article.register'],
     async (route, url) => {
       switch (`${route.request().method()} ${url.pathname}`) {
         case `GET ${root}/categories`:

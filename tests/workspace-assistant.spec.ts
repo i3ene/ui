@@ -1673,6 +1673,7 @@ test('fixture: several new articles are shown as one list to apply once', async 
               {
                 sku: 'MO-3',
                 name: 'Motor',
+                new_name: 'Drive motor',
                 existing: true,
                 purchase: {
                   price: { before: price('410'), after: price('398.5') },
@@ -1705,6 +1706,7 @@ test('fixture: several new articles are shown as one list to apply once', async 
   await expect(rows.nth(1)).toContainText('Sales price: EUR 12.00');
   await expect(rows.nth(1)).toContainText('Attributes: Length 40 MM');
   await expect(rows.nth(1)).toContainText('Tags: #steel');
+  await expect(rows.last()).toContainText('Motor → Drive motor');
   await expect(rows.last()).toContainText('Power 1.5 KW → 2 KW');
   await expect(rows.last()).toContainText(
     'Purchase price: EUR 410.00 → EUR 398.50',

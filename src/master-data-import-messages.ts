@@ -178,6 +178,8 @@ export const masterDataImportEn = {
   importErrorStockUnitService: 'Stock unit: a service is counted in H or LS',
   importErrorStockUnitDenied:
     'You may not set the units of an article. Leave the column Stock unit out.',
+  importErrorRenameDenied:
+    'This article has another name, and you may not rename articles. Leave the name as it is.',
   importErrorServicePrice:
     'A service is priced per hour (unit H) or as a flat rate (unit LS).',
   importErrorServiceSupplier: 'A service has no preferred supplier.',
@@ -376,6 +378,8 @@ export const masterDataImportDe: typeof masterDataImportEn = {
     'Lagereinheit: Eine Dienstleistung zählt in H oder LS',
   importErrorStockUnitDenied:
     'Du darfst die Einheiten eines Artikels nicht festlegen. Lass die Spalte Lagereinheit weg.',
+  importErrorRenameDenied:
+    'Der Artikel heißt schon anders, und du darfst Artikel nicht umbenennen. Lass die Bezeichnung, wie sie ist.',
   importErrorServicePrice:
     'Eine Dienstleistung hat einen Preis pro Stunde (Einheit H) oder eine Pauschale (Einheit LS).',
   importErrorServiceSupplier:

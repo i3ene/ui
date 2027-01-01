@@ -252,7 +252,7 @@ test('fixture: an editor changes details after a conflict and links the same fil
     baseURL,
     [
       ...reader,
-      'master-data.article.rename',
+      'master-data.article.register',
       'documents.metadata.write',
       'documents.link.write',
       'documents.audit.read',
@@ -403,7 +403,7 @@ test('fixture: several dropped files upload one by one; oversized Outlook mail a
   const unexpected = await openFixtureWorkspace(
     page,
     baseURL,
-    [...reader, 'documents.upload', 'master-data.article.rename'],
+    [...reader, 'documents.upload', 'master-data.article.register'],
     async (route, url) => {
       const request = route.request();
       const key = `${request.method()} ${url.pathname}`;
