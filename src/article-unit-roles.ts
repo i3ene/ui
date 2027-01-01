@@ -115,7 +115,7 @@ export class ArticleUnitRolesSection implements OnInit {
   readonly units = inject(UnitCatalog);
   /** The units of the company, then any other this article already uses. */
   readonly unitOptions = computed(() => {
-    const listed = (this.units.units() ?? []).map(({ code, name }) => ({
+    const listed = this.units.tradeUnits().map(({ code, name }) => ({
       id: code,
       code,
       ...(name !== code && { name }),

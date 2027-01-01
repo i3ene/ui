@@ -199,7 +199,7 @@ test('mobile keyboard composition publishes once in one step and opens the publi
   await find(page, 'Rated power');
   await page.getByRole('button', { name: /Add: Rated power/ }).press('Enter');
   await expect(
-    page.getByText(/KW.*Lower bound: 0.*Upper bound: 7.5/),
+    page.getByText(/kW.*Lower bound: 0.*Upper bound: 7.5/),
   ).toBeVisible();
   const english = page.getByRole('group', { name: 'English (EN)' });
   await english.getByLabel('Label (optional)').fill('Drive motor');

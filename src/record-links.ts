@@ -12,6 +12,7 @@ import {
   classificationRoute,
   classificationSuccessorSource,
   createAttributeRoute,
+  classTemplatesRoute,
   createClassRoute,
 } from './article-classification-api';
 import { isManualDraftId, manualDraftRoute } from './manual-purchase-api';
@@ -328,7 +329,9 @@ export function recordReturnTarget(value: unknown): string | null {
   const classificationCatalog =
     path === classificationRoute || path === classificationAttributesRoute;
   const classificationCreate =
-    path === createAttributeRoute || path === createClassRoute;
+    path === createAttributeRoute ||
+    path === createClassRoute ||
+    path === classTemplatesRoute;
   const classificationRecord =
     (segments.length === 6 &&
       path.startsWith(`${classificationRoute}/`) &&

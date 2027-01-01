@@ -94,6 +94,7 @@ import {
   classificationRevisionPath,
   classificationRoute,
   createAttributeRoute,
+  classTemplatesRoute,
   createClassRoute,
 } from './article-classification-api';
 import { authCallbackPath, supportsBrowserSignIn } from './browser-identity';
@@ -1033,6 +1034,12 @@ const routes: Routes = [
         path: classificationAttributesRoute.slice('/products/'.length),
         loadComponent: loadClassification,
         data: { attributes: true, panel: 'classification-guide' },
+      },
+      {
+        path: classTemplatesRoute.slice('/products/'.length),
+        loadComponent: () =>
+          import('./class-templates').then((page) => page.ClassTemplates),
+        data: { panel: 'classification-guide' },
       },
       {
         path: createClassRoute.slice('/products/'.length),

@@ -234,7 +234,7 @@ export class ArticleNewUnits {
     return this.form.getRawValue();
   });
   protected readonly units = computed(() => {
-    const all = this.catalog.units() ?? [];
+    const all = this.catalog.tradeUnits();
     return this.service()
       ? all.filter(({ code }) => serviceUnits.includes(code))
       : all.filter(({ code }) => code !== 'LS');

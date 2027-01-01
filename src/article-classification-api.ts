@@ -10,6 +10,7 @@ import { ownerWrite } from './owner-client';
 
 export const classificationRoute = '/products/classifications';
 export const createClassRoute = `${classificationRoute}/new`;
+export const classTemplatesRoute = `${classificationRoute}/templates`;
 export const classificationAttributesRoute = `${classificationRoute}/attributes`;
 export const createAttributeRoute = `${classificationAttributesRoute}/new`;
 export const classificationRevisionPath =

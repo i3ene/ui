@@ -56,6 +56,14 @@
       <a
         hlmBtn
         variant="outline"
+        [routerLink]="templatesRoute"
+        [queryParams]="scopeQuery()"
+        ><nabs-action-icon action="copy" />
+        {{ t()('classTemplates') }}
+      </a>
+      <a
+        hlmBtn
+        variant="outline"
         [routerLink]="createClassRoute"
         [queryParams]="scopeQuery()"
         ><nabs-action-icon action="create" />
