@@ -617,15 +617,6 @@ export class MachineGroupDialog {
     let hours: string[] = [];
     if (this.byShifts()) {
       hours = this.plan().map((ids) => shiftHours(this.shifts(), ids));
-      const long = hours.findIndex((own) => Number(own) > 24);
-      if (long >= 0)
-        return [
-          'shifts',
-          this.t()('machineGroupTooLong').replace(
-            '{day}',
-            this.days()[long] ?? '',
-          ),
-        ];
       if (!this.plan().some((ids) => ids.length))
         return ['shifts', this.t()('machineGroupShiftsNeeded')];
     } else

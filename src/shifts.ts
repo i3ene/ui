@@ -30,15 +30,23 @@ export const shiftMinutes = (shift: Omit<Shift, 'id' | 'name'>) =>
   (overnight(shift) ? 1440 : 0) -
   (shift.break_minutes ?? 0);
 
-/** The hours of these shifts together, as the owner counts them. */
+/** The hours of these shifts together, as the owner counts them: time that two
+ * share, to hand over, counts once. */
 export const shiftHours = (
   shifts: readonly Shift[],
   ids: readonly string[],
 ) => {
-  const minutes = shifts
-    .filter(({ id }) => ids.includes(id))
-    .reduce((sum, shift) => sum + shiftMinutes(shift), 0);
-  return String(Math.floor((minutes * 100) / 60) / 100);
+  const chosen = shifts.filter(({ id }) => ids.includes(id));
+  const length = ({ from, to }: Shift) =>
+    (minute(to) - minute(from) + 1440) % 1440;
+  let minutes = 0;
+  for (let at = 0; at < 1440; at++)
+    if (
+      chosen.some((own) => (at - minute(own.from) + 1440) % 1440 < length(own))
+    )
+      minutes++;
+  for (const own of chosen) minutes -= own.break_minutes ?? 0;
+  return String(Math.floor((Math.max(0, minutes) * 100) / 60) / 100);
 };
 
 /** Early, late, night: whatever way they were chosen. */
