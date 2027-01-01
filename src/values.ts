@@ -55,7 +55,18 @@ const germanUnits: Record<string, string> = {
   MIN: 'min',
   DAY: 'Tage',
   PCT: '%',
+};
+
+// Measures that describe an article, with their usual sign in both languages.
+const measures: Record<string, string> = {
   KW: 'kW',
+  HZ: 'Hz',
+  MM2: 'mm²',
+  NM: 'Nm',
+  BAR: 'bar',
+  CEL: '°C',
+  LMIN: 'l/min',
+  M3H: 'm³/h',
 };
 
 // Packs in the plural where German has another word for it.
@@ -102,7 +113,8 @@ export function unitName(locale: string, unit: string) {
   const german = locale.startsWith('de');
   if (unit === 'H') return 'h';
   if (unit === 'LS') return german ? 'pauschal' : 'flat rate';
-  return (german && germanUnits[unit]) || unit;
+  if (unit === 'RPM') return german ? 'U/min' : 'rpm';
+  return measures[unit] ?? ((german && germanUnits[unit]) || unit);
 }
 
 /** `EUR 1,234.50`: at least two decimals, and every digit the owner sent. */

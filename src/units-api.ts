@@ -25,6 +25,11 @@ function isUnit(value: unknown): value is Unit {
   );
 }
 
+// They say what an article is like; nobody stocks or orders in them.
+const measures = new Set(
+  'PCT V KW W A HZ MM2 N NM RPM BAR LMIN M3H CEL'.split(' '),
+);
+
 /** "Stück (EA)"; a registered unit shows its code only. */
 export function unitLabel(unit: Unit | undefined, code: string): string {
   return unit && unit.name !== code ? `${unit.name} (${code})` : code;
@@ -36,6 +41,13 @@ export class UnitCatalog {
   private readonly locale = inject(Preferences).locale;
   /** Null until read, or when the list cannot be read. */
   readonly units = signal<Unit[] | null>(null);
+  /** Without the measures: what an article is stocked, bought and sold in. */
+  readonly tradeUnits = computed(
+    () =>
+      this.units()?.filter(
+        ({ code, standard }) => !standard || !measures.has(code),
+      ) ?? [],
+  );
   private readonly byCode = computed(
     () => new Map((this.units() ?? []).map((unit) => [unit.code, unit])),
   );

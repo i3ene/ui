@@ -34,6 +34,8 @@ import {
   readMockAssignment,
   writeMockAssignment,
   readMockClassification,
+  mockClasses,
+  mockClassTemplates,
 } from './article-classification.mjs';
 import { simulateBom } from './bom.mjs';
 import { releaseStock } from './release-stock.mjs';
@@ -229,6 +231,7 @@ const salesRolePermissions = [
   'master-data.article-unit-roles.read',
   'master-data.unit.read',
   'master-data.classification.read',
+  'master-data.classification.define',
   'master-data.partner.read',
   'master-data.partner.register',
   'master-data.partner.details.write',
@@ -1517,6 +1520,24 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
           await json(request),
         );
         return send(response, result.status, result.json, result.headers);
+      });
+    if (get && path === '/v1/classification/class-templates')
+      return scoped([classificationRead], () =>
+        reply(
+          mockClassTemplates(prefersGerman(request.headers['accept-language']))
+            .json,
+        ),
+      );
+    if (
+      method === 'POST' &&
+      /^\/v1\/classification\/classes(:check)?$/.test(path)
+    )
+      return scoped(['master-data.classification.define'], async () => {
+        const { status, json: answer } = mockClasses(
+          await json(request),
+          !path.endsWith(':check'),
+        );
+        return send(response, status, answer);
       });
     if (get && (assignment || path.startsWith('/v1/classification/'))) {
       const permissions = [classificationRead];

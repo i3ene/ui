@@ -1,4 +1,31 @@
 export const classificationEn = {
+  classTemplates: 'From template',
+  classTemplatesIntro:
+    'Pick ready-made classes and take what you need. Afterwards they belong to your company.',
+  classTemplatesSteps: 'Classes from templates',
+  classTemplatesPick: 'Pick',
+  classTemplatesAdapt: 'Check',
+  classTemplatesDone: 'Done',
+  classTemplatesNext: 'Check {count} classes',
+  classTemplatesNextOne: 'Check 1 class',
+  classTemplatesMost: 'At most 8 classes at once. Create these first.',
+  classTemplatesMissing: 'A class is missing? Everybody can contribute one.',
+  classTemplatesContribute: 'How to contribute a class',
+  classTemplatesUnavailable: 'The templates could not be loaded.',
+  classTemplatesKeep:
+    'Remove what you do not need. Mark as required only what you always know when you create an article. An attribute cannot be changed later.',
+  classTemplatesMore: 'More classes from templates',
+  classTemplatesExists:
+    'Your company already has this class. It stays as it is.',
+  classTemplatesOwn: 'yours',
+  classTemplatesCreate: 'Create {count} classes',
+  classTemplatesCreateOne: 'Create 1 class',
+  classTemplatesCreated: 'Created. You can now assign articles.',
+  classTemplatesConflict:
+    'Something changed in the meantime. Check the classes again.',
+  classTemplatesFailed:
+    'It is not certain that the classes were created. Create them again; nothing is stored twice.',
+  classTemplatesEmpty: 'Keep at least one attribute in every class.',
   classCompose: 'Compose an article class',
   classComposeNext: 'Compose the next class revision',
   classComposeIntro:
@@ -238,6 +265,32 @@ export const classificationEn = {
 };
 
 export const classificationDe: typeof classificationEn = {
+  classTemplates: 'Aus Vorlage',
+  classTemplatesIntro:
+    'Wähl fertige Klassen aus und übernimm, was du brauchst. Danach gehören sie deiner Firma.',
+  classTemplatesSteps: 'Klassen aus Vorlagen',
+  classTemplatesPick: 'Auswählen',
+  classTemplatesAdapt: 'Prüfen',
+  classTemplatesDone: 'Fertig',
+  classTemplatesNext: '{count} Klassen prüfen',
+  classTemplatesNextOne: '1 Klasse prüfen',
+  classTemplatesMost: 'Höchstens 8 Klassen auf einmal. Leg diese zuerst an.',
+  classTemplatesMissing: 'Eine Klasse fehlt? Jeder kann eine beisteuern.',
+  classTemplatesContribute: 'So steuerst du eine Klasse bei',
+  classTemplatesUnavailable: 'Die Vorlagen konnten nicht geladen werden.',
+  classTemplatesKeep:
+    'Nimm heraus, was du nicht brauchst. Mach nur zur Pflicht, was du beim Anlegen eines Artikels immer weißt. Ein Attribut lässt sich später nicht mehr ändern.',
+  classTemplatesMore: 'Weitere Klassen aus Vorlagen',
+  classTemplatesExists: 'Diese Klasse habt ihr schon. Sie bleibt, wie sie ist.',
+  classTemplatesOwn: 'von euch',
+  classTemplatesCreate: '{count} Klassen anlegen',
+  classTemplatesCreateOne: '1 Klasse anlegen',
+  classTemplatesCreated: 'Angelegt. Du kannst jetzt Artikel zuordnen.',
+  classTemplatesConflict:
+    'Inzwischen hat sich etwas geändert. Prüf die Klassen noch einmal.',
+  classTemplatesFailed:
+    'Es ist nicht sicher, ob die Klassen angelegt wurden. Leg sie noch einmal an; doppelt gespeichert wird nichts.',
+  classTemplatesEmpty: 'Lass in jeder Klasse mindestens ein Attribut.',
   classCompose: 'Artikelklasse zusammenstellen',
   classComposeNext: 'Nächste Klassenrevision zusammenstellen',
   classComposeIntro:

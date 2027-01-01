@@ -1,5 +1,7 @@
 // NovaMotion classifications. Each class has a single published revision;
 // saving an article's values adds an assignment revision in memory.
+import { randomUUID } from 'node:crypto';
+
 const id = (number) =>
   `46900000-0000-4000-8000-${String(number).padStart(12, '0')}`;
 const attribute = (number, name, type, ...choices) => ({
@@ -343,4 +345,157 @@ export function readMockClassification(path, query, records) {
       .sort((a, b) => a.id.localeCompare(b.id)),
     query,
   );
+}
+
+const template = (key, field, [de, en], ...attributes) => ({
+  key,
+  field,
+  name: { de, en },
+  attributes: attributes.map(([de, en, constraint]) => ({
+    name: { de, en },
+    constraint,
+  })),
+});
+const number = (unit) => ({ type: 'decimal', unit });
+const choice = (...allowed_values) => ({ type: 'enum', allowed_values });
+const fields = {
+  electrical: ['Elektrotechnik', 'Electrical'],
+  mechanics: ['Mechanik', 'Mechanics'],
+};
+const voltage = ['Nennspannung', 'Rated voltage', number('V')];
+const protection = [
+  'Schutzart',
+  'Degree of protection',
+  choice('IP20', 'IP54', 'IP65', 'IP67'),
+];
+// Some of the templates of Master Data.
+const templates = [
+  template(
+    'circuit-breaker',
+    'electrical',
+    ['Leitungsschutzschalter', 'Circuit breaker'],
+    ['Nennstrom', 'Rated current', number('A')],
+    ['Auslösecharakteristik', 'Trip curve', choice('B', 'C', 'D')],
+    ['Polzahl', 'Number of poles', { type: 'integer' }],
+    voltage,
+  ),
+  template(
+    'electric-motor',
+    'electrical',
+    ['Elektromotor', 'Electric motor'],
+    ['Nennleistung', 'Rated power', number('KW')],
+    ['Nenndrehzahl', 'Rated speed', number('RPM')],
+    ['Montageart', 'Mounting', { type: 'text' }],
+    ['Haltebremse', 'Holding brake', { type: 'boolean' }],
+    voltage,
+    protection,
+  ),
+  template(
+    'power-supply',
+    'electrical',
+    ['Netzteil', 'Power supply'],
+    ['Ausgangsspannung', 'Output voltage', number('V')],
+    ['Ausgangsstrom', 'Output current', number('A')],
+    protection,
+  ),
+  template(
+    'rolling-bearing',
+    'mechanics',
+    ['Wälzlager', 'Rolling bearing'],
+    ['Innendurchmesser', 'Inner diameter', number('MM')],
+    ['Außendurchmesser', 'Outer diameter', number('MM')],
+    ['Breite', 'Width', number('MM')],
+  ),
+  template(
+    'screw',
+    'mechanics',
+    ['Schraube', 'Screw'],
+    ['Gewinde', 'Thread', { type: 'text' }],
+    ['Länge', 'Length', number('MM')],
+    ['Werkstoff', 'Material', { type: 'text' }],
+  ),
+];
+
+export function mockClassTemplates(german) {
+  const language = german ? 'de' : 'en';
+  return ok({
+    templates: templates.map(({ key, field, name, attributes }) => ({
+      key,
+      field: fields[field][german ? 0 : 1],
+      name: name[language],
+      attributes: attributes.map(({ name, constraint }) => ({
+        name: name[language],
+        constraint,
+        required: false,
+      })),
+    })),
+  });
+}
+
+/** What the company has by a name is used as it is; `create` keeps the rest. */
+export function mockClasses(wanted, create) {
+  if (!Array.isArray(wanted?.classes) || !wanted.classes.length)
+    return problem(422, 'Name 1–8 classes');
+  const named = (rows, name, of) =>
+    rows.find((row) => of(row).name.toLowerCase() === name.toLowerCase());
+  const plan = wanted.classes.map(({ name, attributes: asked }) => {
+    const taken = named(published, name, (row) => row.class);
+    return {
+      name,
+      status: taken ? 'differs' : 'new',
+      ...(taken && { id: taken.id }),
+      attributes: asked.map(({ name, constraint, required }) => {
+        const own = named(attributes, name, (row) => row.definition);
+        const fits = own && own.definition.constraint.type === constraint.type;
+        return {
+          ...(fits && { id: own.id }),
+          ...(own?.definition ?? { name, constraint }),
+          required,
+          status: own ? (fits ? 'known' : 'differs') : 'new',
+        };
+      }),
+    };
+  });
+  if (!create) return ok({ classes: plan });
+  if (
+    plan.some(
+      ({ status, attributes }) =>
+        status !== 'new' ||
+        attributes.some(({ status }) => status === 'differs'),
+    )
+  )
+    return problem(409, 'Classification revision conflict');
+  for (const item of plan) {
+    item.id = randomUUID();
+    for (const attribute of item.attributes)
+      if (!attribute.id) {
+        const known = named(
+          attributes,
+          attribute.name,
+          (row) => row.definition,
+        );
+        attribute.id = known?.id ?? randomUUID();
+        if (!known)
+          attributes.push({
+            id: attribute.id,
+            definition: {
+              name: attribute.name,
+              constraint: attribute.constraint,
+            },
+          });
+      }
+    published.push({
+      id: item.id,
+      revision: 1,
+      articles: 0,
+      class: {
+        name: item.name,
+        attributes: item.attributes.map(({ id, required }) => ({
+          attribute_id: id,
+          required,
+        })),
+      },
+    });
+  }
+  return { status: 201, json: { classes: plan } };
 }

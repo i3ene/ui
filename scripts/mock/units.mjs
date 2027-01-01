@@ -29,6 +29,17 @@ const standard = [
   ['PCT', 'Prozent', 'Percent'],
   ['V', 'Volt', 'Volt'],
   ['KW', 'Kilowatt', 'Kilowatt'],
+  ['W', 'Watt', 'Watt'],
+  ['A', 'Ampere', 'Ampere'],
+  ['HZ', 'Hertz', 'Hertz'],
+  ['MM2', 'Quadratmillimeter', 'Square millimetre'],
+  ['N', 'Newton', 'Newton'],
+  ['NM', 'Newtonmeter', 'Newton metre'],
+  ['RPM', 'Umdrehungen pro Minute', 'Revolutions per minute'],
+  ['BAR', 'Bar', 'Bar'],
+  ['LMIN', 'Liter pro Minute', 'Litres per minute'],
+  ['M3H', 'Kubikmeter pro Stunde', 'Cubic metres per hour'],
+  ['CEL', 'Grad Celsius', 'Degrees Celsius'],
 ];
 const codes = new Set(standard.map(([code]) => code));
 
