@@ -223,6 +223,9 @@ export function decodeWorkMail(value: unknown) {
           : null,
         source:
           oneOf(rawAnalysis['source'], ['rules', 'model'] as const) ?? 'rules',
+        customerOrderNumber: text(rawAnalysis['customer_order_number'], 60)
+          ? rawAnalysis['customer_order_number']
+          : null,
         // What a request asks for, as Documents read it: whole quantities
         // and the articles as written.
         lines: Array.isArray(rawAnalysis['lines'])

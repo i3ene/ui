@@ -541,10 +541,12 @@ test('fixture: a customer order without a quotation opens a new order and is tie
         // The same mail, read as an order instead of a request.
         return route.fulfill({
           status,
-          body: JSON.stringify(json).replaceAll(
-            '"customer_request"',
-            '"customer_order"',
-          ),
+          body: JSON.stringify(json)
+            .replaceAll('"customer_request"', '"customer_order"')
+            .replaceAll(
+              '"customer_order_number":null',
+              '"customer_order_number":"4500-17"',
+            ),
           contentType: 'application/json',
         });
       }
@@ -631,6 +633,7 @@ test('fixture: a customer order without a quotation opens a new order and is tie
     main.getByRole('heading', { name: 'Order saved as a draft' }),
   ).toBeVisible();
   const order = writes[0]?.body;
+  expect(order?.['customer_reference']).toBe('4500-17');
   expect(order?.['offer']).toMatchObject({
     customer_id: id(10),
     lines: [{ sku: 'NM-MOTOR-48', quantity: { value: '20', unit: 'EA' } }],

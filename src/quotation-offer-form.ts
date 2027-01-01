@@ -86,6 +86,8 @@ export type QuotationPrefill = {
     title?: string;
   }[];
   subject?: string;
+  /** The customer's own number, for an order. */
+  reference?: string;
 };
 
 // Typing pauses this long before the owner is asked.
@@ -1075,6 +1077,8 @@ export class QuotationOfferForm {
         if (prefill.customer) this.customer.set(prefill.customer);
         if (prefill.subject)
           this.form.controls.subject.setValue(prefill.subject);
+        if (this.order() && prefill.reference)
+          this.form.controls.reference.setValue(prefill.reference);
         if (!prefill.lines.length) return;
         this.lines.clear();
         for (const { sku, pieces, title } of prefill.lines) {

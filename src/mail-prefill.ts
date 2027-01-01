@@ -30,7 +30,7 @@ export type MailPrefill = {
   notice: Message;
 };
 
-/** The customer, articles and quantities a mail names, for the person to
+/** The customer, their order number, articles and quantities a mail names, for the person to
  * check in a new quotation or order. */
 export async function readMailPrefill(
   id: string,
@@ -60,5 +60,10 @@ export async function readMailPrefill(
       : customer || lines.length
         ? 'quotationFromMailPartly'
         : 'quotationFromMailNone';
-  return { mail, prefill: { customer, lines }, notice };
+  const reference = mail.analysis?.customerOrderNumber;
+  return {
+    mail,
+    prefill: { customer, lines, ...(reference ? { reference } : {}) },
+    notice,
+  };
 }
