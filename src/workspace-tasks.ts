@@ -36,6 +36,7 @@ import { Preferences } from './preferences';
 import { deliveryDateGrants } from './delivery-date-api';
 import { mailRecordLabel } from './mail-work-links';
 import { evidenceLink } from './order-risk';
+import { orderPurchasingGrants } from './order-purchasing-api';
 import { recordScopeQuery } from './record-links';
 import { salesOrdersRoute } from './sales-api';
 import { salesOrderChangeGrant } from './sales-order-command-api';
@@ -282,8 +283,14 @@ export class TaskActions {
               [routerLink]="target.route"
               [queryParams]="target.queryParams"
             >
-              <nabs-action-icon action="late" />
-              {{ t()('orderRiskAskSupplier') }}: {{ target.number }}
+              <nabs-action-icon [action]="target.settle ? 'late' : 'open'" />
+              {{
+                t()(
+                  target.settle
+                    ? 'orderRiskAskSupplier'
+                    : 'orderRiskOpenPurchase'
+                )
+              }}: {{ target.number }}
             </a>
           }
           @if (more.propose; as target) {
@@ -344,7 +351,14 @@ export class TaskException {
         deliveryDateGrants.every((grant) => permissions.includes(grant))
           ? { route: [salesOrdersRoute, task.record.id], queryParams: scope }
           : null,
-      purchase: target ? { ...target, number: purchase.number ?? '' } : null,
+      purchase: target
+        ? {
+            ...target,
+            number: purchase.number ?? '',
+            // Who may not confirm dates can only look at it.
+            settle: permissions.includes(orderPurchasingGrants.confirm),
+          }
+        : null,
     };
   });
 }
