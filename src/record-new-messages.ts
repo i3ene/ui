@@ -8,6 +8,8 @@ export const recordNewEn = {
   orderNewSaved: 'Order saved as a draft',
   orderNewAnother: 'Another order',
   orderNewDone: 'Order confirmed:',
+  orderMailNotLinked:
+    'The order is saved, but the mail could not be linked to it. Link it in the inbox.',
   orderForUnit:
     'For {serial}. Check what is filled in, add the prices that are missing and save.',
   orderForUnitFailed:
@@ -49,6 +51,8 @@ export const recordNewDe: typeof recordNewEn = {
   orderNewSaved: 'Auftrag als Entwurf gespeichert',
   orderNewAnother: 'Weiterer Auftrag',
   orderNewDone: 'Auftrag bestätigt:',
+  orderMailNotLinked:
+    'Der Auftrag ist gespeichert, aber die Mail konnte nicht zugeordnet werden. Ordne sie im Posteingang zu.',
   orderForUnit:
     'Für {serial}. Prüfe, was ausgefüllt ist, ergänze fehlende Preise und speichere.',
   orderForUnitFailed:

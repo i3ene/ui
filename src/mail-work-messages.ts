@@ -74,6 +74,7 @@ export const mailWorkEn = {
   mwSummary: 'Summary',
   mwPrepare: 'Prepare',
   mwCreateQuotation: 'Create quotation',
+  mwCreateOrder: 'Create order',
   mwPrepareHint:
     'The assistant prepares the next step from this mail for you to confirm',
   mwPrepareQuestion: 'prepare mail {id}',
@@ -359,6 +360,7 @@ export const mailWorkDe: Record<keyof typeof mailWorkEn, string> = {
   mwSummary: 'Zusammenfassung',
   mwPrepare: 'Vorbereiten',
   mwCreateQuotation: 'Angebot anlegen',
+  mwCreateOrder: 'Auftrag anlegen',
   mwPrepareHint:
     'Die Assistenz bereitet den nächsten Schritt aus dieser E-Mail zur Bestätigung vor',
   mwPrepareQuestion: 'Bereite E-Mail {id} vor',
