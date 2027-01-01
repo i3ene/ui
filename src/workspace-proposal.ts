@@ -98,6 +98,7 @@ const commandTitles: Readonly<Record<Proposal['command'], Message>> = {
   reorder_purchase_orders: 'assistantProposalPurchase',
   stock_purchase_order: 'assistantProposalPurchase',
   quotation_mail: 'assistantProposalMail',
+  sales_order_mail: 'assistantProposalMail',
   invoice_mail: 'assistantProposalMail',
   purchase_order_mail: 'assistantProposalMail',
   assembly_order: 'assistantProposalAssembly',
@@ -175,6 +176,7 @@ const decisionLabels: Partial<
     cancel: 'remainderKeep',
   },
   quotation_mail: sendMail,
+  sales_order_mail: sendMail,
   invoice_mail: sendMail,
   purchase_order_mail: sendMail,
   assembly_order: {
