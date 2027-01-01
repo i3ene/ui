@@ -410,7 +410,11 @@ function line(value: unknown): ProposalLine | null {
     if (shown) facts.push({ fact, value: shown });
   };
   add('sku', text(value['sku'], 64) ?? text(value['article'], 100));
-  add('name', text(value['name']));
+  const name = text(value['name']);
+  const renamed = text(value['new_name']);
+  if (renamed)
+    facts.push({ fact: 'name', value: renamed, ...(name && { before: name }) });
+  else add('name', name);
   if (receipt) {
     add('ordered', quantity(value['ordered']));
     add('received', quantity(value['received']));

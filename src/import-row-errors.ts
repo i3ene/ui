@@ -56,6 +56,10 @@ const rules: Rule[] = [
   [/^code: /, say('importErrorCode')],
   [/^sku: /, say('importErrorSku')],
   [/^name: no Article has/, say('importErrorNoArticle')],
+  [
+    /^name: this Article exists under another name/,
+    say('importErrorRenameDenied'),
+  ],
   [/^name: /, say('importErrorName')],
   [/^roles: /, say('importErrorRoles')],
   [/^kind: /, say('importErrorKind')],

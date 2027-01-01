@@ -1429,7 +1429,7 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
           article: {
             ids: records.map(({ id }) => id),
             read: [articleRead],
-            attach: [articleRead, 'master-data.article.rename'],
+            attach: [articleRead, 'master-data.article.register'],
           },
           partner: {
             ids:
