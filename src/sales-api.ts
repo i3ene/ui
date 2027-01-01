@@ -708,7 +708,7 @@ export async function listSalesOrders(
  * client-generated ID makes an exact retry return the saved draft. */
 export function createSalesOrder(
   id: string,
-  offer: QuotationOfferInput,
+  { customer_reference, ...offer }: QuotationOfferInput,
   /** The delivered product the order is for. */
   forUnitId: string | null,
   headers: Record<string, string>,
@@ -716,7 +716,12 @@ export function createSalesOrder(
 ) {
   return ownerWrite(
     ordersPath,
-    { id, offer, ...(forUnitId ? { for_instance_id: forUnitId } : {}) },
+    {
+      id,
+      offer,
+      ...(forUnitId ? { for_instance_id: forUnitId } : {}),
+      ...(customer_reference ? { customer_reference } : {}),
+    },
     { headers, signal, timeout: 15_000, credentials: 'omit' },
     (body) => {
       const order = decodeSalesRow(body, null);
