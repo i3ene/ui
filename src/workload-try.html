@@ -115,13 +115,7 @@
                 </th>
                 @for (week of shown()?.weeks; track week.start) {
                   <th hlmTh scope="col" class="text-center">
-                    {{
-                      t()('workloadWeek').replace('{number}', '' + week.number)
-                    }}
-                    <span
-                      class="block text-xs font-normal text-muted-foreground"
-                      >{{ format().date(week.start) }}</span
-                    >
+                    <nabs-week-head [week]="week" />
                   </th>
                 }
               </tr>
@@ -433,6 +427,9 @@
               <option hlmNativeSelectOption [value]="week.start">
                 {{ t()('workloadWeek').replace('{number}', '' + week.number) }}
                 · {{ format().date(week.start) }}
+                @if (shut(week); as free) {
+                  · {{ free.label }}
+                }
               </option>
             }
           </hlm-native-select>

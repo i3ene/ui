@@ -306,6 +306,37 @@ export function spareDays(t: (key: Message) => string, days?: number) {
   return t(key).replace('{count}', String(days));
 }
 
+/** "5 days closed", and which: what makes the week shorter. */
+export function closedDays(
+  { holidays = [] }: Workload['weeks'][number],
+  t: (key: Message) => string,
+  date: (day: string) => string,
+) {
+  const days = holidays.filter(
+    ({ day }) => new Date(day).getUTCDay() % 6 !== 0,
+  );
+  if (!days.length) return null;
+  // The company holidays are one entry, not one per day.
+  const spans: { name: string; from: string; to: string }[] = [];
+  for (const { day, name } of days) {
+    const last = spans.at(-1);
+    if (last?.name === name) last.to = day;
+    else spans.push({ name, from: day, to: day });
+  }
+  return {
+    label: t(
+      days.length === 1 ? 'workloadClosedDay' : 'workloadClosedDays',
+    ).replace('{count}', String(days.length)),
+    names: spans
+      .map(
+        ({ name, from, to }) =>
+          [from, ...(to === from ? [] : [to])].map(date).join(' – ') +
+          ` ${name}`,
+      )
+      .join(', '),
+  };
+}
+
 const shift = (row: Fields) =>
   text(row['id']) &&
   text(row['name']) &&

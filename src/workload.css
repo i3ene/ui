@@ -39,6 +39,8 @@
 /* One small chart per machine group: every column stands on the same line, and
  * the dashed line across the weeks is a full week. */
 .columns .cell {
+  /* A closed week has no column but the same line. */
+  min-block-size: calc(7rem + 1px);
   padding-block: 0;
   padding-inline: 0;
   border-width: 0 0 1px;

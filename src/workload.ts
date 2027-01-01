@@ -32,6 +32,7 @@ import { RecordLink } from './record-link';
 import { recordScopeQuery } from './record-links';
 import { Feedback, ListPanel, PageHeading, StatusLabel } from './ui';
 import { Values } from './values';
+import { WeekHead } from './week-head';
 import { WorkSteps } from './work-steps';
 import {
   openHours,
@@ -93,6 +94,7 @@ function savedView(): View {
     RecordLink,
     RouterLink,
     StatusLabel,
+    WeekHead,
     WorkSteps,
   ],
   templateUrl: './workload.html',
@@ -435,23 +437,6 @@ export class WorkloadPage {
       if (read.kind === 'ok') this.holidayDialog().open(all, read.value);
       else this.problem.set('workFailed');
     });
-  }
-
-  /** "1 day closed", and which: what makes the week shorter. */
-  protected free({ holidays = [] }: Workload['weeks'][number]) {
-    const days = holidays.filter(
-      ({ day }) => new Date(day).getUTCDay() % 6 !== 0,
-    );
-    return days.length
-      ? {
-          label: this.t()(
-            days.length === 1 ? 'workloadClosedDay' : 'workloadClosedDays',
-          ).replace('{count}', String(days.length)),
-          names: days
-            .map(({ day, name }) => `${this.format().date(day)} ${name}`)
-            .join(', '),
-        }
-      : null;
   }
 
   private call() {

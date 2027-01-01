@@ -41,7 +41,9 @@ import { recordScopeQuery } from './record-links';
 import { typedDecimal } from './typed-number';
 import { Feedback, ListPanel, PageHeading } from './ui';
 import { dayCount, Values } from './values';
+import { WeekHead } from './week-head';
 import {
+  closedDays,
   readMachineGroups,
   readWorkload,
   saveMachineGroups,
@@ -117,6 +119,7 @@ const later = (day: string, count: number) =>
     RecordLink,
     RouterLink,
     ShiftPicker,
+    WeekHead,
   ],
   templateUrl: './workload-try.html',
   styleUrl: './workload-try.css',
@@ -565,6 +568,9 @@ export class WorkloadTry {
       ],
     });
   }
+
+  protected readonly shut = (week: Workload['weeks'][number]) =>
+    closedDays(week, this.t(), this.format().date);
 
   protected readonly weeksFrom = (first: string) =>
     (this.shown()?.weeks ?? []).filter(({ start }) => start >= first);
