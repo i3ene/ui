@@ -1,6 +1,7 @@
 import { signal as counter } from '@angular/core';
 import { ownerRead, ownerRequest, ownerWrite } from './owner-client';
 import { readBoundedJson } from './bounded-json';
+import { formatDate, formatMoney } from './values';
 
 // Stored mail in Documents and sending a printable record as mail (core#727,
 // core#728 quotation, core#734 purchase order).
@@ -292,6 +293,8 @@ export type MailLetter =
   | 'delivery-note'
   | 'invoice-cancellation'
   | 'invoice-credit';
+/** What is still to be paid on an overdue invoice. */
+export type OpenPayment = { dueDate: string; remaining: string };
 /** What a mailbox is for; Documents picks the sending mailbox by it. */
 export type MailPurpose =
   | 'sales'
@@ -361,6 +364,25 @@ export function sendRecordMail(
     { headers, signal, timeout: 45000 },
     decodeMail,
   );
+}
+
+/** A friendly reminder of an overdue invoice, in the partner's language. */
+export function reminderTemplate(
+  language: string,
+  number: string,
+  { dueDate, remaining }: OpenPayment,
+) {
+  const date = formatDate(language === 'de' ? 'de' : 'en', dueDate);
+  const open = formatMoney(language === 'de' ? 'de' : 'en', remaining);
+  return language === 'de'
+    ? {
+        subject: `Zahlungserinnerung zur Rechnung ${number}`,
+        text: `Guten Tag,\n\nunsere Rechnung ${number} war am ${date} fällig. Offen sind noch ${open}. Die Rechnung finden Sie anbei.\n\nBitte überweisen Sie den offenen Betrag. Falls sich Ihre Zahlung mit dieser Mail überschneidet, ist nichts weiter zu tun.\n\nBei Fragen melden Sie sich gerne.\n\nMit freundlichen Grüßen\n`,
+      }
+    : {
+        subject: `Payment reminder for invoice ${number}`,
+        text: `Hello,\n\nour invoice ${number} was due on ${date}. ${open} is still open. Please find the invoice attached.\n\nPlease transfer the open amount. If you have already paid, there is nothing more to do.\n\nDo not hesitate to contact us with any questions.\n\nKind regards\n`,
+      };
 }
 
 /** The short fixed text Registry also proposes, in the partner's language. */

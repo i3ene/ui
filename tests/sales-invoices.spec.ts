@@ -1026,6 +1026,22 @@ test('fixture: the invoice mail carries the e-invoice XML unless it is switched 
   await dialog.getByRole('button', { name: 'Send mail' }).click();
   await expect(dialog).toHaveCount(0);
 
+  // It is overdue: the reminder names what is open and since when, in the
+  // customer's language, and carries the invoice without the e-invoice.
+  await main.getByRole('button', { name: 'Send payment reminder' }).click();
+  const reminder = page.getByRole('dialog', {
+    name: 'Send payment reminder for INV-00000041',
+  });
+  await expect(reminder.getByLabel('Subject')).toHaveValue(
+    'Zahlungserinnerung zur Rechnung INV-00000041',
+  );
+  await expect(reminder.getByLabel('Text')).toHaveValue(
+    /INV-00000041 war am \d\d\.\d\d\.\d{4} fällig\. Offen sind noch EUR\s[\d.]+,\d\d\./,
+  );
+  await expect(reminder.getByRole('checkbox')).toHaveCount(0);
+  await reminder.getByRole('button', { name: 'Send mail' }).click();
+  await expect(reminder).toHaveCount(0);
+
   // A credit note over a part goes out the same way.
   const credits = main.getByRole('region', { name: 'Credit notes' });
   await credits.getByRole('button', { name: 'Send to customer' }).click();
@@ -1045,6 +1061,7 @@ test('fixture: the invoice mail carries the e-invoice XML unless it is switched 
   const credit = { ...record, credit_id: creditId };
   expect(mails.map(({ body }) => body['attachments'])).toEqual([
     [record, { ...record, print: 'xml' }],
+    [record],
     [record],
     [
       { ...credit, print: 'credit' },
