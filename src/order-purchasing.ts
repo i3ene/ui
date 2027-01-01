@@ -444,6 +444,15 @@ const readFailures = {
                     order.state !== 'cancelled' && order.total !== null
                   "
                   [articleVersions]="orderedVersions(order.lines)"
+                  [reminder]="
+                    order.overdue
+                      ? {
+                          of: 'delivery',
+                          dueDate: order.dueDate,
+                          theirs: order.confirmation?.supplierReference,
+                        }
+                      : null
+                  "
                   audience="supplier"
                 />
               }

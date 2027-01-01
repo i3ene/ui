@@ -71,7 +71,7 @@ import {
 } from './sales-quotation-api';
 import { offerExport } from './table-export';
 import { openPdfBlob } from './owner-pdf';
-import { customerWrote, mailGrants } from './mail-api';
+import { customerWrote, mailGrants, type Reminder } from './mail-api';
 import { RecordMail } from './record-mail';
 import { StepActions } from './step-actions';
 import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
@@ -382,6 +382,7 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
                 [number]="saved.issuance.number"
                 [issuedAt]="saved.issuance.issuedAt"
                 [partnerId]="saved.offer.customer?.id ?? ''"
+                [reminder]="unanswered()"
                 audience="customer"
               >
                 @if (
@@ -1503,12 +1504,22 @@ export class SalesQuotationDetail {
       : this.t()(label);
   }
 
-  protected today() {
-    const now = new Date();
+  protected today(now = new Date()) {
     return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, 10);
   }
+
+  /** Issued on an earlier day and still without the customer's decision. */
+  protected readonly unanswered = computed((): Reminder | null => {
+    const saved = this.quotation();
+    if (saved?.status !== 'issued' || !saved.issuance) return null;
+    const { issuedAt, validThrough } = saved.issuance;
+    const issued = this.today(new Date(issuedAt));
+    return issued < this.today()
+      ? { of: 'quotation', issued, validThrough }
+      : null;
+  });
 
   // Sales records the actor's name with the step (core#699); older steps
   // have only the actor ID, and the session names only the current actor.

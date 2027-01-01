@@ -1515,9 +1515,22 @@ test('fixture: reorder to the minimum stock drafts, issues and mails a purchase 
   await mail.getByRole('button', { name: 'Send mail' }).click();
   await expect(mail).toHaveCount(0);
   await expect(created).toContainText('Sent to orders@drive-works.example.');
+  // The goods did not come: the supplier is asked for a new date.
+  await created
+    .getByRole('button', { name: 'Ask for the delivery date' })
+    .click();
+  const question = page.getByRole('dialog', {
+    name: 'Ask for the delivery date of PO-00000042',
+  });
+  await expect(question.getByLabel('Text')).toHaveValue(
+    /PO-00000042 has not arrived completely yet\. We expected it on Jan 6, 2027\./,
+  );
+  await question.getByRole('button', { name: 'Send mail' }).click();
+  await expect(question).toHaveCount(0);
   expect(posts.map((post) => post.path)).toEqual([
     '/v1/procurement/reorder-purchase-orders',
     `/v1/procurement/order-purchase-orders/${draft.purchase_order_id}/issue`,
+    '/v1/documents/mail/outbound',
     '/v1/documents/mail/outbound',
   ]);
   const record = { kind: 'order-purchase-order', id: draft.purchase_order_id };
