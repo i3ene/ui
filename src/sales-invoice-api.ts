@@ -1022,6 +1022,8 @@ export type BankEntry = PaymentInput & {
   doubt: (typeof bankDoubts)[number] | null;
   /** The invoices the state is about: recorded on, else named by the text. */
   invoices: InvoiceItem[];
+  /** What each of several invoices gets when the payment settles them all. */
+  parts: { invoiceId: string; commandId: string; amount: string }[];
   /** The sales orders the text names when it names no invoice. */
   orders: { id: string; number: string; customer: string }[];
   /** Order numbers the text names that no sales order has. */
@@ -1050,6 +1052,21 @@ function decodeProposal(value: unknown): BankEntry['proposal'] {
       cashDiscount: value['cash_discount'] === true,
     }
   );
+}
+
+function decodeParts(value: unknown): BankEntry['parts'] {
+  const parts = (Array.isArray(value) ? value : []).map((part: unknown) => {
+    if (!object(part) || !object(part['payment'])) return null;
+    const amount = money(part['payment']['amount']);
+    const commandId = part['payment']['command_id'];
+    return isDirectoryId(part['invoice_id']) &&
+      isDirectoryId(commandId) &&
+      amount !== null
+      ? { invoiceId: part['invoice_id'], commandId, amount }
+      : null;
+  });
+  // All of them together are the payment.
+  return parts.every((part) => part !== null) ? parts : [];
 }
 
 function decodeBankEntry(value: unknown): BankEntry | null {
@@ -1082,6 +1099,7 @@ function decodeBankEntry(value: unknown): BankEntry | null {
         state,
         doubt: bankDoubts.find((known) => known === value['doubt']) ?? null,
         invoices: complete,
+        parts: decodeParts(value['parts']),
         orders: (Array.isArray(value['orders']) ? value['orders'] : []).flatMap(
           (order: unknown) =>
             object(order) &&

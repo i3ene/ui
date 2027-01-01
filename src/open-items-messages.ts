@@ -108,6 +108,8 @@ export const openItemsEn = {
   bankStatementSeveral: 'Several invoices',
   bankStatementSeveralHelp:
     'Open the invoices and record on each one its part of the payment.',
+  bankStatementPartsHelp:
+    'The payment is exactly what is open on these invoices. Each gets its part.',
   bankStatementUnnamed: 'No invoice named',
   bankStatementOrderNamed: 'Order named',
   bankStatementOrderNamedHelp:
@@ -342,6 +344,8 @@ export const openItemsDe = {
   bankStatementSeveral: 'Mehrere Rechnungen',
   bankStatementSeveralHelp:
     'Öffne die Rechnungen und erfasse auf jeder ihren Teil der Zahlung.',
+  bankStatementPartsHelp:
+    'Die Zahlung ist genau so hoch wie der offene Betrag dieser Rechnungen. Jede bekommt ihren Teil.',
   bankStatementUnnamed: 'Keine Rechnung genannt',
   bankStatementOrderNamed: 'Auftrag genannt',
   bankStatementOrderNamedHelp:
