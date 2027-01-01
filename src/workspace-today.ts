@@ -23,6 +23,7 @@ import { Preferences } from './preferences';
 import { RecordIcon, recordKind } from './record-icon';
 import { recordTitle } from './record-texts';
 import { Feedback } from './ui';
+import { isoDay } from './date-field';
 import { Values } from './values';
 import {
   readToday,
@@ -40,8 +41,6 @@ import {
 } from './workspace-tasks';
 import type { WorkTask } from './workspace-tasks-api';
 import { taskIcon } from './workspace-tasks-api';
-
-const day = () => new Date().toISOString().slice(0, 10);
 
 /** "Heute" on the start page: the work of one viewpoint (management,
  * sales, purchasing, warehouse, production), most important first, each
@@ -334,7 +333,7 @@ export class WorkspaceToday {
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
-  protected readonly today_ = day();
+  protected readonly today_ = isoDay(new Date());
   protected readonly recordKind = recordKind;
   protected readonly icon = taskIcon;
   protected readonly limit = 8;

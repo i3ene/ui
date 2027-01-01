@@ -419,6 +419,32 @@ const signedDocument = {
   updated_at: '2026-12-15T09:00:00Z',
 };
 
+test.describe('half an hour after midnight', () => {
+  test.use({ timezoneId: 'Europe/Berlin' });
+
+  test('fixture: the order board counts the day where the person is', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.clock.setFixedTime('2027-01-01T23:30:00Z');
+    await serve(page, baseURL, [
+      { ...blocked, due: '2027-01-01' },
+      { ...fine, due: '2027-01-02' },
+    ]);
+    await visit(page, '/order-flow');
+    const main = page.getByRole('main');
+    const card = (number: string) => main.getByRole('link', { name: number });
+    await expect(card('SO-00000012')).toContainText('(Overdue)');
+    await expect(card('SO-00000013')).not.toContainText('(Overdue)');
+
+    const read = page.waitForRequest(/board\/sales-order\?/);
+    await main.getByLabel('Delivery date').selectOption('Due by today');
+    expect(new URL((await read).url()).searchParams.get('due_to')).toBe(
+      '2027-01-02',
+    );
+  });
+});
+
 test('fixture: what the company assembles itself does not hang on Purchasing', async ({
   page,
   baseURL,

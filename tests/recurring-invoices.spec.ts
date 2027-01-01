@@ -430,7 +430,11 @@ test('fixture: a contract is created from a delivered product and names it', asy
   await main.getByRole('button', { name: 'Save changes' }).click();
   await expect(main.getByRole('link', { name: /PS-802/ })).toBeVisible();
   await expect(main.getByRole('link', { name: /PS-801/ })).toHaveCount(0);
-  expect(sent[1].body['for_instance_ids']).toEqual([second.instance_id]);
+  // The page also asks for the total of the next invoice in between.
+  const change = sent.find(({ path }) =>
+    /recurring-invoices\/[^/]+$/.test(path),
+  );
+  expect(change?.body['for_instance_ids']).toEqual([second.instance_id]);
 });
 
 test('fixture: due periods are billed one after the other', async ({

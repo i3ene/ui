@@ -1,4 +1,4 @@
-import { DateField } from './date-field';
+import { DateField, isoDay } from './date-field';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
 import {
   Component,
@@ -89,7 +89,7 @@ const iso = (date: Date) => date.toISOString().slice(0, 10);
 const utc = (year: number, month: number, day: number) =>
   new Date(Date.UTC(year, month, day));
 
-/** The period of a preset, as of `today` (UTC, as the owners check it). */
+/** The period of a preset, as of `today`. */
 export function presetPeriod(preset: Preset, today: string) {
   const [year, month] = today.split('-').map(Number);
   const index = month - 1;
@@ -532,7 +532,7 @@ export class TaxAdvisorExportDialog {
     { value: 'skip_exported', label: 'taxExportOverlapSkip' },
     { value: 'repeat', label: 'taxExportOverlapRepeat' },
   ] as const satisfies readonly { value: Overlap; label: Message }[];
-  protected readonly today = signal(iso(new Date()));
+  protected readonly today = signal(isoDay(new Date()));
   protected readonly form = new FormGroup({
     preset: new FormControl<Preset>('lastMonth', { nonNullable: true }),
     from: new FormControl('', { nonNullable: true }),
@@ -721,7 +721,7 @@ export class TaxAdvisorExportDialog {
   /** Opens with the given period, else last month, and every allowed
    * kind chosen. */
   open(period?: { from: string; to: string }) {
-    const today = iso(new Date());
+    const today = isoDay(new Date());
     this.today.set(today);
     const last = this.runs().find((run) => run.settings.advisor_number);
     const same = (preset: Preset) => {
