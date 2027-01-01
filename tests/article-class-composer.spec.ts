@@ -337,7 +337,10 @@ test('a reader cannot compose through a direct URL or an exact successor in anot
     `${classes}/${pole}/revisions/1/new?tenant=${tenant}&organization=${otherOrganization}`,
     false,
   );
-  await expect(page.getByText(/where you may not open this/)).toBeVisible();
+  // The link opens its own company, where this person only reads as well.
+  await expect(
+    page.getByText(/not allowed to create classes and attributes/),
+  ).toBeVisible();
   expect(ownerRequests).toEqual([]);
 });
 

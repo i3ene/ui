@@ -20,6 +20,7 @@ import { ArticleApi, isArticleId } from './article-api';
 import { calculationGrants } from './calculation-api';
 import { calculationsRoute } from './calculation-list-api';
 import { MachineGroupDialog } from './machine-group-dialog';
+import { HolidayDialog } from './holiday-dialog';
 import { ShiftDialog } from './shift-dialog';
 import { inOrder, usualShifts } from './shifts';
 import { MachineStandstill } from './machine-standstill';
@@ -34,6 +35,7 @@ import { Values } from './values';
 import { WorkSteps } from './work-steps';
 import {
   openHours,
+  readHolidayCountries,
   readMachineGroups,
   type MachineGroups,
   readWorkload,
@@ -83,6 +85,7 @@ function savedView(): View {
     ListPanel,
     MachineGroupDialog,
     ShiftDialog,
+    HolidayDialog,
     MachineStandstill,
     MachinesNow,
     OrderChecks,
@@ -103,6 +106,7 @@ export class WorkloadPage {
   protected readonly scope = computed(() => recordScopeQuery(this.api.grant()));
   private readonly dialog = viewChild.required(MachineGroupDialog);
   private readonly shiftDialog = viewChild.required(ShiftDialog);
+  private readonly holidayDialog = viewChild.required(HolidayDialog);
   protected readonly tryRoute = workloadTryRoute;
   protected readonly loaded = signal<Loaded>({ kind: 'busy' });
   private readonly attempt = signal(0);
@@ -425,12 +429,41 @@ export class WorkloadPage {
     return this.groups((all) => this.shiftDialog().open(all));
   }
 
-  private async groups(open: (all: MachineGroups) => void) {
-    this.problem.set(null);
-    const read = await readMachineGroups({
+  protected editHolidays() {
+    return this.groups(async (all) => {
+      const read = await readHolidayCountries(this.call());
+      if (read.kind === 'ok') this.holidayDialog().open(all, read.value);
+      else this.problem.set('workFailed');
+    });
+  }
+
+  /** "1 day closed", and which: what makes the week shorter. */
+  protected free({ holidays = [] }: Workload['weeks'][number]) {
+    const days = holidays.filter(
+      ({ day }) => new Date(day).getUTCDay() % 6 !== 0,
+    );
+    return days.length
+      ? {
+          label: this.t()(
+            days.length === 1 ? 'workloadClosedDay' : 'workloadClosedDays',
+          ).replace('{count}', String(days.length)),
+          names: days
+            .map(({ day, name }) => `${this.format().date(day)} ${name}`)
+            .join(', '),
+        }
+      : null;
+  }
+
+  private call() {
+    return {
       headers: this.api.requestHeaders(),
       signal: new AbortController().signal,
-    });
+    };
+  }
+
+  private async groups(open: (all: MachineGroups) => unknown) {
+    this.problem.set(null);
+    const read = await readMachineGroups(this.call());
     if (read.kind === 'ok') open(read.value);
     else this.problem.set('workFailed');
   }

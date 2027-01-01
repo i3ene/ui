@@ -155,26 +155,29 @@ type Company = Pick<Grant, 'tenant_id' | 'organization_id'>;
 const companyId = (company: Company) =>
   `${company.tenant_id}/${company.organization_id}`.toLowerCase();
 
-function rememberCompany(actorId: string, company: Company) {
+/** `instead` is the company of the open link that the person left for it. */
+function rememberCompany(
+  actorId: string,
+  company: Company,
+  instead: string | null,
+) {
   try {
-    sessionStorage.setItem(companyKey(actorId), companyId(company));
+    sessionStorage.setItem(
+      companyKey(actorId),
+      [companyId(company), instead].filter(Boolean).join(' '),
+    );
   } catch {
     // Without storage a reload starts in the first company again.
   }
 }
 
-/** The position of the remembered company, or of the first one. */
-function rememberedCompany(actorId: string, grants: readonly Grant[]): number {
-  let known: string | null = null;
+/** The remembered company and the one of the link it was chosen over. */
+function rememberedCompany(actorId: string): readonly (string | undefined)[] {
   try {
-    known = sessionStorage.getItem(companyKey(actorId));
+    return sessionStorage.getItem(companyKey(actorId))?.split(' ') ?? [];
   } catch {
-    // No storage: the first company.
+    return []; // No storage: the first company.
   }
-  return Math.max(
-    0,
-    grants.findIndex((grant) => companyId(grant) === known),
-  );
 }
 
 @Injectable({ providedIn: 'root' })
@@ -184,6 +187,10 @@ export class ArticleApi {
   private readonly verifiedGrants = signal<Grant[]>([]);
   private readonly verifiedPlatform = signal<string[]>([]);
   private readonly selected = signal(0);
+  /** The company the address names. */
+  private linked: string | null = null;
+  /** The person went from the company of this link to another one. */
+  private left: string | null = null;
   private readonly sessionVersion = signal(0);
   private readonly credentialExpired = signal(false);
   private readonly verifiedSession = signal<
@@ -483,9 +490,26 @@ export class ArticleApi {
     if (this.grants()[index] && index !== this.selected()) {
       this.invalidateDiagnostics();
       this.selected.set(index);
+      const company = this.grants()[index];
+      this.left = this.linked === companyId(company) ? null : this.linked;
       const actorId = this.verifiedSession()?.actorId;
-      if (actorId) rememberCompany(actorId, this.grants()[index]);
+      if (actorId) rememberCompany(actorId, company, this.left);
     }
+  }
+
+  /** A link opens in its own company, where the person belongs to it. Whoever
+   * then chooses another one stays there, also after a reload. */
+  followLink(company: Company | null) {
+    this.linked = company && companyId(company);
+    if (this.grants().length) this.openLinked();
+  }
+
+  private openLinked() {
+    if (this.linked === this.left) return;
+    this.left = null;
+    this.selectGrant(
+      this.grants().findIndex((grant) => companyId(grant) === this.linked),
+    );
   }
   scopeLabel(grant: Pick<Grant, 'tenant_id' | 'organization_id'>) {
     // Neutral word when the session names no company or organization.
@@ -535,15 +559,24 @@ export class ArticleApi {
     this.pending = pending;
     const session = await this.verifySession(token, pending.signal);
     if (!session || pending.signal.aborted) return false;
+    const [known, left] = rememberedCompany(session.actorId ?? '');
     this.verifiedGrants.set(session.grants);
     this.verifiedPlatform.set(session.platform);
     if (session.actorId)
-      this.selected.set(rememberedCompany(session.actorId, session.grants));
+      this.selected.set(
+        Math.max(
+          0,
+          session.grants.findIndex((grant) => companyId(grant) === known),
+        ),
+      );
     if (session.actorId && this.credentialStillCurrent())
       this.verifiedSession.set({
         actorId: session.actorId,
         displayName: session.displayName,
       });
+    this.left = left ?? null;
+    // The sign-in itself has an address without a company.
+    if (this.linked) this.openLinked();
     return session.grants.length > 0 || session.platform.length > 0;
   }
 

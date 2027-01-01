@@ -19,6 +19,47 @@ const isoWeek = (monday) => {
   return Math.ceil(((thursday - first) / day + 1) / 7);
 };
 
+/** Two countries with a few days each; the owner knows more. */
+const holidayCountries = (today) => {
+  const year = new Date(today).getUTCFullYear();
+  const next = (date) =>
+    [year, year + 1]
+      .map((own) => `${own}-${date}`)
+      .find((own) => own >= iso(today));
+  const list = (days) =>
+    days
+      .map(([date, name, regions]) => ({
+        day: next(date),
+        name,
+        ...(regions ? { regions } : {}),
+      }))
+      .sort((a, b) => a.day.localeCompare(b.day));
+  return [
+    {
+      code: 'AT',
+      days: list([
+        ['01-01', 'Neujahr'],
+        ['01-06', 'Heilige Drei Könige'],
+        ['12-26', 'Stefanitag'],
+      ]),
+    },
+    {
+      code: 'DE',
+      regions: [
+        { code: 'BW', name: 'Baden-Württemberg' },
+        { code: 'HH', name: 'Hamburg' },
+      ],
+      days: list([
+        ['01-01', 'Neujahr'],
+        ['01-06', 'Heilige Drei Könige', ['BW']],
+        ['05-01', 'Tag der Arbeit'],
+        ['10-31', 'Reformationstag', ['HH']],
+        ['12-25', '1. Weihnachtstag'],
+      ]),
+    },
+  ];
+};
+
 /** The company's shifts; a scenario starts without any. */
 export const mockShifts = [
   ['Early', '06:00', '14:00'],
@@ -330,11 +371,30 @@ export function workloadScenario(orders = [], now = Date.now()) {
         late: !!job.delivery_date && ready >= job.delivery_date,
       };
     });
+  /** The days of a week on which the company is closed. */
+  const closed = (start) => {
+    const { calendar = '', closed: own = [] } = plant.holidays ?? {};
+    const [country, region] = calendar.split('-');
+    const known = holidayCountries(today).find(({ code }) => code === country);
+    const days = Array.from({ length: 7 }, (_, index) =>
+      iso(start + index * day),
+    );
+    const holidays = days.flatMap((date) => {
+      const hit =
+        known?.days.find(
+          (row) =>
+            row.day === date && (!row.regions || row.regions.includes(region)),
+        ) ?? own.find(({ from, through }) => from <= date && date <= through);
+      return hit ? [{ day: date, name: hit.name }] : [];
+    });
+    return holidays.length ? { holidays } : {};
+  };
   const load = (jobs = tried({}), plan = plant) => ({
     today: iso(today),
     weeks: Array.from({ length: 12 }, (_, index) => ({
       start: week(index),
       number: isoWeek(monday + index * 7 * day),
+      ...closed(monday + index * 7 * day),
     })),
     ...(plant.shifts ? { shifts: plant.shifts } : {}),
     groups: plan.groups.map((group) => ({
@@ -469,12 +529,19 @@ export function workloadScenario(orders = [], now = Date.now()) {
               : {}),
             groups: body.groups,
             gap_days: body.gap_days,
+            ...(Object.keys(body.holidays ?? plant.holidays ?? {}).length
+              ? { holidays: body.holidays ?? plant.holidays }
+              : {}),
           });
         }
         return may('settings.write') || may('workload.read')
           ? { status: 200, json: plant }
           : { status: 403 };
       }
+      if (path === '/v1/manufacturing/holiday-calendars')
+        return may('settings.write') || may('workload.read')
+          ? { status: 200, json: { countries: holidayCountries(today) } }
+          : { status: 403 };
       if (path === '/v1/manufacturing/workload:try' && method === 'POST')
         return may('workload.read')
           ? {

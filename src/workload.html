@@ -29,6 +29,16 @@
       type="button"
       variant="outline"
       aria-haspopup="dialog"
+      (click)="editHolidays()"
+    >
+      <nabs-action-icon action="absent" />
+      {{ t()('holidays') }}
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      aria-haspopup="dialog"
       (click)="edit()"
     >
       <nabs-action-icon action="create" />
@@ -232,6 +242,16 @@
                         class="block text-xs font-normal text-muted-foreground"
                         >{{ format().date(week.start) }}</span
                       >
+                      @if (free(week); as free) {
+                        <span
+                          class="flex items-center justify-center gap-1 text-xs font-normal whitespace-nowrap text-muted-foreground"
+                          [title]="free.names"
+                        >
+                          <nabs-action-icon action="absent" />
+                          {{ free.label }}
+                          <span class="sr-only">{{ free.names }}</span>
+                        </span>
+                      }
                     </th>
                   }
                 </tr>
@@ -736,3 +756,4 @@
 }
 <nabs-machine-group-dialog (saved)="again($event)" />
 <nabs-shift-dialog (saved)="again($event)" />
+<nabs-holiday-dialog (saved)="again($event)" />

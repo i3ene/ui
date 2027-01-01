@@ -643,9 +643,6 @@ test('fixture: scoped order reads reject invalid identity, distinguish failures 
   expect(reads).toEqual([]);
 
   await chooseScope(page, '1');
-  await navigate(target);
-  await expect(main).toContainText('This link belongs to another company');
-  expect(reads).toEqual([]);
   for (const [status, message] of [
     [403, 'You may not see sales orders in this company.'],
     [200, 'No matching order was found'],
@@ -655,7 +652,9 @@ test('fixture: scoped order reads reject invalid identity, distinguish failures 
       status === 200
         ? route.fulfill({ json: { items: [], next_after: null } })
         : route.fulfill({ status });
-    await chooseScope(page, '0');
+    // The link opens in its own company; afterwards the person chooses.
+    if (status === 403) await navigate(target);
+    else await chooseScope(page, '0');
     await expect(main).toContainText(message);
     await expect(main).not.toContainText(orders[0].customer.name);
     if (status !== 503) await chooseScope(page, '1');

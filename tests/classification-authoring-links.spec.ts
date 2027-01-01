@@ -134,12 +134,8 @@ for (const editor of editors) {
       /Sign in to (create an attribute|see article classes)/,
     );
     await signInFromEditor(page, target);
-    await expect(main).toContainText('This link belongs to another company');
-    expect(await chosenScope(page)).toBe(0);
-    await expect(name).toHaveCount(0);
-    expect(calls).toEqual([]);
-    await chooseScope(page, '1');
     await expect(name).toHaveValue(editor.initialName);
+    expect(await chosenScope(page)).toBe(1);
     expect(calls).toEqual(editor.reads);
     await name.fill('Unsubmitted name');
 
@@ -217,7 +213,7 @@ test('fixture: authoring links reject malformed or foreign selections even with 
   const name = main.getByLabel('Canonical name');
   await expect(name).toHaveValue('');
   for (const { path } of editors) {
-    for (const [url, error] of [
+    const wrong: [string, string | RegExp][] = [
       [`${path}?${scope}&draft=example`, 'This link is not valid.'],
       [`${path}?${scope}&organization=${alternate}`, 'This link is not valid.'],
       [`${path}?tenant=${tenant}`, 'This link is not valid.'],
@@ -225,13 +221,14 @@ test('fixture: authoring links reject malformed or foreign selections even with 
       [`${path};mode=preview?${scope}`, 'This link is not valid.'],
       [
         `${path}?${scope.replace(organization, reader)}`,
-        'where you may not open this',
+        /where you may not open this|not allowed to create classes and attributes/,
       ],
       [
         `${path}?${scope.replace(tenant, reader)}`,
         'where you may not open this',
       ],
-    ]) {
+    ];
+    for (const [url, error] of wrong) {
       await page.evaluate((target) => {
         history.pushState(null, '', target);
         dispatchEvent(new PopStateEvent('popstate'));

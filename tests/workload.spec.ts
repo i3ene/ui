@@ -1036,3 +1036,69 @@ test('fixture: where people work in shifts, the next one is offered and tried', 
     }),
   );
 });
+
+test('fixture: a company picks its region once and adds its own days', async ({
+  page,
+  baseURL,
+}) => {
+  const { plan } = await open(page, baseURL, [read, write, setUp]);
+  const shot = (name: string) =>
+    process.env['SHOT']
+      ? page.screenshot({ path: `${process.env['SHOT']}${name}.png` })
+      : undefined;
+  await page.getByRole('button', { name: 'Holidays' }).click();
+  const box = page.getByRole('dialog', { name: 'Holidays' });
+  await expect(box).toContainText('Your country is missing?');
+  await expect(box.getByLabel('Region')).toHaveCount(0);
+  await box.getByLabel('Country').selectOption({ label: 'Germany' });
+  const next = box.getByRole('list', { name: 'The next twelve months' });
+  await expect(next).toContainText('Neujahr');
+  await expect(next).not.toContainText('Heilige Drei Könige');
+  await box.getByLabel('Region').selectOption({ label: 'Baden-Württemberg' });
+  await expect(next).toContainText('Heilige Drei Könige');
+  await expect(next).not.toContainText('Reformationstag');
+
+  const save = box.getByRole('button', { name: 'Save' });
+  await box.getByRole('button', { name: 'Add days' }).click();
+  await expect(box.getByLabel('Name')).toBeFocused();
+  await save.click();
+  await expect(box).toContainText('Say what is on these days.');
+  await box.getByLabel('Name').fill('Company holidays');
+  await save.click();
+  await expect(box).toContainText('Enter a first day');
+  await box.getByLabel('From', { exact: true }).fill('12/28/2026');
+  await box.getByLabel('Through', { exact: true }).fill('12/30/2026');
+  await box.getByLabel('Through', { exact: true }).blur();
+  await shot('holidays');
+  expect(
+    (await new AxeBuilder({ page }).include('[role=dialog]').analyze())
+      .violations,
+  ).toEqual([]);
+  await save.click();
+  await expect(box).toBeHidden();
+  expect(plan.plant()).toMatchObject({
+    holidays: {
+      calendar: 'DE-BW',
+      closed: [
+        { name: 'Company holidays', from: '2026-12-28', through: '2026-12-30' },
+      ],
+    },
+  });
+  // Every week says how many of its days are missing, and which.
+  const heads = page.getByRole('columnheader');
+  await expect(heads.filter({ hasText: '4 days closed' })).toContainText(
+    'Neujahr',
+  );
+  await expect(heads.filter({ hasText: 'Heilige Drei Könige' })).toContainText(
+    '1 day closed',
+  );
+  await shot('holiday-weeks');
+
+  await page.getByRole('button', { name: 'Holidays' }).click();
+  await expect(box.getByLabel('Region')).toHaveValue('BW');
+  await box.getByLabel('Country').selectOption({ label: 'No public holidays' });
+  await box.getByRole('button', { name: 'Remove Company holidays' }).click();
+  await save.click();
+  await expect(box).toBeHidden();
+  expect(plan.plant()).not.toHaveProperty('holidays');
+});
