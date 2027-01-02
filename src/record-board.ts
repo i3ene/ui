@@ -30,6 +30,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
+import { isoDay } from './date-field';
 import { Preferences } from './preferences';
 import { TimelinePeek } from './record-timeline';
 import type { StageSeverity } from './record-file-api';
@@ -626,7 +627,7 @@ export class RecordBoard {
   protected readonly format = inject(Values).format;
   protected readonly initials = initials;
   protected readonly ids = `board-${++boards}-`;
-  private readonly today = new Date().toISOString().slice(0, 10);
+  private readonly today = isoDay(new Date());
 
   constructor() {
     effect((onCleanup) => {
