@@ -1,5 +1,8 @@
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
-import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
+import {
+  HlmNativeSelect,
+  HlmNativeSelectImports,
+} from '@spartan-ng/helm/native-select';
 import { ActionIcon } from './action-icon';
 import { RequiredFields } from './required-fields';
 import {
@@ -117,7 +120,7 @@ export interface ListFacet {
             selectClass="max-[761px]:min-h-[44px]"
             [disabled]="disabled()"
             [aria-label]="facet.label"
-            (change)="choose(facet.key, $any($event.target))"
+            (change)="choose(facet.key, $any($event.target), choice)"
           >
             <option hlmNativeSelectOption value="">{{ facet.label }}</option>
             @for (item of facet.options; track item.value) {
@@ -325,8 +328,14 @@ export class FilterBar {
     this.cleared.emit();
   }
 
-  protected choose(key: string, select: HTMLSelectElement) {
+  /** The choice becomes a chip; the select names the filter again. */
+  protected choose(
+    key: string,
+    select: HTMLSelectElement,
+    field: HlmNativeSelect,
+  ) {
     if (select.value) this.chosen.emit({ key, value: select.value });
+    field.value.set('');
     select.value = '';
   }
 

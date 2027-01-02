@@ -1059,6 +1059,8 @@ test('fixture: purchase orders for Sales orders page by cursor and filter overdu
   await expect(
     main.getByRole('button', { name: 'Remove filter: Overdue' }),
   ).toBeVisible();
+  // The choice is a chip now; the select is ready for the next one.
+  await expect(show).toHaveValue('');
   const late = main.getByRole('table', { name: 'Overdue purchase orders' });
   await expect(late).toContainText('PO-00000042');
   await expect(late).toContainText('Overdue');
