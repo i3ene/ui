@@ -1,6 +1,13 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
@@ -10,7 +17,9 @@ import {
   deliveredUnitRead,
   deliveredUnitsRoute,
 } from './delivered-unit-api';
+import { FilterBar, type ActiveFilter, type ListFacet } from './filter-bar';
 import type { Message } from './messages';
+import { PageStepper } from './page-stepper';
 import { Preferences } from './preferences';
 import {
   recordLinkScope,
@@ -25,17 +34,21 @@ import { UnitNames } from './unit-names';
 import { statuses, Values } from './values';
 
 type Loaded =
-  { kind: 'busy' | 'denied' | 'failed' } | { kind: 'ok'; items: ServiceCase[] };
+  | { kind: 'busy' | 'denied' | 'failed' }
+  | { kind: 'ok'; items: ServiceCase[]; next: string | null };
 
-/** Every service case that is not done, the most urgent first. */
+/** Every service case that is not done, the most urgent first; or those that
+ * are, the newest first. */
 @Component({
   selector: 'nabs-service-cases',
   imports: [
     ActionIcon,
     Feedback,
+    FilterBar,
     HlmButton,
     ListPanel,
     PageHeading,
+    PageStepper,
     RecordCell,
     RecordList,
     ServiceCaseForm,
@@ -67,8 +80,16 @@ type Loaded =
         headingId="service-cases"
         aria-labelledby="service-cases"
         [showTitle]="false"
-        [title]="t()('serviceCasesOpen')"
+        [title]="t()(title())"
       >
+        <nabs-filter-bar
+          [chipsOnly]="true"
+          [facets]="facets()"
+          [active]="activeFilters()"
+          (chosen)="show($event.value)"
+          (cleared)="show(null)"
+          (removed)="show(null)"
+        />
         @let state = loaded();
         @switch (state.kind) {
           @case ('busy') {
@@ -97,11 +118,14 @@ type Loaded =
         @if (state.kind === 'ok') {
           <nabs-record-list
             listId="service-cases"
-            [caption]="t()('serviceCasesOpen')"
+            [caption]="t()(title())"
             [hideCaption]="true"
             [columns]="columns()"
             [rows]="state.items"
-            [emptyText]="t()('serviceCasesNone')"
+            [pageOnly]="!!state.next || !!before().length"
+            [emptyText]="
+              t()(done() ? 'serviceCasesNoneDone' : 'serviceCasesNone')
+            "
             key="id"
           >
             <ng-template [nabsCellOf]="state.items" nabsCell="problem" let-item>
@@ -128,6 +152,17 @@ type Loaded =
               }}</nabs-status-label>
             </ng-template>
           </nabs-record-list>
+          @if (state.next || before().length) {
+            <nabs-page-stepper
+              [page]="before().length + 1"
+              [pageSize]="50"
+              [resizable]="false"
+              [complete]="true"
+              [hasNext]="!!state.next"
+              (previous)="before.set(before().slice(0, -1))"
+              (next)="before.set([...before(), state.next!])"
+            />
+          }
         }
       </section>
     }
@@ -168,6 +203,31 @@ export class ServiceCases {
       !this.access() &&
       !!this.api.grant()?.permissions.includes(deliveredUnitChange),
   );
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly done = computed(() => this.link().get('state') === 'done');
+  protected readonly title = computed<Message>(() =>
+    this.done() ? 'serviceCasesDone' : 'serviceCasesOpen',
+  );
+  protected readonly facets = computed<ListFacet[]>(() =>
+    this.done()
+      ? []
+      : [
+          {
+            key: 'state',
+            label: this.t()('serviceCaseState'),
+            options: [{ value: 'done', label: this.t()('serviceCaseDone') }],
+          },
+        ],
+  );
+  protected readonly activeFilters = computed<ActiveFilter[]>(() =>
+    this.done() ? [{ key: 'state', label: this.t()('serviceCaseDone') }] : [],
+  );
+  /** Where the pages up to this one start, without the first. */
+  protected readonly before = linkedSignal<unknown, string[]>({
+    source: () => [this.done(), this.api.scopedContext()],
+    computation: () => [],
+  });
   private readonly attempt = signal(0);
   protected readonly loaded = signal<Loaded>({ kind: 'busy' });
   private readonly scopeQuery = computed(() =>
@@ -190,12 +250,20 @@ export class ServiceCases {
             fragment: `case-${row.id}`,
           }),
         },
-        {
-          key: 'due',
-          label: t('assistantDetailDueOn'),
-          summary: 'figure',
-          sort: (row) => row.dueOn ?? '9999',
-        },
+        this.done()
+          ? {
+              key: 'opened',
+              label: t('serviceCaseOpenedOn'),
+              summary: 'figure',
+              value: (row) => this.format().instantDay(row.createdAt),
+              sort: (row) => row.createdAt,
+            }
+          : {
+              key: 'due',
+              label: t('assistantDetailDueOn'),
+              summary: 'figure',
+              sort: (row) => row.dueOn ?? '9999',
+            },
         {
           key: 'problem',
           label: t('serviceCaseTask'),
@@ -231,7 +299,15 @@ export class ServiceCases {
           value: (row) => row.assignee ?? t('serviceCaseUnassigned'),
           sort: (row) => row.assignee ?? '',
         },
-        { key: 'state', label: t('serviceCaseState'), summary: 'status' },
+        ...(this.done()
+          ? []
+          : [
+              {
+                key: 'state',
+                label: t('serviceCaseState'),
+                summary: 'status' as const,
+              },
+            ]),
       ];
     },
   );
@@ -244,26 +320,41 @@ export class ServiceCases {
       const controller = new AbortController();
       cleanup(() => controller.abort());
       this.loaded.set({ kind: 'busy' });
-      void this.read(controller.signal);
+      const filter = this.done()
+        ? { state: 'done' as const, after: this.before().at(-1) }
+        : { state: 'open' as const, order: 'due' as const };
+      void this.read(filter, controller.signal);
     });
   }
 
-  private async read(signal: AbortSignal) {
-    const read = await listServiceCases(
-      { state: 'open', order: 'due' },
-      { headers: this.api.requestHeaders(), signal },
-    );
+  private async read(
+    filter: Parameters<typeof listServiceCases>[0],
+    signal: AbortSignal,
+  ) {
+    const read = await listServiceCases(filter, {
+      headers: this.api.requestHeaders(),
+      signal,
+    });
     if (signal.aborted) return;
     if (read.kind !== 'ok')
       return this.loaded.set({
         kind: read.kind === 'denied' ? 'denied' : 'failed',
       });
-    this.loaded.set({ kind: 'ok', items: read.value.cases });
-    await this.names.read(read.value.cases, signal);
+    const { cases, next } = read.value;
+    this.loaded.set({ kind: 'ok', items: cases, next });
+    await this.names.read(cases, signal);
   }
 
   protected late(item: ServiceCase) {
     return !!item.dueOn && item.dueOn < isoDay(new Date());
+  }
+
+  protected show(state: string | null) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { state },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected retry() {
