@@ -166,7 +166,7 @@ const en: Record<string, string> = {
   'sales-order.next.advance-work':
     'Bring the work forward, or agree a later delivery date with the customer.',
   'sales-order.next.finish-work':
-    'Build the order and report the finished pieces.',
+    '{step?Do the work step “#” and report it as done|Build the order and report the finished pieces}.',
   'sales-order.next.ship': 'Ship the order: all parts are there.',
   'sales-order.next.do-service': 'Do “{service}” and mark it done.',
   'sales-order.next.invoice': 'Invoice what was delivered or done.',
@@ -439,7 +439,7 @@ const de: Record<string, string> = {
   'sales-order.next.advance-work':
     'Arbeit vorziehen oder mit dem Kunden einen späteren Liefertermin vereinbaren.',
   'sales-order.next.finish-work':
-    'Auftrag fertigen und die fertigen Stücke melden.',
+    '{step?Arbeitsschritt „#“ erledigen und fertig melden|Auftrag fertigen und die fertigen Stücke melden}.',
   'sales-order.next.ship': 'Auftrag versenden: alle Teile sind da.',
   'sales-order.next.do-service':
     '„{service}“ erledigen und als erledigt markieren.',

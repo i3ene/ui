@@ -516,6 +516,18 @@ test('texts: reasons and next steps read in whole sentences, singular and plural
     / 2 more articles are missing\.$/,
   );
   // Without a supplier name the step still reads.
+  // The open work step by its name; without work steps the pieces are reported.
+  const work = (params: Record<string, string>) => ({
+    key: 'sales-order.next.finish-work',
+    params,
+    text: 'Build the order',
+  });
+  expect(recordTitle('de', work({ step: 'Lackieren' }))).toBe(
+    'Arbeitsschritt „Lackieren“ erledigen und fertig melden.',
+  );
+  expect(recordTitle('en', work({}))).toBe(
+    'Build the order and report the finished pieces.',
+  );
   expect(
     recordTitle('de', {
       key: 'sales-order.next.chase-purchase-order',
