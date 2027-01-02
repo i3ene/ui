@@ -278,6 +278,13 @@ test('fixture: Today opens supplier invoices to check and a deviation is approve
     main.locator('[aria-controls="supplier-invoice-tasks-list"]'),
   ).toContainText('Step 4 of 4: Payment');
   await expect(main).toContainText('Agreed by phone');
+  // What was accepted shows once, in the reader's words.
+  await expect(main.getByText('Accepted deviations')).toHaveCount(1);
+  await expect(
+    main.getByText(
+      'Line 1: Price for NM-PLATE 19.00 instead of 18.50 as ordered',
+    ),
+  ).toHaveCount(1);
   expect(posted).toEqual([
     {
       path: `/v1/procurement/supplier-invoices/${id(9102)}/approval`,
