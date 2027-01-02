@@ -122,6 +122,7 @@ import { Feedback, PageHeading, parentCrumbs, StatusLabel } from './ui';
 import { DocumentTitle } from './document-title';
 import { OrderViews } from './order-views';
 import { salesOrderFileSegment } from './sales-order-flow';
+import { SameOrderNumber } from './same-order-number';
 
 /** How often an open order is read again, in milliseconds. */
 const refreshEvery = 5_000;
@@ -138,6 +139,7 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
     RecordLink,
     LinePicture,
     RecordTags,
+    SameOrderNumber,
     OrderRisk,
     MailConversation,
     LucideTriangleExclamationPoint,
@@ -654,7 +656,14 @@ type ReadResult = Awaited<ReturnType<typeof readSalesOrderDetail>>;
             }
             @if (saved.customerReference; as reference) {
               <dt>{{ t()('customerReference') }}</dt>
-              <dd>{{ reference }}</dd>
+              <dd>
+                {{ reference }}
+                <nabs-same-order-number
+                  [reference]="reference"
+                  [orderId]="saved.id"
+                  [customerId]="saved.customer.id"
+                />
+              </dd>
             }
             @if (saved.forUnitId; as unit) {
               <dt>{{ t()('orderForProduct') }}</dt>

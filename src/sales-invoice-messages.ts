@@ -76,6 +76,7 @@ export const salesInvoiceEn = {
   invoicePaymentReverseUnknown:
     'The result was not confirmed. Try again; the payment is not taken back twice.',
   customerReference: 'Customer’s order number',
+  customerReferenceAlsoOn: 'also on',
   invoiceRecordPayment: 'Record payment',
   invoiceCancel: 'Cancel invoice',
   invoiceCancelHelp:
@@ -251,6 +252,7 @@ export const salesInvoiceDe: Record<keyof typeof salesInvoiceEn, string> = {
   invoicePaymentReverseUnknown:
     'Das Ergebnis ist nicht bestätigt. Versuche es noch einmal; die Zahlung wird nicht doppelt zurückgenommen.',
   customerReference: 'Bestellnummer des Kunden',
+  customerReferenceAlsoOn: 'auch auf',
   invoiceRecordPayment: 'Zahlung erfassen',
   invoiceCancel: 'Rechnung stornieren',
   invoiceCancelHelp:

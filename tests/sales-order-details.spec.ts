@@ -92,6 +92,38 @@ test('fixture: a shipped order gets its order number, building site and an unbil
             next_after: null,
           },
         });
+      if (url.searchParams.get('customer_reference') === 'PO-77')
+        return route.fulfill({
+          json: {
+            items: [
+              current,
+              { ...current, id: id('901') },
+              {
+                ...current,
+                id: id('902'),
+                status: 'cancelled',
+                fulfillment: undefined,
+                billed_shipment_ids: undefined,
+                cancellation: {
+                  reason: 'Ordered twice',
+                  cancelled_at: '2026-12-11T09:00:00Z',
+                  cancelled_by: id('001'),
+                },
+              },
+              {
+                ...current,
+                id: id('903'),
+                customer: { ...order.customer, id: id('904') },
+              },
+            ].map((found, index) => ({
+              kind: 'legacy',
+              order_number: `SO-0000011${index + 1}`,
+              order: found,
+              late: false,
+            })),
+            next_after: null,
+          },
+        });
       if (route.request().method() !== 'POST') return undefined;
       const body = route.request().postDataJSON() as Record<string, unknown>;
       posted.push({ path: url.pathname, body });
@@ -151,7 +183,11 @@ test('fixture: a shipped order gets its order number, building site and an unbil
   await expect(dialog).toContainText('The answer was lost.');
   await save.click();
   await expect(dialog).toHaveCount(0);
-  await expect(main).toContainText('PO-77');
+  // The customer's other order with this number, but no cancelled one and
+  // none of another customer.
+  await expect(main.locator('dd', { hasText: 'PO-77' })).toHaveText(
+    /^\s*PO-77\s+· also on\s+SO-00000112\s*$/,
+  );
   await expect(main).toContainText('Site North');
   await expect(main).toContainText('Quarry Lane 5, 12345 Example City');
   expect(posted[0]).toEqual({
