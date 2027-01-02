@@ -232,26 +232,7 @@
                   </th>
                   @for (week of work.weeks; track week.start) {
                     <th hlmTh scope="col" class="text-center">
-                      {{
-                        t()('workloadWeek').replace(
-                          '{number}',
-                          '' + week.number
-                        )
-                      }}
-                      <span
-                        class="block text-xs font-normal text-muted-foreground"
-                        >{{ format().date(week.start) }}</span
-                      >
-                      @if (free(week); as free) {
-                        <span
-                          class="flex items-center justify-center gap-1 text-xs font-normal whitespace-nowrap text-muted-foreground"
-                          [title]="free.names"
-                        >
-                          <nabs-action-icon action="absent" />
-                          {{ free.label }}
-                          <span class="sr-only">{{ free.names }}</span>
-                        </span>
-                      }
+                      <nabs-week-head [week]="week" />
                     </th>
                   }
                 </tr>
