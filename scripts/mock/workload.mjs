@@ -588,6 +588,44 @@ export function workloadScenario(orders = [], now = Date.now()) {
         return may('workload.read')
           ? { status: 200, json: load() }
           : { status: 403 };
+      // The given dates of a quotation that would be too late at the end.
+      if (path.startsWith('/v1/manufacturing/workload/quotations/')) {
+        if (!may('workload.read')) return { status: 403 };
+        const [first] = jobs;
+        return {
+          status: 200,
+          json: {
+            today: iso(today),
+            delivery_date: at(3, 4),
+            ready: at(4, 2),
+            late: true,
+            waits_at: '5-axis milling',
+            full_week: false,
+            first: {
+              ready: at(3, 1),
+              late: false,
+              delayed: [
+                {
+                  id: first.id,
+                  number: first.number,
+                  customer: first.customer,
+                  delivery_date: at(1, 2),
+                  ready: at(1, 4),
+                },
+              ],
+            },
+            more_hours: {
+              group: '5-axis milling',
+              way: 'saturday',
+              hours: [0, 1].map((index) => ({
+                from: at(index, 5),
+                through: at(index, 5),
+                hours: '8',
+              })),
+            },
+          },
+        };
+      }
       const [, order, , stepId, reported] =
         /^\/v1\/manufacturing\/workload\/orders\/([^/]+)\/steps(\/([^/]+)\/(done|begun))?$/.exec(
           path,

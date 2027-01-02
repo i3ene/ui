@@ -152,11 +152,7 @@ const reasonNames: Readonly<Record<string, Message>> = {
             (valueChange)="chosenGap.set($any($event))"
           >
             @for (gap of gaps; track gap.missing) {
-              <button
-                hlmToggleGroupItem
-                class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
-                [value]="gap.missing"
-              >
+              <button hlmToggleGroupItem [value]="gap.missing">
                 {{ t()(gapNames[gap.missing]) }}
                 <span hlmBadge variant="secondary">{{ gap.count }}</span>
               </button>

@@ -25,6 +25,7 @@ import { PageStepper, type PageSize } from './page-stepper';
 import { status, Values } from './values';
 import { recordScopeQuery } from './record-links';
 import { salesOrdersRoute } from './sales-api';
+import { SalesOrderNumbers } from './sales-order-numbers';
 import { RecordCell, RecordList, type RecordColumn } from './record-list';
 import { Feedback, StatusLabel } from './ui';
 import { TagChips } from './record-tags';
@@ -106,10 +107,14 @@ import { TagChips } from './record-tags';
               <a
                 [routerLink]="[salesOrdersRoute, salesOrder]"
                 [queryParams]="scope"
+                [class.whitespace-nowrap]="numbers.of(salesOrder)"
                 ><nabs-record-icon
                   class="me-1.5 align-[-0.15em]"
                   kind="sales-order"
-                />{{ t()('orderPurchaseListOpenSalesOrder') }}</a
+                />{{
+                  numbers.of(salesOrder) ??
+                    t()('orderPurchaseListOpenSalesOrder')
+                }}</a
               >
             } @else {
               {{ t()('orderPurchaseListForSalesOrder') }}
@@ -157,6 +162,7 @@ export class OrderPurchaseList {
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly salesOrdersRoute = salesOrdersRoute;
+  protected readonly numbers = new SalesOrderNumbers();
   readonly view = input.required<'sales' | 'overdue' | 'unconfirmed'>();
   /** Only the orders with this tag. */
   readonly tag = input<string | null>(null);
@@ -271,6 +277,12 @@ export class OrderPurchaseList {
       this.items.set(result.value.items);
       this.next.set(result.value.next);
       this.message.set(null);
+      void this.numbers.read(
+        result.value.items.map(
+          (order) => order.salesOrderId ?? order.forSalesOrderId,
+        ),
+        signal,
+      );
     } else
       this.message.set(result.kind === 'denied' ? 'denied' : 'unavailable');
   }
@@ -364,7 +376,10 @@ export class OrderPurchaseList {
         {
           key: 'sales',
           label: t('orderPurchaseListSalesOrder'),
-          sort: (order) => order.salesOrderId ?? order.forSalesOrderId,
+          sort: (order) => {
+            const id = order.salesOrderId ?? order.forSalesOrderId;
+            return id && (this.numbers.of(id) ?? id);
+          },
         },
         {
           key: 'tags',
