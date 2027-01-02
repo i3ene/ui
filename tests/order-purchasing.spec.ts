@@ -1059,6 +1059,8 @@ test('fixture: purchase orders for Sales orders page by cursor and filter overdu
   await expect(
     main.getByRole('button', { name: 'Remove filter: Overdue' }),
   ).toBeVisible();
+  // The choice is a chip now; the select is ready for the next one.
+  await expect(show).toHaveValue('');
   const late = main.getByRole('table', { name: 'Overdue purchase orders' });
   await expect(late).toContainText('PO-00000042');
   await expect(late).toContainText('Overdue');
@@ -1515,9 +1517,22 @@ test('fixture: reorder to the minimum stock drafts, issues and mails a purchase 
   await mail.getByRole('button', { name: 'Send mail' }).click();
   await expect(mail).toHaveCount(0);
   await expect(created).toContainText('Sent to orders@drive-works.example.');
+  // The goods did not come: the supplier is asked for a new date.
+  await created
+    .getByRole('button', { name: 'Ask for the delivery date' })
+    .click();
+  const question = page.getByRole('dialog', {
+    name: 'Ask for the delivery date of PO-00000042',
+  });
+  await expect(question.getByLabel('Text')).toHaveValue(
+    /PO-00000042 has not arrived completely yet\. We expected it on Jan 6, 2027\./,
+  );
+  await question.getByRole('button', { name: 'Send mail' }).click();
+  await expect(question).toHaveCount(0);
   expect(posts.map((post) => post.path)).toEqual([
     '/v1/procurement/reorder-purchase-orders',
     `/v1/procurement/order-purchase-orders/${draft.purchase_order_id}/issue`,
+    '/v1/documents/mail/outbound',
     '/v1/documents/mail/outbound',
   ]);
   const record = { kind: 'order-purchase-order', id: draft.purchase_order_id };
@@ -1527,6 +1542,68 @@ test('fixture: reorder to the minimum stock drafts, issues and mails a purchase 
     about: record,
   });
   expect(posts[1].body.expected_revision).toBe(1);
+  expect(unexpected).toEqual([]);
+});
+
+test('fixture: reordering drafts for one supplier alone', async ({
+  page,
+  baseURL,
+}) => {
+  const other = {
+    ...supplier,
+    id: '00000000-0000-4000-8000-000000000599',
+    name: 'Synthetic Bolts',
+  };
+  const proposed = reorderProposal.purchase_orders[0];
+  const posts: unknown[] = [];
+  const unexpected = await openFixtureWorkspace(
+    page,
+    baseURL,
+    all,
+    (route, url) => {
+      const article = articleBySku(route, url);
+      if (article) return article;
+      if (url.pathname === '/v1/procurement/reorder-proposal')
+        return route.fulfill({
+          json: {
+            ...reorderProposal,
+            // Two orders of one supplier are drafted together.
+            purchase_orders: [
+              proposed,
+              proposed,
+              { ...proposed, supplier: other },
+            ],
+          },
+        });
+      if (url.pathname !== '/v1/procurement/reorder-purchase-orders')
+        return undefined;
+      const body = route.request().postDataJSON();
+      posts.push(body);
+      return route.fulfill({
+        status: 201,
+        json: {
+          command_id: body.command_id,
+          purchase_orders: [{ ...draft, sales_order_id: null }],
+          unresolved: [],
+        },
+      });
+    },
+  );
+  await visit(page, '/purchasing/reorder');
+  const main = page.getByRole('main');
+  const alone = main.getByRole('button', {
+    name: /^Draft for this supplier only/,
+  });
+  await expect(alone).toHaveCount(2);
+  await main
+    .getByRole('button', {
+      name: 'Draft for this supplier only: Synthetic Bolts',
+    })
+    .click();
+  await expect(
+    main.getByRole('region', { name: 'Drafts created' }),
+  ).toBeVisible();
+  expect(posts).toMatchObject([{ supplier_id: other.id }]);
   expect(unexpected).toEqual([]);
 });
 

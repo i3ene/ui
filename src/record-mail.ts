@@ -35,7 +35,7 @@ import {
   type MailPurpose,
   type MailRecord,
   type MailReference,
-  type OpenPayment,
+  type Reminder,
 } from './mail-api';
 import { mailErrorText } from './mail-errors';
 import { readMailboxStatus, type MailboxPurpose } from './mail-work-api';
@@ -109,7 +109,7 @@ export type DeliveryNoteMail = {
           <nabs-action-icon action="mail" />
           {{ sendLabel() }}
         </button>
-        @if (overdue()) {
+        @if (reminder(); as own) {
           <button
             hlmBtn
             variant="outline"
@@ -119,7 +119,7 @@ export type DeliveryNoteMail = {
             (click)="prepare(true)"
           >
             <nabs-action-icon action="mail" />
-            {{ t()('mailSendReminder') }}
+            {{ t()(reminders[own.of].send) }}
           </button>
         }
       }
@@ -335,10 +335,18 @@ export class RecordMail {
   /** Offer the sales invoice's EN 16931 XML as a second attachment, on by
    * default when Sales renders it (documents-v1 1.10). */
   readonly eInvoice = input(false);
-  /** The invoice is overdue: also offer to remind the customer of it. */
-  readonly overdue = input<OpenPayment | null>(null);
-  /** The open dialog is the reminder, not the invoice itself. */
-  private readonly reminding = signal(false);
+  /** An answer is missing: also offer to remind the partner of it. */
+  readonly reminder = input<Reminder | null>(null);
+  protected readonly reminders = {
+    payment: { send: 'mailSendReminder', title: 'mailTitleReminder' },
+    delivery: { send: 'mailAskDelivery', title: 'mailTitleAskDelivery' },
+    quotation: { send: 'mailFollowUp', title: 'mailTitleFollowUp' },
+  } as const satisfies Record<
+    Reminder['of'],
+    { send: Message; title: Message }
+  >;
+  /** What the open dialog reminds of; null for the record itself. */
+  private readonly reminding = signal<Reminder | null>(null);
   /** Records whose mail belongs here too, such as the order's quotation. */
   readonly alsoAbout = input<readonly { kind: string; id: string }[]>([]);
   /** Article versions the record orders; their drawings go with the PDF. */
@@ -383,10 +391,10 @@ export class RecordMail {
         'invoice-credit': 'mailTitleCredit',
       } as const satisfies Record<MailLetter, Message>
     )[letter];
-    return this.t()(this.reminding() ? 'mailTitleReminder' : key).replace(
-      '{number}',
-      this.number(),
-    );
+    const reminding = this.reminding();
+    return this.t()(
+      reminding ? this.reminders[reminding.of].title : key,
+    ).replace('{number}', this.number());
   });
   protected readonly attachmentName = computed(
     () => this.deliveryNote()?.fileName ?? `${this.number()}.pdf`,
@@ -516,8 +524,8 @@ export class RecordMail {
 
   async prepare(remind = false) {
     if (!this.canSend() || this.busy()) return;
-    const overdue = remind ? this.overdue() : null;
-    this.reminding.set(!!overdue);
+    const reminder = remind ? this.reminder() : null;
+    this.reminding.set(reminder);
     const signal = this.lifetime.signal;
     this.busy.set(true);
     this.notice.set({ key: 'busy', tone: 'neutral' });
@@ -534,7 +542,7 @@ export class RecordMail {
     }
     // Documents mails at most five attachments: the PDF and four drawings.
     const files = await versionAttachments(
-      this.articleVersions(),
+      reminder ? [] : this.articleVersions(),
       this.api.requestHeaders(),
       signal,
       4,
@@ -544,7 +552,7 @@ export class RecordMail {
     // reminder goes without: the customer books an e-invoice only once.
     const record = this.record();
     let xml: 'off' | 'ready' | 'missing' = 'off';
-    if (this.eInvoice() && !overdue && record.kind === 'sales-invoice') {
+    if (this.eInvoice() && !reminder && record.kind === 'sales-invoice') {
       const credit = this.creditId();
       const probe = await readInvoiceXml(
         record.id,
@@ -594,8 +602,8 @@ export class RecordMail {
       return;
     }
     const language = partner.profile?.language ?? 'en';
-    const template = overdue
-      ? reminderTemplate(language, this.number(), overdue)
+    const template = reminder
+      ? reminderTemplate(language, this.number(), reminder)
       : mailTemplate(
           this.letter() ?? this.record().kind,
           language,

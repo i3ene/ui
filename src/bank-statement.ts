@@ -373,7 +373,7 @@ const pickLimit = 20;
                 let-entry
               >
                 <span class="grid max-w-sm gap-0.5 whitespace-normal">
-                  @if (towards(entry); as hit) {
+                  @for (hit of towards(entry); track hit.key) {
                     <span
                       ><a
                         class="whitespace-nowrap"
@@ -656,7 +656,10 @@ export class BankStatement {
           tone: 'warning',
         };
       case 'several':
-        return { label: 'bankStatementSeveral', tone: 'warning' };
+        return {
+          label: 'bankStatementSeveral',
+          tone: entry.parts.length ? 'neutral' : 'warning',
+        };
       case 'unnamed': {
         const { proposal } = entry;
         if (this.otherPayer(entry))
@@ -690,7 +693,9 @@ export class BankStatement {
           ? 'bankStatementSettledHelp'
           : 'bankStatementExceedsHelp';
       case 'several':
-        return 'bankStatementSeveralHelp';
+        return entry.parts.length
+          ? 'bankStatementPartsHelp'
+          : 'bankStatementSeveralHelp';
       case 'unnamed': {
         if (this.otherPayer(entry))
           return this.picked(entry) ? null : 'bankStatementPayerDiffersHelp';
@@ -777,18 +782,15 @@ export class BankStatement {
     ];
   }
 
-  /** The invoice the payment goes to, for the last look. */
+  /** The invoices the payment goes to, for the last look. */
   protected towards(entry: BankEntry) {
-    const [named] = entry.invoices;
-    return (
-      (this.picks(entry) ? this.picked(entry) : null) ??
-      (named
-        ? {
-            ...this.hit(named.number, named),
-            detail: `${named.customer} · ${this.balance(named)}`,
-          }
-        : null)
-    );
+    const picked = this.picks(entry) ? this.picked(entry) : null;
+    return picked
+      ? [picked]
+      : entry.invoices.map((named) => ({
+          ...this.hit(named.number, named),
+          detail: `${named.customer} · ${this.balance(named)}`,
+        }));
   }
 
   /** What is special about recording it. */
@@ -808,6 +810,7 @@ export class BankStatement {
     return (
       entry.state === 'clear' ||
       entry.state === 'probably_recorded' ||
+      entry.parts.length > 0 ||
       this.picks(entry)
     );
   }
@@ -923,18 +926,29 @@ export class BankStatement {
       const target = this.target(entry);
       if (!target) continue;
       const grant = this.mark(entry) === 'grant';
-      const saved = await recordPayment(
-        target.id,
-        entry.commandId,
-        {
-          ...entry,
-          second: entry.second || this.again(entry),
-          cashDiscount: grant || this.settles(entry),
-          lateCashDiscount: grant,
-        },
-        this.api.requestHeaders(),
-        new AbortController().signal,
-      );
+      const payment = {
+        ...entry,
+        second: entry.second || this.again(entry),
+        cashDiscount: grant || this.settles(entry),
+        lateCashDiscount: grant,
+      };
+      const save = (
+        invoiceId: string,
+        { commandId, amount }: { commandId: string; amount: string },
+      ) =>
+        recordPayment(
+          invoiceId,
+          commandId,
+          { ...payment, amount },
+          this.api.requestHeaders(),
+          new AbortController().signal,
+        );
+      const [first, ...others] = entry.parts;
+      let saved = await save(first?.invoiceId ?? target.id, first ?? entry);
+      for (const part of others) {
+        if (saved.kind !== 'ok' || this.api.scopedContext() !== context) break;
+        saved = await save(part.invoiceId, part);
+      }
       if (this.api.scopedContext() !== context) return;
       if (saved.kind === 'ok') {
         failures.delete(entry.commandId);

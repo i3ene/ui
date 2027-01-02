@@ -1099,13 +1099,25 @@ test('fixture: a company picks its region once and adds its own days', async ({
   });
   // Every week says how many of its days are missing, and which.
   const heads = page.getByRole('columnheader');
-  await expect(heads.filter({ hasText: '4 days closed' })).toContainText(
-    'Neujahr',
-  );
+  const names =
+    'Dec 28, 2026 – Dec 30, 2026 Company holidays, Jan 1, 2027 Neujahr';
+  await expect(heads.filter({ hasText: '4 days closed' })).toContainText(names);
   await expect(heads.filter({ hasText: 'Heilige Drei Könige' })).toContainText(
     '1 day closed',
   );
   await shot('holiday-weeks');
+  // Trying out says the same, also where a step is moved.
+  await page.getByRole('link', { name: 'Try out', exact: true }).click();
+  await expect(heads.filter({ hasText: '4 days closed' })).toContainText(names);
+  await page
+    .getByRole('button', { name: /^SO-.+, week \d+$/ })
+    .and(page.locator(':enabled'))
+    .first()
+    .click();
+  await expect(page.getByLabel('Start in')).toContainText('· 4 days closed');
+  await shot('holiday-try');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Workload' }).last().click();
 
   await page.getByRole('button', { name: 'Holidays' }).click();
   await expect(box.getByLabel('Region')).toHaveValue('BW');

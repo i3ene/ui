@@ -19,6 +19,7 @@ import { assemblyOrdersRoute } from './assembly-order-api';
 import { calculationsRoute } from './calculation-list-api';
 import { deliveredUnitsRoute } from './delivered-unit-api';
 import { documentsRoute } from './documents-api';
+import { goodsReceiptRoute } from './goods-receipt-route';
 import { inboundMailRoute } from './mail-api';
 import { partnersRoute } from './partner-api';
 import { purchaseDirectoryRoute } from './purchase-directory-api';
@@ -85,6 +86,7 @@ const routes: readonly (readonly [string, RecordKind])[] = [
   [recurringInvoicesRoute, 'invoice'],
   [supplierInvoicesRoute, 'invoice'],
   [purchaseDirectoryRoute, 'purchase-order'],
+  [goodsReceiptRoute, 'purchase-order'],
   [assemblyOrdersRoute, 'assembly-order'],
   [deliveredUnitsRoute, 'delivered-unit'],
   [serviceCasesRoute, 'delivered-unit'],

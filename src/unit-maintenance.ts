@@ -19,6 +19,7 @@ import {
   type UnitMaintenance as Maintenance,
 } from './delivered-unit-api';
 import type { Message } from './messages';
+import { isoDay } from './date-field';
 import { Preferences } from './preferences';
 import { Feedback, StatusLabel } from './ui';
 import { Values } from './values';
@@ -168,7 +169,7 @@ export class UnitMaintenance {
     Validators.pattern(/^\d+$/),
   ]);
   protected readonly due = computed(
-    () => (this.value()?.dueOn ?? '9') <= new Date().toISOString().slice(0, 10),
+    () => (this.value()?.dueOn ?? '9') <= isoDay(new Date()),
   );
   protected readonly every = computed(() => {
     const months = this.value()?.everyMonths;

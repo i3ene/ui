@@ -161,7 +161,7 @@ class SalesDirectoryHistory {
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
-      <nabs-mail-new class="mb-(--section-gap) block" step="sales-orders" />
+      <nabs-mail-new step="sales-orders" />
       <section
         nabsListPanel
         headingId="sales-saved-orders"

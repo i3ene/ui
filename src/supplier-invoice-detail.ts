@@ -258,9 +258,19 @@ const marks: Record<string, readonly string[]> = {
           </nabs-record-head>
           <!-- What does not match comes first, also on a phone. -->
           @if (saved.check.deviations.length) {
-            <div hlmAlert variant="destructive" class="mb-4">
+            <!-- An approval accepted exactly these. -->
+            @let accepted = !!saved.decision?.acceptedDeviations.length;
+            <div
+              hlmAlert
+              [variant]="accepted ? 'default' : 'destructive'"
+              class="mb-4"
+            >
               <svg lucideTriangleAlert aria-hidden="true"></svg>
-              <p hlmAlertTitle>{{ t()('siCheckDeviations') }}</p>
+              <p hlmAlertTitle>
+                {{
+                  t()(accepted ? 'siAcceptedDeviations' : 'siCheckDeviations')
+                }}
+              </p>
               <ul hlmAlertDescription class="m-0 ps-4">
                 @for (deviation of saved.check.deviations; track $index) {
                   <li>{{ deviationText(deviation) }}</li>
@@ -390,16 +400,6 @@ const marks: Record<string, readonly string[]> = {
               @if (decision.reason) {
                 <dt>{{ t()('siReason') }}</dt>
                 <dd>{{ decision.reason }}</dd>
-              }
-              @if (decision.acceptedDeviations.length) {
-                <dt>{{ t()('siAcceptedDeviations') }}</dt>
-                <dd>
-                  <ul class="m-0 ps-4">
-                    @for (entry of decision.acceptedDeviations; track $index) {
-                      <li>{{ entry }}</li>
-                    }
-                  </ul>
-                </dd>
               }
             }
             @if (saved.payment; as payment) {

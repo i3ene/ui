@@ -101,7 +101,12 @@ import { Values } from './values';
           aria-labelledby="reorder-proposal"
           [title]="t()('reorderProposal')"
         >
-          <nabs-proposed-orders [orders]="current.purchaseOrders" />
+          <nabs-proposed-orders
+            [orders]="current.purchaseOrders"
+            [draftable]="canDraft()"
+            [busy]="busy()"
+            (draft)="create($event)"
+          />
           @if (current.unresolved.length) {
             <h3 class="m-0 text-sm font-semibold">
               {{ t()('orderPurchasingUnresolved') }}
@@ -228,7 +233,7 @@ export class Reorder {
   });
   private lifetime = new AbortController();
   // Reused only to repeat the same command after an unconfirmed answer.
-  private commandId: string | null = null;
+  private command: { id: string; supplier?: string } | null = null;
 
   constructor() {
     effect(() => {
@@ -265,14 +270,17 @@ export class Reorder {
       );
   }
 
-  protected async create() {
+  /** Drafts every proposed purchase order, or only those of one supplier. */
+  protected async create(supplier?: string) {
     if (this.busy()) return;
-    this.commandId ??= crypto.randomUUID();
+    if (!this.command || this.command.supplier !== supplier)
+      this.command = { id: crypto.randomUUID(), supplier };
     const signal = this.lifetime.signal;
     this.busy.set(true);
     this.writeMessage.set('busy');
     const result = await createReorderDrafts(
-      this.commandId,
+      this.command.id,
+      supplier,
       this.api.requestHeaders(),
       signal,
     );
@@ -282,12 +290,12 @@ export class Reorder {
       this.writeMessage.set('orderPurchasingUnknown');
       return;
     }
-    this.commandId = null;
+    this.command = null;
     if (result.kind === 'ok') {
       const drafts = result.value.purchaseOrders;
       this.writeMessage.set(null);
       await this.load();
-      this.created.set(drafts);
+      this.created.update((earlier) => [...drafts, ...earlier]);
       return;
     }
     if (result.kind === 'conflict') await this.load();

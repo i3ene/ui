@@ -570,9 +570,13 @@ const earliest = () => {
             [pdfPath]="pdfPath()"
             [eInvoice]="true"
             [sendable]="!item?.cancellation"
-            [overdue]="
+            [reminder]="
               item?.status === 'overdue'
-                ? { dueDate: saved.dueDate, remaining: item!.remaining }
+                ? {
+                    of: 'payment',
+                    dueDate: saved.dueDate,
+                    remaining: item!.remaining,
+                  }
                 : null
             "
             audience="customer"

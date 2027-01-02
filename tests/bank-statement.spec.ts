@@ -319,6 +319,48 @@ test('fixture: a payment that names an order leads to that order', async ({
   await expect(row(2).getByRole('combobox')).toHaveValue('');
 });
 
+test('fixture: a payment for several invoices is recorded on each of them in one step', async ({
+  page,
+  baseURL,
+}) => {
+  const open = [invoice(10, '50.00'), invoice(11, '40.00')];
+  const both = entry(1, '90.00', 'several', { invoices: open });
+  const part = (n: number, amount: string) => ({
+    invoice_id: uuid(n),
+    payment: {
+      ...both.payment,
+      command_id: uuid(n + 700),
+      amount: eur(amount),
+    },
+  });
+  const parts = [part(10, '50.00'), part(11, '40.00')];
+  const sales: Parameters<typeof serve>[2] = {
+    read: { json: { items: [{ ...both, parts }] } },
+    pay: () => {
+      const invoices = [10, 11].map((n) => invoice(n, '0.00', 'paid'));
+      sales.read = {
+        json: { items: [{ ...both, state: 'recorded', invoices }] },
+      };
+      return undefined;
+    },
+  };
+  const { payments, main, row, pick, book } = await serve(page, baseURL, sales);
+  await main.locator('input[type=file]').setInputFiles(file);
+  await expect(row(1)).toContainText('exactly what is open on these invoices');
+  // It is offered, but a person chooses it.
+  await expect(pick(1)).not.toBeChecked();
+  await pick(1).click();
+  await book();
+  await expect(row(1)).toContainText('Recorded');
+  await expect(row(1).getByRole('link')).toHaveCount(2);
+  expect(payments).toEqual(
+    parts.map(({ invoice_id, payment }) => ({
+      path: `/v1/sales/invoices/${invoice_id}/payments`,
+      body: payment,
+    })),
+  );
+});
+
 test('fixture: a payment typed in by hand before is not recorded with the clear ones', async ({
   page,
   baseURL,

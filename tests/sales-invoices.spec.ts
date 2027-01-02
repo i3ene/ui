@@ -359,7 +359,7 @@ test('fixture: a payment someone else recorded is shown before a second one is',
   };
   await fill();
   // Meanwhile a colleague records the same transfer.
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString('sv');
   payments.get(overdue.id)?.push({
     payment: {
       command_id: '00000000-0000-4000-8000-000000000777',

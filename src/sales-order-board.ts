@@ -6,6 +6,7 @@ import { ActionIcon } from './action-icon';
 import { ArticleApi } from './article-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
+import { isoDay } from './date-field';
 import { RecordBoard, type BoardView } from './record-board';
 import { readBoard, type Board, type RecordStage } from './record-file-api';
 import { recordTitle } from './record-texts';
@@ -263,7 +264,7 @@ export class SalesOrderBoard {
       if (due !== 'all') {
         const until = new Date();
         until.setDate(until.getDate() + dueDays[due]);
-        query.set('due_to', until.toISOString().slice(0, 10));
+        query.set('due_to', isoDay(until));
       }
       const path = query.size
         ? `${salesOrderBoardPath}?${query}`

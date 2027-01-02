@@ -99,17 +99,19 @@ export function serviceCaseNumber(text: string): string | null {
 
 export interface ServiceCasePage {
   cases: ServiceCase[];
-  more: boolean;
+  /** The position of the next page, newest first. */
+  next: string | null;
 }
 
 export function listServiceCases(
   filter: {
     unitId?: string;
     customerId?: string | null;
-    state?: 'open';
+    state?: 'open' | 'done';
     /** The most urgent first, at most 200. */
     order?: 'due';
     number?: string;
+    after?: string;
   },
   call: OwnerCall,
 ) {
@@ -119,11 +121,12 @@ export function listServiceCases(
   if (filter.state) query.set('state', filter.state);
   if (filter.order) query.set('order', filter.order);
   if (filter.number) query.set('number', filter.number);
+  if (filter.after) query.set('after', filter.after);
   return ownerRead(`${path}?${query}`, call, (raw): ServiceCasePage | null => {
     if (!object(raw) || !Array.isArray(raw['items'])) return null;
     const cases = raw['items'].map(decodeServiceCase);
     return cases.every(Boolean)
-      ? { cases: cases as ServiceCase[], more: !!raw['next_after'] }
+      ? { cases: cases as ServiceCase[], next: text(raw['next_after']) }
       : null;
   });
 }

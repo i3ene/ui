@@ -79,7 +79,7 @@ type Loaded =
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
-      <nabs-mail-new class="mb-(--section-gap) block" step="quotations" />
+      <nabs-mail-new step="quotations" />
       <section
         nabsListPanel
         headingId="sales-quotation-results"

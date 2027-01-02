@@ -1,5 +1,7 @@
 import { RecordIcon } from './record-icon';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { ActionIcon } from './action-icon';
 import { RouterLink } from '@angular/router';
 import { ArticleVersionBadge } from './article-version';
 import { ArticleApi } from './article-api';
@@ -17,6 +19,8 @@ import { Values } from './values';
 @Component({
   selector: 'nabs-proposed-orders',
   imports: [
+    ActionIcon,
+    HlmButtonImports,
     RecordIcon,
     ArticleVersionBadge,
     PriceBreakNote,
@@ -24,32 +28,52 @@ import { Values } from './values';
     RouterLink,
   ],
   template: `
-    @for (order of orders(); track $index) {
+    @for (order of orders(); track $index; let index = $index) {
       <article
         class="rounded-sm border px-3 py-2"
         [attr.aria-label]="order.supplier.name"
       >
-        <h3 class="m-0 text-sm font-semibold">
-          <a
-            [routerLink]="[partnersRoute, order.supplier.id, 'file']"
-            [queryParams]="scopeQuery()"
-            ><nabs-record-icon
-              class="me-1.5 align-[-0.15em]"
-              kind="partner"
-            /><bdi>{{ order.supplier.name }}</bdi>
-            <span class="font-mono text-muted-foreground">
-              {{ order.supplier.code }}</span
-            ></a
-          >
-        </h3>
-        <p class="m-0">
-          {{ t()('orderPurchasingExpected') }}:
-          {{ format().date(order.expectedDate) }}
-          @if (order.total !== null) {
-            · {{ t()('orderPurchasingTotal') }}:
-            {{ format().money(order.total, order.currency) }}
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="m-0 text-sm font-semibold">
+              <a
+                [routerLink]="[partnersRoute, order.supplier.id, 'file']"
+                [queryParams]="scopeQuery()"
+                ><nabs-record-icon
+                  class="me-1.5 align-[-0.15em]"
+                  kind="partner"
+                /><bdi>{{ order.supplier.name }}</bdi>
+                <span class="font-mono text-muted-foreground">
+                  {{ order.supplier.code }}</span
+                ></a
+              >
+            </h3>
+            <p class="m-0">
+              {{ t()('orderPurchasingExpected') }}:
+              {{ format().date(order.expectedDate) }}
+              @if (order.total !== null) {
+                · {{ t()('orderPurchasingTotal') }}:
+                {{ format().money(order.total, order.currency) }}
+              }
+            </p>
+          </div>
+          @if (offered().has(index)) {
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              [attr.aria-label]="
+                t()('reorderCreateOne') + ': ' + order.supplier.name
+              "
+              [disabled]="busy()"
+              (click)="draft.emit(order.supplier.id)"
+            >
+              <nabs-action-icon action="create" />
+              {{ t()('reorderCreateOne') }}
+            </button>
           }
-        </p>
+        </div>
         <ul class="my-1 ps-4">
           @for (line of order.lines; track $index) {
             <li>
@@ -126,6 +150,17 @@ export class ProposedOrders {
   protected readonly t = inject(Preferences).t;
   protected readonly format = inject(Values).format;
   readonly orders = input.required<readonly ProposedOrder[]>();
+  /** Offers to draft the orders of one supplier, when there are several. */
+  readonly draftable = input(false);
+  readonly busy = input(false);
+  /** The supplier to draft for. */
+  readonly draft = output<string>();
+  /** The first order of each supplier; its other ones are drafted with it. */
+  protected readonly offered = computed(() => {
+    const suppliers = this.orders().map((order) => order.supplier.id);
+    const first = new Set(suppliers.map((id) => suppliers.indexOf(id)));
+    return this.draftable() && first.size > 1 ? first : new Set<number>();
+  });
   protected readonly partnersRoute = partnersRoute;
   /** What a full pack brings beyond the need. */
   protected over(ordered: string, needed: string) {

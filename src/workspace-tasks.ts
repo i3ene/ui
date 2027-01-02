@@ -1,5 +1,5 @@
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { DateField } from './date-field';
+import { DateField, isoDay } from './date-field';
 import { NgTemplateOutlet } from '@angular/common';
 import { RequiredFields } from './required-fields';
 import {
@@ -57,8 +57,6 @@ import {
   type TaskSource,
   type WorkTask,
 } from './workspace-tasks-api';
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 export const personInitials = (name: string) =>
   name
@@ -457,14 +455,14 @@ export class AbsenceDialog {
   readonly busy = signal(false);
   readonly notice = signal<Message | null>(null);
   readonly until = new FormControl('', { nonNullable: true });
-  first = today();
+  first = isoDay(new Date());
 
   /** `person` null: oneself. */
   open(
     current: Absence | null,
     person: { id: string; name: string } | null = null,
   ) {
-    this.first = today();
+    this.first = isoDay(new Date());
     this.person.set(person);
     this.current.set(current);
     this.until.setValue(current?.absent ? (current.until ?? '') : '');
@@ -475,7 +473,7 @@ export class AbsenceDialog {
   async save(absent: boolean, ctx: { close: () => void }) {
     if (absent && this.until.invalid) return;
     const until = this.until.value;
-    if (absent && until && until < today()) {
+    if (absent && until && until < isoDay(new Date())) {
       this.notice.set('absenceInvalid');
       return;
     }
@@ -820,7 +818,7 @@ export class WorkspaceTasks {
   private readonly preferences = inject(Preferences);
   protected readonly t = this.preferences.t;
   protected readonly format = inject(Values).format;
-  protected readonly day = today();
+  protected readonly day = isoDay(new Date());
   protected readonly icon = taskIcon;
   protected readonly recordKind = recordKind;
   protected readonly initials = personInitials;

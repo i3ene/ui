@@ -678,6 +678,11 @@ test('fixture: a mail becomes a service case, and recording the work closes it',
   await visit('/service-cases');
   await expect(main.getByRole('link', { name: 'SF-00000003' })).toBeVisible();
   await expect(main.getByRole('link', { name: 'SF-00000005' })).toHaveCount(0);
+  // And those that are done.
+  await main.getByLabel('Status').selectOption('Done');
+  await expect(main.getByRole('link', { name: 'SF-00000005' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'SF-00000003' })).toHaveCount(0);
+  await expect(main).not.toContainText('overdue');
 });
 
 test('fixture: Service lists what is due first; finishing the commissioning starts the warranty', async ({
