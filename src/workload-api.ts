@@ -458,6 +458,60 @@ export const stepAssemblies = (job: Job, step: PlannedStep) =>
 export function readWorkload(call: OwnerCall, quotation?: string) {
   return ownerRead(`${path}${counting(quotation)}`, call, decodeWorkload);
 }
+/** "Can we do this?" for a quotation (getQuotationPromise). */
+export interface QuotationPromise {
+  delivery_date?: string;
+  /** At the end of the queue; absent while no machine group can do it. */
+  ready?: string;
+  late: boolean;
+  waits_at?: string;
+  full_week: boolean;
+  /** Work that no machine group does. */
+  not_planned?: string[];
+  /** In front of others, if it is too late at the end. */
+  first?: {
+    ready?: string;
+    late: boolean;
+    delayed: {
+      id: string;
+      number?: string;
+      customer?: string;
+      delivery_date?: string;
+      ready?: string;
+    }[];
+  };
+  /** In time with these hours at one machine group. */
+  more_hours?: Pick<Relief, 'way' | 'shift' | 'hours'> & { group: string };
+}
+
+function decodePromise(value: unknown): QuotationPromise | null {
+  if (!object(value) || typeof value['full_week'] !== 'boolean') return null;
+  const ready = (row: Fields) =>
+    typeof row['late'] === 'boolean' &&
+    (row['ready'] === undefined || day(row['ready']));
+  const { first, more_hours: more, not_planned: left } = value;
+  return ready(value) &&
+    (left === undefined || (Array.isArray(left) && left.every(text))) &&
+    (first === undefined ||
+      (object(first) &&
+        ready(first) &&
+        list(first['delayed'], (row) => text(row['id'])))) &&
+    (more === undefined ||
+      (object(more) &&
+        text(more['group']) &&
+        list(more['hours'], (own) => day(own['from']) && day(own['through'])) &&
+        (more['hours'] as unknown[]).length > 0))
+    ? (value as unknown as QuotationPromise)
+    : null;
+}
+
+export const readPromise = (quotation: string, call: OwnerCall) =>
+  ownerRead(
+    `${path}/quotations/${encodeURIComponent(quotation)}`,
+    call,
+    decodePromise,
+  );
+
 const counting = (quotation?: string) =>
   quotation ? `?${new URLSearchParams({ quotation })}` : '';
 
