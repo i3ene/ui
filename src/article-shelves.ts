@@ -79,37 +79,77 @@ type Moving = {
         }
         @for (warehouse of warehouses(); track warehouse.warehouseId) {
           <p class="m-0 mb-2 font-medium">{{ figures(warehouse) }}</p>
-          <table hlmTable class="w-auto">
-            <thead hlmTHead>
-              <tr hlmTr>
-                <th hlmTh scope="col">{{ t()('shelfColumn') }}</th>
-                <th hlmTh scope="col" class="text-right">
-                  {{
-                    warehouse.unit === 'EA'
-                      ? t()('shelfPieces')
-                      : format().unit(warehouse.unit)
-                  }}
-                </th>
-                @if (canMove()) {
-                  <th hlmTh scope="col">
-                    <span class="sr-only">{{ t()('shelfMove') }}</span>
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody hlmTBody>
-              @for (row of warehouse.shelves; track row.id) {
+          @if (warehouse.shelves.length || warehouse.unshelved > 0) {
+            <table hlmTable class="w-auto">
+              <thead hlmTHead>
                 <tr hlmTr>
-                  <td hlmTd class="whitespace-normal">
-                    <bdi class="font-mono">{{ codeOf(row) }}</bdi>
-                    <span class="text-muted-foreground"> · {{ row.name }}</span>
-                  </td>
-                  <td hlmTd class="text-right tabular-nums">
-                    {{ count(row.pieces) }}
-                  </td>
+                  <th hlmTh scope="col">{{ t()('shelfColumn') }}</th>
+                  <th hlmTh scope="col" class="text-right">
+                    {{
+                      warehouse.unit === 'EA'
+                        ? t()('shelfPieces')
+                        : format().unit(warehouse.unit)
+                    }}
+                  </th>
                   @if (canMove()) {
-                    <td hlmTd>
-                      @if (row.pieces > 0) {
+                    <th hlmTh scope="col">
+                      <span class="sr-only">{{ t()('shelfMove') }}</span>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody hlmTBody>
+                @for (row of warehouse.shelves; track row.id) {
+                  <tr hlmTr>
+                    <td hlmTd class="whitespace-normal">
+                      <bdi class="font-mono">{{ codeOf(row) }}</bdi>
+                      <span class="text-muted-foreground">
+                        · {{ row.name }}</span
+                      >
+                    </td>
+                    <td hlmTd class="text-right tabular-nums">
+                      {{ count(row.pieces) }}
+                    </td>
+                    @if (canMove()) {
+                      <td hlmTd>
+                        @if (row.pieces > 0) {
+                          <button
+                            hlmBtn
+                            variant="outline"
+                            size="sm"
+                            type="button"
+                            [attr.aria-label]="
+                              t()('shelfMoveFrom')
+                                .replace(
+                                  '{pieces}',
+                                  format().quantity(
+                                    '' + row.pieces,
+                                    warehouse.unit
+                                  )
+                                )
+                                .replace('{shelf}', row.code)
+                            "
+                            (click)="start(warehouse, row, row.pieces)"
+                          >
+                            <nabs-action-icon action="move" />{{
+                              t()('shelfMove')
+                            }}
+                          </button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+                @if (warehouse.unshelved > 0) {
+                  <tr hlmTr>
+                    <td hlmTd class="whitespace-normal text-muted-foreground">
+                      {{ t()('shelfNone') }}
+                    </td>
+                    <td hlmTd class="text-right tabular-nums">
+                      {{ count(warehouse.unshelved) }}
+                    </td>
+                    @if (canMove()) {
+                      <td hlmTd>
                         <button
                           hlmBtn
                           variant="outline"
@@ -120,59 +160,25 @@ type Moving = {
                               .replace(
                                 '{pieces}',
                                 format().quantity(
-                                  '' + row.pieces,
+                                  '' + warehouse.unshelved,
                                   warehouse.unit
                                 )
                               )
-                              .replace('{shelf}', row.code)
+                              .replace('{shelf}', t()('shelfNone'))
                           "
-                          (click)="start(warehouse, row, row.pieces)"
+                          (click)="start(warehouse, null, warehouse.unshelved)"
                         >
                           <nabs-action-icon action="move" />{{
                             t()('shelfMove')
                           }}
                         </button>
-                      }
-                    </td>
-                  }
-                </tr>
-              }
-              @if (warehouse.unshelved > 0) {
-                <tr hlmTr>
-                  <td hlmTd class="whitespace-normal text-muted-foreground">
-                    {{ t()('shelfNone') }}
-                  </td>
-                  <td hlmTd class="text-right tabular-nums">
-                    {{ count(warehouse.unshelved) }}
-                  </td>
-                  @if (canMove()) {
-                    <td hlmTd>
-                      <button
-                        hlmBtn
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        [attr.aria-label]="
-                          t()('shelfMoveFrom')
-                            .replace(
-                              '{pieces}',
-                              format().quantity(
-                                '' + warehouse.unshelved,
-                                warehouse.unit
-                              )
-                            )
-                            .replace('{shelf}', t()('shelfNone'))
-                        "
-                        (click)="start(warehouse, null, warehouse.unshelved)"
-                      >
-                        <nabs-action-icon action="move" />{{ t()('shelfMove') }}
-                      </button>
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         }
         @if (moving(); as move) {
           <form

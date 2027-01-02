@@ -333,7 +333,7 @@ export class ArticleSuppliers {
   protected readonly columns = computed((): RecordColumn<FurtherSupplier>[] => {
     const t = this.t();
     return [
-      { key: 'supplier', label: t('supplier'), header: true },
+      { key: 'supplier', label: t('supplier'), header: true, wrap: true },
       {
         key: 'number',
         label: t('articleFurtherSupplierNumber'),
