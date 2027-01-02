@@ -283,6 +283,11 @@ import { clock, readWorkOnRecord, type WorkOnRecord } from './working-time-api';
     }
     <nabs-feedback tone="error" [message]="problem() ? t()(problem()!) : ''" />
     @if (mayWrite()) {
+      @if (job().steps_from === 'calculation' && job().steps.length) {
+        <p class="m-0 text-sm text-muted-foreground">
+          {{ t()('workStepsCalculated') }}
+        </p>
+      }
       <button
         hlmBtn
         type="button"
