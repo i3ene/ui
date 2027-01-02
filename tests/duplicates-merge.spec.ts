@@ -80,6 +80,7 @@ test('fixture: merge two partners, keeping the one the person chooses', async ({
         merged: { id: right.id, code: right.code, name: right.name },
         moved_tags: 1,
         moved_images: 0,
+        moved_suppliers: 0,
         replayed: false,
       },
     });

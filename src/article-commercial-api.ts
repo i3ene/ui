@@ -71,6 +71,8 @@ export type ArticleCommercial = {
     /** The supplier's own number for the article (core#722). */
     supplierArticleNumber: string | null;
   } | null;
+  /** Who else sells the article, in the order they were entered. */
+  furtherSuppliers: FurtherSupplier[];
   /** In the unit the article is counted in; null when no minimum is kept. */
   minimumStock: PartQuantity | null;
   /** Each unit ships with its own serial number. */
@@ -86,6 +88,15 @@ export type ArticleCommercial = {
   updatedAt: string | null;
   updatedBy: string | null;
 };
+/** Another supplier with its own article number, price and lead time. */
+export type FurtherSupplier = {
+  partnerId: string;
+  leadTimeDays: number;
+  supplierArticleNumber: string | null;
+  purchasePrice: CommercialPrice | null;
+  purchasePriceBreaks: PriceBreak[];
+};
+export const maxFurtherSuppliers = 10;
 /** `invalid`: Master Data reported facts this Workspace cannot read. */
 export type CommercialRead = ArticleCommercial | 'invalid' | null;
 
@@ -186,6 +197,49 @@ export const isSupplierArticleNumber = (value: unknown): value is string =>
   value.length <= 64 &&
   /^\S(?:[^\x00-\x1f\x7f]*\S)?$/.test(value);
 
+/** What a supplier's entry says beside its prices, or null if unreadable. */
+function decodeTerms(
+  value: unknown,
+): NonNullable<ArticleCommercial['preferredSupplier']> | null {
+  if (
+    !object(value) ||
+    !isDirectoryId(value.partner_id) ||
+    !Number.isInteger(value.lead_time_days) ||
+    (value.lead_time_days as number) < 0 ||
+    (value.lead_time_days as number) > 365 ||
+    (value.supplier_article_number !== undefined &&
+      !isSupplierArticleNumber(value.supplier_article_number))
+  )
+    return null;
+  return {
+    partnerId: value.partner_id.toLowerCase(),
+    leadTimeDays: value.lead_time_days as number,
+    supplierArticleNumber:
+      (value.supplier_article_number as string | undefined) ?? null,
+  };
+}
+
+function decodeFurther(value: unknown): FurtherSupplier[] | 'invalid' {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > maxFurtherSuppliers)
+    return 'invalid';
+  const suppliers: FurtherSupplier[] = [];
+  for (const entry of value) {
+    const terms = decodeTerms(entry);
+    const price = object(entry) ? decodePrice(entry.purchase_price) : 'invalid';
+    const breaks = object(entry)
+      ? decodeBreaks(entry.purchase_price_breaks)
+      : 'invalid';
+    if (!terms || price === 'invalid' || breaks === 'invalid') return 'invalid';
+    suppliers.push({
+      ...terms,
+      purchasePrice: price,
+      purchasePriceBreaks: breaks,
+    });
+  }
+  return suppliers;
+}
+
 /** Commercial facts from an Article read; null when Master Data reports none. */
 export function decodeCommercial(value: unknown): CommercialRead {
   if (!object(value) || !('commercial' in value) || value.commercial == null)
@@ -195,7 +249,11 @@ export function decodeCommercial(value: unknown): CommercialRead {
     return 'invalid';
   const salesPrice = decodePrice(facts.sales_price);
   const purchasePrice = decodePrice(facts.purchase_price);
-  const supplier = facts.preferred_supplier;
+  const supplier =
+    facts.preferred_supplier === undefined
+      ? null
+      : decodeTerms(facts.preferred_supplier);
+  const further = decodeFurther(facts.further_suppliers);
   if (salesPrice === 'invalid' || purchasePrice === 'invalid') return 'invalid';
   const salesPriceBreaks = decodeBreaks(facts.sales_price_breaks);
   const purchasePriceBreaks = decodeBreaks(facts.purchase_price_breaks);
@@ -204,14 +262,8 @@ export function decodeCommercial(value: unknown): CommercialRead {
   const minimum = partQuantity(facts.minimum_stock);
   if (facts.minimum_stock != null && !minimum) return 'invalid';
   if (
-    supplier !== undefined &&
-    (!object(supplier) ||
-      !isDirectoryId(supplier.partner_id) ||
-      !Number.isInteger(supplier.lead_time_days) ||
-      (supplier.lead_time_days as number) < 0 ||
-      (supplier.lead_time_days as number) > 365 ||
-      (supplier.supplier_article_number !== undefined &&
-        !isSupplierArticleNumber(supplier.supplier_article_number)))
+    (facts.preferred_supplier !== undefined && !supplier) ||
+    further === 'invalid'
   )
     return 'invalid';
   const serial = facts.serial_numbered;
@@ -230,14 +282,8 @@ export function decodeCommercial(value: unknown): CommercialRead {
     purchasePrice,
     salesPriceBreaks,
     purchasePriceBreaks,
-    preferredSupplier: object(supplier)
-      ? {
-          partnerId: (supplier.partner_id as string).toLowerCase(),
-          leadTimeDays: supplier.lead_time_days as number,
-          supplierArticleNumber:
-            (supplier.supplier_article_number as string | undefined) ?? null,
-        }
-      : null,
+    preferredSupplier: supplier,
+    furtherSuppliers: further,
     minimumStock: minimum,
     serialNumbered: serial === true,
     lotTracked: facts.lot_tracked === true,
@@ -320,38 +366,70 @@ async function problemDetail(response: Response): Promise<string | null> {
   }
 }
 
-/** Replaces all commercial facts at the reviewed Article revision. */
-export async function setArticleCommercial(
+type Write = (
   article: Article,
-  input: CommercialInput,
   headers: Record<string, string>,
   signal: AbortSignal,
-): Promise<CommercialResult> {
-  if (!isArticleId(article.id)) return { kind: 'missing' };
-  try {
-    const response = await fetch(`/v1/articles/${article.id}/set-commercial`, {
-      method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expected_revision: article.revision, ...input }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-      cache: 'no-store',
-      redirect: 'error',
-    });
-    if (response.status === 401 || response.status === 403)
-      return { kind: 'denied' };
-    if (response.status === 404) return { kind: 'missing' };
-    if (response.status === 409) return { kind: 'conflict' };
-    if (response.status === 400 || response.status === 422)
-      return { kind: 'invalid', detail: await problemDetail(response) };
-    if (!response.ok) return { kind: 'unavailable' };
-    const body = await readBoundedJson(response);
-    const saved = decodeArticle(body);
-    return saved &&
-      saved.id.toLowerCase() === article.id.toLowerCase() &&
-      saved.revision === article.revision + 1
-      ? { kind: 'saved', article: saved, commercial: decodeCommercial(body) }
-      : { kind: 'unavailable' };
-  } catch {
-    return { kind: 'unavailable' };
-  }
-}
+) => Promise<CommercialResult>;
+
+/** Replaces all commercial facts at the reviewed Article revision. */
+export const setArticleCommercial = (
+  article: Article,
+  input: CommercialInput,
+  ...call: [Record<string, string>, AbortSignal]
+) => write('POST', 'set-commercial', input)(article, ...call);
+
+/** Replaces who else sells the article. A caller who may not see purchase
+ * prices sends none; Master Data keeps the stored ones. */
+export const setFurtherSuppliers = (suppliers: FurtherSupplier[]): Write =>
+  write('PUT', 'further-suppliers', {
+    suppliers: suppliers.map((supplier) => ({
+      partner_id: supplier.partnerId,
+      lead_time_days: supplier.leadTimeDays,
+      ...(supplier.supplierArticleNumber
+        ? { supplier_article_number: supplier.supplierArticleNumber }
+        : {}),
+      ...(supplier.purchasePrice
+        ? { purchase_price: supplier.purchasePrice }
+        : {}),
+      ...(supplier.purchasePrice && supplier.purchasePriceBreaks.length
+        ? { purchase_price_breaks: supplier.purchasePriceBreaks }
+        : {}),
+    })),
+  });
+
+/** Makes a further supplier the preferred one, and the other way round. */
+export const preferSupplier = (partnerId: string): Write =>
+  write('POST', 'prefer-supplier', { partner_id: partnerId });
+
+const write =
+  (method: 'POST' | 'PUT', path: string, input: object): Write =>
+  async (article, headers, signal) => {
+    if (!isArticleId(article.id)) return { kind: 'missing' };
+    try {
+      const response = await fetch(`/v1/articles/${article.id}/${path}`, {
+        method,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expected_revision: article.revision, ...input }),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+        cache: 'no-store',
+        redirect: 'error',
+      });
+      if (response.status === 401 || response.status === 403)
+        return { kind: 'denied' };
+      if (response.status === 404) return { kind: 'missing' };
+      if (response.status === 409) return { kind: 'conflict' };
+      if (response.status === 400 || response.status === 422)
+        return { kind: 'invalid', detail: await problemDetail(response) };
+      if (!response.ok) return { kind: 'unavailable' };
+      const body = await readBoundedJson(response);
+      const saved = decodeArticle(body);
+      return saved &&
+        saved.id.toLowerCase() === article.id.toLowerCase() &&
+        saved.revision === article.revision + 1
+        ? { kind: 'saved', article: saved, commercial: decodeCommercial(body) }
+        : { kind: 'unavailable' };
+    } catch {
+      return { kind: 'unavailable' };
+    }
+  };

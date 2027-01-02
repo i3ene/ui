@@ -219,6 +219,7 @@ export function simulateAssistantPackage(state, method, path, query, body) {
         merged: side(body.duplicate_id),
         moved_tags: replayed ? 0 : 1,
         moved_images: 0,
+        moved_suppliers: 0,
         replayed,
       },
     };

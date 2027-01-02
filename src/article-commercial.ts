@@ -29,6 +29,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ArticleApi, type Article } from './article-api';
+import { ArticleSuppliers } from './article-suppliers';
 import {
   articleKindLabels,
   articleCommercialWrite,
@@ -48,6 +49,7 @@ import {
   type CommercialInput,
   type CommercialPrice,
   type CommercialRead,
+  type CommercialResult,
   type PriceBreak,
 } from './article-commercial-api';
 import type { Message } from './messages';
@@ -110,6 +112,7 @@ const breakDetails: Record<string, Message> = {
     HlmCheckbox,
     RequiredFields,
     ActionIcon,
+    ArticleSuppliers,
     Feedback,
     HlmButtonImports,
     HlmInputImports,
@@ -270,6 +273,15 @@ const breakDetails: Record<string, Message> = {
                 </div>
               }
             </div>
+          }
+          @if (known.kind !== 'service') {
+            <nabs-article-suppliers
+              [article]="article()"
+              [facts]="known"
+              [unit]="priceUnits().purchasePrice"
+              [writable]="canPrice()"
+              (changed)="suppliersSaved($event)"
+            />
           }
         }
       }
@@ -750,7 +762,9 @@ const breakDetails: Record<string, Message> = {
       }
       <nabs-feedback
         [tone]="
-          message() === 'busy' || message() === 'articleCommercialSaved'
+          message() === 'busy' ||
+          message() === 'articleCommercialSaved' ||
+          message() === 'articleFurtherSuppliersSaved'
             ? 'neutral'
             : 'error'
         "
@@ -1545,6 +1559,16 @@ export class ArticleCommercialFacts {
             : 'unavailable',
     );
     this.outdated.set(result.kind === 'conflict');
+  }
+
+  protected suppliersSaved(
+    result: Extract<CommercialResult, { kind: 'saved' }>,
+  ) {
+    const { article, commercial } = result;
+    if (this.controller) this.show(commercial, this.controller);
+    this.detail.set(null);
+    this.message.set('articleFurtherSuppliersSaved');
+    this.refreshedArticle.emit(article);
   }
 
   private saved(article: Article) {

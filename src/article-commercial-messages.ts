@@ -30,6 +30,24 @@ export const articleCommercialEn = {
   articleSupplierArticleNumberInput: 'Supplier article number (optional)',
   articleSupplierArticleNumberHelp:
     'The preferred supplier’s own number for this article, up to 64 characters. It is copied onto purchase order lines.',
+  articleFurtherSuppliers: 'Further suppliers',
+  articleFurtherSupplierAdd: 'Add supplier',
+  articleFurtherSupplierHint:
+    'An order at this supplier takes its article number, price and lead time from here.',
+  articleFurtherSupplierEdit: 'Edit',
+  articleFurtherSupplierPrefer: 'Prefer',
+  articleFurtherSupplierPreferHint:
+    'Make this the preferred supplier. The one before stays in the list.',
+  articleFurtherSupplierPriceFirst:
+    'Enter a price first: it becomes the purchase price.',
+  articleFurtherSupplierNumber: 'Their article number',
+  articleFurtherSupplierBreaks: 'with quantity breaks',
+  articleFurtherSupplierPrice: 'Purchase price in EUR per EA',
+  articleFurtherSupplierMissing: 'Choose a supplier.',
+  articleFurtherSupplierTwice: 'This supplier is already listed.',
+  articleFurtherSupplierNumberInvalid:
+    'The article number can have up to 64 characters.',
+  articleFurtherSuppliersSaved: 'Suppliers saved.',
   articleVat: 'VAT rate',
   articleVatStandard: 'Standard rate, 19%',
   articleVatReduced: 'Reduced rate, 7%',
@@ -140,6 +158,24 @@ export const articleCommercialDe: Record<
   articlePurchasePrice: 'Einkaufspreis',
   articlePricePer: 'pro',
   articlePreferredSupplier: 'Bevorzugter Lieferant',
+  articleFurtherSuppliers: 'Weitere Lieferanten',
+  articleFurtherSupplierAdd: 'Lieferant hinzufügen',
+  articleFurtherSupplierHint:
+    'Eine Bestellung bei diesem Lieferanten übernimmt Artikelnummer, Preis und Lieferzeit von hier.',
+  articleFurtherSupplierEdit: 'Bearbeiten',
+  articleFurtherSupplierPrefer: 'Bevorzugen',
+  articleFurtherSupplierPreferHint:
+    'Zum bevorzugten Lieferanten machen. Der bisherige bleibt in der Liste.',
+  articleFurtherSupplierPriceFirst:
+    'Gib zuerst einen Preis ein: Er wird zum Einkaufspreis.',
+  articleFurtherSupplierNumber: 'Deren Artikelnummer',
+  articleFurtherSupplierBreaks: 'mit Mengenstaffel',
+  articleFurtherSupplierPrice: 'Einkaufspreis in EUR je EA',
+  articleFurtherSupplierMissing: 'Wähle einen Lieferanten.',
+  articleFurtherSupplierTwice: 'Dieser Lieferant steht schon am Artikel.',
+  articleFurtherSupplierNumberInvalid:
+    'Die Artikelnummer darf höchstens 64 Zeichen haben.',
+  articleFurtherSuppliersSaved: 'Lieferanten gespeichert.',
   articleLeadTime: 'Lieferzeit',
   articleLeadTimeDays: 'Tage',
   articleLeadTimeInput: 'Lieferzeit in Tagen',

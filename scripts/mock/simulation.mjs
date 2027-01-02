@@ -256,7 +256,7 @@ const authPath = `${issuer}/protocol/openid-connect`;
 const pkceValue = /^[A-Za-z0-9_-]{43}$/;
 const uuid = '[a-f0-9-]{36}';
 const articlePath = new RegExp(
-  `^/v1/articles/(${uuid})(/rename|/set-commercial)?$`,
+  `^/v1/articles/(${uuid})(/rename|/set-commercial|/further-suppliers|/prefer-supplier)?$`,
 );
 const salesTextPath = new RegExp(`^/v1/articles/(${uuid})/sales-text$`);
 const articleUnitsPath = new RegExp(
@@ -2008,6 +2008,58 @@ export function createSimulation(origin = 'http://127.0.0.1:4200') {
             facts[list] = found.commercial[list];
           if (!facts[list]?.length) delete facts[list];
         }
+        // Further suppliers are kept; a new preferred one leaves the list.
+        const others = (found.commercial?.further_suppliers ?? []).filter(
+          (other) => other.partner_id !== supplier?.partner_id,
+        );
+        if (others.length) facts.further_suppliers = others;
+        found.commercial = {
+          ...facts,
+          updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        };
+        found.revision++;
+        return reply(found);
+      });
+    if (
+      (method === 'PUT' && article?.[2] === '/further-suppliers') ||
+      (method === 'POST' && article?.[2] === '/prefer-supplier')
+    )
+      return scoped(['master-data.article-commercial.write'], async () => {
+        const body = await json(request);
+        const found = records.find(({ id }) => id === article[1]);
+        if (!found) return missing();
+        if (
+          activeMode === 'conflict' ||
+          found.revision !== body?.expected_revision
+        )
+          return reject(409, 'simulation_revision_conflict');
+        const facts = { ...found.commercial };
+        if (article[2] === '/further-suppliers')
+          facts.further_suppliers = body.suppliers;
+        else {
+          const others = [...(facts.further_suppliers ?? [])];
+          const at = others.findIndex(
+            ({ partner_id }) => partner_id === body.partner_id,
+          );
+          if (at < 0) return reject(422, 'supplier_not_recorded');
+          const { purchase_price, purchase_price_breaks, ...terms } =
+            others[at];
+          const before = facts.preferred_supplier && {
+            ...facts.preferred_supplier,
+            ...(facts.purchase_price
+              ? { purchase_price: facts.purchase_price }
+              : {}),
+            ...(facts.purchase_price_breaks
+              ? { purchase_price_breaks: facts.purchase_price_breaks }
+              : {}),
+          };
+          others.splice(at, 1, ...(before ? [before] : []));
+          facts.preferred_supplier = terms;
+          facts.purchase_price = purchase_price;
+          facts.purchase_price_breaks = purchase_price_breaks;
+          facts.further_suppliers = others;
+        }
+        if (!facts.further_suppliers.length) delete facts.further_suppliers;
         found.commercial = {
           ...facts,
           updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
