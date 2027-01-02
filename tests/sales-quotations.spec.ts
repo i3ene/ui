@@ -689,10 +689,19 @@ test('Quotation lifecycle sends reviewed revisions and keeps stale decisions exp
     main.getByRole('button', { name: 'Accept and create order' }),
   ).toHaveCount(0);
   await main.getByRole('button', { name: 'Issue quotation' }).click();
-  await main.getByLabel('Valid through').fill('2000-01-01');
+  // Without a date the form says so beside its button.
   await main.getByRole('button', { name: 'Issue with this validity' }).click();
   await expect(
-    main.getByText('Choose a validity date that is today or later.'),
+    main.getByRole('button', { name: '1 field still missing' }),
+  ).toBeVisible();
+  await expect(main.getByLabel('Valid through')).toBeFocused();
+  await main.getByLabel('Valid through').fill('2000-01-01');
+  await main.getByRole('button', { name: 'Issue with this validity' }).click();
+  // What is wrong with a step stands where the step is, not below the lines.
+  await expect(
+    main
+      .getByRole('region', { name: /^Status:/ })
+      .getByText('Choose a validity date that is today or later.'),
   ).toBeVisible();
   expect(calls.filter(({ method }) => method === 'POST')).toEqual([]);
   // 03/04 is March to some and April to others: the field asks, never guesses.

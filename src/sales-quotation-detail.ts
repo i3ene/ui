@@ -270,6 +270,37 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
                 <ng-container [ngTemplateOutlet]="stepForm" />
               </div>
             }
+            @if (actionMessage(); as notice) {
+              <div class="mb-3 grid gap-3">
+                <nabs-feedback
+                  [tone]="notice === 'busy' ? 'neutral' : 'error'"
+                  [message]="actionNotice()"
+                />
+                @if (addressMissing(); as customer) {
+                  <a
+                    hlmBtn
+                    variant="outline"
+                    class="justify-self-start"
+                    [routerLink]="[partnersRoute, customer.id, 'file']"
+                    [queryParams]="scopeQuery()"
+                  >
+                    <nabs-action-icon action="edit" />
+                    {{ t()('quotationEnterAddress') }}
+                  </a>
+                }
+                @if (notice === 'quotationStale') {
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    type="button"
+                    (click)="retryRead()"
+                  >
+                    <nabs-action-icon action="retry" />
+                    {{ t()('quotationReload') }}
+                  </button>
+                }
+              </div>
+            }
             @if (saved.draft; as next) {
               <div
                 class="mb-3 rounded-md border-s-3 border-warning bg-warning/10 px-3 py-2 text-sm"
@@ -563,36 +594,6 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
             }
           </section>
 
-          @if (actionMessage(); as notice) {
-            <nabs-feedback
-              [tone]="notice === 'busy' ? 'neutral' : 'error'"
-              [message]="actionNotice()"
-            />
-            @if (addressMissing(); as customer) {
-              <a
-                hlmBtn
-                variant="outline"
-                class="justify-self-start"
-                [routerLink]="[partnersRoute, customer.id, 'file']"
-                [queryParams]="scopeQuery()"
-              >
-                <nabs-action-icon action="edit" />
-                {{ t()('quotationEnterAddress') }}
-              </a>
-            }
-            @if (notice === 'quotationStale') {
-              <button
-                hlmBtn
-                variant="outline"
-                type="button"
-                (click)="retryRead()"
-              >
-                <nabs-action-icon action="retry" />
-                {{ t()('quotationReload') }}
-              </button>
-            }
-          }
-
           @if (editing()) {
             <nabs-quotation-offer-form
               headingId="quotation-edit"
@@ -665,6 +666,7 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
                 <nabs-date-field
                   inputId="quotation-valid-through"
                   formControlName="validThrough"
+                  [required]="true"
                   [min]="today()"
                   aria-describedby="quotation-valid-through-help"
                 />
@@ -1600,8 +1602,9 @@ export class SalesQuotationDetail {
     // Sales ends the day where the company is.
     const field = this.issueForm.controls.validThrough;
     const day = field.value;
-    if (field.invalid) return;
-    if (!day || day < this.today()) {
+    // The form marks an empty date itself.
+    if (field.invalid || !day) return;
+    if (day < this.today()) {
       this.actionMessage.set('quotationValidityInvalid');
       return;
     }
