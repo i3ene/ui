@@ -106,12 +106,7 @@ const one = (params: { getAll(name: string): string[] }, name: string) => {
             (valueChange)="choose($event)"
           >
             @for (option of sides(); track option) {
-              <button
-                hlmToggleGroupItem
-                type="button"
-                class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
-                [value]="option"
-              >
+              <button hlmToggleGroupItem type="button" [value]="option">
                 @if (option === 'receivable') {
                   <svg lucideBanknoteArrowDown aria-hidden="true"></svg>
                 } @else {

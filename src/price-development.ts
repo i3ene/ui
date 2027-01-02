@@ -139,7 +139,6 @@ const major = (version: string | null) => version?.match(/^v?(\d+)/)?.[1];
                 type="button"
                 [value]="item"
                 [aria-label]="periodName(item)"
-                class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
               >
                 {{ t()(periodLabel(item)) }}
               </button>

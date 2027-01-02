@@ -51,18 +51,10 @@ const periods = [0, 90, 180, 365] as const;
           [attr.aria-label]="t()('stockAgesView')"
           (valueChange)="show({ sort: $any($event) })"
         >
-          <button
-            hlmToggleGroupItem
-            class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
-            value="slowest"
-          >
+          <button hlmToggleGroupItem value="slowest">
             <svg lucideSnail aria-hidden="true"></svg>{{ t()('stockAgesSlow') }}
           </button>
-          <button
-            hlmToggleGroupItem
-            class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
-            value="oldest"
-          >
+          <button hlmToggleGroupItem value="oldest">
             <svg lucideHourglass aria-hidden="true"></svg
             >{{ t()('stockAgesOld') }}
           </button>
@@ -76,11 +68,7 @@ const periods = [0, 90, 180, 365] as const;
           (valueChange)="show({ days: $any($event) })"
         >
           @for (period of periods; track period) {
-            <button
-              hlmToggleGroupItem
-              class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
-              [value]="'' + period"
-            >
+            <button hlmToggleGroupItem [value]="'' + period">
               {{
                 period
                   ? t()('stockAgesFrom').replace('{days}', '' + period)
