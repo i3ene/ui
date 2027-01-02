@@ -56,6 +56,7 @@ export const workloadEn = {
   promiseFullWeek:
     'These are the earliest dates: a week is too full, and the steps of some orders there are not saved yet.',
   promiseNotPlanned: 'Not counted, because no machine group does it: {work}.',
+  promiseWithoutParts: 'Delivery times of parts are not included.',
   workloadTry: 'Try out',
   workloadTryGuide:
     'Drag an order into another week, take a quotation along or add hours, and see what that means for the others. Nothing is saved until you take it over.',
@@ -380,6 +381,7 @@ export const workloadDe = {
     'Das sind die frühesten Termine: Eine Woche ist zu voll, und bei manchen Aufträgen darin sind die Schritte noch nicht gespeichert.',
   promiseNotPlanned:
     'Nicht mitgezählt, weil es keine Maschinengruppe macht: {work}.',
+  promiseWithoutParts: 'Lieferzeiten der Teile sind nicht eingerechnet.',
   workloadTry: 'Durchspielen',
   workloadTryGuide:
     'Zieh einen Auftrag in eine andere Woche, nimm ein Angebot mit dazu oder gib mehr Stunden, und sieh, was das für die anderen heißt. Gespeichert wird erst, wenn du übernimmst.',

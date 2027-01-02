@@ -447,6 +447,7 @@ test('The quotation says whether production can do it, and what it would take', 
   await expect(box).toContainText(
     'Not counted, because no machine group does it: Commissioning.',
   );
+  await expect(box).toContainText('Delivery times of parts are not included.');
   await expect(box.getByText('In time', { exact: true })).toHaveCount(2);
   await expect(box.getByRole('link', { name: 'Try out' })).toHaveAttribute(
     'href',

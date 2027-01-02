@@ -113,16 +113,20 @@ import {
             </dd>
           }
         </dl>
-        @if (own.full_week || own.not_planned?.length) {
-          <p class="m-0 text-sm text-muted-foreground">
-            @if (own.full_week) {
-              {{ t()('promiseFullWeek') }}
-            }
-            @if (own.not_planned; as left) {
-              {{ t()('promiseNotPlanned').replace('{work}', left.join(', ')) }}
-            }
-          </p>
-        }
+        <p class="m-0 text-sm text-muted-foreground">
+          @if (own.full_week) {
+            {{ t()('promiseFullWeek') }}
+          }
+          @if (own.not_planned?.length) {
+            {{
+              t()('promiseNotPlanned').replace(
+                '{work}',
+                (own.not_planned ?? []).join(', ')
+              )
+            }}
+          }
+          {{ t()('promiseWithoutParts') }}
+        </p>
       </section>
     }
   `,
