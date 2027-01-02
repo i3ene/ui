@@ -80,7 +80,7 @@ const viewLabels = {
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
-      <nabs-mail-new class="mb-(--section-gap) block" step="sales-invoices" />
+      <nabs-mail-new step="sales-invoices" />
       <section
         nabsListPanel
         headingId="sales-invoice-results"

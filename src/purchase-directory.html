@@ -66,22 +66,24 @@
     [showTitle]="false"
     [title]="t()(listTitles[mode()])"
   >
-    <nabs-filter-bar
-      [chipsOnly]="true"
-      [facets]="facets()"
-      (chosen)="changeMode($event.value)"
-      [active]="activeFilters()"
-      (cleared)="clear()"
-      (removed)="remove($event)"
-    />
-    @if (!supplier()) {
-      <nabs-sales-customer-search
-        class="mb-3 block max-w-sm"
-        fieldId="purchase-directory-supplier"
-        [role]="'supplier'"
-        (selected)="supplier.set($event)"
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      <nabs-filter-bar
+        [chipsOnly]="true"
+        [facets]="facets()"
+        (chosen)="changeMode($event.value)"
+        [active]="activeFilters()"
+        (cleared)="clear()"
+        (removed)="remove($event)"
       />
-    }
+      @if (!supplier()) {
+        <nabs-sales-customer-search
+          class="w-64 max-w-full [&_label]:sr-only"
+          fieldId="purchase-directory-supplier"
+          [role]="'supplier'"
+          (selected)="supplier.set($event)"
+        />
+      }
+    </div>
     <nabs-order-purchase-list
       [caption]="t()(listTitles[mode()])"
       [view]="view"

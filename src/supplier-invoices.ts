@@ -84,10 +84,7 @@ export const supplierInvoiceViewLabels = {
       />
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
-      <nabs-mail-new
-        class="mb-(--section-gap) block"
-        step="supplier-invoices"
-      />
+      <nabs-mail-new step="supplier-invoices" />
       <section
         nabsListPanel
         headingId="supplier-invoice-results"
