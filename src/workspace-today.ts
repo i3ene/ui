@@ -96,7 +96,6 @@ const day = () => new Date().toISOString().slice(0, 10);
                 <button
                   hlmToggleGroupItem
                   type="button"
-                  class="data-[state=on]:bg-(--accent-soft) data-[state=on]:font-semibold data-[state=on]:text-(--accent)"
                   [value]="option"
                   [attr.data-view]="option"
                 >

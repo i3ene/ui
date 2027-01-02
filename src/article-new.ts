@@ -323,7 +323,6 @@ type ClassChoice = { id: string; revision: number; name: string };
                             <button
                               hlmToggleGroupItem
                               type="button"
-                              class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
                               [value]="choice"
                             >
                               {{ t()(kindLabels[choice]) }}

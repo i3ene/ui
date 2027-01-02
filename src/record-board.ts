@@ -134,7 +134,7 @@ const initials = (name: string) =>
           hlmToggleGroupItem
           type="button"
           value="at_risk"
-          class="gap-1.5 data-[state=on]:border-warning data-[state=on]:bg-warning/10"
+          class="gap-1.5 data-[state=on]:border-warning data-[state=on]:bg-warning/10 data-[state=on]:text-foreground"
         >
           <svg
             lucideTriangleExclamationPoint
@@ -147,7 +147,7 @@ const initials = (name: string) =>
           hlmToggleGroupItem
           type="button"
           value="blocked"
-          class="gap-1.5 data-[state=on]:border-destructive data-[state=on]:bg-destructive/10"
+          class="gap-1.5 data-[state=on]:border-destructive data-[state=on]:bg-destructive/10 data-[state=on]:text-foreground"
         >
           <svg
             lucideOctagonExclamationPoint
@@ -217,7 +217,7 @@ const initials = (name: string) =>
           hlmToggleGroupItem
           type="button"
           value="board"
-          class="gap-1.5 px-3! data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+          class="gap-1.5 px-3!"
         >
           <svg lucideColumns3 aria-hidden="true"></svg>
           {{ t()('recordBoardBoard') }}
@@ -226,7 +226,7 @@ const initials = (name: string) =>
           hlmToggleGroupItem
           type="button"
           value="list"
-          class="gap-1.5 px-3! data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+          class="gap-1.5 px-3!"
         >
           <svg lucideList aria-hidden="true"></svg>
           {{ t()('recordBoardList') }}

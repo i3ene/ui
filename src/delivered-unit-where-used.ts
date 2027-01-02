@@ -90,20 +90,10 @@ export const canFindDeliveredUnits = (permissions: readonly string[] = []) =>
           [value]="mode()"
           (valueChange)="choose($event)"
         >
-          <button
-            hlmToggleGroupItem
-            value="current"
-            type="button"
-            class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
-          >
+          <button hlmToggleGroupItem value="current" type="button">
             {{ t()('unitWhereUsedCurrent') }}
           </button>
-          <button
-            hlmToggleGroupItem
-            value="delivered"
-            type="button"
-            class="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
-          >
+          <button hlmToggleGroupItem value="delivered" type="button">
             {{ t()('unitWhereUsedDelivered') }}
           </button>
         </div>
