@@ -173,7 +173,26 @@ const commercialFacts = {
     sales_price_breaks: breaks([25, '12.9'], [100, '11.4']),
     purchase_price: eurPerEach('6.9'),
     purchase_price_breaks: breaks([50, '6.2']),
-    preferred_supplier: { partner_id: id(11), lead_time_days: 7 },
+    preferred_supplier: {
+      partner_id: id(11),
+      lead_time_days: 7,
+      supplier_article_number: '6204-2RS',
+    },
+    further_suppliers: [
+      {
+        partner_id: id(13),
+        lead_time_days: 2,
+        supplier_article_number: 'RKL 20x47x14',
+        purchase_price: eurPerEach('7.45'),
+      },
+      {
+        partner_id: id(14),
+        lead_time_days: 21,
+        supplier_article_number: '7000 418',
+        purchase_price: eurPerEach('5.9'),
+        purchase_price_breaks: breaks([100, '5.2']),
+      },
+    ],
     updated_at: '2026-12-01T09:00:00Z',
   },
   'NM-PACKER': {
@@ -297,6 +316,18 @@ export const supplier = {
 export const partners = [
   { ...customer, roles: ['customer'] },
   { ...supplier, roles: ['supplier'] },
+  {
+    id: id(13),
+    code: 'NORDLAGER',
+    name: 'Nordlager Wälzlager KG',
+    roles: ['supplier'],
+  },
+  {
+    id: id(14),
+    code: 'KUGELWERK',
+    name: 'Kugelwerk Süd AG',
+    roles: ['supplier'],
+  },
 ];
 export const salesOrder = {
   id: id(20),

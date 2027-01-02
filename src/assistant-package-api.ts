@@ -177,6 +177,7 @@ export type DuplicateMerged = {
   merged: { id: string; code: string; name: string };
   moved_tags: number;
   moved_images: number;
+  moved_suppliers: number;
   replayed: boolean;
 };
 
@@ -194,16 +195,19 @@ function decodeMerged(value: unknown): DuplicateMerged | null {
   const merged = mergedSide(value['merged']);
   const tags = value['moved_tags'];
   const images = value['moved_images'];
+  const suppliers = value['moved_suppliers'];
   return kept &&
     merged &&
     count(tags) &&
     count(images) &&
+    count(suppliers) &&
     typeof value['replayed'] === 'boolean'
     ? {
         kept,
         merged,
         moved_tags: tags,
         moved_images: images,
+        moved_suppliers: suppliers,
         replayed: value['replayed'],
       }
     : null;

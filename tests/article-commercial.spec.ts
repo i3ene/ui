@@ -552,3 +552,139 @@ test('One form changes the name and the prices, and a new name alone leaves the 
     { expected_revision: 6, sales_price: eur('20') },
   ]);
 });
+
+test('Further suppliers are added, changed and preferred on the article', async ({
+  page,
+}) => {
+  const first = {
+    partner_id: supplier.id,
+    lead_time_days: 7,
+    supplier_article_number: '6204-2RS',
+  };
+  const writes = await serve(page, [...base, write], {
+    kind: 'bought_in_part',
+    purchase_price: eur('6.9'),
+    preferred_supplier: first,
+    updated_at: '2026-12-01T09:00:00Z',
+  });
+  const changes: [string, Record<string, unknown>][] = [];
+  let revision = 4;
+  let article: object | null = null;
+  // The page reads the article again after a change.
+  await page.route(`**/v1/articles/${articleId}`, (route) =>
+    article ? route.fulfill({ json: article }) : route.fallback(),
+  );
+  const saved = (commercial: object) => ({
+    json: (article = {
+      ...scopeFields,
+      id: articleId,
+      sku: 'NM-BRACKET',
+      name: 'Steel bracket',
+      revision: ++revision,
+      commercial: {
+        kind: 'bought_in_part',
+        ...commercial,
+        updated_at: '2026-12-14T10:00:00Z',
+      },
+    }),
+  });
+  await page.route(`**/v1/articles/${articleId}/further-suppliers`, (route) => {
+    const body = route.request().postDataJSON();
+    changes.push(['further', body]);
+    return route.fulfill(
+      saved({
+        purchase_price: eur('6.9'),
+        preferred_supplier: first,
+        ...(body.suppliers.length ? { further_suppliers: body.suppliers } : {}),
+      }),
+    );
+  });
+  await page.route(`**/v1/articles/${articleId}/prefer-supplier`, (route) => {
+    const body = route.request().postDataJSON();
+    changes.push(['prefer', body]);
+    return route.fulfill(
+      saved({
+        purchase_price: eur('7.45'),
+        preferred_supplier: {
+          partner_id: other.id,
+          lead_time_days: 2,
+          supplier_article_number: 'RKL 20',
+        },
+        further_suppliers: [{ ...first, purchase_price: eur('6.9') }],
+      }),
+    );
+  });
+
+  await page.getByRole('button', { name: 'Add supplier' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toContainText('Choose a supplier.');
+  await dialog.getByLabel('Supplier', { exact: true }).fill('Alternate');
+  await page.getByRole('option', { name: /Alternate Supplier/ }).click();
+  await dialog.getByLabel('Supplier article number').fill('RKL 20');
+  await dialog.getByLabel('Lead time in days').fill('400');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toContainText('whole days from 0 to 365');
+  await dialog.getByLabel('Lead time in days').fill('2');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const entry = {
+    partner_id: other.id,
+    lead_time_days: 2,
+    supplier_article_number: 'RKL 20',
+  };
+  expect(changes).toEqual([
+    ['further', { expected_revision: 4, suppliers: [entry] }],
+  ]);
+
+  const list = page.locator('nabs-article-suppliers');
+  await expect(list.getByRole('link')).toHaveText('Alternate Supplier AG');
+  const axe = await new AxeBuilder({ page })
+    .include('nabs-article-suppliers')
+    .analyze();
+  expect(axe.violations).toEqual([]);
+
+  // Without a price the article would lose its purchase price.
+  await list.getByRole('button', { name: /^Prefer/ }).click();
+  await expect(dialog).toContainText('Enter a price first');
+  await dialog.getByLabel('Purchase price').fill('7.45');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  expect(changes[1]).toEqual([
+    'further',
+    {
+      expected_revision: 5,
+      suppliers: [{ ...entry, purchase_price: eur('7.45') }],
+    },
+  ]);
+  await list.getByRole('button', { name: /^Prefer/ }).click();
+  await expect(list.getByRole('link')).toHaveText('Fixture Supplier GmbH');
+  expect(changes[2]).toEqual([
+    'prefer',
+    { expected_revision: 6, partner_id: other.id },
+  ]);
+
+  await list.getByRole('button', { name: /^Edit/ }).click();
+  await dialog.getByRole('button', { name: 'Remove supplier' }).click();
+  await expect(dialog).toBeHidden();
+  expect(changes[3]).toEqual([
+    'further',
+    { expected_revision: 7, suppliers: [] },
+  ]);
+  expect(writes).toEqual([]);
+});
+
+test('A reader sees further suppliers without prices or actions', async ({
+  page,
+}) => {
+  await serve(page, withoutPurchasePrices, {
+    kind: 'bought_in_part',
+    preferred_supplier: { partner_id: supplier.id, lead_time_days: 7 },
+    further_suppliers: [{ partner_id: other.id, lead_time_days: 2 }],
+    updated_at: '2026-12-01T09:00:00Z',
+  });
+  const list = page.locator('nabs-article-suppliers');
+  await expect(list).toContainText('Alternate Supplier AG');
+  await expect(list).not.toContainText('Purchase price');
+  await expect(list.getByRole('button')).toHaveCount(0);
+});
