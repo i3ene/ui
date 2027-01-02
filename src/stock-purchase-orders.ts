@@ -9,10 +9,12 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   model,
   signal,
+  untracked,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { PurchaseDue } from './purchase-due';
@@ -41,6 +43,7 @@ import { RecordHead } from './record-head';
 import { RecordIcon } from './record-icon';
 import { RecordTags } from './record-tags';
 import { salesOrdersRoute } from './sales-api';
+import { SalesOrderNumbers } from './sales-order-numbers';
 import { RecordLink } from './record-link';
 import { RecordCell, RecordList } from './record-list';
 import { Feedback, StatusLabel } from './ui';
@@ -286,7 +289,9 @@ import { dayCount, statuses, Values } from './values';
                   ><nabs-record-icon
                     class="me-1.5 align-[-0.15em]"
                     kind="sales-order"
-                  />{{ t()('orderPurchaseListOpenSalesOrder') }}</a
+                  />{{
+                    numbers.of(id) ?? t()('orderPurchaseListOpenSalesOrder')
+                  }}</a
                 >
               </dd>
             }
@@ -448,6 +453,7 @@ export class StockPurchaseOrders {
   /** The order is the page: its card also has the order it is for and tags. */
   readonly page = input(false, { transform: booleanAttribute });
   protected readonly salesOrdersRoute = salesOrdersRoute;
+  protected readonly numbers = new SalesOrderNumbers();
   protected salesOrderOf(order: OrderPurchaseOrder) {
     return order.salesOrderId ?? order.forSalesOrderId ?? null;
   }
@@ -541,6 +547,11 @@ export class StockPurchaseOrders {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.lifetime.abort());
+    effect(() => {
+      if (!this.page()) return;
+      const ids = this.orders().map((order) => this.salesOrderOf(order));
+      untracked(() => void this.numbers.read(ids, this.lifetime.signal));
+    });
   }
 
   private may(grant: string) {

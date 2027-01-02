@@ -1019,6 +1019,13 @@ test('fixture: purchase orders for Sales orders page by cursor and filter overdu
     ['procurement.purchase-order.read', 'sales.order.read'],
     (route, url) => {
       if (route.request().method() !== 'GET') return undefined;
+      if (url.pathname === '/v1/sales/order-directory')
+        return route.fulfill({
+          json: {
+            items: [{ order_number: 'SO-00000501', order }],
+            next_after: null,
+          },
+        });
       if (url.pathname !== '/v1/procurement/order-purchase-orders')
         return undefined;
       reads.push(url.search);
@@ -1045,7 +1052,7 @@ test('fixture: purchase orders for Sales orders page by cursor and filter overdu
     'Synthetic Drive Works',
   );
   await expect(
-    table.getByRole('link', { name: 'Open Sales order' }),
+    table.getByRole('link', { name: 'SO-00000501' }),
   ).toHaveAttribute('href', new RegExp(`/sales/orders/${orderId}\\?`));
   await main.getByRole('button', { name: 'Next page' }).last().click();
   await expect(table).toContainText('PO-00000043');
@@ -1115,7 +1122,7 @@ test('fixture: a purchase order whose prices are withheld lists without a total'
   const unexpected = await openFixtureWorkspace(
     page,
     baseURL,
-    ['procurement.purchase-order.read', 'sales.order.read'],
+    ['procurement.purchase-order.read'],
     (route, url) =>
       url.pathname === '/v1/procurement/order-purchase-orders'
         ? route.fulfill({ json: { items: [unpriced], next_cursor: null } })
