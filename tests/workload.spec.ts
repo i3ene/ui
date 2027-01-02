@@ -257,6 +257,25 @@ test('fixture: full weeks, empty weeks and finished pieces are told as they are'
   ).toBeTruthy();
 });
 
+test('fixture: steps from the calculation are to be checked and saved', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL, [read, write]);
+  const hint = page.getByText('These steps come from the calculation.');
+  await page
+    .getByRole('button', { name: 'Show the steps of SO-00000025' })
+    .click();
+  await expect(hint).toBeVisible();
+  await page.getByRole('button', { name: 'Edit steps' }).click();
+  await page
+    .getByRole('dialog', { name: 'Work steps' })
+    .getByRole('button', { name: 'Save steps' })
+    .click();
+  await expect(hint).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Edit steps' })).toBeVisible();
+});
+
 test('fixture: an order without hours gets its steps', async ({
   page,
   baseURL,

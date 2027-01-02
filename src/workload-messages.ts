@@ -146,6 +146,8 @@ export const workloadEn = {
   workSteps: 'Work steps',
   workStepsNone:
     'This order has no work steps yet. They come from the calculation or you add them here.',
+  workStepsCalculated:
+    'These steps come from the calculation. Check and save them, so that the dates of this order and the others take each other into account.',
   workStepsClosed: 'There is no open work for this order.',
   workStepsEdit: 'Edit steps',
   workStepsAdd: 'Add steps',
@@ -452,6 +454,8 @@ export const workloadDe = {
   workSteps: 'Arbeitsschritte',
   workStepsNone:
     'Dieser Auftrag hat noch keine Arbeitsschritte. Sie kommen aus der Kalkulation oder du ergänzt sie hier.',
+  workStepsCalculated:
+    'Diese Schritte kommen aus der Kalkulation. Prüfe und speichere sie, damit die Termine dieses Auftrags und der anderen aufeinander Rücksicht nehmen.',
   workStepsClosed: 'Für diesen Auftrag ist keine Arbeit mehr offen.',
   workStepsEdit: 'Schritte bearbeiten',
   workStepsAdd: 'Schritte ergänzen',
