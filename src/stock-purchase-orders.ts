@@ -408,6 +408,15 @@ import { dayCount, statuses, Values } from './values';
             [pdfPath]="order.total === null ? null : pdfPath(order)"
             [sendable]="order.state !== 'cancelled' && order.total !== null"
             [articleVersions]="orderedVersions(order.lines)"
+            [reminder]="
+              order.overdue
+                ? {
+                    of: 'delivery',
+                    dueDate: order.dueDate,
+                    theirs: order.confirmation?.supplierReference,
+                  }
+                : null
+            "
             audience="supplier"
           />
         }

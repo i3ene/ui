@@ -1076,6 +1076,39 @@ test('Sent mail of a quotation is listed and names the earlier version', async (
   await expect(page.getByRole('main')).toContainText(
     /new@customer\.example;\s+Sent .* old@customer\.example \(earlier version\);\s+Sent .* first@customer\.example \(earlier version\)/,
   );
+
+  // No decision since the day it was issued: follow up with the customer.
+  const address = {
+    street: 'Musterweg 1',
+    postal_code: '70173',
+    city: 'Stuttgart',
+    country: 'DE',
+  };
+  await page.route(`**/v1/partners/${customer.id}`, (route) =>
+    route.fulfill({
+      json: {
+        ...customer,
+        tenant_id: tenant,
+        organization_id: organization,
+        schema_version: 1,
+        revision: 1,
+        roles: ['customer'],
+        profile: {
+          contact: 'Mara Lind <new@customer.example>',
+          currency: 'EUR',
+          language: 'de',
+          payment_days: 30,
+          address,
+          delivery_address: address,
+        },
+      },
+    }),
+  );
+  await page.getByRole('button', { name: 'Follow up' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Follow up on SQ-/ });
+  await expect(dialog.getByLabel('Text')).toHaveValue(
+    /unser Angebot SQ-\d+ vom 01\.12\.2026 gilt noch bis zum /,
+  );
 });
 
 test('A lost save keeps the reviewed draft and its retry ID on the new quotation page', async ({

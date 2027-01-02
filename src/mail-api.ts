@@ -293,8 +293,12 @@ export type MailLetter =
   | 'delivery-note'
   | 'invoice-cancellation'
   | 'invoice-credit';
-/** What is still to be paid on an overdue invoice. */
-export type OpenPayment = { dueDate: string; remaining: string };
+/** What nobody has answered yet: an overdue invoice, goods that did not come,
+ * or a quotation without a decision. */
+export type Reminder =
+  | { of: 'payment'; dueDate: string; remaining: string }
+  | { of: 'delivery'; dueDate: string; theirs?: string | null }
+  | { of: 'quotation'; issued: string; validThrough: string };
 /** What a mailbox is for; Documents picks the sending mailbox by it. */
 export type MailPurpose =
   | 'sales'
@@ -366,15 +370,41 @@ export function sendRecordMail(
   );
 }
 
-/** A friendly reminder of an overdue invoice, in the partner's language. */
+/** A friendly reminder in the partner's language. */
 export function reminderTemplate(
   language: string,
   number: string,
-  { dueDate, remaining }: OpenPayment,
+  reminder: Reminder,
 ) {
-  const date = formatDate(language === 'de' ? 'de' : 'en', dueDate);
-  const open = formatMoney(language === 'de' ? 'de' : 'en', remaining);
-  return language === 'de'
+  const de = language === 'de';
+  const day = (date: string) => formatDate(de ? 'de' : 'en', date);
+  if (reminder.of === 'quotation') {
+    const [issued, last] = [reminder.issued, reminder.validThrough].map(day);
+    return de
+      ? {
+          subject: `Rückfrage zu unserem Angebot ${number}`,
+          text: `Guten Tag,\n\nunser Angebot ${number} vom ${issued} gilt noch bis zum ${last}. Sie finden es noch einmal anbei.\n\nPasst es so für Sie, oder sollen wir etwas ändern? Wir freuen uns auf Ihre Antwort.\n\nMit freundlichen Grüßen\n`,
+        }
+      : {
+          subject: `Our quotation ${number}`,
+          text: `Hello,\n\nour quotation ${number} of ${issued} is valid until ${last}. It is attached once more.\n\nDoes it suit you, or should we change anything? We look forward to your answer.\n\nKind regards\n`,
+        };
+  }
+  const date = day(reminder.dueDate);
+  if (reminder.of === 'delivery') {
+    const { theirs } = reminder;
+    return de
+      ? {
+          subject: `Liefertermin zu unserer Bestellung ${number}`,
+          text: `Guten Tag,\n\nunsere Bestellung ${number}${theirs ? ` (Ihre Nummer ${theirs})` : ''} ist noch nicht vollständig bei uns eingetroffen. Erwartet haben wir sie am ${date}.\n\nBitte nennen Sie uns den neuen Liefertermin. Die Bestellung finden Sie noch einmal anbei.\n\nMit freundlichen Grüßen\n`,
+        }
+      : {
+          subject: `Delivery date of our purchase order ${number}`,
+          text: `Hello,\n\nour purchase order ${number}${theirs ? ` (your number ${theirs})` : ''} has not arrived completely yet. We expected it on ${date}.\n\nPlease tell us the new delivery date. The purchase order is attached once more.\n\nKind regards\n`,
+        };
+  }
+  const open = formatMoney(de ? 'de' : 'en', reminder.remaining);
+  return de
     ? {
         subject: `Zahlungserinnerung zur Rechnung ${number}`,
         text: `Guten Tag,\n\nunsere Rechnung ${number} war am ${date} fällig. Offen sind noch ${open}. Die Rechnung finden Sie anbei.\n\nBitte überweisen Sie den offenen Betrag. Falls sich Ihre Zahlung mit dieser Mail überschneidet, ist nichts weiter zu tun.\n\nBei Fragen melden Sie sich gerne.\n\nMit freundlichen Grüßen\n`,
