@@ -84,6 +84,7 @@ import { CalculationTexts } from './calculation-texts';
 import { QuotationCalculation } from './quotation-calculation';
 import { DeliveryAbroadNote } from './delivery-abroad';
 import { QuotationCustomer } from './quotation-customer';
+import { QuotationPromiseNote } from './quotation-promise';
 import { QuotationVersions, versionStartable } from './quotation-versions';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -127,6 +128,7 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
     QuotationCalculation,
     QuotationCustomer,
     QuotationOfferForm,
+    QuotationPromiseNote,
     QuotationVersions,
     ReactiveFormsModule,
     RecordLayout,
@@ -423,6 +425,9 @@ const answerSteps = ['convert', 'accept', 'decline'] as const;
               />
             }
           </section>
+          @if (!saved.conversion && saved.status !== 'declined') {
+            <nabs-quotation-promise [id]="saved.id" [state]="saved" />
+          }
           <section
             class="min-w-0 rounded-lg border bg-card p-4 text-card-foreground"
             aria-labelledby="quotation-lines"

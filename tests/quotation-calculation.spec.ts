@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { costFromForm, typedEur } from '../src/calculation-form';
 import { typedDecimal } from '../src/typed-number';
@@ -378,6 +379,96 @@ test('Version 2 is issued under the same number and version 1 stays readable', a
     .getByRole('button', { name: 'Discard draft' })
     .click();
   await expect(main.getByText('Version 3', { exact: true })).toHaveCount(0);
+});
+
+test('The quotation says whether production can do it, and what it would take', async ({
+  page,
+}) => {
+  const order = '50000000-0000-4000-8000-000000000021';
+  const late = {
+    today: '2027-01-04',
+    delivery_date: '2027-01-29',
+    ready: '2027-02-03',
+    late: true,
+    waits_at: 'Turning',
+    full_week: false,
+    not_planned: ['Commissioning'],
+    first: {
+      ready: '2027-01-22',
+      late: false,
+      delayed: [
+        {
+          id: order,
+          number: 'SO-00000021',
+          customer: 'Synthetic Pumps Ltd',
+          delivery_date: '2027-01-25',
+          ready: '2027-01-27',
+        },
+      ],
+    },
+    more_hours: {
+      group: 'Turning',
+      way: 'saturday',
+      hours: ['2027-01-09', '2027-01-16'].map((day) => ({
+        from: day,
+        through: day,
+        hours: '8',
+      })),
+    },
+  };
+  let answer: object = late;
+  let asked = 0;
+  await page.route('**/v1/registry/functions', (route) =>
+    route.fulfill({ json: { revision: 1, workload: true } }),
+  );
+  await page.route('**/v1/manufacturing/workload/quotations/*', (route) => {
+    asked++;
+    return route.fulfill({ json: answer });
+  });
+  const reader = [
+    ...calculator,
+    'manufacturing.workload.read',
+    'sales.order.read',
+  ];
+  await open(page, reader, `/sales/quotations/${project}?${scope}`);
+  const box = page.getByRole('region', { name: 'Can we do this?' });
+  await expect(box).toContainText('Done by Feb 3, 2027');
+  await expect(box).toContainText('waits at Turning');
+  await expect(box).toContainText(
+    'Then too late: SO-00000021 Synthetic Pumps Ltd (done by Jan 27, 2027, due Jan 25, 2027)',
+  );
+  await expect(box.getByRole('link', { name: 'SO-00000021' })).toHaveAttribute(
+    'href',
+    new RegExp(order),
+  );
+  await expect(box).toContainText(
+    'Saturdays at Turning, Jan 9, 2027 – Jan 16, 2027',
+  );
+  await expect(box).toContainText(
+    'Not counted, because no machine group does it: Commissioning.',
+  );
+  await expect(box.getByText('In time', { exact: true })).toHaveCount(2);
+  await expect(box.getByRole('link', { name: 'Try out' })).toHaveAttribute(
+    'href',
+    new RegExp(`/manufacturing/workload/try.*${project}`),
+  );
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .include('section[aria-labelledby=quotation-promise]')
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  // In time at the end of the queue, no other way is needed.
+  answer = { ...late, ready: '2027-01-20', late: false };
+  for (const key of ['first', 'more_hours', 'waits_at', 'not_planned'])
+    Reflect.deleteProperty(answer, key);
+  await visit(page, `/sales/quotations?${scope}`);
+  await visit(page, `/sales/quotations/${project}?${scope}`);
+  await expect(box).toContainText('Done by Jan 20, 2027');
+  await expect(box.getByText('In time', { exact: true })).toHaveCount(1);
+  await expect(box).not.toContainText('In front of others');
+  expect(asked).toBeGreaterThan(1);
 });
 
 test('Without the calculation grant nothing internal is shown or asked for', async ({
