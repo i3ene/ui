@@ -163,7 +163,7 @@ export const serviceInvoiceDe: Record<keyof typeof serviceInvoiceEn, string> = {
     'Freiwillig. Zeiträume, die später beginnen, werden nicht berechnet.',
   recurringFixed:
     'Rhythmus und Beginn bleiben, weil schon eine Rechnung ausgestellt ist.',
-  contractUnits: 'Produkte in diesem Vertrag (freiwillig)',
+  contractUnits: 'Produkte in diesem Vertrag (optional)',
   contractUnitsHelp:
     'Wird Arbeit an einem davon erfasst oder berechnet, zeigt NABS, dass es einen Vertrag hat.',
   contractUnitsMore:

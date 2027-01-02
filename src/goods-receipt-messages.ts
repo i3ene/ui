@@ -140,7 +140,7 @@ export const goodsReceiptDe: typeof goodsReceiptEn = {
   goodsReceiptAllMuch: 'Alles: {pieces}',
   goodsReceiptOther: 'Andere Menge',
   goodsReceiptPut: 'Einlagern',
-  goodsReceiptNoteHint: 'Lieferschein: Foto oder PDF hier ablegen (freiwillig)',
+  goodsReceiptNoteHint: 'Lieferschein: Foto oder PDF hier ablegen (optional)',
   goodsReceiptNoteChoose: 'Lieferschein hinzufügen',
   goodsReceiptNoteTitle: 'Lieferschein zu {number}',
   goodsReceiptNoteWaits: 'wird beim Buchen bei der Bestellung abgelegt',

@@ -266,9 +266,7 @@ const en = {
   manualPurchaseDetails: 'Draft details',
   manualPurchaseSavedNonBinding:
     'This draft is non-binding. No purchase order was placed by saving it.',
-  manualPurchaseId: 'Draft ID',
   manualPurchaseMissing: 'Still open',
-  manualPurchaseRecord: 'Record',
   manualPurchaseNotFound:
     'No draft was found for this ID in the selected organization.',
   manualPurchaseReopen: 'Open saved draft',
@@ -1244,9 +1242,7 @@ const de: typeof en = {
   manualPurchaseDetails: 'Entwurfsdetails',
   manualPurchaseSavedNonBinding:
     'Dieser Entwurf ist unverbindlich. Bestellt ist damit noch nichts.',
-  manualPurchaseId: 'Entwurfs-ID',
   manualPurchaseMissing: 'Noch offen',
-  manualPurchaseRecord: 'Datensatz',
   manualPurchaseNotFound:
     'Für diese ID wurde in der ausgewählten Organisation kein Entwurf gefunden.',
   manualPurchaseReopen: 'Gespeicherten Entwurf öffnen',
