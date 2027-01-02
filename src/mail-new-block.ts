@@ -45,6 +45,8 @@ const rank: Record<MailPriority, number> = { high: 0, normal: 1, low: 2 };
 // is not shown.
 @Component({
   selector: 'nabs-mail-new',
+  // Nothing to show takes no space, in a grid's gap either.
+  host: { class: 'mb-(--section-gap) block empty:hidden' },
   imports: [
     RecordIcon,
     HlmTooltip,

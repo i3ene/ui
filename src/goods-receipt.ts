@@ -430,7 +430,7 @@ function received(
       </nabs-record-layout>
     }
     @if (!orderId() && !message()) {
-      <nabs-mail-new class="mb-(--section-gap) block" step="goods-receipts" />
+      <nabs-mail-new step="goods-receipts" />
       <section
         nabsListPanel
         headingId="goods-receipt-list"
@@ -461,18 +461,22 @@ function received(
           </ng-template>
           <ng-template [nabsCellOf]="found()" nabsCell="state" let-order>
             @let state = stateOf(order.state);
-            <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
-              t()(state.label)
-            }}</nabs-status-label>
-            @if (order.overdue) {
-              <nabs-status-label tone="error">{{
-                t()('orderPurchasingOverdue')
+            <span class="inline-flex flex-wrap gap-1">
+              <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
+                t()(state.label)
               }}</nabs-status-label>
-            } @else if (order.dueDate === today && order.state !== 'received') {
-              <nabs-status-label tone="warning">{{
-                t()('goodsReceiptToday')
-              }}</nabs-status-label>
-            }
+              @if (order.overdue) {
+                <nabs-status-label tone="error">{{
+                  t()('orderPurchasingOverdue')
+                }}</nabs-status-label>
+              } @else if (
+                order.dueDate === today && order.state !== 'received'
+              ) {
+                <nabs-status-label tone="warning">{{
+                  t()('goodsReceiptToday')
+                }}</nabs-status-label>
+              }
+            </span>
           </ng-template>
         </nabs-record-list>
       </section>

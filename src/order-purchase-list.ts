@@ -80,18 +80,20 @@ import { TagChips } from './record-tags';
         >
           <ng-template [nabsCellOf]="list" nabsCell="state" let-order>
             @let state = purchaseStatus(order.state);
-            <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
-              t()(state.label)
-            }}</nabs-status-label>
-            @if (order.overdue) {
-              <nabs-status-label tone="error">{{
-                t()('orderPurchasingOverdue')
+            <span class="inline-flex flex-wrap gap-1">
+              <nabs-status-label [tone]="state.tone" [icon]="state.icon">{{
+                t()(state.label)
               }}</nabs-status-label>
-            } @else if (unconfirmed(order)) {
-              <nabs-status-label tone="warning">{{
-                t()('purchaseUnconfirmed')
-              }}</nabs-status-label>
-            }
+              @if (order.overdue) {
+                <nabs-status-label tone="error">{{
+                  t()('orderPurchasingOverdue')
+                }}</nabs-status-label>
+              } @else if (unconfirmed(order)) {
+                <nabs-status-label tone="warning">{{
+                  t()('purchaseUnconfirmed')
+                }}</nabs-status-label>
+              }
+            </span>
           </ng-template>
           <ng-template [nabsCellOf]="list" nabsCell="tags" let-order>
             <nabs-tag-chips [tags]="order.tags" />
