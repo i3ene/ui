@@ -22,6 +22,7 @@ import {
   readWholeUnitHistory,
 } from './delivered-unit-api';
 import { readMailPrefill, type MailPrefill } from './mail-prefill';
+import { MailPrefillNotes } from './mail-prefill-notes';
 import { assignMail } from './mail-work-api';
 import type { Message } from './messages';
 import { Preferences } from './preferences';
@@ -63,6 +64,7 @@ const crumbs = [
     Feedback,
     HlmButton,
     HlmCardImports,
+    MailPrefillNotes,
     PageHeading,
     QuotationOfferForm,
     RouterLink,
@@ -155,10 +157,7 @@ const crumbs = [
       </section>
     } @else {
       @if (source(); as from) {
-        <nabs-feedback
-          class="mb-(--section-gap) block"
-          [message]="t()(from.notice).replace('{subject}', from.mail.subject)"
-        />
+        <nabs-mail-prefill-notes [from]="from" />
       }
       @if (forUnit(); as notice) {
         <nabs-feedback
@@ -275,7 +274,12 @@ export class SalesOrderNew {
   private async fromMail(id: string, signal: AbortSignal) {
     if (!this.api.canCreateSalesDraft() || !this.api.credentialStillCurrent())
       return;
-    const read = await readMailPrefill(id, this.api.requestHeaders(), signal);
+    const read = await readMailPrefill(
+      id,
+      this.api.requestHeaders(),
+      signal,
+      this.api.grant()?.permissions,
+    );
     if (!signal.aborted) this.source.set(read);
   }
 

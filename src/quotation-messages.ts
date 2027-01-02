@@ -17,6 +17,12 @@ export const quotationEn = {
   quotationMailNotLinked:
     'The quotation is saved, but the mail could not be linked to it. Link it in the inbox.',
   quotationNewCreated: 'Quotation draft “{name}” saved.',
+  mailPrefillCheck: 'Settle before saving',
+  mailPrefillOrdered: 'The customer’s order number {reference} is already on',
+  mailPrefillQuantities:
+    '{article}: the mail and its attachment say {one} and {other}. Which quantity is right?',
+  mailPrefillOpen:
+    '{quantity} × {article}: not found or not clear in the catalog, so it is not in the form. Add the article yourself.',
   quotationFromMail: 'Filled in from the mail “{subject}”. Check it and save.',
   quotationFromMailPartly:
     'Filled in what the mail “{subject}” names. Add the rest, check it and save.',
@@ -209,6 +215,13 @@ export const quotationDe: Record<keyof typeof quotationEn, string> = {
   quotationMailNotLinked:
     'Das Angebot ist gespeichert, aber die Mail konnte nicht zugeordnet werden. Ordne sie im Posteingang zu.',
   quotationNewCreated: 'Angebotsentwurf „{name}“ gespeichert.',
+  mailPrefillCheck: 'Vor dem Speichern klären',
+  mailPrefillOrdered:
+    'Die Bestellnummer {reference} des Kunden steht schon auf',
+  mailPrefillQuantities:
+    '{article}: In E-Mail und Anhang stehen {one} und {other}. Welche Menge stimmt?',
+  mailPrefillOpen:
+    '{quantity} × {article}: im Katalog nicht oder nicht eindeutig gefunden und deshalb nicht übernommen. Bitte selbst ergänzen.',
   quotationFromMail:
     'Aus der E-Mail „{subject}“ übernommen. Bitte prüfen und speichern.',
   quotationFromMailPartly:

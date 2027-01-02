@@ -425,6 +425,56 @@ test('fixture: a customer request is prepared by the assistant from the new-mail
   expect(unexpected).toEqual([]);
 });
 
+const catalog = [
+  { id: id(48), sku: 'NM-MOTOR-48', name: 'Drive motor 48 V' },
+  { id: id(49), sku: 'NM-JAW-1', name: 'Gripper jaw short' },
+  { id: id(50), sku: 'NM-JAW-2', name: 'Gripper jaw long' },
+];
+
+/** An order of the customer that carries the number the mail names. */
+const savedOrder = (status: 'confirmed' | 'cancelled', number: number) => ({
+  kind: 'legacy',
+  order_number: `SO-0000000${number}`,
+  late: false,
+  order: {
+    id: id(90 + number),
+    status,
+    revision: 2,
+    created_at: '2026-12-10T09:00:00Z',
+    customer_reference: '4500-17',
+    currency: 'EUR',
+    total: { amount: '5380.00', currency: 'EUR' },
+    customer: {
+      id: id(10),
+      code: 'ATLAS',
+      name: 'Atlas Handling Technologies GmbH',
+    },
+    ...(status === 'cancelled'
+      ? {
+          cancellation: {
+            reason: 'Ordered twice',
+            cancelled_at: '2026-12-11T09:00:00Z',
+            cancelled_by: id(1),
+          },
+        }
+      : {}),
+    lines: [
+      {
+        id: id(70 + number),
+        sku: 'NM-MOTOR-48',
+        name: 'Drive motor 48 V',
+        quantity: { value: '20', unit: 'EA' },
+        unit_price: {
+          amount: '269',
+          currency: 'EUR',
+          per: { value: '1', unit: 'EA' },
+        },
+        net: { amount: '5380.00', currency: 'EUR' },
+      },
+    ],
+  },
+});
+
 test('fixture: a customer request opens a quotation with its customer, articles and quantities', async ({
   page,
   baseURL,
@@ -468,6 +518,18 @@ test('fixture: a customer request opens a quotation with its customer, articles 
             revision: 1,
           },
         });
+      if (path === '/v1/articles:search') {
+        const asked = (request.postDataJSON() as { query: string }).query;
+        return route.fulfill({
+          json: {
+            matches: catalog
+              .filter(({ sku, name }) =>
+                `${sku.replace(/-/g, '')} ${sku} ${name}`.includes(asked),
+              )
+              .map((article) => ({ ...article, revision: 1 })),
+          },
+        });
+      }
       if (method === 'GET' && path === '/v1/articles:find-by-sku')
         return route.fulfill({
           json: {
@@ -546,6 +608,16 @@ test('fixture: a customer order without a quotation opens a new order and is tie
             .replaceAll(
               '"customer_order_number":null',
               '"customer_order_number":"4500-17"',
+            )
+            // The text names another quantity than the attached order, one
+            // article without its hyphens and one that fits two articles.
+            .replaceAll(
+              '{"quantity":20,"article":"NM-MOTOR-48"}',
+              JSON.stringify({
+                quantity: 20,
+                other_quantity: 2,
+                article: 'NMMOTOR48',
+              }) + ',{"quantity":3,"article":"Gripper jaw"}',
             ),
           contentType: 'application/json',
         });
@@ -562,6 +634,27 @@ test('fixture: a customer order without a quotation opens a new order and is tie
             revision: 1,
           },
         });
+      if (path === '/v1/sales/order-directory/combined')
+        return route.fulfill({
+          json: {
+            items: url.searchParams.has('customer_reference')
+              ? [savedOrder('cancelled', 8), savedOrder('confirmed', 9)]
+              : [],
+            next_after: null,
+          },
+        });
+      if (path === '/v1/articles:search') {
+        const asked = (request.postDataJSON() as { query: string }).query;
+        return route.fulfill({
+          json: {
+            matches: catalog
+              .filter(({ sku, name }) =>
+                `${sku.replace(/-/g, '')} ${sku} ${name}`.includes(asked),
+              )
+              .map((article) => ({ ...article, revision: 1 })),
+          },
+        });
+      }
       if (path === '/v1/articles:find-by-sku')
         return route.fulfill({
           json: {
@@ -626,6 +719,16 @@ test('fixture: a customer order without a quotation opens a new order and is tie
   await expect(
     main.getByRole('combobox', { name: 'Article and version' }),
   ).toHaveValue(/^NM-MOTOR-48 · Drive motor 48 V/);
+  // What the person has to settle is said above the form.
+  const notes = main.getByRole('note').filter({ hasText: 'Settle' });
+  await expect(notes.getByRole('listitem')).toHaveText([
+    /The customer’s order number 4500-17 is already on SO-00000009$/,
+    /NM-MOTOR-48: the mail and its attachment say 20 and 2\./,
+    /3 × Gripper jaw: not found or not clear in the catalog/,
+  ]);
+  await expect(
+    notes.getByRole('link', { name: 'SO-00000009' }),
+  ).toHaveAttribute('href', new RegExp(`/sales/orders/${id(99)}`));
   // Nothing is saved until the person checks and saves it.
   expect(writes).toEqual([]);
   await main.getByRole('button', { name: 'Save draft', exact: true }).click();

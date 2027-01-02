@@ -240,6 +240,11 @@ export function decodeWorkMail(value: unknown) {
               .slice(0, 50)
               .map((line) => ({
                 quantity: line['quantity'] as number,
+                // Another quantity the mail states for the same article.
+                ...(Number.isSafeInteger(line['other_quantity']) &&
+                (line['other_quantity'] as number) > 0
+                  ? { otherQuantity: line['other_quantity'] as number }
+                  : {}),
                 article: (line['article'] as string).trim(),
               }))
           : [],
