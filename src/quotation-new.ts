@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ArticleApi, isArticleId } from './article-api';
 import { readMailPrefill, type MailPrefill } from './mail-prefill';
+import { MailPrefillNotes } from './mail-prefill-notes';
 import { assignMail } from './mail-work-api';
 import { calculationGrants } from './calculation-api';
 import { calculationsRoute, startCalculation } from './calculation-list-api';
@@ -37,7 +38,13 @@ const crumbs = [
 /** A new quotation on its own page, in the style of the new article page.
  * Sales resolves the customer and prices and computes every amount. */
 @Component({
-  imports: [Feedback, PageHeading, QuotationOfferForm, RouterLink],
+  imports: [
+    Feedback,
+    MailPrefillNotes,
+    PageHeading,
+    QuotationOfferForm,
+    RouterLink,
+  ],
   template: `
     <nabs-page-heading
       [title]="t()('quotationNew')"
@@ -55,10 +62,7 @@ const crumbs = [
       <a routerLink="/local-access">{{ t()('access') }}</a>
     } @else {
       @if (source(); as from) {
-        <nabs-feedback
-          class="mb-(--section-gap) block"
-          [message]="t()(from.notice).replace('{subject}', from.mail.subject)"
-        />
+        <nabs-mail-prefill-notes [from]="from" />
       }
       <nabs-quotation-offer-form
         headingId="quotation-new"
