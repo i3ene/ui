@@ -152,6 +152,7 @@ export const orderPurchasingEn = {
     'There are more articles with a minimum stock that were not checked yet.',
   reorderProposal: 'Proposed purchase orders',
   reorderCreate: 'Create purchase order drafts',
+  reorderCreateOne: 'Draft for this supplier only',
   reorderCreateRole:
     'Purchase order drafts are created by the Purchasing role.',
   reorderCreatedList: 'Show all purchase orders for Sales orders and stock',
@@ -348,6 +349,7 @@ export const orderPurchasingDe: Record<keyof typeof orderPurchasingEn, string> =
       'Es gibt weitere Artikel mit Mindestbestand, die noch nicht geprüft wurden.',
     reorderProposal: 'Vorgeschlagene Bestellungen',
     reorderCreate: 'Bestellentwürfe anlegen',
+    reorderCreateOne: 'Nur für diesen Lieferanten anlegen',
     reorderCreateRole: 'Bestellentwürfe darf die Rolle Einkauf anlegen.',
     reorderCreatedList:
       'Alle Bestellungen zu Kundenaufträgen und für das Lager',

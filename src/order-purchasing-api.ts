@@ -1100,7 +1100,7 @@ export function readReorderProposal(
 /** The drafts for stock a command created, and what it could not buy. */
 export function createStockDrafts(
   path: string,
-  command: { command_id: string },
+  command: { command_id: string; supplier_id?: string },
   headers: Record<string, string>,
   signal: AbortSignal,
 ) {
@@ -1125,16 +1125,17 @@ export function createStockDrafts(
   });
 }
 
-/** Saves the current reorder proposal as drafts for stock; nothing is sent
- * to a supplier. */
+/** Saves the current reorder proposal, or only that of one supplier, as
+ * drafts for stock; nothing is sent to a supplier. */
 export const createReorderDrafts = (
   commandId: string,
+  supplierId: string | undefined,
   headers: Record<string, string>,
   signal: AbortSignal,
 ) =>
   createStockDrafts(
     `${root}/reorder-purchase-orders`,
-    { command_id: commandId },
+    { command_id: commandId, supplier_id: supplierId },
     headers,
     signal,
   );
