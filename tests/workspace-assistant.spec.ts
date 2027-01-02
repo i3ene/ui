@@ -3153,6 +3153,20 @@ for (const { command, details, title, shows, confirm, body, named, opens } of [
     opens: ['Open the quotation', '/sales/quotations/'],
   },
   {
+    command: 'sales_order_mail',
+    details: {
+      sales_order: { id: quotationId, order_number: 'SO-00000012' },
+      customer,
+      ...mailText,
+      files: ['SO-00000012.pdf'],
+    },
+    title: 'Prepared: mail',
+    shows: ['SO-00000012', mailText.to, 'SO-00000012.pdf'],
+    confirm: 'Send mail',
+    body: { state: 'sent', about: { kind: 'sales-order', id: quotationId } },
+    opens: ['Open the Sales order', '/sales/orders/'],
+  },
+  {
     command: 'invoice_mail',
     details: {
       invoice: { id: quotationId, invoice_number: 'INV-00000012' },

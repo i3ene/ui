@@ -44,6 +44,7 @@ export type ProposalCommand =
   | 'reorder_purchase_orders'
   | 'stock_purchase_order'
   | 'quotation_mail'
+  | 'sales_order_mail'
   | 'invoice_mail'
   | 'purchase_order_mail'
   | 'assembly_order'
@@ -249,6 +250,7 @@ const commands: readonly ProposalCommand[] = [
   'reorder_purchase_orders',
   'stock_purchase_order',
   'quotation_mail',
+  'sales_order_mail',
   'invoice_mail',
   'purchase_order_mail',
   'assembly_order',
@@ -598,6 +600,7 @@ function classLines(value: unknown): ProposalLine[] | null {
 // The records a prepared mail is about, by their Workspace page.
 const mailRoutes: Partial<Record<ProposalCommand, string>> = {
   quotation_mail: '/sales/quotations',
+  sales_order_mail: '/sales/orders',
   invoice_mail: '/sales/invoices',
   purchase_order_mail: '/purchase-orders',
 };
@@ -954,6 +957,7 @@ function outcome(command: ProposalCommand, body: unknown): ProposalOutcome {
         link: page('/purchase-orders', value['purchase_order_id']),
       };
     case 'quotation_mail':
+    case 'sales_order_mail':
     case 'invoice_mail':
     case 'purchase_order_mail': {
       const about = record(value['about']) ? value['about'] : {};
