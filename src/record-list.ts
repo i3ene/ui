@@ -342,27 +342,32 @@ export class RecordHeading {
           [ngTemplateOutletContext]="{ $implicit: row, index }"
         />
       } @else {
-        @if (column.part) {
-          <nabs-part-icon [assembly]="column.part(row) === 'assembly'" />
-        }
         @if (column.link?.(row); as target) {
-          @if (!column.part && kindOf(target.route[0]); as kind) {
-            <nabs-record-icon
-              class="me-1.5 align-[-0.15em] text-muted-foreground"
-              [kind]="kind"
-            />
-          }
-          <!-- One area over all its lines, beside the icon. -->
-          <a
-            class="inline-block max-w-[calc(100%-2rem)] rounded-sm align-top focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            [routerLink]="target.route"
-            [queryParams]="target.queryParams"
-            [fragment]="target.fragment"
-            ><ng-container
-              [ngTemplateOutlet]="text"
-              [ngTemplateOutletContext]="{ row, column }"
-          /></a>
+          <!-- One area over all its lines, beside the icon; the column keeps
+               room for both. -->
+          <span class="linked inline-flex max-w-full items-baseline align-top">
+            @if (column.part) {
+              <nabs-part-icon [assembly]="column.part(row) === 'assembly'" />
+            } @else if (kindOf(target.route[0]); as kind) {
+              <nabs-record-icon
+                class="relative top-[0.15em] me-1.5 text-muted-foreground"
+                [kind]="kind"
+              />
+            }
+            <a
+              class="min-w-0 rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              [routerLink]="target.route"
+              [queryParams]="target.queryParams"
+              [fragment]="target.fragment"
+              ><ng-container
+                [ngTemplateOutlet]="text"
+                [ngTemplateOutletContext]="{ row, column }"
+            /></a>
+          </span>
         } @else {
+          @if (column.part) {
+            <nabs-part-icon [assembly]="column.part(row) === 'assembly'" />
+          }
           <ng-container
             [ngTemplateOutlet]="text"
             [ngTemplateOutletContext]="{ row, column }"
@@ -444,7 +449,7 @@ export class RecordHeading {
     }
     /* Record numbers and amounts stay on one line; the table scrolls. A
        page's own cell template renders outside this component's styles. */
-    th[scope='row']:not(.wrap) > .value > ::ng-deep a {
+    th[scope='row']:not(.wrap) > .value > ::ng-deep :is(a, .linked > a) {
       white-space: nowrap;
     }
     th > .sort {
@@ -457,6 +462,7 @@ export class RecordHeading {
       font: inherit;
       font-weight: 600;
       color: inherit;
+      block-size: auto;
       min-block-size: 1.5rem;
       vertical-align: middle;
       white-space: normal;
@@ -546,7 +552,7 @@ export class RecordHeading {
         display: none;
       }
       th[scope='row'],
-      th[scope='row'] > .value > ::ng-deep a {
+      th[scope='row'] > .value > ::ng-deep :is(a, .linked > a) {
         white-space: normal;
       }
       th[scope='row'] {

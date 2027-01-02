@@ -332,15 +332,9 @@ export class DeliveredUnits {
         label: t('unitArticle'),
         summary: 'title',
         value: (row) => this.names.articleText(row),
+        version: (row) => row.version?.label,
       },
       this.customerColumn(),
-      {
-        key: 'version',
-        label: t('unitVersionLabel'),
-        value: (row) => (row.version ? '' : '–'),
-        version: (row) => row.version?.label,
-        sort: (row) => row.version?.label ?? '',
-      },
       {
         key: 'delivered',
         label: t('unitDeliveredOn'),
